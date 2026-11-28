@@ -7,6 +7,7 @@ ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
 ogImageAlt: "Playground — animation ideas by Matthew Luxford"
 fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 prefWall: true
+prefDither: true
 ---
 {% extends "layouts/base.njk" %}
 
@@ -354,6 +355,89 @@ html[data-pref-wall="fade"] .phone__stack img{transform:none;opacity:var(--a,1)}
   .wall__pin{position:relative}
 }
 
+/* ------------------------------------------------------- 02 lights on
+   One WebGL shader builds the scene out of maths, lights it and dithers it,
+   at about a third of the screen's resolution; the canvas is scaled up with
+   crisp pixels so the dots stay chunky. Two sliders on the stage feed it:
+   Light (day to night) and Colour (1-bit up to full colour). The stage keeps
+   its own colours in both themes. */
+.dusk{
+  position:relative;
+  height:clamp(540px,92vh,1100px);height:clamp(540px,92svh,1100px);
+  overflow:hidden;
+  background:#1c1d38; /* fixed */
+  color:#fff; /* fixed */
+  -webkit-user-select:none;user-select:none;
+}
+.dusk canvas{
+  position:absolute;left:0;top:0;display:block;
+  image-rendering:crisp-edges;image-rendering:pixelated;
+}
+.dusk__ctl{
+  position:absolute;top:50%;z-index:2;
+  transform:translateY(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.65rem;
+}
+.dusk__ctl--light{left:clamp(16px,3vw,48px)}
+.dusk__ctl--colour{right:clamp(16px,3vw,48px)}
+.dusk__track{
+  position:relative;display:block;
+  width:44px;height:clamp(190px,38vh,320px);
+  border-radius:999px;
+  background:rgba(8,9,20,.55); /* fixed */
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);
+  cursor:grab;touch-action:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.dusk__track.is-drag{cursor:grabbing}
+.dusk__track:focus{outline:none}
+.dusk__track:focus-visible{outline:2px solid #fff;outline-offset:3px} /* fixed */
+.dusk__ico{position:absolute;left:50%;width:16px;height:16px;margin-left:-8px;opacity:.8;pointer-events:none}
+.dusk__ico--top{top:13px}
+.dusk__ico--bot{bottom:13px}
+.dusk__rail{
+  position:absolute;left:50%;top:44px;bottom:44px;width:2px;margin-left:-1px;
+  border-radius:2px;background:rgba(255,255,255,.2);
+}
+.dusk__fill{
+  position:absolute;left:0;right:0;bottom:0;height:calc(var(--v,0) * 100%);
+  border-radius:2px;background:rgba(255,255,255,.75);
+}
+.dusk__thumb{
+  position:absolute;left:50%;top:calc(44px + (1 - var(--v,0)) * (100% - 88px));
+  width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+  background:#fff; /* fixed */
+  box-shadow:0 2px 10px rgba(0,0,0,.45);
+  transition:transform .2s var(--ease);
+  pointer-events:none;
+}
+.dusk__track:active .dusk__thumb,.dusk__track.is-drag .dusk__thumb{transform:scale(1.12)}
+.dusk__label{
+  font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.7);
+}
+.dusk__read{
+  position:absolute;left:50%;bottom:clamp(1.25rem,3.5vh,2.5rem);z-index:2;
+  margin:0;transform:translateX(-50%);
+  font-size:.78rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.72);
+  white-space:nowrap;pointer-events:none;
+  text-shadow:0 1px 8px rgba(0,0,0,.6);
+}
+.dusk__nogl{display:none}
+.dusk.is-nogl .dusk__nogl{
+  display:flex;position:absolute;inset:0;align-items:center;justify-content:center;
+  margin:0;padding:var(--pad);text-align:center;color:rgba(255,255,255,.75);
+}
+.dusk.is-nogl .dusk__ctl,.dusk.is-nogl .dusk__read{display:none}
+@media (max-width:760px){
+  .dusk{height:clamp(520px,86vh,900px);height:clamp(520px,86svh,900px)}
+  /* the sky is the empty part on a phone, so the sliders sit up there */
+  .dusk__ctl{top:88px;transform:none}
+  .dusk__track{height:clamp(160px,26vh,210px)}
+  .dusk__read{bottom:1.6rem}
+}
+
 /* @shared: phone */
 /* phone frame — a Pixel 10 Pro XL in CSS; the image is just the screen content.
    Screen 1:2.226 (20:9): a status bar with a punch-hole camera on top, the
@@ -438,6 +522,7 @@ html[data-pref-wall="fade"] .phone__stack img{transform:none;opacity:var(--a,1)}
 
   <nav class="pg-index" aria-label="Experiments">
     <a href="#scroll-wall"><span class="n">01</span><span><strong>Scroll wall.</strong> A hand holds the phone still while the screens go by.</span><span class="go">↓</span></a>
+    <a href="#lights-on"><span class="n">02</span><span><strong>Lights on.</strong> A house in the snow, in dots. Drag it from midday to night.</span><span class="go">↓</span></a>
   </nav>
 
   {#- 01 — the wall. Eleven columns of Reps screens, centred and clipped by
@@ -519,6 +604,57 @@ html[data-pref-wall="fade"] .phone__stack img{transform:none;opacity:var(--a,1)}
           <div class="ruled__row"><dt>How it's built</dt><dd>One sticky stage inside a tall runway. The scroll position becomes a 0–1 number; the columns, the hand and the phone's screens all read it. Transforms only, so it stays smooth.</dd></div>
           <div class="ruled__row"><dt>The phone</dt><dd>The same CSS Pixel the Reps page uses, with a stack of screens inside instead of one. The Layout toggle in the panel swaps the slide for a crossfade.</dd></div>
           <div class="ruled__row"><dt>Still to do</dt><dd><strong>A real hand.</strong> This one's drawn. A photo of mine holding the Pixel, cut out, goes in the same slot: one image behind the phone, one in front.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  {#- 02 — a house in the snow, built and lit in one WebGL shader and dithered
+      in the same pass. Light runs midday to night (rooms light up first, then
+      the strings come on left to right); Colour runs 1-bit to full colour. -#}
+  <section class="pg-exp" id="lights-on" aria-labelledby="lights-on-title">
+    <div class="pg-exp__head">
+      <h2 id="lights-on-title"><span class="n">02</span>Lights on</h2>
+      <p>A house in the snow, drawn in dots. Drag Light down into the night and the rooms come on, then the strings. Drag Colour to go from two inks to the full set.</p>
+    </div>
+
+    <div class="dusk" data-dusk>
+      <canvas role="img" aria-label="A red-brick house with black shutters and a Christmas tree in the front garden, in the snow, drawn in dithered dots"></canvas>
+
+      <div class="dusk__ctl dusk__ctl--light">
+        <div class="dusk__track" role="slider" tabindex="0" aria-label="Light" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-slider="light">
+          <svg class="dusk__ico dusk__ico--top" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
+          <span class="dusk__rail"><span class="dusk__fill"></span></span>
+          <span class="dusk__thumb"></span>
+          <svg class="dusk__ico dusk__ico--bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+        </div>
+        <span class="dusk__label" aria-hidden="true">Light</span>
+      </div>
+
+      <div class="dusk__ctl dusk__ctl--colour">
+        <div class="dusk__track" role="slider" tabindex="0" aria-label="Colour" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-slider="colour">
+          <svg class="dusk__ico dusk__ico--top" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="4" fill="#e8463c"/><circle cx="16" cy="9" r="4" fill="#3fbf5f"/><circle cx="12" cy="16" r="4" fill="#4a78ff"/></svg>
+          <span class="dusk__rail"><span class="dusk__fill"></span></span>
+          <span class="dusk__thumb"></span>
+          <svg class="dusk__ico dusk__ico--bot" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+        </div>
+        <span class="dusk__label" aria-hidden="true">Colour</span>
+      </div>
+
+      <p class="dusk__read" aria-hidden="true" data-read>Midday · 1-bit</p>
+      <p class="dusk__nogl">This one needs WebGL, and this browser hasn't got it switched on.</p>
+    </div>
+
+    <div class="pg-exp__note">
+      <h3>Notes</h3>
+      <div>
+        <dl class="ruled">
+          <div class="ruled__row"><dt>Where it came from</dt><dd>A reel of 3D scenes sinking into dither, with a slider that took them from day to night. The house is the one from Home Alone, <em>give or take a few windows.</em></dd></div>
+          <div class="ruled__row"><dt>How it's built</dt><dd>One WebGL shader. It builds the house, the tree and the snow out of maths, lights them, then dithers the result in the same pass. It draws at about a third of the screen's resolution and scales up with crisp pixels, so the dots stay big and it stays quick.</dd></div>
+          <div class="ruled__row"><dt>The dither</dt><dd>An 8×8 Bayer grid. Each pixel checks its brightness against a fixed pattern of thresholds and picks ink or paper. That's the cross-hatch. The panel's Dither pattern toggle swaps it for noise, which scatters instead.</dd></div>
+          <div class="ruled__row"><dt>Light</dt><dd>The sun drops behind the trees and the moon comes up. The rooms light up first, at random. Then the strings come on left to right, <em>like someone's working along the house with a plug.</em></dd></div>
+          <div class="ruled__row"><dt>Colour</dt><dd>At the bottom it's 1-bit: two inks, navy and cream. Going up, it adds saturation and more levels per channel until it's full colour. The dots never quite go, on purpose.</dd></div>
+          <div class="ruled__row"><dt>Still to do</dt><dd><strong>Try it on an older phone.</strong> It's lighting every pixel for real, so that's where it'll struggle first.</dd></div>
         </dl>
       </div>
     </div>
@@ -619,6 +755,601 @@ html[data-pref-wall="fade"] .phone__stack img{transform:none;opacity:var(--a,1)}
   addEventListener("resize", function(){ clearTimeout(rt); rt = setTimeout(layout, 120); });
   if (document.readyState === "complete") layout(); else addEventListener("load", layout);
   layout();
+})();
+</script>
+{#- 02 — the shader. Raw so Nunjucks leaves the braces alone. -#}
+{% raw %}
+<script type="x-shader/x-fragment" id="dusk-fs">
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uR;
+uniform float uT, uN, uC, uP, uF;
+
+// set by map(): the nearest bulb, and what the last hit window or bauble was
+float gB, gBid, gBX, gWin;
+vec2 gLoc;
+float K1, K2;
+
+const float PI2 = 6.2831853;
+const vec3 TREE = vec3(7.9, 0., 3.6);
+const float TS = 1.25;
+
+float hash(float n){ return fract(sin(n * 12.9898 + 4.1414) * 43758.5453); }
+float hash2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return mix(mix(hash2(i), hash2(i + vec2(1., 0.)), f.x), mix(hash2(i + vec2(0., 1.)), hash2(i + 1.), f.x), f.y);
+}
+mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+float sdBox(vec3 p, vec3 b){ vec3 q = abs(p) - b; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.); }
+float sdStar5(vec2 p, float r, float rf){
+  const vec2 k1 = vec2(.809016994375, -.587785252292);
+  const vec2 k2 = vec2(-.809016994375, -.587785252292);
+  p.x = abs(p.x);
+  p -= 2. * max(dot(k1, p), 0.) * k1;
+  p -= 2. * max(dot(k2, p), 0.) * k2;
+  p.x = abs(p.x);
+  p.y -= r;
+  vec2 ba = rf * vec2(-k1.y, k1.x) - vec2(0., 1.);
+  float h = clamp(dot(p, ba) / dot(ba, ba), 0., r);
+  return length(p - ba * h) * sign(p.y * ba.x - p.x * ba.y);
+}
+
+void bulb(float b, float id, float x, inout float d, inout float m){
+  if (b < gB){ gB = b; gBid = id; gBX = x; }
+  if (b < d){ d = b; m = 6.; }
+}
+// bulbs round a rectangle, l is local to its centre
+float rectBulbs(vec3 l, vec2 h, float sp){
+  vec2 a = abs(l.xy);
+  float bx = clamp(sp * floor(l.x / sp + .5), -h.x, h.x);
+  float by = clamp(sp * floor(l.y / sp + .5), -h.y, h.y);
+  return min(length(vec3(l.x - bx, a.y - h.y, l.z)), length(vec3(a.x - h.x, l.y - by, l.z))) - .042;
+}
+// a sash window cut into a wall: glass, shutters, a string of lights round it
+void addWindow(vec3 l, vec2 wh, float id, float x, inout float wall, inout float d, inout float m){
+  wall = max(wall, -sdBox(l, vec3(wh, .22)));
+  float g = sdBox(l - vec3(0., 0., -.16), vec3(wh, .02));
+  if (g < d){ d = g; m = 11.; gLoc = l.xy / wh; gWin = id; }
+  float s = sdBox(vec3(abs(l.x) - wh.x - .21, l.y, l.z - .05), vec3(.15, wh.y, .05));
+  if (s < d){ d = s; m = 10.; }
+  bulb(rectBulbs(vec3(l.xy, l.z - .12), wh + .12, .19), id, x, d, m);
+}
+
+void houseMap(vec3 p, inout float d, inout float m){
+  // two storeys of brick, seven bays, the door in the middle
+  float wall = sdBox(p - vec3(0., 2.95, -3.), vec3(6., 2.95, 3.));
+  float row = step(3.4, p.y);
+  vec2 wh = mix(vec2(.45, .75), vec2(.42, .62), row);
+  float k = clamp(floor(p.x / 1.65 + .5), -3., 3.);
+  if (row > .5 || k != 0.)
+    addWindow(vec3(p.x - k * 1.65, p.y - mix(2.05, 4.55, row), p.z), wh, k + 3. + row * 7., p.x, wall, d, m);
+  // the lower wing on the left
+  float wing = sdBox(p - vec3(-8.15, 2., -3.4), vec3(2.15, 2., 2.4));
+  float wx = p.x > -8.15 ? -7.2 : -9.1;
+  addWindow(vec3(p.x - wx, p.y - 2., p.z + 1.), vec2(.42, .7), wx > -8. ? 16. : 17., p.x, wing, d, m);
+  wall = min(wall, wing);
+  wall = min(wall, sdBox(vec3(abs(p.x) - 6.05, p.y - 7.7, p.z + 3.), vec3(.5, 2.1, .55)));
+  wall = min(wall, sdBox(p - vec3(0., .1, 1.3), vec3(1.3, .1, .75)));
+  wall = min(wall, sdBox(p - vec3(0., .3, 1.), vec3(1.3, .1, .45)));
+  wall = min(wall, sdBox(p - vec3(0., .5, .75), vec3(1.3, .1, .2)));
+  if (wall < d){ d = wall; m = 7.; }
+
+  // white trim: the cornices, the arched porch, the dormers
+  float trim = sdBox(p - vec3(0., 5.92, -3.), vec3(6.3, .16, 3.3));
+  trim = min(trim, sdBox(p - vec3(-8.15, 3.94, -3.4), vec3(2.35, .12, 2.6)));
+  float outer = min(sdBox(p - vec3(0., 1.8, .35), vec3(1.15, 1.2, .35)),
+                    max(length(p.xy - vec2(0., 3.)) - 1.15, max(3. - p.y, abs(p.z - .35) - .35)));
+  float opening = min(sdBox(p - vec3(0., 1.6, .35), vec3(.72, 1., .5)),
+                      max(length(p.xy - vec2(0., 2.6)) - .72, abs(p.z - .35) - .5));
+  trim = min(trim, max(outer, -opening));
+  vec3 q = vec3(abs(p.x) - 2.6, p.y, p.z);
+  float dor = sdBox(q - vec3(0., 7.4, -2.2), vec3(.72, .78, 1.2));
+  vec3 dl = q - vec3(0., 7.35, -1.);
+  dor = max(dor, -sdBox(dl, vec3(.34, .42, .22)));
+  float g = sdBox(dl - vec3(0., 0., -.16), vec3(.34, .42, .02));
+  if (g < d){ d = g; m = 11.; gLoc = dl.xy / vec2(.34, .42); gWin = p.x > 0. ? 15. : 14.; }
+  trim = min(trim, dor);
+  if (trim < d){ d = trim; m = 9.; }
+
+  // hipped slate roofs, and the dormers' little gables
+  float y6 = p.y - 6.;
+  float roof = max(max((y6 + p.z - .35) * .7071, (y6 - p.z - 6.35) * .7071), max((y6 + abs(p.x) - 6.35) * .7071, 5.95 - p.y));
+  float y4 = p.y - 4.;
+  float wr = max(max((y4 + p.z + .65) * .7071, (y4 - p.z - 6.15) * .7071), max((y4 - p.x - 10.65) * .7071, max(p.x + 5.5, 3.95 - p.y)));
+  float gab = max(max((abs(q.x) * 1.05 + p.y - 8.9) * .69, 8.12 - p.y), abs(p.z + 2.1) - 1.38);
+  roof = min(min(roof, wr), gab);
+  if (roof < d){ d = roof; m = 8.; }
+
+  // lights along the eaves
+  float ex = clamp(.32 * floor(p.x / .32 + .5), -6.24, 6.24);
+  bulb(length(vec3(p.x - ex, p.y - 5.66, p.z - .46)) - .045, 50., p.x, d, m);
+  float ex2 = clamp(.32 * floor(p.x / .32 + .5), -10.4, -6.4);
+  bulb(length(vec3(p.x - ex2, p.y - 3.72, p.z + .7)) - .045, 50., p.x, d, m);
+
+  // a black door with a wreath
+  float door = sdBox(p - vec3(0., 1.68, .03), vec3(.48, 1.08, .04));
+  if (door < d){ d = door; m = 12.; }
+  float wreath = length(vec2(length(p.xy - vec2(0., 2.12)) - .25, p.z - .12)) - .075;
+  if (wreath < d){ d = wreath; m = 15.; }
+
+  // a row of bushes along the front
+  float bk = clamp(floor(p.x / 1.65), -4., 3.);
+  float bx = (bk + .5) * 1.65;
+  if (abs(bx) > 1.5){
+    vec3 bp = (p - vec3(bx, .45, 1.)) / vec3(.75, .6, .6);
+    float bu = (length(bp) - 1.) * .6 + .04 * sin(p.x * 11.) * sin(p.y * 9.) * sin(p.z * 10.);
+    if (bu < d){ d = bu; m = 13.; }
+  }
+}
+
+void frontMap(vec3 p, inout float d, inout float m){
+  // brick gate pillars with lanterns, and a low wall either side
+  vec3 q = vec3(abs(p.x) - 1.9, p.y, p.z - 6.5);
+  float br = min(sdBox(q - vec3(0., .72, 0.), vec3(.36, .72, .36)),
+                 sdBox(vec3(abs(p.x) - 4.65, p.y - .32, p.z - 6.5), vec3(2.4, .32, .2)));
+  if (br < d){ d = br; m = 7.; }
+  float cap = sdBox(q - vec3(0., 1.49, 0.), vec3(.44, .06, .44));
+  if (cap < d){ d = cap; m = 9.; }
+  float lan = sdBox(q - vec3(0., 1.74, 0.), vec3(.1, .18, .1));
+  if (lan < d){ d = lan; m = 14.; }
+}
+
+void treeMap(vec3 q, inout float d, inout float m){
+  // five stacked cones with scalloped hems, baubles, a garland, a star
+  float a = atan(q.z, q.x);
+  float rad = length(q.xz);
+  float dt = 1e3, db = 1e3, bid = 0., dl = 1e3, lid = 0.;
+  for (int j = 0; j < 5; j++){
+    float i = float(j);
+    float b = .55 + i * .47, r = 1.45 - i * .25, h = 1.25 - i * .11, top = b + h;
+    float rm = r * (1. + .07 * sin(a * 9. + i * 2.1));
+    vec2 n = normalize(vec2(h, rm));
+    dt = min(dt, max(dot(vec2(rad, q.y - top), n), b + (rm - rad) * .35 - q.y));
+    float sec = PI2 / 7., off = i * .9;
+    float ca = (floor((a - off) / sec) + .5) * sec + off;
+    float rc = r * (1. + .07 * sin(ca * 9. + i * 2.1));
+    float e = length(q - vec3(cos(ca) * (.86 * rc + .06), top - .86 * h - .05, sin(ca) * (.86 * rc + .06))) - (.085 - i * .007);
+    if (e < db){ db = e; bid = ca * 3. + i * 7.; }
+    float ls = PI2 / 13., lo = i * .4;
+    float lk = floor((a - lo) / ls);
+    float la = (lk + .5) * ls + lo;
+    float rl = r * (1. + .07 * sin(la * 9. + i * 2.1));
+    float f = .22 + .6 * fract(la / PI2 + .5);
+    vec2 sp = vec2(f * rl, top - f * h) + n * .045;
+    float e2 = length(q - vec3(cos(la) * sp.x, sp.y, sin(la) * sp.x)) - .04;
+    if (e2 < dl){ dl = e2; lid = 100. + lk + 7. + i * 13.; }
+  }
+  dt += .014 * sin(a * 36. + q.y * 7.) * sin(q.y * 40. + a * 5.);
+  float tr = max(rad - .14, abs(q.y - .4) - .4);
+  vec3 sq = q - vec3(0., 3.4, 0.);
+  sq.xz = rot(sin(uT * .6) * .4) * sq.xz;
+  vec2 w = vec2(sdStar5(sq.xy, .24, .45), abs(sq.z) - .035);
+  float st = min(max(w.x, w.y), 0.) + length(max(w, 0.)) - .02;
+  float s = TS;
+  if (dt * .7 * s < d){ d = dt * .7 * s; m = 2.; }
+  if (tr * s < d){ d = tr * s; m = 3.; }
+  if (st * s < d){ d = st * s; m = 4.; }
+  if (db * s < d){ d = db * s; m = 5.; gWin = bid; }
+  bulb(dl * s, lid, 0., d, m);
+}
+
+// the plumber's van at the kerb: white, a ladder on the roof, nose to the left
+const vec3 VAN = vec3(8.6, 0., 11.4);
+void vanMap(vec3 p, inout float d, inout float m){
+  vec3 l = p - VAN;
+  l.xz = rot(-.32) * l.xz;
+  // a long box with a sloped windscreen, and a short bonnet in front
+  float body = sdBox(l - vec3(.3, 1.2, 0.), vec3(2.55, .72, .92)) - .12;
+  body = max(body, dot(l.xy - vec2(-2.2, 1.3), normalize(vec2(-.62, .5))));
+  float nose = sdBox(l - vec3(-2.55, .82, 0.), vec3(.55, .4, .9)) - .1;
+  float v = min(body, nose);
+  if (v < d){ d = v; m = 16.; }
+  float bump = min(sdBox(l - vec3(-3.18, .5, 0.), vec3(.08, .1, .98)), sdBox(l - vec3(2.98, .5, 0.), vec3(.08, .1, .98)));
+  vec2 wq = vec2(abs(l.x - .1) - 1.95, l.y - .44);
+  float wheel = max(length(wq) - .44, abs(abs(l.z) - .82) - .17);
+  float rub = min(bump, wheel);
+  if (rub < d){ d = rub; m = 17.; }
+  // roof rack and ladder
+  float rail = sdBox(vec3(l.x - .6, l.y - 2.18, abs(l.z) - .42), vec3(2., .035, .035));
+  float rk = clamp(floor((l.x - .6) / .4 + .5), -5., 5.);
+  float rung = sdBox(vec3(l.x - .6 - rk * .4, l.y - 2.18, l.z), vec3(.03, .03, .42));
+  float leg = sdBox(vec3(abs(l.x - .6) - 1.7, l.y - 2.1, abs(l.z) - .42), vec3(.04, .1, .04));
+  float lad = min(min(rail, rung), leg);
+  if (lad < d){ d = lad; m = 18.; }
+  float tail = sdBox(vec3(l.x - 2.88, l.y - 1.15, abs(l.z) - .78), vec3(.06, .2, .1));
+  if (tail < d){ d = tail; m = 19.; }
+}
+
+vec2 map(vec3 p){
+  gB = 1e3;
+  float d = 1e3, m = 0.;
+  float hb = sdBox(p - vec3(-2., 5.2, -2.), vec3(8.6, 5.2, 4.4));
+  if (hb < .5) houseMap(p, d, m); else d = hb;
+  float fb = sdBox(p - vec3(0., 1., 6.5), vec3(7.2, 1.1, .6));
+  if (fb < .5) frontMap(p, d, m); else d = min(d, fb);
+  vec3 tq = (p - TREE) / TS;
+  float tb = max(length(tq.xz) - 1.8, abs(tq.y - 1.85) - 1.9) * TS;
+  if (tb < .5) treeMap(tq, d, m); else d = min(d, tb);
+  vec3 vq = p - VAN;
+  float vb = max(length(vq.xz) - 3.8, abs(vq.y - 1.15) - 1.25);
+  if (vb < .5) vanMap(p, d, m); else d = min(d, vb);
+  return vec2(d, m);
+}
+
+vec3 calcNormal(vec3 p){
+  const vec2 e = vec2(1., -1.) * .002;
+  return normalize(e.xyy * map(p + e.xyy).x + e.yyx * map(p + e.yyx).x + e.yxy * map(p + e.yxy).x + e.xxx * map(p + e.xxx).x);
+}
+float shadow(vec3 ro, vec3 rd){
+  float res = 1., t = .05;
+  for (int i = 0; i < 28; i++){
+    float h = map(ro + rd * t).x;
+    res = min(res, 9. * h / t);
+    t += clamp(h, .05, .8);
+    if (res < .01 || t > 22.) break;
+  }
+  return clamp(res, 0., 1.);
+}
+
+vec3 bulbCol(float id){
+  if (id < 100.) return vec3(1., .72, .42);
+  float h = hash(id * 1.7);
+  return h < .25 ? vec3(1., .72, .38) : h < .45 ? vec3(1., .15, .1) : h < .65 ? vec3(.25, 1., .35) : h < .85 ? vec3(.3, .5, 1.) : vec3(1., .62, .12);
+}
+// the house strings come on left to right, the tree's at random
+float bulbOn(float id, float x){
+  float th = id < 100. ? .5 + .2 * clamp((x + 10.5) / 18., 0., 1.) : .48 + .22 * hash(id * 3.1);
+  return smoothstep(th, th + .02, uN);
+}
+float twinkle(float id){ return id < 100. ? 1. : .7 + .3 * sin(uT * 2.6 + hash(id) * 40.); }
+float glowAt(vec3 ro, vec3 rd, float tHit, vec3 c, float k){
+  float tc = dot(c - ro, rd);
+  if (tc < 0. || tc > tHit + .5) return 0.;
+  return exp(-length(ro + rd * tc - c) * k);
+}
+
+vec3 skyCol(vec3 rd, vec2 uv, float hz, float asp){
+  vec3 top = mix(mix(vec3(.3, .5, .8), vec3(.15, .15, .35), K1), vec3(.004, .008, .03), K2);
+  vec3 hzc = mix(mix(vec3(.8, .86, .93), vec3(1., .5, .22), K1), vec3(.03, .045, .1), K2);
+  vec3 c = mix(top, hzc, pow(1. - clamp(rd.y * 1.8, 0., 1.), 3.));
+  // the sun goes down on the left, the moon comes up on the right
+  vec2 sp = vec2(-.3 * min(asp, 1.6), hz + mix(.4, .04, K1) - .25 * K2);
+  float ds = length(uv - sp);
+  vec3 sc = mix(vec3(1.4, 1.3, 1.1), vec3(1.8, .8, .3), K1);
+  c += sc * (smoothstep(.04, .035, ds) + .2 * exp(-ds * 5.)) * (1. - K2);
+  vec2 mp = vec2(.3 * min(asp, 1.6), hz + mix(-.15, .34, K2));
+  float dm = length(uv - mp);
+  c = mix(c, vec3(1.25, 1.25, 1.15), smoothstep(.035, .03, dm) * K2);
+  c += vec3(.35, .45, .7) * exp(-dm * 8.) * .35 * K2;
+  vec2 cell = floor(gl_FragCoord.xy);
+  c += vec3(.9) * step(.9965, hash2(cell)) * K2 * smoothstep(hz + .02, hz + .2, uv.y) * (.6 + .4 * sin(uT * 2. + hash2(cell + 3.) * 40.));
+  // a ragged line of woods along the far edge
+  float ax = atan(rd.x, -rd.z);
+  float hgt = .006 + .016 * vnoise(vec2(ax * 18., 1.)) + .012 * vnoise(vec2(ax * 70., 5.)) + .006 * vnoise(vec2(ax * 220., 9.));
+  if (rd.y < hgt) c = mix(mix(vec3(.45, .52, .62), vec3(.22, .14, .24), K1), vec3(.006, .01, .025), K2);
+  return c;
+}
+
+float snowfall(vec2 fc){
+  float s = 0.;
+  for (int j = 0; j < 3; j++){
+    float L = float(j);
+    float cs = 10. + L * 8.;
+    vec2 q = fc / cs;
+    q.y += uT * (.5 + L * .35);
+    q.x += sin(uT * .4 + q.y * .7 + L * 2.) * .35;
+    vec2 id = floor(q);
+    vec2 f = fract(q) - .5 - (vec2(hash2(id + L * 7.), hash2(id + L * 13.)) - .5) * .6;
+    s += step(.78, hash2(id * 1.3 + L)) * step(length(f * cs), .55 + L * .45);
+  }
+  return clamp(s, 0., 1.);
+}
+
+// 8×8 Bayer thresholds, and interleaved gradient noise for the noise option
+float bayer2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
+float bayer4(vec2 a){ return bayer2(.5 * a) * .25 + bayer2(a); }
+float bayer8(vec2 a){ return bayer4(.5 * a) * .25 + bayer2(a); }
+float ign(vec2 a){ return fract(52.9829189 * fract(dot(floor(a), vec2(.06711056, .00583715)))); }
+
+void main(){
+  vec2 fc = gl_FragCoord.xy;
+  float asp = uR.x / uR.y;
+  vec2 uv = (fc - .5 * uR) / uR.y;
+  K1 = smoothstep(0., .5, uN);
+  K2 = smoothstep(.5, 1., uN);
+  float lOn = smoothstep(.45, .7, uN);
+  float wide = smoothstep(.6, 1.4, asp);
+  vec3 ro = vec3(mix(1.5, 4.8, wide) + sin(uT * .07) * 1.4, 2.4, 20.);
+  vec3 ta = vec3(mix(0., .8, wide), mix(8., 4.6, wide), 0.);
+  vec3 fw = normalize(ta - ro), rt = normalize(cross(fw, vec3(0., 1., 0.))), up = cross(rt, fw);
+  vec3 rd = normalize(uv.x * rt + uv.y * up + uF * fw);
+  float hz = -uF * fw.y / up.y;
+
+  vec3 L = normalize(mix(mix(vec3(-.5, .75, .6), vec3(-.85, .18, .35), K1), vec3(.45, .6, .35), K2));
+  vec3 kc = mix(mix(vec3(1., .93, .82) * 2.3, vec3(1.6, .62, .26) * 1.7, K1), vec3(.35, .45, .8) * .35, K2);
+  vec3 ac = mix(mix(vec3(.42, .52, .68) * .8, vec3(.42, .3, .45) * .5, K1), vec3(.03, .05, .12) * .6, K2);
+  vec3 hzc = mix(mix(vec3(.8, .86, .93), vec3(1., .5, .22), K1), vec3(.03, .045, .1), K2);
+
+  // march the buildings and the tree; the ground is a plane, hit directly
+  float tG = rd.y < 0. ? -ro.y / rd.y : 1e4;
+  float tmax = min(tG, 70.);
+  float t = .1, m = 0., lastM = 0., minB = 1e3, minId = 0., minX = 0.;
+  bool hit = false;
+  for (int i = 0; i < 110; i++){
+    vec2 h = map(ro + rd * t);
+    if (gB < minB){ minB = gB; minId = gBid; minX = gBX; }
+    lastM = h.y;
+    if (h.x < .0015 * t){ hit = true; m = h.y; break; }
+    t += h.x;
+    if (t > tmax) break;
+  }
+  if (!hit && t < tmax && lastM > 0.){ hit = true; m = lastM; }
+  if (!hit && tG < 1e3){ hit = true; t = tG; m = 1.; }
+
+  vec3 col;
+  if (hit){
+    vec3 p = ro + rd * t;
+    vec3 n = m == 1. ? normalize(vec3(.08 * (vnoise(p.xz * 2.) - .5), 1., .08 * (vnoise(p.zx * 2. + 7.) - .5))) : calcNormal(p);
+    map(p);
+    float lb = gB, lbid = gBid, lbx = gBX, win = gWin;
+    vec2 loc = gLoc;
+    float snowy = smoothstep(.75, .9, n.y);
+    vec3 SNOW = vec3(.82, .86, .92);
+    vec3 alb = SNOW, emi = vec3(0.);
+    float spc = 0.;
+    if (m == 1.){
+      float patchy = smoothstep(.4, .7, vnoise(p.xz * 1.7));
+      float path = step(abs(p.x), 1.1) * step(1.9, p.z) * step(p.z, 6.5);
+      float walk = step(7.2, p.z) * step(p.z, 8.6);
+      float road = step(9., p.z) * step(p.z, 15.);
+      alb = mix(alb, mix(vec3(.5, .5, .52), SNOW, patchy * .7), max(path, walk));
+      alb = mix(alb, mix(vec3(.08, .08, .09), SNOW * .85, smoothstep(.5, .8, vnoise(p.xz * vec2(.5, 2.5))) * .8), road);
+    } else if (m == 2.){
+      alb = mix(vec3(.03, .12, .06), SNOW, snowy);
+    } else if (m == 3.){
+      alb = vec3(.16, .09, .05);
+    } else if (m == 4.){
+      alb = vec3(.9, .65, .15); spc = .8; emi = vec3(1., .72, .25) * (.1 + 2.5 * lOn);
+    } else if (m == 5.){
+      float hh = hash(win);
+      alb = hh < .3 ? vec3(.55, .03, .04) : hh < .55 ? vec3(.75, .48, .1) : hh < .8 ? vec3(.04, .1, .45) : vec3(.6, .62, .65);
+      spc = 1.;
+    } else if (m == 6.){
+      vec3 bc = bulbCol(lbid);
+      alb = bc * .2; spc = .5;
+      emi = bc * bulbOn(lbid, lbx) * 3.5 * twinkle(lbid);
+    } else if (m == 7.){
+      vec2 bi = floor(vec2((p.x + p.z + .18 * mod(floor(p.y / .17), 2.)) / .36, p.y / .17));
+      alb = mix(vec3(.36, .12, .075) * (.8 + .4 * hash2(bi)), SNOW, snowy);
+    } else if (m == 8.){
+      alb = mix(vec3(.11, .12, .14), SNOW, smoothstep(.3, .6, vnoise(p.xz * 1.4 + p.y)) * .9);
+    } else if (m == 9.){
+      alb = mix(vec3(.78, .78, .76), SNOW, snowy);
+    } else if (m == 10.){
+      alb = vec3(.02, .03, .03);
+    } else if (m == 11.){
+      // glazing bars, then a warm room behind once someone's home
+      float fr = max(max(step(.9, abs(loc.x)), step(.92, abs(loc.y))), max(step(abs(loc.x), .05), step(abs(abs(loc.y) - .333), .04)));
+      float th = .4 + .16 * hash(win * 1.3);
+      float on = smoothstep(th, th + .03, uN);
+      alb = mix(vec3(.05, .06, .08), vec3(.78), fr);
+      spc = (1. - fr) * .9;
+      emi = (1. - fr) * vec3(1., .66, .36) * (1.5 + .4 * (1. - loc.y)) * on;
+    } else if (m == 12.){
+      alb = vec3(.015); spc = .3;
+    } else if (m == 13.){
+      alb = mix(vec3(.03, .1, .05), SNOW, snowy * .9);
+      float sp = step(.88, hash(dot(floor(p * 16.), vec3(1., 57., 113.))));
+      emi = vec3(1., .7, .4) * sp * bulbOn(60., p.x) * 2.5;
+    } else if (m == 14.){
+      alb = vec3(.1); emi = vec3(1., .75, .4) * (.05 + 3. * lOn);
+    } else if (m == 15.){
+      alb = (p.y < 1.95 && abs(p.x) < .1) ? vec3(.5, .03, .03) : vec3(.04, .16, .06);
+      float sp = step(.8, hash(dot(floor(p * 18.), vec3(1., 57., 113.))));
+      emi = vec3(1., .75, .4) * sp * lOn * 2.;
+    }
+    else if (m == 16.){
+      // white paint, dark glass in the cab, snow on the roof
+      vec3 l = p - VAN;
+      l.xz = rot(-.32) * l.xz;
+      float glass = step(1.38, l.y) * step(l.x, -1.25) * step(l.y, 2.05);
+      alb = mix(mix(vec3(.74, .76, .78), vec3(.03, .04, .05), glass), SNOW, snowy * (1. - glass));
+      spc = .35 + glass * .6;
+    } else if (m == 17.){
+      alb = vec3(.025); spc = .15;
+    } else if (m == 18.){
+      alb = vec3(.5, .52, .55); spc = .6;
+    } else if (m == 19.){
+      alb = vec3(.4, .02, .02); spc = .5; emi = vec3(1., .05, .03) * (.15 + 2.2 * lOn);
+    }
+    float dif = max(dot(n, L), 0.);
+    float sh = dif > 0. ? shadow(p + n * .03, L) : 0.;
+    float ao = clamp(.35 + .65 * map(p + n * .25).x / .25, 0., 1.);
+    col = alb * (kc * dif * sh + ac * (.6 + .4 * n.y) * ao);
+    col += spc * kc * pow(max(dot(reflect(rd, n), L), 0.), 40.) * sh;
+    // windows catch the sky by day
+    if (m == 11.) col += spc * mix(mix(vec3(.5, .6, .75), vec3(.6, .4, .35), K1), vec3(.02, .03, .06), K2) * .5;
+    col += emi;
+    // light from the strings spilling onto whatever's next to them
+    col += alb * bulbCol(lbid) * bulbOn(lbid, lbx) * exp(-lb * 7.) * 1.2;
+    if (m == 1.){
+      float spill = exp(-max(p.z, 0.) * .45) * smoothstep(7., 5.5, abs(p.x)) * .5;
+      spill += exp(-length(vec2(abs(p.x) - 1.9, p.z - 6.5)) * 1.3) * .7;
+      spill += exp(-length(p.xz - TREE.xz) * .7) * .35;
+      col += alb * vec3(1., .66, .36) * spill * lOn;
+    }
+    col = mix(col, mix(hzc, SNOW * (kc * .3 + ac), .5), 1. - exp(-max(t - 22., 0.) * .02));
+  } else {
+    t = 1e4;
+    col = skyCol(rd, uv, hz, asp);
+  }
+
+  // halos round the bulbs, the lanterns and the star
+  if (minB < 1.) col += bulbCol(minId) * bulbOn(minId, minX) * twinkle(minId) * exp(-minB * 25.) * .7;
+  float lg = glowAt(ro, rd, t, vec3(1.9, 1.8, 6.5), 4.) + glowAt(ro, rd, t, vec3(-1.9, 1.8, 6.5), 4.);
+  col += vec3(1., .7, .38) * lg * .6 * lOn;
+  col += vec3(1., .75, .3) * glowAt(ro, rd, t, TREE + vec3(0., 3.4 * TS, 0.), 2.5) * .9 * lOn;
+  vec3 tl = VAN + vec3(rot(.32) * vec2(2.95, .78), 0.).xzy;
+  vec3 tr = VAN + vec3(rot(.32) * vec2(2.95, -.78), 0.).xzy;
+  col += vec3(1., .08, .04) * (glowAt(ro, rd, t, tl + vec3(0., 1.15, 0.), 6.) + glowAt(ro, rd, t, tr + vec3(0., 1.15, 0.), 6.)) * .5 * lOn;
+
+  // falling snow
+  col = mix(col, mix(vec3(1.2), vec3(.45, .5, .7), K2), snowfall(fc) * .9);
+
+  // tone map, then dither
+  col = 1. - exp(-col * 1.15);
+  col = pow(col, vec3(1. / 2.2));
+  float b = mix(bayer8(fc), ign(fc), uP);
+  // dither the brightness only, then lay the colour back over it, so the dots
+  // stay clean instead of breaking into red, green and blue confetti
+  float lum = dot(col, vec3(.299, .587, .114));
+  float lv = 1. + floor(uC * 3. + .5);
+  float q = clamp(floor(lum * lv + b) / lv, 0., 1.);
+  vec3 hue = clamp(col / max(lum, .02), 0., 2.6);
+  vec3 qz = clamp(q * mix(vec3(1.), hue, uC), 0., 1.);
+  vec3 ink = mix(vec3(.11, .11, .22), vec3(.03), uC);
+  vec3 paper = mix(vec3(.93, .91, .85), vec3(1.), uC * .7);
+  gl_FragColor = vec4(mix(ink, paper, qz), 1.);
+}
+</script>
+{% endraw %}
+
+<script>
+(function(){
+  var stage = document.querySelector("[data-dusk]");
+  if (!stage) return;
+  var canvas = stage.querySelector("canvas");
+  var read = stage.querySelector("[data-read]");
+  var html = document.documentElement;
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var gl = canvas.getContext("webgl", { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: "high-performance" });
+  function fail(){ stage.classList.add("is-nogl"); }
+  if (!gl) return fail();
+
+  function shader(type, src){
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); return null; }
+    return s;
+  }
+  var vs = shader(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}");
+  var fs = shader(gl.FRAGMENT_SHADER, document.getElementById("dusk-fs").textContent);
+  if (!vs || !fs) return fail();
+  var prog = gl.createProgram();
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return fail();
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(prog, "a");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  var u = {};
+  ["uR", "uT", "uN", "uC", "uP", "uF"].forEach(function(n){ u[n] = gl.getUniformLocation(prog, n); });
+
+  // light and colour: where the sliders are, and where the picture has got to
+  var target = { light: 0, colour: 0 };
+  var now = { light: 0, colour: 0 };
+  var t0 = performance.now(), last = 0, raf = 0, visible = false;
+
+  // draw small and scale up crisp: a dot is a whole number of device pixels,
+  // ~340 rows of them whatever the screen
+  function size(){
+    var r = stage.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var px = Math.max(2, Math.round(r.height * dpr / 340));
+    while (Math.ceil(r.width * dpr / px) * Math.ceil(r.height * dpr / px) > 300000) px++;
+    var w = Math.ceil(r.width * dpr / px), h = Math.ceil(r.height * dpr / px);
+    canvas.width = w; canvas.height = h;
+    canvas.style.width = (w * px / dpr) + "px";
+    canvas.style.height = (h * px / dpr) + "px";
+    gl.viewport(0, 0, w, h);
+    gl.uniform2f(u.uR, w, h);
+    gl.uniform1f(u.uF, 1.55 * Math.min(1, Math.max(w / h, 0.72) / 1.55));
+    schedule();
+  }
+
+  function draw(ms){
+    var dt = last ? Math.min(0.05, (ms - last) / 1000) : 0;
+    last = ms;
+    var e = reduce ? 1 : 1 - Math.pow(0.002, dt);
+    now.light += (target.light - now.light) * e;
+    now.colour += (target.colour - now.colour) * e;
+    gl.uniform1f(u.uT, reduce ? 0 : (ms - t0) / 1000);
+    gl.uniform1f(u.uN, now.light);
+    gl.uniform1f(u.uC, now.colour);
+    gl.uniform1f(u.uP, html.getAttribute("data-pref-dither") === "noise" ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function frame(ms){
+    raf = 0;
+    draw(ms);
+    // with motion on it runs while it's on screen; reduced motion draws on change only
+    var settling = Math.abs(target.light - now.light) + Math.abs(target.colour - now.colour) > 0.001;
+    if (visible && (!reduce || settling)) raf = requestAnimationFrame(frame);
+  }
+  function schedule(){ if (!raf) raf = requestAnimationFrame(frame); }
+
+  new IntersectionObserver(function(es){
+    visible = es[0].isIntersecting;
+    last = 0;
+    if (visible) schedule();
+  }, { rootMargin: "100px" }).observe(stage);
+  new MutationObserver(schedule).observe(html, { attributes: true, attributeFilter: ["data-pref-dither"] });
+  var rt;
+  addEventListener("resize", function(){ clearTimeout(rt); rt = setTimeout(size, 120); });
+
+  var lightWords = function(v){ return v < .15 ? "Midday" : v < .38 ? "Afternoon" : v < .6 ? "Sunset" : v < .82 ? "Dusk" : "Night"; };
+  var colourWords = function(v){ return v < .04 ? "1-bit" : v < .5 ? "A little colour" : v < .96 ? "More colour" : "Full colour"; };
+  function readout(){ if (read) read.textContent = lightWords(target.light) + " · " + colourWords(target.colour); }
+
+  // the vertical sliders: drag, click the track to jump, or arrow keys
+  [].forEach.call(stage.querySelectorAll("[data-slider]"), function(el){
+    var key = el.getAttribute("data-slider");
+    var words = key === "light" ? lightWords : colourWords;
+    var rail = el.querySelector(".dusk__rail");
+    var drag = false;
+    function set(v){
+      v = Math.max(0, Math.min(1, v));
+      target[key] = v;
+      el.style.setProperty("--v", v.toFixed(4));
+      el.setAttribute("aria-valuenow", Math.round(v * 100));
+      el.setAttribute("aria-valuetext", words(v));
+      readout();
+      schedule();
+    }
+    function fromY(y){ var r = rail.getBoundingClientRect(); return 1 - (y - r.top) / r.height; }
+    el.addEventListener("pointerdown", function(e){
+      drag = true;
+      el.setPointerCapture(e.pointerId);
+      el.classList.add("is-drag");
+      el.focus({ preventScroll: true });
+      set(fromY(e.clientY));
+      e.preventDefault();
+    });
+    el.addEventListener("pointermove", function(e){ if (drag) set(fromY(e.clientY)); });
+    function end(){ drag = false; el.classList.remove("is-drag"); }
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+    el.addEventListener("keydown", function(e){
+      var step = { ArrowUp: .05, ArrowRight: .05, ArrowDown: -.05, ArrowLeft: -.05, PageUp: .2, PageDown: -.2 }[e.key];
+      if (e.key === "Home") set(0);
+      else if (e.key === "End") set(1);
+      else if (step) set(target[key] + step);
+      else return;
+      e.preventDefault();
+    });
+    set(parseFloat(el.getAttribute("aria-valuenow")) / 100);
+  });
+
+  size();
 })();
 </script>
 {% endblock %}

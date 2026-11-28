@@ -41,6 +41,12 @@
         {value:"fade",title:"Crossfade",sub:"Screens dissolve into each other"}
       ]},
 {%- endif %}
+{%- if prefDither %}
+      {id:"dither",label:"Dither pattern",options:[
+        {value:"bayer",title:"Ordered (Bayer)",sub:"A fixed grid of thresholds: the cross-hatch"},
+        {value:"noise",title:"Noise",sub:"A grainy scatter with no grid"}
+      ]},
+{%- endif %}
     ]
   };
   // apply saved layout choices before first paint, so there's no flash
