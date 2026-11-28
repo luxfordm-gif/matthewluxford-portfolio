@@ -173,6 +173,8 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 /* while the wall holds the screen the chrome sits on black whatever the theme */
 html.is-wall .nav__close{background:#fff;color:#0a0a0a} /* fixed */
 html.is-wall .nav__theme--cv{color:#fff} /* fixed */
+/* over the dither stage the toggle gets the sliders' dark pill, day or night */
+html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color:rgba(255,255,255,.25)} /* fixed */
 
 /* ============================================================== head */
 .pg-head{
@@ -413,16 +415,19 @@ html[data-pref-wall="fade"] .phone__stack img{transform:none;opacity:var(--a,1)}
 }
 .dusk__track:active .dusk__thumb,.dusk__track.is-drag .dusk__thumb{transform:scale(1.12)}
 .dusk__label{
-  font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
-  color:rgba(255,255,255,.7);
+  padding:.3rem .6rem;border-radius:999px;
+  background:rgba(8,9,20,.55); /* fixed */
+  font-size:.68rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.85);
 }
 .dusk__read{
   position:absolute;left:50%;bottom:clamp(1.25rem,3.5vh,2.5rem);z-index:2;
   margin:0;transform:translateX(-50%);
-  font-size:.78rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
-  color:rgba(255,255,255,.72);
+  padding:.4rem .8rem;border-radius:999px;
+  background:rgba(8,9,20,.55); /* fixed */
+  font-size:.72rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.85);
   white-space:nowrap;pointer-events:none;
-  text-shadow:0 1px 8px rgba(0,0,0,.6);
 }
 .dusk__nogl{display:none}
 .dusk.is-nogl .dusk__nogl{
@@ -766,7 +771,7 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 uR;
-uniform float uT, uN, uC, uP, uF;
+uniform float uT, uN, uC, uP, uF, uW;
 
 // set by map(): the nearest bulb, and what the last hit window or bauble was
 float gB, gBid, gBX, gWin;
@@ -818,13 +823,13 @@ void addWindow(vec3 l, vec2 wh, float id, float x, float shut, inout float wall,
     float s = sdBox(vec3(abs(l.x) - wh.x - .19, l.y, l.z - .05), vec3(.15, wh.y, .05));
     if (s < d){ d = s; m = 10.; }
   }
-  bulb(rectBulbs(vec3(l.xy, l.z - .12), wh + .12, .19), 50., x, d, m);
+  if (uW > .5) bulb(rectBulbs(vec3(l.xy, l.z - .12), wh + .12, .19), 50., x, d, m);
 }
 float sdCapsule(vec3 p, vec3 a, vec3 b, float r){
   vec3 pa = p - a, ba = b - a;
   return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)) - r;
 }
-float roofPlane(float y, float e){ return (y + .65 * e) * .8385; }
+float roofPlane(float y, float e){ return (y + .8 * e) * .781; }
 
 void houseMap(vec3 p, inout float d, inout float m){
   float ax = abs(p.x);
@@ -842,13 +847,16 @@ void houseMap(vec3 p, inout float d, inout float m){
   wall = min(wall, wing);
   wall = min(wall, sdBox(p - vec3(1.4, 9.2, -5.6), vec3(.45, 1., .35)));
   // the raised front and the steps down from it
-  wall = min(wall, sdBox(p - vec3(0., .45, 1.5), vec3(9.6, .45, 1.5)));
-  for (int k = 0; k < 4; k++){
+  wall = min(wall, sdBox(p - vec3(0., .525, .85), vec3(1.7, .525, .85)));
+  for (int k = 0; k < 6; k++){
     float fk = float(k);
-    float top = .72 - .18 * fk, ze = 3.3 + .3 * fk;
-    wall = min(wall, sdBox(p - vec3(0., top * .5, (3. + ze) * .5), vec3(1.1, top * .5, (ze - 3.) * .5)));
+    float top = .875 - .175 * fk, ze = 2.12 + .42 * fk;
+    wall = min(wall, sdBox(p - vec3(0., top * .5, (1.7 + ze) * .5), vec3(1.1, top * .5, (ze - 1.7) * .5)));
   }
   if (wall < d){ d = wall; m = 7.; }
+  // the raised lawn along the front, banked in snow
+  float bank = sdBox(p - vec3(0., .2, 1.5), vec3(9.6, .3, 1.5)) - .1;
+  if (bank < d){ d = bank; m = 22.; }
 
   // white trim: cornices, the portico, the dormers
   float trim = min(sdBox(p - vec3(0., 5.95, -4.), vec3(6.95, .16, 4.3)),
@@ -867,7 +875,7 @@ void houseMap(vec3 p, inout float d, inout float m){
   dor = max(dor, -sdBox(dl, vec3(.32, .42, .22)));
   float g = sdBox(dl - vec3(0., 0., -.16), vec3(.32, .42, .02));
   if (g < d){ d = g; m = 11.; gLoc = dl.xy / vec2(.32, .42); gWin = 14. + step(0., p.x); }
-  bulb(rectBulbs(vec3(dl.xy, dl.z - .1), vec2(.44, .54), .19), 50., p.x, d, m);
+  if (uW > .5) bulb(rectBulbs(vec3(dl.xy, dl.z - .1), vec2(.44, .54), .19), 50., p.x, d, m);
   trim = min(trim, dor);
   if (trim < d){ d = trim; m = 9.; }
 
@@ -881,6 +889,11 @@ void houseMap(vec3 p, inout float d, inout float m){
   if (wreath < d){ d = wreath; m = 15.; }
   float lan = sdBox(p - vec3(0., 2.6, .9), vec3(.09, .14, .09));
   if (lan < d){ d = lan; m = 14.; }
+  // a string along the cornice, front of the main block and the wings
+  float ex = clamp(.3 * floor(p.x / .3 + .5), -6.75, 6.75);
+  bulb(length(vec3(p.x - ex, p.y - 5.74, p.z - .32)) - .045, 50., p.x, d, m);
+  float ex2 = sign(p.x) * clamp(.3 * floor(ax / .3 + .5), 6.9, 9.75);
+  bulb(length(vec3(p.x - ex2, p.y - 5.3, p.z + .3)) - .045, 50., p.x, d, m);
   // lights round the portico's arch
   float an = clamp(floor(atan((p.y - 3.) / .85, p.x / 1.75) / .17 + .5) * .17, 0., 3.1416);
   bulb(length(vec3(p.xy - vec2(1.75 * cos(an), 3. + .85 * sin(an)), p.z - 1.72)) - .045, 50., p.x, d, m);
@@ -896,11 +909,11 @@ void houseMap(vec3 p, inout float d, inout float m){
 
   // bushes along the raised front, and lit cone trees by the steps
   float bc = 2.2 + 1.3 * clamp(floor((ax - 2.2) / 1.3 + .5), 0., 5.);
-  float bu = (length((vec3(ax - bc, p.y - 1.3, p.z - 2.4)) / vec3(.7, .55, .6)) - 1.) * .55;
+  float bu = (length((vec3(ax - bc, p.y - .95, p.z - 2.4)) / vec3(.7, .55, .6)) - 1.) * .55;
   bu += .04 * sin(p.x * 11.) * sin(p.y * 9.) * sin(p.z * 10.);
   float tc = ax < 2.8 ? 1.95 : 3.65;
-  vec2 cn = vec2(length(vec2(ax - tc, p.z - .9)), p.y - 2.2);
-  float cone = max(dot(cn, normalize(vec2(1.3, .35))), .9 - p.y);
+  vec2 cn = vec2(length(vec2(ax - tc, p.z - .9)), p.y - 1.9);
+  float cone = max(dot(cn, normalize(vec2(1.3, .35))), .5 - p.y);
   bu = min(bu, cone);
   if (bu < d){ d = bu; m = 13.; }
 }
@@ -1091,7 +1104,7 @@ void main(){
   float hz = -uF * fw.y / up.y;
 
   vec3 L = normalize(mix(mix(vec3(-.5, .75, .6), vec3(-.85, .18, .35), K1), vec3(.45, .6, .35), K2));
-  vec3 kc = mix(mix(vec3(1., .93, .82) * 2.3, vec3(1.6, .62, .26) * 1.7, K1), vec3(.35, .45, .8) * .35, K2);
+  vec3 kc = mix(mix(vec3(1., .93, .82) * 2.3, vec3(1.6, .62, .26) * 1.7, K1), vec3(.35, .45, .8) * .6, K2);
   vec3 ac = mix(mix(vec3(.42, .52, .68) * .8, vec3(.42, .3, .45) * .5, K1), vec3(.03, .05, .12) * .6, K2);
   vec3 hzc = mix(mix(vec3(.8, .86, .93), vec3(1., .5, .22), K1), vec3(.03, .045, .1), K2);
 
@@ -1135,7 +1148,7 @@ void main(){
       emi = bc * bulbOn(lbid, lbx) * 3.5 * twinkle(lbid);
     } else if (m == 7.){
       vec2 bi = floor(vec2((p.x + p.z + .18 * mod(floor(p.y / .17), 2.)) / .36, p.y / .17));
-      alb = mix(vec3(.36, .12, .075) * (.8 + .4 * hash2(bi)), SNOW, snowy);
+      alb = mix(vec3(.26, .065, .04) * (.8 + .4 * hash2(bi)), SNOW, snowy);
     } else if (m == 8.){
       alb = mix(vec3(.11, .12, .14), SNOW, smoothstep(.3, .6, vnoise(p.xz * 1.4 + p.y)) * .9);
       // the dormers' gables face front in white
@@ -1143,7 +1156,7 @@ void main(){
     } else if (m == 9.){
       alb = mix(vec3(.78, .78, .76), SNOW, snowy);
     } else if (m == 10.){
-      alb = vec3(.02, .03, .03);
+      alb = vec3(.012, .014, .014);
     } else if (m == 11.){
       // glazing bars, then a warm room behind once someone's home
       float fr = max(max(step(.92, abs(loc.x)), step(.92, abs(loc.y))), step(abs(abs(loc.y) - .333), .04));
@@ -1153,7 +1166,7 @@ void main(){
       float on = smoothstep(th, th + .03, uN);
       alb = mix(vec3(.05, .06, .08), vec3(.78), fr);
       spc = (1. - fr) * .9;
-      emi = (1. - fr) * vec3(1., .8, .6) * (1.5 + .4 * (1. - loc.y)) * on;
+      emi = (1. - fr) * vec3(1., .72, .45) * (1.5 + .4 * (1. - loc.y)) * on;
     } else if (m == 12.){
       alb = vec3(.015); spc = .3;
     } else if (m == 13.){
@@ -1161,7 +1174,8 @@ void main(){
       float sp = step(.88, hash(dot(floor(p * 16.), vec3(1., 57., 113.))));
       emi = vec3(1., .7, .4) * sp * bulbOn(60., p.x) * 2.5;
     } else if (m == 14.){
-      alb = vec3(.1); emi = vec3(1., .75, .4) * (.05 + 3. * lOn);
+      // lantern glass: pale by day so it doesn't read as a chimney pot
+      alb = vec3(.75, .72, .6); spc = .6; emi = vec3(1., .75, .4) * 3. * lOn;
     } else if (m == 15.){
       alb = (p.y < 1.95 && abs(p.x) < .1) ? vec3(.5, .03, .03) : vec3(.04, .16, .06);
       float sp = step(.8, hash(dot(floor(p * 18.), vec3(1., 57., 113.))));
@@ -1180,6 +1194,8 @@ void main(){
       alb = vec3(.5, .52, .55); spc = .6;
     } else if (m == 19.){
       alb = vec3(.4, .02, .02); spc = .5; emi = vec3(1., .05, .03) * (.15 + 2.2 * lOn);
+    } else if (m == 22.){
+      alb = SNOW * mix(.82, 1., snowy);
     } else if (m == 20.){
       // the fanlight and sidelights round the door
       alb = vec3(.05, .06, .08); spc = .8; emi = vec3(1., .8, .6) * 2. * smoothstep(.4, .45, uN);
@@ -1271,7 +1287,7 @@ void main(){
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   var u = {};
-  ["uR", "uT", "uN", "uC", "uP", "uF"].forEach(function(n){ u[n] = gl.getUniformLocation(prog, n); });
+  ["uR", "uT", "uN", "uC", "uP", "uF", "uW"].forEach(function(n){ u[n] = gl.getUniformLocation(prog, n); });
 
   // light and colour: where the sliders are, and where the picture has got to
   var target = { light: 0, colour: 0 };
@@ -1305,6 +1321,7 @@ void main(){
     gl.uniform1f(u.uN, now.light);
     gl.uniform1f(u.uC, now.colour);
     gl.uniform1f(u.uP, html.getAttribute("data-pref-dither") === "noise" ? 1 : 0);
+    gl.uniform1f(u.uW, html.getAttribute("data-pref-winlights") === "outlined" ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function frame(ms){
@@ -1321,9 +1338,16 @@ void main(){
     last = 0;
     if (visible) schedule();
   }, { rootMargin: "100px" }).observe(stage);
-  new MutationObserver(schedule).observe(html, { attributes: true, attributeFilter: ["data-pref-dither"] });
+  new MutationObserver(schedule).observe(html, { attributes: true, attributeFilter: ["data-pref-dither", "data-pref-winlights"] });
   var rt;
   addEventListener("resize", function(){ clearTimeout(rt); rt = setTimeout(size, 120); });
+  // while the stage sits under the fixed chrome, give the toggle a dark pill
+  function chrome(){
+    var r = stage.getBoundingClientRect();
+    html.classList.toggle("is-dusk", r.top < 70 && r.bottom > 70);
+  }
+  addEventListener("scroll", chrome, { passive: true });
+  chrome();
 
   var lightWords = function(v){ return v < .15 ? "Midday" : v < .38 ? "Afternoon" : v < .6 ? "Sunset" : v < .82 ? "Dusk" : "Night"; };
   var colourWords = function(v){ return v < .04 ? "1-bit" : v < .5 ? "A little colour" : v < .96 ? "More colour" : "Full colour"; };
