@@ -851,18 +851,37 @@ void houseMap(vec3 p, inout float d, inout float m){
   float erow = step(3.3, p.y);
   addWindow(vec3(p.z - zc, p.y - mix(2., 4.5, erow), ax - 9.6), mix(vec2(.47, .85), vec2(.47, .72), erow), 30. + erow + step(0., p.x) * 2., p.x, 0., wing, d, m);
   wall = min(wall, wing);
-  wall = min(wall, sdBox(p - vec3(1.4, 9.2, -5.6), vec3(.45, 1., .35)));
-  // the raised front and the steps down from it
+  // the chimney, up at the left end of the main roof
+  wall = min(wall, sdBox(p - vec3(-5.2, 8.7, -4.), vec3(.55, 1.3, .4)));
+  // the raised porch and six risers down to the drive
   wall = min(wall, sdBox(p - vec3(0., .525, .85), vec3(1.7, .525, .85)));
-  for (int k = 0; k < 6; k++){
+  for (int k = 0; k < 5; k++){
     float fk = float(k);
-    float top = .875 - .175 * fk, ze = 2.12 + .42 * fk;
+    float top = .875 - .175 * fk, ze = 2. + .3 * fk;
     wall = min(wall, sdBox(p - vec3(0., top * .5, (1.7 + ze) * .5), vec3(1.1, top * .5, (ze - 1.7) * .5)));
   }
+  // the garage behind the left wing: brick, a hipped roof, a white door
+  float gr = 1e3;
+  float gb = sdBox(p - vec3(-11.5, 2.3, -6.7), vec3(2.15, 2.3, 2.95));
+  if (gb < .5){
+    vec3 gd = p - vec3(-11.5, 1.1, -4.);
+    wall = min(wall, max(sdBox(p - vec3(-11.5, 1.4, -6.7), vec3(1.9, 1.4, 2.7)), -sdBox(gd, vec3(1.1, 1.1, .12))));
+    float gdoor = sdBox(gd + vec3(0., 0., .07), vec3(1.1, 1.1, .03));
+    gdoor = max(gdoor, -max(abs(mod(p.y + .275, .55) - .275) - .035, -(p.z + 4.07)));
+    if (gdoor < d){ d = gdoor; m = 9.; }
+    float yg = p.y - 2.8;
+    gr = max(max(roofPlane(yg, p.z + 3.8), roofPlane(yg, -p.z - 9.6)), max(max(roofPlane(yg, p.x + 9.4), roofPlane(yg, -p.x - 13.6)), -yg - .05));
+  } else d = min(d, gb);
+  // curved raised beds either side of the steps, edged in brick, with a low
+  // second kerb in front
+  float e = (length(vec2(ax - 4., p.z) / vec2(5.6, 3.6)) - 1.) * 3.6;
+  float bed = max(e, 1.3 - ax);
+  float zb = -p.z - .6 * step(6.6, ax);
+  wall = min(wall, max(max(abs(bed + .1) - .1, p.y - .55), zb));
+  wall = min(wall, max(max(max(e - .7, 2. - ax), p.y - .25), zb));
   if (wall < d){ d = wall; m = 7.; }
-  // the raised lawn along the front, banked in snow
-  float bank = sdBox(p - vec3(0., .2, 1.5), vec3(9.6, .3, 1.5)) - .1;
-  if (bank < d){ d = bank; m = 22.; }
+  float fill = max(max(bed, p.y - .5 - .07 * vnoise(p.xz * 2.5)), zb);
+  if (fill < d){ d = fill; m = 22.; }
 
   // white trim: cornices, the portico, the dormers
   float trim = min(sdBox(p - vec3(0., 5.95, -4.), vec3(6.95, .16, 4.3)),
@@ -884,7 +903,10 @@ void houseMap(vec3 p, inout float d, inout float m){
   float key;
   if (uW > .5){ float rb = rectBulbs(vec3(dl.xy, dl.z - .1), vec2(.44, .54), .19, key); bulb(rb, 99. + sign(p.x) * 9. + key, p.x, d, m); }
   trim = min(trim, dor);
+  trim = min(trim, sdBox(p - vec3(-5.2, 10., -4.), vec3(.62, .05, .47)));
   if (trim < d){ d = trim; m = 9.; }
+  float flue = sdBox(p - vec3(-5.2, 10.05, -4.), vec3(.3, .03, .2));
+  if (flue < d){ d = flue; m = 10.; }
 
   // the door, its sidelights and fanlight, a wreath, the porch lantern
   float door = sdBox(p - vec3(0., 2., .05), vec3(.42, .95, .03));
@@ -911,49 +933,79 @@ void houseMap(vec3 p, inout float d, inout float m){
   float y5 = p.y - 5.5;
   float wr = max(max(roofPlane(y5, p.z + .25), roofPlane(y5, -p.z - 6.95)), max(max(roofPlane(y5, ax - 9.95), roofPlane(y5, 6.25 - ax)), -y5 - .05));
   float gab = max(max((abs(q.x) + p.y - 8.9) * .7071, 8.15 - p.y), abs(p.z + 2.2) - 1.42);
-  roof = min(min(roof, wr), gab);
+  roof = min(min(min(roof, wr), gab), gr);
   if (roof < d){ d = roof; m = 8.; }
 
-  // black handrails down both sides of the steps, with balusters
-  float zr = clamp(p.z, 1.7, 4.3);
-  float rail = sdCapsule(vec3(ax, p.y, p.z), vec3(1.22, 1.9, 1.7), vec3(1.22, .82, 4.3), .035);
-  float zk = 1.7 + .32 * clamp(floor((p.z - 1.7) / .32 + .5), 0., 8.);
-  float ys = max(0., 1.05 - .4167 * (zk - 1.7));
-  rail = min(rail, sdBox(vec3(ax - 1.22, p.y - ys - .43, p.z - zk), vec3(.02, .43, .02)));
-  if (rail < d){ d = rail; m = 23.; }
-  // a small bronze figure at the foot of the steps
-  vec3 sq = p - vec3(1.55, 0., 4.55);
-  float st = sdBox(sq - vec3(0., .15, 0.), vec3(.2, .15, .2));
-  st = min(st, sdCapsule(sq, vec3(0., .3, 0.), vec3(0., .82, 0.), .1));
-  st = min(st, length(sq - vec3(0., .98, 0.)) - .09);
-  st = min(st, sdCapsule(sq, vec3(.05, .72, 0.), vec3(.2, 1.02, .04), .04));
-  if (st < d){ d = st; m = 24.; }
-  // bushes along the raised front, and lit cone trees by the steps
-  float bc = 2.2 + 1.3 * clamp(floor((ax - 2.2) / 1.3 + .5), 0., 5.);
-  float bu = (length((vec3(ax - bc, p.y - .95, p.z - 2.4)) / vec3(.7, .55, .6)) - 1.) * .55;
+  // black handrails down both sides of the steps: newels, a raking rail that
+  // levels off at the bottom, a baluster on every tread
+  vec3 rq = vec3(ax - 1.18, p.y, p.z);
+  float rb = sdBox(vec3(ax - 1.18, p.y - 1., p.z - 2.8), vec3(.1, 1., 1.2));
+  if (rb < .5){
+    float rail = min(sdCapsule(rq, vec3(0., 1.9, 1.75), vec3(0., .85, 3.55), .04), sdCapsule(rq, vec3(0., .85, 3.55), vec3(0., .85, 3.9), .04));
+    rail = min(rail, min(sdCapsule(rq, vec3(0., 1.05, 1.75), vec3(0., 1.95, 1.75), .05), sdCapsule(rq, vec3(0., 0., 3.9), vec3(0., .95, 3.9), .05)));
+    rail = min(rail, min(length(rq - vec3(0., 1.95, 1.75)), length(rq - vec3(0., .95, 3.9))) - .065);
+    float kb = clamp(floor((p.z - 1.85) / .3 + .5), 0., 5.);
+    float zk = 1.85 + .3 * kb;
+    rail = min(rail, sdCapsule(rq, vec3(0., 1.05 - .175 * (kb + 1.), zk), vec3(0., 1.9 - (zk - 1.75) * .583, zk), .03));
+    if (rail < d){ d = rail; m = 23.; }
+  } else d = min(d, rb);
+  // a small bronze figure on a plinth at the foot of the steps, one arm raised
+  vec3 sq = p - vec3(1.6, 0., 3.75);
+  float sbd = sdBox(sq - vec3(0., .6, 0.), vec3(.35, .65, .3));
+  if (sbd < .5){
+    float st = sdBox(sq - vec3(0., .125, 0.), vec3(.22, .125, .22));
+    st = min(st, sdCapsule(vec3(abs(sq.x), sq.yz), vec3(.06, .25, 0.), vec3(.06, .6, 0.), .05));
+    st = min(st, sdCapsule(sq, vec3(0., .62, 0.), vec3(0., .95, 0.), .11));
+    st = min(st, length(sq - vec3(0., 1.07, 0.)) - .08);
+    st = min(st, sdCapsule(sq, vec3(.1, .92, 0.), vec3(.25, 1.15, 0.), .035));
+    st = min(st, sdCapsule(sq, vec3(-.1, .92, 0.), vec3(-.14, .65, 0.), .035));
+    if (st < d){ d = st; m = 24.; }
+  } else d = min(d, sbd);
+  // lit bushes along the front of each bed, and stacked topiary balls
+  float bc = 2.4 + 1.25 * clamp(floor((ax - 2.4) / 1.25 + .5), 0., 5.);
+  float zE = 3.6 * sqrt(max(1. - pow((bc - 4.) / 5.6, 2.), 0.));
+  float bu = (length(vec3(ax - bc, p.y - .9, p.z - zE + .75) / vec3(.55, .45, .5)) - 1.) * .45;
   bu += .04 * sin(p.x * 11.) * sin(p.y * 9.) * sin(p.z * 10.);
-  float tc = ax < 2.8 ? 1.95 : 3.65;
-  vec2 cn = vec2(length(vec2(ax - tc, p.z - .9)), p.y - 1.9);
-  float cone = max(dot(cn, normalize(vec2(1.3, .35))), .5 - p.y);
-  bu = min(bu, cone);
+  // a row of small shrubs along the lower kerb
+  float sc = 2.6 + .9 * clamp(floor((ax - 2.6) / .9 + .5), 0., 7.);
+  float zS = 3.95 * sqrt(max(1. - pow((sc - 4.) / 6.15, 2.), 0.));
+  bu = min(bu, (length(vec3(ax - sc, p.y - .3, p.z - zS) / vec3(.28, .2, .22)) - 1.) * .2);
+  vec3 tq = vec3(ax - (ax < 2.8 ? 1.95 : 3.65), p.y, p.z - .9);
+  float tp = min(min(length(tq - vec3(0., 1., 0.)) - .38, length(tq - vec3(0., 1.7, 0.)) - .28), length(tq - vec3(0., 2.25, 0.)) - .2);
+  tp = min(tp + .025 * sin(p.x * 13.) * sin(p.y * 11.) * sin(p.z * 12.), sdCapsule(tq, vec3(0., .5, 0.), vec3(0., 2.3, 0.), .05));
+  bu = min(bu, tp);
   if (bu < d){ d = bu; m = 13.; }
 }
 
 void frontMap(vec3 p, inout float d, inout float m){
-  // brick gate pillars with lanterns, and low walls that sweep down outwards
   float ax = abs(p.x);
-  vec3 q = vec3(ax - 2.4, p.y, p.z - 9.);
-  float s = clamp((ax - 2.8) / 3.7, 0., 1.);
-  float h = .4 + .5 * (1. - s) * (1. - s);
-  float br = min(sdBox(q - vec3(0., .8, 0.), vec3(.4, .8, .4)),
-                 max(sdBox(vec3(ax - 4.65, p.y - .45, p.z - 9.), vec3(1.85, .45, .2)), (p.y - h) * .7));
-  if (br < d){ d = br; m = 7.; }
-  float cap = sdBox(q - vec3(0., 1.66, 0.), vec3(.48, .06, .48));
-  if (cap < d){ d = cap; m = 9.; }
-  float top = sdBox(q - vec3(0., 2.17, 0.), vec3(.13, .03, .13));
-  if (top < d){ d = top; m = 17.; }
-  float lan = sdBox(q - vec3(0., 1.93, 0.), vec3(.09, .16, .09));
-  if (lan < d){ d = lan; m = 14.; }
+  // five lit bushes on the snow island inside the U of the drive
+  float ib = sdBox(vec3(p.x, p.y - .45, p.z - 8.8), vec3(3.2, .5, 1.1));
+  if (ib < .5){
+    vec3 bs = vec3(.5, .4, .45);
+    float bu = min(min(length(vec3(ax - 2.6, p.y - .3, p.z - 8.6) / bs), length(vec3(ax - 1.2, p.y - .3, p.z - 9.4) / bs)), length(vec3(p.x, p.y - .3, p.z - 8.2) / bs));
+    bu = (bu - 1.) * .4 + .04 * sin(p.x * 11.) * sin(p.y * 9.) * sin(p.z * 10.);
+    if (bu < d){ d = bu; m = 13.; }
+  } else d = min(d, ib);
+  // brick gate pillars with lanterns outside each mouth of the drive, and low
+  // walls that sweep down outwards
+  float wb = sdBox(vec3(ax - 10.95, p.y - 1.15, p.z - 10.2), vec3(2.15, 1.2, .55));
+  if (wb < .5){
+    vec3 q = vec3(ax - 9.3, p.y, p.z - 10.2);
+    float s = clamp((ax - 9.7) / 3.3, 0., 1.);
+    float h = .4 + .5 * (1. - s) * (1. - s);
+    float br = min(sdBox(q - vec3(0., .8, 0.), vec3(.4, .8, .4)),
+                   max(sdBox(vec3(ax - 11.35, p.y - .45, p.z - 10.2), vec3(1.65, .45, .2)), (p.y - h) * .7));
+    if (br < d){ d = br; m = 7.; }
+    float cap = sdBox(q - vec3(0., 1.66, 0.), vec3(.48, .06, .48));
+    if (cap < d){ d = cap; m = 9.; }
+    float top = sdBox(q - vec3(0., 2.17, 0.), vec3(.13, .03, .13));
+    // a blank dark plaque on the right pillar
+    top = min(top, sdBox(p - vec3(9.3, 1.1, 10.6), vec3(.15, .1, .02)));
+    if (top < d){ d = top; m = 17.; }
+    float lan = sdBox(q - vec3(0., 1.93, 0.), vec3(.09, .16, .09));
+    if (lan < d){ d = lan; m = 14.; }
+  } else d = min(d, wb);
 }
 
 // a bare tree limb, wrapped in a spiral of lights
@@ -1090,9 +1142,9 @@ void streetMap(vec3 p, inout float d, inout float m){
 vec2 map(vec3 p){
   gB = 1e3;
   float d = 1e3, m = 0.;
-  float hb = sdBox(p - vec3(0., 5.15, -1.95), vec3(10., 5.15, 6.55));
+  float hb = min(sdBox(p - vec3(0., 5.15, -1.95), vec3(10.4, 5.15, 6.55)), sdBox(p - vec3(-11.5, 2.3, -6.7), vec3(2.15, 2.3, 2.95)));
   if (hb < .5) houseMap(p, d, m); else d = hb;
-  float fb = sdBox(p - vec3(0., 1.15, 9.), vec3(6.7, 1.2, .6));
+  float fb = min(sdBox(vec3(p.x, p.y - .45, p.z - 8.8), vec3(3.2, .5, 1.1)), sdBox(vec3(abs(p.x) - 10.95, p.y - 1.15, p.z - 10.2), vec3(2.15, 1.2, .55)));
   if (fb < .5) frontMap(p, d, m); else d = min(d, fb);
   treesMap(p, d, m);
   vec3 vq = p - gVanC;
@@ -1245,21 +1297,22 @@ void main(){
     float spc = 0.;
     if (m == 1.){
       float patchy = smoothstep(.4, .7, vnoise(p.xz * 1.7));
-      float path = step(abs(p.x), 1.2) * step(4.4, p.z) * step(p.z, 9.4);
-      float walk = step(9.4, p.z) * step(p.z, 10.5);
-      float road = step(10.7, p.z) * step(p.z, 17.);
-      // the drive: a cleared loop in front of the steps that runs off to the left
-      float drive = step(4.3, p.z) * step(p.z, 7.6) * step(-13., p.x) * step(p.x, 6.);
-      drive = max(drive, step(-12.8, p.x) * step(p.x, -10.2) * step(-4., p.z) * step(p.z, 10.6));
-      alb = mix(alb, mix(vec3(.42, .42, .45), SNOW, patchy * .55), max(max(path, walk), drive));
+      float road = step(10.9, p.z) * step(p.z, 17.);
+      float kerb = step(10.8, p.z) * step(p.z, 10.9);
+      // the drive: a U round the snow island, both ends meeting the street,
+      // and the garage driveway off to the left
+      float drive = step(abs(length(p.xz - vec2(0., 12.)) - 7.), 1.8) * step(p.z, 10.8);
+      drive = max(drive, step(-12.6, p.x) * step(p.x, -10.4) * step(-4., p.z) * step(p.z, 10.8));
+      alb = mix(alb, mix(vec3(.26, .26, .3), SNOW, patchy * .45), drive);
       alb = mix(alb, mix(vec3(.08, .08, .09), SNOW * .85, smoothstep(.5, .8, vnoise(p.xz * vec2(.5, 2.5))) * .8), road);
+      alb = mix(alb, vec3(.55, .55, .57), kerb);
     } else if (m == 6.){
       vec3 bc = bulbCol(lbid);
       alb = bc * .2; spc = .5;
       emi = bc * bulbOn(lbid, lbx) * 3.5 * twinkle(lbid);
     } else if (m == 7.){
       vec2 bi = floor(vec2((p.x + p.z + .18 * mod(floor(p.y / .17), 2.)) / .36, p.y / .17));
-      alb = mix(vec3(.26, .065, .04) * (.8 + .4 * hash2(bi)), SNOW, snowy);
+      alb = mix(vec3(.30, .09, .06) * (.8 + .4 * hash2(bi)), SNOW, snowy);
     } else if (m == 8.){
       alb = mix(vec3(.11, .12, .14), SNOW, smoothstep(.3, .6, vnoise(p.xz * 1.4 + p.y)) * .9);
       // the dormers' gables face front in white
@@ -1315,7 +1368,7 @@ void main(){
     } else if (m == 23.){
       alb = vec3(.015); spc = .5;
     } else if (m == 24.){
-      alb = vec3(.22, .13, .05); spc = .8;
+      alb = mix(vec3(.30, .19, .10), SNOW, snowy); spc = .5;
     } else if (m == 25.){
       alb = mix(vec3(.5, .03, .03), SNOW, snowy * .8);
       vec3 l = p - CAR; l.xz = rot(CARYAW) * l.xz;
@@ -1352,7 +1405,7 @@ void main(){
     col += alb * bulbCol(lbid) * bulbOn(lbid, lbx) * exp(-lb * 7.) * 1.2;
     if (m == 1.){
       float spill = exp(-max(p.z - 3., 0.) * .4) * smoothstep(10.5, 9., abs(p.x)) * .45;
-      spill += exp(-length(vec2(abs(p.x) - 2.4, p.z - 9.)) * 1.3) * .7;
+      spill += exp(-length(vec2(abs(p.x) - 9.3, p.z - 10.2)) * 1.3) * .7;
       spill += exp(-length(vec2(p.x, p.z - 3.)) * .5) * .4;
       col += alb * vec3(1., .66, .36) * spill * lOn;
     }
@@ -1364,7 +1417,7 @@ void main(){
 
   // halos round the bulbs, the lanterns and the star
   if (minB < 1.) col += bulbCol(minId) * bulbOn(minId, minX) * twinkle(minId) * exp(-minB * 25.) * .7;
-  float lg = glowAt(ro, rd, t, vec3(2.4, 1.93, 9.), 4.) + glowAt(ro, rd, t, vec3(-2.4, 1.93, 9.), 4.) + glowAt(ro, rd, t, vec3(0., 2.6, .9), 4.);
+  float lg = glowAt(ro, rd, t, vec3(9.3, 1.93, 10.2), 4.) + glowAt(ro, rd, t, vec3(-9.3, 1.93, 10.2), 4.) + glowAt(ro, rd, t, vec3(0., 2.6, .9), 4.);
   col += vec3(1., .74, .5) * lg * .7 * lOn;
   vec3 tl = VAN + vec3(rot(-VANYAW) * vec2(2.45 + gVan, .78), 0.).xzy;
   vec3 tr = VAN + vec3(rot(-VANYAW) * vec2(2.45 + gVan, -.78), 0.).xzy;
