@@ -996,95 +996,138 @@ void treesMap(vec3 p, inout float d, inout float m){
   } else d = min(d, max(length(q.xz) - 3.2, abs(q.y - 5.7) - 5.9));
 }
 
-// the plumber's van: a white cargo van with pipes on the roof rack, nose to
-// the left. It drives in at dusk (gVan slides it along its own length) and
-// two figures in long coats wait beside it once it's parked.
-const vec3 VAN = vec3(-4.2, 0., 13.);
-const float VANYAW = -.32;
+// the plumber's van: a white Dodge-type cargo van with long pipes on the roof
+// rack, parked along the kerb with its nose to the left. It drives in at dusk
+// (gVan slides it along its own length) and two figures in long coats wait
+// beside it once it's parked.
+const vec3 VAN = vec3(-9., 0., 12.);
+const float VANYAW = 0.;
 float gVan, gPark;
 vec3 gVanC;
 void vanMap(vec3 p, inout float d, inout float m){
   vec3 l = p - VAN;
   l.xz = rot(VANYAW) * l.xz;
   l.x -= gVan;
-  float body = sdBox(l - vec3(.35, 1.18, 0.), vec3(1.95, .78, .9)) - .1;
-  body = max(body, dot(l.xy - vec2(-1.6, 1.25), normalize(vec2(-.81, .55))));
-  float nose = sdBox(l - vec3(-2., .86, 0.), vec3(.45, .38, .86)) - .08;
-  vec2 wq = vec2(abs(l.x - .35) - 1.55, l.y - .38);
-  float arch = max(length(wq) - .46, abs(l.z) - 1.);
-  float v = max(min(body, nose), -arch);
+  float az = abs(l.z);
+  // the box: flat sides leaning in a touch above the waist, a raked windscreen
+  float body = sdBox(l - vec3(.4, 1.2, 0.), vec3(1.95, .7, .88)) - .1;
+  body = max(body, (az - .98 + .05 * clamp((l.y - 1.3) / .7, 0., 1.)) * .99);
+  body = max(body, dot(l.xy - vec2(-1.65, 1.3), vec2(-.806, .593)));
+  // the short bonnet and the upright front
+  float nose = sdBox(l - vec3(-1.97, .85, 0.), vec3(.31, .4, .89)) - .05;
+  nose = max(nose, dot(l.xy - vec2(-2.33, 1.12), vec2(-.256, .967)));
+  // wheel arches
+  float wx = l.x < -.1 ? -1.6 : 1.4;
+  vec2 wq = vec2(l.x - wx, l.y - .36);
+  float v = max(min(body, nose), -max(length(wq) - .46, .55 - az));
   if (v < d){ d = v; m = 16.; }
-  float wheel = max(length(wq) - .38, abs(abs(l.z) - .8) - .13);
-  float bump = min(sdBox(l - vec3(-2.53, .5, 0.), vec3(.07, .1, .92)), sdBox(l - vec3(2.42, .5, 0.), vec3(.07, .1, .92)));
-  float rub = min(wheel, bump);
-  if (rub < d){ d = rub; m = 17.; }
-  // roof rack: four legs, two crossbars, a bundle of long pipes and two fittings
-  float rack = sdBox(vec3(abs(l.x - .65) - 1.25, l.y - 2.18, abs(l.z) - .72), vec3(.04, .13, .04));
-  rack = min(rack, sdBox(vec3(abs(l.x - .65) - 1.25, l.y - 2.31, l.z), vec3(.05, .04, .78)));
-  vec2 pz = vec2(abs(abs(l.z) - .34) - .16, l.y - 2.42);
-  rack = min(rack, max(length(pz) - .07, abs(l.x - .6) - 1.8));
-  vec3 fq = vec3(abs(l.x - .5) - .3, l.y - 2.62, l.z);
-  rack = min(rack, max(length(fq.xy) - .19, abs(fq.z) - .14));
-  if (rack < d){ d = rack; m = 18.; }
-  float tail = sdBox(vec3(l.x - 2.38, l.y - 1.05, abs(l.z) - .78), vec3(.06, .26, .12));
+  // tyres, the dark underside, the mirror and the rack
+  float blk = max(length(wq) - .36, abs(az - .84) - .11);
+  blk = min(blk, sdBox(l - vec3(0., .29, 0.), vec3(2.2, .11, .83)));
+  blk = min(blk, sdBox(vec3(l.x + 1.55, l.y - 1.6, az - 1.1), vec3(.03, .16, .07)));
+  blk = min(blk, sdCapsule(vec3(l.x, l.y, az), vec3(-1.5, 1.5, .95), vec3(-1.55, 1.52, 1.07), .03));
+  // chrome bumpers, hub discs, the pipes and fittings
+  float met = min(sdBox(l - vec3(-2.39, .44, 0.), vec3(.06, .12, 1.)), sdBox(l - vec3(2.51, .44, 0.), vec3(.06, .12, 1.)));
+  met = min(met, max(length(wq) - .2, abs(az - .94) - .025));
+  if (l.y > 1.85){
+    float hx = l.x - (l.x < .5 ? -.9 : 1.9);
+    blk = min(blk, sdBox(vec3(hx, l.y - 2.11, az - .92), vec3(.04, .11, .04)));
+    blk = min(blk, sdBox(vec3(hx, l.y - 2.24, l.z), vec3(.04, .03, .96)));
+    blk = min(blk, sdBox(vec3(hx, l.y - 2.34, az - .96), vec3(.03, .08, .03)));
+    // six pipes side by side on the crossbars, two more laid on top
+    for (int k = 0; k < 6; k++){
+      float fk = float(k);
+      float pr = fk == 2. ? .12 : (fk == 1. || fk == 3.) ? .08 : fk == 5. ? .09 : .1;
+      float x0 = -1.7 + .3 * fract(fk * .618), x1 = 2.7 - .35 * fract(fk * .382 + .2);
+      met = min(met, max(length(vec2(l.z + .7 - .28 * fk, l.y - 2.28 - pr)) - pr, abs(l.x - (x0 + x1) * .5) - (x1 - x0) * .5));
+    }
+    met = min(met, max(length(vec2(az - .28, l.y - 2.57)) - .09, abs(l.x - .45) - 1.95));
+    // two big flat fittings lying on the pile
+    met = min(met, length(vec2(length(l.xz - vec2(.3, -.2)) - .28, l.y - 2.7)) - .08);
+    met = min(met, length(vec2(length(l.xz - vec2(.9, .25)) - .28, l.y - 2.7)) - .08);
+  } else d = min(d, 1.98 - l.y);
+  if (blk < d){ d = blk; m = 17.; }
+  if (met < d){ d = met; m = 18.; }
+  float tail = sdBox(vec3(l.x - 2.46, l.y - .85, az - .88), vec3(.03, .3, .1));
   if (tail < d){ d = tail; m = 19.; }
-  float head = sdBox(vec3(l.x + 2.47, l.y - .95, abs(l.z) - .6), vec3(.05, .1, .12));
-  if (head < d){ d = head; m = 14.; }
 }
-// two men in long coats, one in a hat, one in a woolly cap
+// two men in long coats, one in a brimmed hat, one in a woolly cap; q is
+// local to the feet, facing +z
 void figure(vec3 q, float s, float hat, inout float d, inout float m){
   q /= s;
-  float leg = sdCapsule(vec3(abs(q.x) - .1, q.y, q.z), vec3(0., .05, 0.), vec3(0., .7, 0.), .08);
-  float coat = sdCapsule(q, vec3(0., .65, 0.), vec3(0., 1.32, 0.), .23);
-  coat = min(coat, sdCapsule(vec3(abs(q.x) - .27, q.y, q.z), vec3(0., 1.3, 0.), vec3(.02, .85, .05), .07));
-  float c = min(leg, coat) * s;
+  float ax = abs(q.x);
+  // trousers and shoes below the hem
+  float c = sdCapsule(vec3(ax - .095, q.y, q.z), vec3(0., .08, 0.), vec3(0., .6, 0.), .07);
+  c = min(c, sdBox(vec3(ax - .1, q.y - .045, q.z - .04), vec3(.055, .045, .11)));
+  // the coat flares from the shoulders to a hem below the knee
+  float r = mix(.27, .19, clamp((q.y - .46) / .9, 0., 1.));
+  float coat = max((length(vec2(q.x, q.z * 1.35)) - r) * .72, abs(q.y - .93) - .47);
+  coat = min(coat, sdCapsule(q, vec3(-.19, 1.35, 0.), vec3(.19, 1.35, 0.), .09));
+  // arms hanging a little forward, a turned-up collar
+  coat = min(coat, sdCapsule(vec3(ax, q.y, q.z), vec3(.25, 1.33, 0.), vec3(.29, .86, .06), .075));
+  coat = min(coat, sdCapsule(q, vec3(0., 1.37, -.02), vec3(0., 1.44, -.04), .09));
+  c = min(c, coat) * s;
   if (c < d){ d = c; m = 27.; }
-  float head = (length(q - vec3(0., 1.58, 0.)) - .13) * s;
-  if (head < d){ d = head; m = 28.; }
-  float h = hat > .5 ? min(max(length(q.xz) - .21, abs(q.y - 1.7) - .015), max(length(q.xz) - .12, abs(q.y - 1.78) - .08))
-                     : max(length(q - vec3(0., 1.64, 0.)) - .14, 1.62 - q.y);
+  float skin = min(length(q - vec3(0., 1.6, .01)) - .115, length(vec3(ax - .3, q.y - .8, q.z - .08)) - .05) * s;
+  if (skin < d){ d = skin; m = 28.; }
+  float h = hat > .5 ? min(max(length(q.xz) - .22, abs(q.y - 1.7) - .02), max(length(q.xz) - .12, abs(q.y - 1.79) - .08))
+                     : max(length(q - vec3(0., 1.63, -.01)) - .135, 1.6 - q.y);
   h *= s;
   if (h < d){ d = h; m = 27.; }
 }
-// the pizza car: a small red hatchback on the drive with a blank sign on the roof
-const vec3 CAR = vec3(3.4, 0., 6.2);
-const float CARYAW = -.55;
+// the pizza car: a boxy red 80s hatch at the foot of the steps, nose towards
+// the house, a blank white sign standing on the roof
+const vec3 CAR = vec3(.9, 0., 5.3);
+const float CARYAW = -.1745;
 void carMap(vec3 p, inout float d, inout float m){
   vec3 l = p - CAR;
   l.xz = rot(CARYAW) * l.xz;
-  float low = sdBox(l - vec3(0., .55, 0.), vec3(1.6, .3, .64)) - .06;
-  float cab = sdBox(l - vec3(.2, 1.02, 0.), vec3(1., .22, .58)) - .05;
-  cab = max(cab, dot(l.xy - vec2(-.95, .85), normalize(vec2(-.44, .4))));
-  cab = max(cab, dot(l.xy - vec2(1.25, .88), normalize(vec2(.39, .2))));
-  vec2 wq = vec2(abs(l.x) - 1., l.y - .28);
-  float c = max(min(low, cab), -max(length(wq) - .33, abs(l.z) - 1.));
+  float az = abs(l.z);
+  float low = sdBox(l - vec3(0., .575, 0.), vec3(1.84, .215, .75)) - .06;
+  low = max(low, dot(l.xy - vec2(.75, .85), vec2(.061, .998)));
+  float cab = sdBox(l - vec3(-.525, 1.1, 0.), vec3(1.235, .25, .68)) - .04;
+  cab = max(cab, (az - .72 + .1 * clamp((l.y - .85) / .53, 0., 1.)) * .99);
+  cab = max(cab, dot(l.xy - vec2(.75, .85), vec2(.727, .686)));
+  cab = max(cab, dot(l.xy - vec2(-1.8, .85), vec2(-.762, .647)));
+  vec2 wq = vec2(abs(l.x) - 1.2, l.y - .29);
+  float c = max(min(low, cab), -max(length(wq) - .36, .45 - az));
+  // bumpers, grey, wrapping the corners
+  c = min(c, sdBox(vec3(abs(l.x) - 1.93, l.y - .4, l.z), vec3(.05, .08, .82)) - .01);
   if (c < d){ d = c; m = 25.; }
-  float wheel = max(length(wq) - .28, abs(abs(l.z) - .58) - .1);
-  if (wheel < d){ d = wheel; m = 17.; }
-  float sign2 = sdBox(l - vec3(.2, 1.5, 0.), vec3(.05, .17, .34));
-  if (sign2 < d){ d = sign2; m = 29.; }
-  float tail = sdBox(vec3(l.x - 1.64, l.y - .72, abs(l.z) - .48), vec3(.03, .07, .1));
+  float blk = max(length(wq) - .29, abs(az - .72) - .09);
+  blk = min(blk, sdBox(l - vec3(0., .21, 0.), vec3(1.8, .09, .71)));
+  blk = min(blk, sdBox(l - vec3(-.4, 1.41, 0.), vec3(.3, .03, .12)));
+  if (blk < d){ d = blk; m = 17.; }
+  float hub = max(length(wq) - .14, abs(az - .8) - .02);
+  if (hub < d){ d = hub; m = 18.; }
+  float tail = sdBox(vec3(l.x + 1.9, l.y - .71, az - .615), vec3(.03, .09, .165));
   if (tail < d){ d = tail; m = 19.; }
+  // the sign: two boards leant together into an A
+  vec3 sq = l - vec3(-.4, 1.6, 0.);
+  float sg = max(max(abs(sq.x) - .32, abs(sq.y) - .17), abs(abs(sq.z) - .06 + sq.y * .3) - .025) * .95;
+  if (sg < d){ d = sg; m = 29.; }
 }
 // the snowman and the old lamp post by the street
-const vec3 SNOWMAN = vec3(-10.4, 0., 9.4);
-const vec3 LAMP = vec3(-8.4, 0., 10.4);
+const vec3 SNOWMAN = vec3(-13.6, 0., 9.);
+const vec3 LAMP = vec3(-12.6, 0., 10.4);
 void streetMap(vec3 p, inout float d, inout float m){
   vec3 q = p - SNOWMAN;
-  float sm = min(min(length(q - vec3(0., .5, 0.)) - .55, length(q - vec3(0., 1.25, 0.)) - .4), length(q - vec3(0., 1.82, 0.)) - .28);
+  float sm = min(min(length(q - vec3(0., .38, 0.)) - .42, length(q - vec3(0., 1.02, 0.)) - .31), length(q - vec3(0., 1.47, 0.)) - .21);
+  // the scarf and its tail, a carrot nose
+  sm = min(sm, length(vec2(length(q.xz) - .24, q.y - 1.27)) - .05);
+  sm = min(sm, sdCapsule(q, vec3(.15, 1.27, .18), vec3(.2, 1., .25), .04));
+  sm = min(sm, sdCapsule(q, vec3(0., 1.47, .18), vec3(0., 1.45, .32), .03));
   if (sm < d){ d = sm; m = 26.; }
-  float hat = min(max(length(q.xz) - .3, abs(q.y - 2.04) - .025), max(length(q.xz) - .18, abs(q.y - 2.2) - .16));
-  if (hat < d){ d = hat; m = 23.; }
-  float scarf = length(vec2(length(q.xz) - .3, q.y - 1.56)) - .07;
-  if (scarf < d){ d = scarf; m = 25.; }
-  float nose = sdCapsule(q, vec3(0., 1.82, .26), vec3(0., 1.8, .46), .035);
-  if (nose < d){ d = nose; m = 30.; }
+  float blk = min(max(length(q.xz) - .2, abs(q.y - 1.66) - .015), max(length(q.xz) - .13, abs(q.y - 1.79) - .11));
+  blk = min(blk, length(vec3(q.x, abs(q.y - 1.01) - .09, q.z - .29)) - .035);
   q = p - LAMP;
-  float post = min(max(length(q.xz) - .16, abs(q.y - .2) - .2), sdCapsule(q, vec3(0.), vec3(0., 3.05, 0.), .065));
-  post = min(post, max(length(q.xz) - .2, abs(q.y - 3.66) - .04));
-  if (post < d){ d = post; m = 23.; }
-  float globe = length(q - vec3(0., 3.36, 0.)) - .27;
-  if (globe < d){ d = globe; m = 14.; }
+  blk = min(blk, sdBox(q - vec3(0., .2, 0.), vec3(.14, .2, .14)));
+  blk = min(blk, sdCapsule(q, vec3(0., .4, 0.), vec3(0., 3., 0.), .06));
+  blk = min(blk, sdBox(q - vec3(0., 3.05, 0.), vec3(.12, .06, .12)));
+  blk = min(blk, length(q - vec3(0., 3.62, 0.)) - .07);
+  if (blk < d){ d = blk; m = 23.; }
+  float globe = length(q - vec3(0., 3.35, 0.)) - .24;
+  if (globe < d){ d = globe; m = 30.; }
 }
 
 vec2 map(vec3 p){
@@ -1096,22 +1139,22 @@ vec2 map(vec3 p){
   if (fb < .5) frontMap(p, d, m); else d = min(d, fb);
   treesMap(p, d, m);
   vec3 vq = p - gVanC;
-  float vb = max(length(vq.xz) - 3.1, abs(vq.y - 1.4) - 1.5);
+  float vb = max(length(vq.xz) - 3.2, abs(vq.y - 1.45) - 1.45);
   if (vb < .5) vanMap(p, d, m); else d = min(d, vb);
   if (gPark > .99){
-    // the two of them, on the pavement side of the van
+    // the two of them by the cab door, on the side of the van we look at
     vec3 fp = p - VAN;
     fp.xz = rot(VANYAW) * fp.xz;
-    float fb2 = max(length(vec2(fp.x - .1, fp.z - 1.55)) - 1.1, abs(fp.y - 1.) - 1.1);
+    float fb2 = max(length(vec2(fp.x + .5, fp.z - 1.57)) - .85, abs(fp.y - 1.) - 1.05);
     if (fb2 < .5){
-      figure(fp - vec3(-.35, 0., 1.5), 1.1, 1., d, m);
-      figure(fp - vec3(.5, 0., 1.6), .95, 0., d, m);
+      figure(fp - vec3(-.85, 0., 1.55), 1.08, 0., d, m);
+      figure(fp - vec3(-.15, 0., 1.6), .97, 1., d, m);
     } else d = min(d, fb2);
   }
   vec3 cq = p - CAR;
-  float cb = max(length(cq.xz) - 1.9, abs(cq.y - .9) - 1.);
+  float cb = length(cq - vec3(0., .8, 0.)) - 2.3;
   if (cb < .5) carMap(p, d, m); else d = min(d, cb);
-  float sb = min(max(length((p - SNOWMAN).xz) - .7, abs(p.y - 1.2) - 1.3), max(length((p - LAMP).xz) - .4, abs(p.y - 1.9) - 2.));
+  float sb = sdBox(p - vec3(-13.1, 1.9, 9.7), vec3(1., 1.95, 1.2));
   if (sb < .5) streetMap(p, d, m); else d = min(d, sb);
   return vec2(d, m);
 }
@@ -1202,7 +1245,7 @@ void main(){
   // the van rolls in as it gets dark, and leaves again by day
   gPark = smoothstep(.3, .55, uN);
   gVan = (1. - gPark) * (1. - gPark) * 34.;
-  gVanC = VAN + vec3(rot(-VANYAW) * vec2(gVan + .35, 0.), 0.).xzy;
+  gVanC = VAN + vec3(rot(-VANYAW) * vec2(gVan, 0.), 0.).xzy;
   float wide = smoothstep(.6, 1.4, asp);
   // high and in front, a little to the left, looking down at the plot
   vec3 ro = vec3(mix(-4., -9., wide) + sin(uT * .07) * .6, mix(19., 15.5, wide), mix(34., 31., wide));
@@ -1294,22 +1337,44 @@ void main(){
       emi = vec3(1., .75, .4) * sp * lOn * 2.;
     }
     else if (m == 16.){
-      // grey-white paint, darker along the sills, dark glass in the cab and rear doors
+      // white paint, with the glass, grille, lamps, seams and rub strip drawn on in van space
       vec3 l = p - VAN;
       l.xz = rot(VANYAW) * l.xz;
       l.x -= gVan;
       vec3 ln = n; ln.xz = rot(VANYAW) * ln.xz;
-      float glass = max(step(.3, -ln.x) * step(.3, ln.y) * step(1.3, l.y),
-                    step(-1.5, l.x) * step(l.x, -.75) * step(1.32, l.y) * step(l.y, 1.86) * step(.6, abs(ln.z)));
-      glass = max(glass, step(2.2, l.x) * step(1.3, l.y) * step(l.y, 1.8) * step(.08, abs(l.z)) * step(abs(l.z), .72) * step(.6, ln.x));
-      float seam = step(abs(l.x + .75), .02) + step(abs(l.x), .02) + step(abs(l.x - 1.1), .02);
-      vec3 paint = mix(vec3(.5, .52, .55), vec3(.7, .72, .74), step(.6, l.y)) * (1. - .7 * min(seam, 1.) * step(.6, abs(ln.z)));
-      alb = mix(mix(paint, vec3(.03), glass), SNOW, snowy * (1. - glass));
-      spc = .35 + glass * .5;
+      float az = abs(l.z), side = step(.6, abs(ln.z)), front = step(.6, -ln.x) * step(l.x, -2.2);
+      // windscreen, the cab door window behind the pillar, the rear door windows
+      float glass = step(.35, -ln.x) * step(.25, ln.y) * step(1.34, l.y) * step(az, .84);
+      glass = max(glass, side * step(-1.55 + (l.y - 1.3) * .735, l.x) * step(l.x, -.82) * step(1.33, l.y) * step(l.y, 1.85));
+      glass = max(glass, step(.6, ln.x) * step(2.3, l.x) * step(abs(l.y - 1.59), .23) * step(.08, az) * step(az, .8));
+      // the one side window behind the door, in a black surround
+      float sw = side * step(abs(l.x + .25), .4) * step(abs(l.y - 1.59), .23);
+      float rim = sw * (1. - step(abs(l.x + .25), .34) * step(abs(l.y - 1.59), .17));
+      glass = max(glass, sw);
+      // door seams, the sliding door's track, the split down the back doors
+      float sm = side * max(max(step(abs(l.x + 1.62), .015), step(abs(l.x + .72), .02)), max(step(abs(l.x - .55), .015), step(abs(l.y - 1.3), .02) * step(.55, l.x) * step(l.x, 2.2)));
+      sm = max(sm, step(.6, ln.x) * step(2.3, l.x) * step(az, .015));
+      vec3 paint = mix(vec3(.8) * (1. - .75 * sm), vec3(.06), side * step(abs(l.y - .66), .04));
+      // a big square grille with light bars, two stacked lamps each side
+      float gr = front * step(az, .5) * step(abs(l.y - .86), .22);
+      float bars = max(step(abs(fract((l.y - .86) / .1 + .5) - .5), .18), step(abs(fract(l.z / .25 + .5) - .5), .1));
+      paint = mix(paint, mix(vec3(.03), vec3(.6), bars), gr);
+      float hb = front * step(abs(az - .72), .17) * step(abs(l.y - .88), .2);
+      float hl = front * step(abs(az - .72), .13) * step(abs(abs(l.y - .88) - .1), .06);
+      paint = mix(mix(paint, vec3(.08), hb), vec3(.9, .9, .82), hl);
+      alb = mix(mix(paint, mix(vec3(.03, .035, .045), vec3(.004), rim), glass), SNOW, snowy * (1. - glass));
+      // dark gaps inside the wheel arches
+      float wx = l.x < -.1 ? -1.6 : 1.4;
+      alb = mix(alb, vec3(.008), step(length(vec2(l.x - wx, l.y - .36)), .47) * step(az, .965));
+      spc = .3 + glass * .6 + hl * .5;
     } else if (m == 17.){
       alb = vec3(.025); spc = .15;
     } else if (m == 18.){
-      alb = vec3(.5, .52, .55); spc = .6;
+      // chrome and pipe metal; the pipes are hollow, so dark at their cut ends
+      vec3 ln = n; ln.xz = rot(VANYAW) * ln.xz;
+      alb = p.y > 2.25 ? vec3(.42, .43, .46) : vec3(.62); spc = .55;
+      if (p.y > 2.25 && abs(ln.x) > .7) alb = vec3(.03);
+      alb = mix(alb, SNOW, snowy * .85);
     } else if (m == 19.){
       alb = vec3(.4, .02, .02); spc = .5; emi = vec3(1., .05, .03) * (.15 + 2.2 * lOn);
     } else if (m == 23.){
@@ -1317,20 +1382,48 @@ void main(){
     } else if (m == 24.){
       alb = vec3(.22, .13, .05); spc = .8;
     } else if (m == 25.){
-      alb = mix(vec3(.5, .03, .03), SNOW, snowy * .8);
+      // red paint, with the glass, grille, lamps and bumpers drawn on in car space
       vec3 l = p - CAR; l.xz = rot(CARYAW) * l.xz;
-      float glass = step(.92, l.y) * step(l.y, 1.25) * step(-.8, l.x) * step(l.x, 1.15);
-      alb = mix(alb, vec3(.03), glass * (1. - snowy)); spc = .6;
+      vec3 ln = n; ln.xz = rot(CARYAW) * ln.xz;
+      float az = abs(l.z), side = step(.6, abs(ln.z));
+      float glass = side * step(.9, l.y) * step(l.y, 1.3) * step(-1.05, l.x) * step(l.x, .67 - (l.y - .85) * .943) * step(.04, abs(l.x + .3));
+      glass = max(glass, step(.4, ln.x) * step(.3, ln.y) * step(.9, l.y) * step(l.y, 1.33) * step(az, .6));
+      glass = max(glass, step(.4, -ln.x) * step(.95, l.y) * step(l.y, 1.32) * step(az, .58));
+      vec3 paint = vec3(.55, .05, .04);
+      float nose = step(.6, ln.x) * step(1.85, l.x);
+      paint = mix(paint, vec3(.02), nose * step(abs(l.y - .665), .115));
+      paint = mix(paint, vec3(.85, .85, .78), nose * step(abs(az - .55), .13) * step(abs(l.y - .665), .1));
+      // a blank plate on the tailgate, grey bumpers
+      paint = mix(paint, vec3(.2, .23, .36), step(.6, -ln.x) * step(abs(l.y - .62), .07) * step(az, .2));
+      paint = mix(paint, vec3(.25), step(1.87, abs(l.x)) * step(l.y, .5));
+      alb = mix(mix(paint, vec3(.025, .03, .04), glass), SNOW, snowy * .6 * (1. - glass));
+      spc = .4 + glass * .5;
     } else if (m == 26.){
+      // snow, with a red scarf and a carrot nose
+      vec3 q = p - SNOWMAN;
       alb = vec3(.9, .92, .95);
+      float sc = min(length(vec2(length(q.xz) - .24, q.y - 1.27)) - .05, sdCapsule(q, vec3(.15, 1.27, .18), vec3(.2, 1., .25), .04));
+      if (sc < .01) alb = vec3(.5, .04, .04);
+      if (sdCapsule(q, vec3(0., 1.47, .18), vec3(0., 1.45, .32), .03) < .01) alb = vec3(.8, .3, .05);
     } else if (m == 27.){
-      alb = vec3(.04, .04, .05);
+      // one coat dark brown, the other near black; dark trousers, a cap and a hat
+      vec3 fp = p - VAN; fp.xz = rot(VANYAW) * fp.xz;
+      float a = step(fp.x, -.5);
+      alb = mix(vec3(.035, .035, .045), vec3(.1, .075, .05), a);
+      if (p.y < .5) alb = vec3(.018);
+      if (p.y > mix(1.6, 1.68, a)) alb = mix(vec3(.05, .035, .025), vec3(.08, .08, .1), a);
     } else if (m == 28.){
       alb = vec3(.55, .37, .28);
     } else if (m == 29.){
-      alb = vec3(.85); emi = vec3(1., .9, .75) * 1.4 * lOn;
+      // a blank white board in a dark frame, lit from inside at night
+      vec3 l = p - CAR; l.xz = rot(CARYAW) * l.xz;
+      vec2 sq = abs(l.xy - vec2(-.4, 1.6));
+      float fr = max(step(.29, sq.x), step(.14, sq.y));
+      alb = mix(vec3(.9), vec3(.05), fr);
+      emi = (1. - fr) * vec3(1., .96, .88) * .9 * lOn;
     } else if (m == 30.){
-      alb = vec3(.8, .3, .05);
+      // the lamp post's globe
+      alb = vec3(.9, .86, .72); spc = .6; emi = vec3(1., .8, .55) * (.1 + 3. * lOn);
     } else if (m == 22.){
       alb = SNOW * mix(.82, 1., snowy);
     } else if (m == 20.){
@@ -1356,6 +1449,8 @@ void main(){
       spill += exp(-length(vec2(p.x, p.z - 3.)) * .5) * .4;
       col += alb * vec3(1., .66, .36) * spill * lOn;
     }
+    // the lamp post's pool of light on the snow
+    if (m == 1.) col += alb * vec3(1., .8, .55) * exp(-length(p.xz - LAMP.xz) * .6) * .8 * lOn;
     col = mix(col, mix(hzc, SNOW * (kc * .3 + ac), .5), 1. - exp(-max(t - 22., 0.) * .02));
   } else {
     t = 1e4;
@@ -1366,9 +1461,12 @@ void main(){
   if (minB < 1.) col += bulbCol(minId) * bulbOn(minId, minX) * twinkle(minId) * exp(-minB * 25.) * .7;
   float lg = glowAt(ro, rd, t, vec3(2.4, 1.93, 9.), 4.) + glowAt(ro, rd, t, vec3(-2.4, 1.93, 9.), 4.) + glowAt(ro, rd, t, vec3(0., 2.6, .9), 4.);
   col += vec3(1., .74, .5) * lg * .7 * lOn;
-  vec3 tl = VAN + vec3(rot(-VANYAW) * vec2(2.45 + gVan, .78), 0.).xzy;
-  vec3 tr = VAN + vec3(rot(-VANYAW) * vec2(2.45 + gVan, -.78), 0.).xzy;
-  col += vec3(1., .08, .04) * (glowAt(ro, rd, t, tl + vec3(0., 1.15, 0.), 6.) + glowAt(ro, rd, t, tr + vec3(0., 1.15, 0.), 6.)) * .5 * lOn;
+  vec3 tl = VAN + vec3(rot(-VANYAW) * vec2(2.48 + gVan, .88), 0.).xzy;
+  vec3 tr = VAN + vec3(rot(-VANYAW) * vec2(2.48 + gVan, -.88), 0.).xzy;
+  col += vec3(1., .08, .04) * (glowAt(ro, rd, t, tl + vec3(0., .85, 0.), 6.) + glowAt(ro, rd, t, tr + vec3(0., .85, 0.), 6.)) * .5 * lOn;
+  // the lamp post's globe and the car's sign
+  col += vec3(1., .8, .55) * glowAt(ro, rd, t, LAMP + vec3(0., 3.35, 0.), 3.) * .8 * lOn;
+  col += vec3(1., .96, .88) * glowAt(ro, rd, t, CAR + vec3(rot(-CARYAW) * vec2(-.4, 0.), 0.).xzy + vec3(0., 1.6, 0.), 5.) * .6 * lOn;
 
   // falling snow
   col = mix(col, mix(vec3(1.2), vec3(.45, .5, .7), K2), snowfall(fc) * .9);
