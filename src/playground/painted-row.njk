@@ -1,6 +1,6 @@
 ---
 title: "Painted row · Playground — Matthew Luxford"
-description: "A row of painted houses in the snow and a little car bringing the tree home, built in three.js and drawn in dots. Drag it from dawn to night."
+description: "A row of painted London houses in the snow, shoppers by day and a Mini bringing the tree home at dusk, built in three.js and drawn in dots. Drag it from dawn to night."
 canonical: "https://matthewluxford.co.uk/playground/painted-row.html"
 permalink: /playground/painted-row.html
 ogImageAlt: "Painted row, a Christmas scene in three.js by Matthew Luxford"
@@ -11,15 +11,15 @@ tags: experiment
 order: 3
 n: "03"
 expTitle: "Painted row"
-lead: "Six painted houses in the snow and a car bringing the tree home. Drag it from dawn to night."
-blurb: "Six painted houses in the snow and a car bringing the tree home."
+lead: "Six painted houses in the London snow. Shoppers by day, a Mini bringing the tree home at dusk. Drag it from dawn to night."
+blurb: "Six painted houses in the London snow, and a Mini bringing the tree home."
 still: "/assets/playground/painted-row-still"
 stillPixel: true
-stillAlt: "A row of six narrow townhouses painted blue, pink, yellow, sage, orange brick and lilac, deep in snow at dusk with their windows lit, and a little blue car with a fir tree tied on its roof parked in front, drawn in dithered dots"
+stillAlt: "A row of six narrow townhouses painted blue, pink, yellow, sage, orange brick and lilac, deep in snow at dusk with their windows lit, a clock tower beyond, and a green Mini at the kerb with its owner untying the Christmas tree from the roof, drawn in dithered dots"
 prefDither: true
 prefDetail: true
 dusk:
-  label: "A row of six painted townhouses in the snow, with lamp posts, potted firs and a little blue car with a tree on its roof, drawn in dithered dots"
+  label: "A row of six painted townhouses in the London snow, with shoppers, a couple walking their dog, children throwing snowballs, a red bus and a black cab, and a green Mini bringing a Christmas tree home, drawn in dithered dots"
   dir: "/assets/playground/painted-row"
   poster: true
   scene: "/assets/playground/painted-row.js"
@@ -34,9 +34,9 @@ dusk:
 {% endblock %}
 
 {% block main %}
-  {#- 03 — a row of painted townhouses in the snow, built and lit in three.js
-      (scenes/painted-row), dithered in one pass by the same kit as Home
-      Alone. The little car comes in on the clock, parks, and goes again. -#}
+  {#- 03 — a row of painted townhouses in the London snow, built and lit in
+      three.js (scenes/painted-row), dithered in one pass by the same kit as
+      Home Alone. The street's day runs on the Light slider; see CLAUDE.md. -#}
   <section class="pg-exp" id="painted-row" aria-labelledby="painted-row-title">
     {% include "partials/dusk-stage.njk" %}
 
@@ -47,7 +47,7 @@ dusk:
         <dl class="ruled">
           <div class="ruled__row"><dt>Dots</dt><dd>Drawn small, dithered in one pass.</dd></div>
           <div class="ruled__row"><dt>Look around</dt><dd>Drag to turn. Zoom in, then drag to move about.</dd></div>
-          <div class="ruled__row"><dt>The car</dt><dd>Comes in with the tree, parks a while, then heads off.</dd></div>
+          <div class="ruled__row"><dt>The day</dt><dd>Shoppers and a snowball fight by day. At dusk the Mini brings the tree home. Late on, the cat.</dd></div>
         </dl>
       </div>
     </div>
