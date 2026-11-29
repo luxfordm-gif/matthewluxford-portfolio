@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { mat4, snowyColours } from '../kit/geo.js';
 import { hash, rng } from '../kit/tex.js';
 import { SNOW, patch } from './materials.js';
+import { fir } from './trees.js';
 
 const PI = Math.PI;
 export const EAVE = 6.45, WEAVE = 3.7;
@@ -30,19 +31,29 @@ export function buildHouse(ctx){
     b.box(M.trim, -hw - f, hw + f, -hh - f, -hh, 0, .09, m4);
     b.box(M.trim, -hw - f, -hw, -hh, hh, 0, .09, m4);
     b.box(M.trim, hw, hw + f, -hh, hh, 0, .09, m4);
+    // the sashes: a meeting rail across the middle where the lower sash
+    // meets the upper, standing proud of the glass, and the lower sash's
+    // bottom rail; a thin parting bead up each side
+    if (opt.rail !== false){
+      ctx.bf.box(M.trim, -hw, hw, -.03, .03, .03, .085, m4);
+      ctx.bf.box(M.trim, -hw, hw, -hh, -hh + .05, .03, .08, m4);
+      for (const sx of [-1, 1]) ctx.bf.box(M.trim, sx * hw - .025, sx * hw + .025, -hh, hh, .03, .075, m4);
+    }
     // stone sill with snow on it, a soldier-course lintel and a keystone
     b.box(M.stone, -hw - .14, hw + .14, -hh - f - .07, -hh - f + .01, 0, .17, m4);
     b.box(M.snow, -hw - .12, hw + .12, -hh - f + .01, -hh - f + .04, .02, .16, m4);
     if (opt.lintel !== false){
-      b.box(M.brickDk, -hw - .12, hw + .12, hh + f, hh + f + .24, 0, .05, m4);
+      b.box(M.soldier, -hw - .12, hw + .12, hh + f, hh + f + .24, 0, .05, m4);
       b.box(M.stone, -.09, .09, hh + f - .02, hh + f + .28, 0, .08, m4);
       // snow lying along the lintel and on the keystone
       b.box(M.snow, -hw - .11, hw + .11, hh + f + .24, hh + f + .27, 0, .065, m4);
       b.box(M.snow, -.085, .085, hh + f + .28, hh + f + .31, 0, .085, m4);
     }
     if (opt.shutters){
-      b.box(M.black, -hw - .45, -hw - .1, -hh, hh, 0, .06, m4);
-      b.box(M.black, hw + .1, hw + .45, -hh, hh, 0, .06, m4);
+      // louvred, on iron pins, a dog (holdback) at the foot of each
+      b.box(M.shutter, -hw - .45, -hw - .1, -hh, hh, 0, .06, m4);
+      b.box(M.shutter, hw + .1, hw + .45, -hh, hh, 0, .06, m4);
+      for (const sx of [-1, 1]) for (const y of [-hh * .7, hh * .7]) ctx.bf.box(M.iron, sx * (hw + .07) - .015, sx * (hw + .07) + .015, y - .02, y + .02, 0, .07, m4);
       // a cap of snow on each shutter's top rail
       b.box(M.snow, -hw - .45, -hw - .1, hh, hh + .025, 0, .07, m4);
       b.box(M.snow, hw + .1, hw + .45, hh, hh + .025, 0, .07, m4);
@@ -86,7 +97,7 @@ export function buildHouse(ctx){
   for (const x of [-2.5, 2.5]){
     b.box(M.slate, x - .74, x + .74, 6.9, 8.95, -3.7, -.92);
     b.box(M.trim, x - .78, x + .78, 7.45, 8.95, -.92, -.84);
-    windowAt(mat4(x, 8.2, -.84), .34, .5, { glass: G.dormer, lintel: false });
+    windowAt(mat4(x, 8.2, -.84), .34, .5, { glass: G.dormer, lintel: false, rail: false });
     b.gableRoof(M.slate, x, 1.0, 8.75, 9.75, -3.7, -.62);
     b.gable(M.trim, .92, .92, .08, mat4(x, 8.84, -.72));
     b.box(M.trim, x - .95, x + .95, 8.76, 8.86, -.82, -.62);
@@ -122,6 +133,13 @@ export function buildHouse(ctx){
   b.box(M.trim, -12.72, -12.6, 0, 2.2, -4.0, -3.92);
   b.box(M.trim, -10.4, -10.28, 0, 2.2, -4.0, -3.92);
   windowAt(mat4(-13.4, 1.5, -6.7, -PI / 2), .45, .5, { glass: G.small, lintel: false });
+  // a coach lamp either side of the garage door, on a bracket off the brick
+  for (const x of [-13.0, -10.0]){
+    b.box(M.iron, x - .03, x + .03, 1.62, 1.86, -4.0, -3.97);
+    b.box(M.iron, x - .015, x + .015, 1.79, 1.82, -3.97, -3.86);
+    b.lantern({ glass: M.lantern, iron: M.iron }, x, 1.6, 1.82, -3.86, .07);
+    bulbs.add(new THREE.Vector3(x, 1.71, -3.8), 880 + x, 2, .8, [1, .74, .5]);
+  }
 
   gutters(ctx);
   const door = porch(ctx);
@@ -201,6 +219,16 @@ function porch(ctx){
   for (const s of [-1, 1]) b.box(M.snow, s < 0 ? -1.76 : 1.3, s < 0 ? -1.3 : 1.76, 1.06, 1.1, .9, 1.76);
   b.box(M.terracotta, -.46, .46, 1.06, 1.075, .14, .66);
   b.box(M.wood, -.4, .4, 1.075, 1.08, .2, .6);
+  // a planter either side of the foot of the steps: a white box on a
+  // plinth with a little lit fir in it
+  for (const s of [-1, 1]){
+    const x = s * 2.15, z = 3.72;
+    b.box(M.stone, x - .3, x + .3, 0, .08, z - .3, z + .3);
+    b.box(M.trim, x - .25, x + .25, .08, .62, z - .25, z + .25);
+    b.box(M.trim, x - .29, x + .29, .6, .67, z - .29, z + .29);
+    b.box(M.snow, x - .24, x + .24, .67, .7, z - .24, z + .24);
+    fir(ctx, x, z, 1.15, { seed: 40 + s, lights: 11, y0: .64, segs: 20 });
+  }
   // columns in pairs, capitals, the arched barrel roof
   const colP = [[.2, 0], [.2, .1], [.15, .14], [.13, .25], [.11, 2.1], [.13, 2.16], [.17, 2.24], [.17, 2.3], [0, 2.3]];
   for (const s of [-1, 1]) for (const x of [1.12, 1.48]) b.lathe(M.trim, colP, s * x, 1.06, 1.45, 10);
@@ -231,7 +259,7 @@ function porch(ctx){
   b.box(M.trim, -.97, -.86, 1.06, 3.3, 0, .1); b.box(M.trim, .86, .97, 1.06, 3.3, 0, .1);
   b.box(M.trim, -.5, -.42, 1.06, 3.2, 0, .08); b.box(M.trim, .42, .5, 1.06, 3.2, 0, .08);
   b.box(M.trim, -.97, .97, 3.18, 3.3, 0, .1);
-  for (const s of [-1, 1]) ctx.windowAt(mat4(s * .68, 2.12, 0), .17, 1.06, { glass: G.side, th: .4, lintel: false, bulbs: false });
+  for (const s of [-1, 1]) ctx.windowAt(mat4(s * .68, 2.12, 0), .17, 1.06, { glass: G.side, th: .4, lintel: false, bulbs: false, rail: false });
   const fg = new THREE.PlaneGeometry(1.84, .92); fg.translate(0, 3.3 + .46, .03);
   fg.setAttribute('aTh', new THREE.BufferAttribute(new Float32Array(fg.attributes.position.count).fill(.4), 1));
   b.put(G.fan, fg);
@@ -330,18 +358,19 @@ function gutters(ctx){
   for (const s of [-1, 1]) icicles(ctx, V(s < 0 ? -9.7 : 6.3, WEAVE - .04, -4.22), V(s < 0 ? -6.3 : 9.7, WEAVE - .04, -4.22), { seed: 5 + s, max: .35 });
   icicles(ctx, V(-13.6, 2.84, -3.74), V(-9.4, 2.84, -3.74), { seed: 9, max: .3 });
   // the strings' light caught in the ice after dark, a cold glint by moon
-  if (M.ice && ctx.onLight) ctx.onLight.push(k => M.ice.emissive.setRGB(.5 * k.lOn + .02 * k.K2, .34 * k.lOn + .03 * k.K2, .2 * k.lOn + .06 * k.K2));
+  // (and by day the pale sky in them, so they stand off the white gutters)
+  if (M.ice && ctx.onLight) ctx.onLight.push(k => M.ice.emissive.setRGB(.55 * k.lOn + .03 * k.K2 + .06 * k.ac[0], .38 * k.lOn + .04 * k.K2 + .09 * k.ac[1], .22 * k.lOn + .08 * k.K2 + .16 * k.ac[2]));
 }
 
 // icicles hanging from an eave, a to c along the gutter's underside: open
 // five-sided cones in pale ice (vertex colours, clearer at the tip), in
 // clumps and gaps along the run; a few catch the strings and glint at night
 // (sparkle bulbs, kind 1). Not shadowed (the bf builder): too fine to read
-export function icicles(ctx, a, c, { sp = .1, max = .5, seed = 1, glints = .1, skip = [] } = {}){
+export function icicles(ctx, a, c, { sp = .1, max = .5, seed = 1, glints = .16, skip = [] } = {}){
   const { bf, M, bulbs } = ctx;
   const ice = M.ice || M.foliage;
   const r = rng(seed * 17 + 3), L = a.distanceTo(c), n = Math.floor(L / sp);
-  const top = [.42, .52, .68], tip = [.86, .92, 1];
+  const top = [.36, .46, .62], tip = [.9, .95, 1];
   for (let i = 0; i <= n; i++){
     const t = Math.min(1, Math.max(0, (i + (r() - .5) * .6) / n));
     const p = a.clone().lerp(c, t);
@@ -349,7 +378,7 @@ export function icicles(ctx, a, c, { sp = .1, max = .5, seed = 1, glints = .1, s
     const clump = .5 + .5 * Math.sin(t * L * 1.3 + seed) * Math.sin(t * L * .41 + seed * 2.3);
     if (r() > .35 + .6 * clump) continue;
     const len = (.05 + Math.pow(r(), 2) * max) * (.35 + .65 * clump);
-    const g = new THREE.ConeGeometry(.02 + len * .085, len, 5, 1, true);
+    const g = new THREE.ConeGeometry(.028 + len * .11, len, 6, 2, true);
     g.rotateX(PI);
     g.translate(p.x + (r() - .5) * .02, p.y - len / 2, p.z);
     const pos = g.attributes.position, col = new Float32Array(pos.count * 3);

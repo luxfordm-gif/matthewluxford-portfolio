@@ -55,9 +55,16 @@ export function patch(m, { warm = true, roof = false, town = false, rim = false,
         vec3 nw = inverseTransformDirection(normal, viewMatrix);
         vec2 q = vWp.xz;
         float n = vnoise(q * .45) * .5 + vnoise(q * 1.3 + 7.) * .3 + vnoise(vec2(q.x * 4., q.y * 4.) + 3.) * .2;
-        float s = smoothstep(.36, .6, n) * .9;
+        float s = smoothstep(mix(.36, .42, smoothstep(-24., -16., vWp.z)), .62, n) * .9;
         s = max(s, smoothstep(.28, .04, vRoof) * (.75 + .25 * vnoise(q * 3.)));
         s = max(s, smoothstep(.84, .98, vRoof) * .9);
+        // between the patches, snow caught in a line under the butt of each
+        // course (the slate rows, kit/tex.js SLATE_ROW), broken along its
+        // length; only on the near roofs, where a course is more than a dot
+        float row = vWp.y / ${TX.SLATE_ROW.toFixed(5)}, fy = fract(row);
+        float ln = vnoise(vec2((vWp.x + vWp.z) * 2.2, floor(row) * 1.7));
+        float ledge = smoothstep(.7, .84, fy) * (1. - smoothstep(.95, 1., fy)) * smoothstep(.4, .62, ln) * smoothstep(.12, .42, n) * smoothstep(-30., -18., vWp.z);
+        s = max(s, ledge * .8);
         s *= smoothstep(.25, .55, nw.y);
         diffuseColor.rgb = mix(diffuseColor.rgb, uSnowCol, s);
       }\n`;
@@ -119,6 +126,7 @@ export const lam = (c, o = {}) => new THREE.MeshLambertMaterial({ color: new THR
 export function createMaterials(){
   const T = {
     brick: TX.brickTexture(), slate: TX.slateTexture(), garage: TX.garageTexture(), door: TX.doorTexture(), clap: TX.clapboardTexture(),
+    soldier: TX.soldierTexture(), shutter: TX.shutterTexture(),
   };
   const M = {
     brick: lam([1, 1, 1], { map: T.brick }),
@@ -127,6 +135,9 @@ export function createMaterials(){
     trim: lam([.78, .78, .76]),
     stone: lam([.6, .58, .54]),
     black: lam([.012, .014, .014]),
+    // a soldier course over the windows, louvred shutters (box uvs, 0..1 a face)
+    soldier: lam([.9, .88, .88], { map: T.soldier }),
+    shutter: lam([1, 1, 1], { map: T.shutter }),
     iron: lam([.02, .02, .022]),
     door: lam([1, 1, 1], { map: T.door }),
     snow: lam(SNOW),
@@ -148,14 +159,16 @@ export function createMaterials(){
     lantern: lam([.75, .72, .6], { emissive: new THREE.Color(0, 0, 0) }),
     hall: lam([.3, .2, .12], { emissive: new THREE.Color(0, 0, 0) }),
     garageIn: lam([.35, .3, .25], { emissive: new THREE.Color(0, 0, 0) }),
-    // icicles: pale ice in vertex colours, glinting with the strings at
-    // night (the emissive, set per frame by house.js)
+    // icicles: pale ice in vertex colours, the sky in them by day and the
+    // strings' glint at night (the emissive, set per frame by house.js)
     ice: new THREE.MeshLambertMaterial({ vertexColors: true, emissive: new THREE.Color(0, 0, 0) }),
+    // the path lights' frosted caps: lit with the lamps, no warm patch
+    pathGlass: lam([.8, .78, .7], { emissive: new THREE.Color(0, 0, 0) }),
   };
   for (const [k, m] of Object.entries(M)){
     m.name = k;
     if (k === 'slate') patch(m, { roof: true });
-    else if (!['lantern', 'hall', 'garageIn'].includes(k)) patch(m);
+    else if (!['lantern', 'hall', 'garageIn', 'pathGlass'].includes(k)) patch(m);
   }
   M.slate.userData.attrs = { aRoof: [1, .5] };
   const G = {

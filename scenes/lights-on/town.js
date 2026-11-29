@@ -10,6 +10,7 @@ import { lam, patch, SNOW } from './materials.js';
 import { tree, fir } from './trees.js';
 
 const PI = Math.PI;
+const MULTI = [[1, .12, .08], [.2, 1, .3], [.3, .45, 1], [1, .7, .25], [.9, .3, .9]];
 // the church's front corner: top right of the picture in every shape
 const CHURCH = [25, -15];
 
@@ -74,25 +75,44 @@ function clapHouse(ctx, o){
   b.put(M.green, wr, R);
 }
 
-// the facade the far houses wear: clapboard, three windows by two, a white
-// frame; emissive mask = the panes
+// the facade the far houses wear: clapboard, four windows by two in white
+// frames with sashes, dark shutters and a sill each; emissive mask = the
+// panes. 256 by 128, the windows where the 128 by 64 one had them (the
+// town patch lights them by cell, a quarter by a half of the face)
 function townFacade(){
-  const W = 128, H = 64;
-  const make = (wall, pane, frame) => {
+  const W = 256, H = 128;
+  const make = (wall, pane, frame, shutter) => {
     const c = canvas(W, H), g = c.getContext('2d');
     g.fillStyle = wall; g.fillRect(0, 0, W, H);
-    if (wall !== '#000') for (let y = 0; y < H; y += 4){ g.fillStyle = rgb(.7, .7, .72); g.fillRect(0, y + 3, W, 1); }
+    if (wall !== '#000') for (let y = 0; y < H; y += 6){ g.fillStyle = rgb(.66, .66, .68); g.fillRect(0, y + 4, W, 2); }
     for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++){
-      const x0 = k * 32 + 10, y0 = r * 32 + 8;
-      if (frame){ g.fillStyle = frame; g.fillRect(x0 - 2, y0 - 2, 16, 20); }
-      g.fillStyle = pane; g.fillRect(x0, y0, 12, 16);
-      if (frame){ g.fillStyle = frame; g.fillRect(x0, y0 + 7, 12, 2); g.fillRect(x0 + 5, y0, 2, 16); }
+      const x0 = k * 64 + 20, y0 = r * 64 + 16;
+      if (shutter){ g.fillStyle = shutter; g.fillRect(x0 - 12, y0 - 2, 9, 36); g.fillRect(x0 + 27, y0 - 2, 9, 36); }
+      if (frame){ g.fillStyle = frame; g.fillRect(x0 - 3, y0 - 3, 30, 38); g.fillRect(x0 - 6, y0 + 34, 36, 4); }
+      g.fillStyle = pane; g.fillRect(x0, y0, 24, 32);
+      if (frame){ g.fillStyle = frame; g.fillRect(x0, y0 + 14, 24, 4); g.fillRect(x0 + 10, y0, 4, 32); }
     }
     return c;
   };
-  const map = tex(make(rgb(.92, .92, .92), rgb(.03, .035, .045), rgb(1, 1, 1)), false);
-  const em = tex(make('#000', '#fff', '#000'), false);
+  const map = tex(make(rgb(.92, .92, .92), rgb(.03, .035, .045), rgb(1, 1, 1), rgb(.06, .07, .08)), false);
+  const em = tex(make('#000', '#fff', '#000', '#000'), false);
   return { map, em };
+}
+// one window for the dormers and bays, drawn in the face's cell of a
+// 256 by 128 sheet (u .25-.5, v 0-.5, so the town patch lights it whole); the
+// rest is plain wall for the other faces
+function townWindow(){
+  const W = 256, H = 128;
+  const make = (wall, pane, frame) => {
+    const c = canvas(W, H), g = c.getContext('2d');
+    g.fillStyle = wall; g.fillRect(0, 0, W, H);
+    const x0 = 64 + 8, y0 = 64 + 7, w = 48, h = 50;
+    if (frame){ g.fillStyle = frame; g.fillRect(x0 - 4, y0 - 4, w + 8, h + 8); }
+    g.fillStyle = pane; g.fillRect(x0, y0, w, h);
+    if (frame){ g.fillStyle = frame; g.fillRect(x0, y0 + h / 2 - 2, w, 5); for (const f of [1 / 3, 2 / 3]) g.fillRect(x0 + w * f - 2, y0, 4, h); }
+    return c;
+  };
+  return { map: tex(make(rgb(.92, .92, .92), rgb(.03, .035, .045), rgb(1, 1, 1)), false), em: tex(make('#000', '#fff', '#000'), false) };
 }
 function stainedGlass(){
   const W = 64, H = 128, c = canvas(W, H), g = c.getContext('2d');
@@ -178,9 +198,14 @@ export function buildTown(ctx){
     }
   }
   const n = homes.length;
-  const bodies = new THREE.InstancedMesh(bodyG, bodyMat, n);
-  const roofs = new THREE.InstancedMesh(roofG, roofMat, n);
-  const gables = new THREE.InstancedMesh(gableG, bodyMat, n);
+  const rcol = rng(80);
+  // the variety: cross-gabled wings, dormers, bays (more instances of the
+  // same body, roof and gable, and meshes of their own for the rest)
+  townExtras(ctx, homes);
+  const extra = townVariety(ctx, homes, { roofG });
+  const bodies = new THREE.InstancedMesh(bodyG, bodyMat, n + extra.bodies.length);
+  const roofs = new THREE.InstancedMesh(roofG, roofMat, n + extra.roofs.length);
+  const gables = new THREE.InstancedMesh(gableG, bodyMat, n + extra.gables.length);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
   homes.forEach((o, i) => {
     const y = Math.min(hill(o.x - o.w / 2, o.z + o.d / 2), hill(o.x + o.w / 2, o.z + o.d / 2)) - .3;
@@ -202,11 +227,14 @@ export function buildTown(ctx){
       const pts = r() < .5
         ? [L(-ex, -.05, ez), L(ex, -.05, ez)]
         : [L(-ex, 0, -ez), L(-ex, ph, 0), L(-ex, 0, ez), L(ex, 0, ez), L(ex, ph, 0), L(ex, 0, -ez)];
-      bulbs.line(pts, { sp: .75, kind: 4, id0: i + 1, size: .34, col: r() < .25 ? [.75, .85, 1] : [1, .76, .48] });
+      // warm white on most, cold white on some, and coloured strings on a
+      // few (a generator of their own, so the layout's stays put)
+      const cols = rcol() < .2 ? MULTI : null;
+      bulbs.line(pts, { sp: .75, kind: 4, id0: i + 1, size: .34, col: r() < .25 ? [.75, .85, 1] : [1, .76, .48], cols });
     }
   });
+  for (const [im, list] of [[bodies, extra.bodies], [roofs, extra.roofs], [gables, extra.gables]]) list.forEach(([m, col], k) => { im.setMatrixAt(n + k, m); if (col) im.setColorAt(n + k, c.setRGB(...col)); });
   for (const im of [bodies, roofs, gables]){ im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); }
-  townExtras(ctx, homes);
 
   // ---- the church, top right, its stained glass lit at night
   const stone = patch(lam([.3, .29, .3]), { haze: true });
@@ -261,6 +289,143 @@ export function buildTown(ctx){
   return { homes: n };
 }
 
+// a picket fence panel, 3m by 1m: ten pickets with pointed tops, two rails,
+// snow lying along the rails and capping the points; transparent between
+function fenceTexture(){
+  const W = 192, H = 64, c = canvas(W, H), g = c.getContext('2d');
+  g.clearRect(0, 0, W, H);
+  const white = rgb(.7, .7, .68), snow = rgb(...SNOW);
+  g.fillStyle = white;
+  g.fillRect(0, H - 22, W, 5); g.fillRect(0, H - 48, W, 5);
+  g.fillStyle = snow; g.fillRect(0, H - 50, W, 2); g.fillRect(0, H - 24, W, 2);
+  for (let k = 0; k < 10; k++){
+    const x = 5 + k * 19.2;
+    g.fillStyle = white; g.fillRect(x, 8, 9, H - 8);
+    g.fillStyle = snow; g.beginPath(); g.moveTo(x - 1, 9); g.lineTo(x + 4.5, 1); g.lineTo(x + 10, 9); g.fill();
+  }
+  const t = tex(c, false);
+  t.premultiplyAlpha = false;
+  return t;
+}
+
+// the town's variety, so it isn't one box repeated: on some houses a
+// cross-gabled wing stepping forward with its gable to the street, on others
+// one or two dormers in the front slope; bay windows, picket fences with
+// snow on them and a lit Christmas tree in a front window on the nearer
+// rows only (fine detail that's lost further up the hill). Its own
+// generator, so the town's layout (rng 77) doesn't move. Returns the extra
+// body, roof and gable instances ([matrix, colour]) for buildTown's meshes
+function townVariety(ctx, homes, { roofG }){
+  const { scene, bulbs } = ctx;
+  const r = rng(79);
+  const out = { bodies: [], roofs: [], gables: [] };
+  const win = townWindow();
+  const winMat = patch(new THREE.MeshLambertMaterial({ map: win.map, emissive: 0xffffff, emissiveMap: win.em }), { town: true, haze: true });
+  // a box with its window on the faces in `glazed` (BoxGeometry's face
+  // order: +x, -x, +y, -y, +z, -z), plain wall on the rest; base on y 0
+  const glazedBox = glazed => {
+    const g = new THREE.BoxGeometry(1, 1, 1); g.translate(0, .5, 0);
+    const uv = g.attributes.uv;
+    for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++){
+      const i = f * 4 + k;
+      if (glazed.includes(f)) uv.setXY(i, .25 + uv.getX(i) * .25, uv.getY(i) * .5);
+      else uv.setXY(i, .02, .98);
+    }
+    return g;
+  };
+  const dormerG = glazedBox([4]), bayG = glazedBox([0, 1, 4]);
+  // a snowy slab for the bays' roofs (vertex colours), and a fence panel: one
+  // quad, its pickets, rails and the snow on them drawn in (alpha-tested)
+  const parts = list => {
+    const pos = [], nor = [];
+    for (const g0 of list){ const g = g0.toNonIndexed(); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    return g;
+  };
+  const bx = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g; };
+  const slabG = parts([bx(2.7, .14, 1.05, 0, 0, 0), bx(2.8, .1, 1.1, 0, .1, 0)]);
+  snowyColours(slabG, [.62, .62, .6], SNOW, { lo: .5, hi: .9, amt: .95, rnd: r, vary: .1 });
+  const fenceG = new THREE.PlaneGeometry(3, 1); fenceG.translate(0, .5, 0);
+  const fenceMat = patch(new THREE.MeshLambertMaterial({ map: fenceTexture(), alphaTest: .5, side: THREE.DoubleSide }), { haze: true });
+  const vcMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), { haze: true });
+
+  const dormers = [], bays = [], slabs = [], fences = [];
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), UPV = new THREE.Vector3(0, 1, 0);
+  const S = (x, y, z) => new THREE.Vector3(x, y, z);
+  homes.forEach((o, i) => {
+    q.setFromAxisAngle(UPV, o.yaw);
+    q2.setFromAxisAngle(UPV, o.yaw + PI / 2);
+    const y = Math.min(hill(o.x - o.w / 2, o.z + o.d / 2), hill(o.x + o.w / 2, o.z + o.d / 2)) - .3;
+    const L = (lx, ly, lz) => new THREE.Vector3(lx, ly, lz).applyQuaternion(q).add(new THREE.Vector3(o.x, y, o.z));
+    const H = o.h + .3, ph = o.d * o.pitch, half = (o.d + .7) / 2, slope = ph / half;
+    const near = o.z > -52;
+    const kind = r();
+    if (kind < .32){
+      // a wing stepping forward at one end, its own gable to the street
+      const ww = o.w * (.36 + .1 * r()), side = r() < .5 ? -1 : 1, pd = 1.3 + .9 * r(), wx = side * (o.w / 2 - ww / 2);
+      o.wing = side;
+      out.bodies.push([m4.compose(L(wx, 0, o.d / 2 + (pd - 1) / 2), q, S(ww, H, pd + 1)).clone(), o.col]);
+      const len = pd + 1.9, zc = o.d / 2 + pd + .35 - len / 2, hw = (ww + .5) / 2 * slope;
+      out.roofs.push([m4.compose(L(wx, H, zc), q2, S(len, hw, ww + .5)).clone()]);
+      out.gables.push([m4.compose(L(wx, H, zc), q2, S(len, hw * .98, ww)).clone(), o.col]);
+    } else if (kind < .68){
+      // dormers in the front slope
+      const two = r() < .6, zf = half * .42, yr = H + ph * (1 - zf / half);
+      for (const dx of two ? [-.22, .22] : [0]){
+        const lx = dx * o.w;
+        dormers.push(m4.compose(L(lx, yr - .2, zf - .9), q, S(1.35, 1.25, 1.8)).clone());
+        out.roofs.push([m4.compose(L(lx, yr + 1.05, zf - .8), q2, S(2.1, .62, 1.75)).clone()]);
+        out.gables.push([m4.compose(L(lx, yr + 1.05, zf - .8), q2, S(2.1, .6, 1.4)).clone(), [.5, .5, .49]]);
+      }
+    }
+    if (near && r() < .3){
+      // a bay window on the ground floor, at the end away from the porch
+      const bxl = (o.porchX ?? 0) > 0 ? -o.w * .27 : o.w * .27;
+      if (!o.wing || Math.sign(bxl) !== o.wing){
+        bays.push(m4.compose(L(bxl, .55, o.d / 2 + .2), q, S(2.4, 1.75, .9)).clone());
+        slabs.push(m4.compose(L(bxl, 2.35, o.d / 2 + .22), q, S(1, 1, 1)).clone());
+      }
+    }
+    if (near && r() < .45){
+      // a picket fence along the front of the yard, a gap at the path
+      const fz = o.d / 2 + (o.wing ? 4.6 : 3.4), gx = o.porchX ?? 0;
+      for (let fx = -o.w / 2 - 1.5 + 1.5; fx < o.w / 2 + 1.5; fx += 3){
+        if (Math.abs(fx - gx) < 1.6) continue;
+        const wp = L(fx, 0, fz);
+        m4.compose(new THREE.Vector3(wp.x, hill(wp.x, wp.z) - .05, wp.z), q, S(1, 1, 1));
+        fences.push(m4.clone());
+      }
+    }
+    if (near && r() < .3){
+      // a Christmas tree lit in a front window: a cone of coloured bulbs
+      // and a star, on with the house's strings (kind 4, the house's id)
+      const col = Math.floor(r() * 4), wx = -o.w / 2 + o.w * (.125 + .25 * col);
+      if (Math.abs(wx - (o.porchX ?? 99)) > 1.3){
+        const yb = H * .135, ht = H * .21;
+        let k = 0;
+        for (let row = 0; row < 5; row++){
+          const t = row / 5, n = 5 - row, w = (1 - t) * o.w * .045;
+          for (let j = 0; j < n; j++){
+            const c = MULTI[(row * 3 + j + i) % 4];
+            bulbs.add(L(wx + (n > 1 ? -w + 2 * w * j / (n - 1) : 0), yb + ht * t, o.d / 2 + .06), i + 1 + ((++k * .618) % 1) * .999, 4, .17, c);
+          }
+        }
+        bulbs.add(L(wx, yb + ht * 1.05, o.d / 2 + .06), i + 1 + .5, 4, .26, [1, .85, .4]);
+      }
+    }
+  });
+  for (const [g, mat, list] of [[dormerG, winMat, dormers], [bayG, winMat, bays], [slabG, vcMat, slabs], [fenceG, fenceMat, fences]]){
+    if (!list.length) continue;
+    const im = new THREE.InstancedMesh(g, mat, list.length);
+    list.forEach((m, k) => im.setMatrixAt(k, m));
+    im.instanceMatrix.needsUpdate = true;
+    scene.add(im);
+  }
+  return out;
+}
+
 // the far houses' extras, instanced: a chimney on most (a few smoking), a
 // little white porch with snow on its roof on the front of some. A generator
 // of their own, so the town's layout (rng 77) doesn't move
@@ -272,13 +437,19 @@ function townExtras(ctx, homes){
   const chimG = new THREE.BoxGeometry(1, 1, 1); chimG.translate(0, .5, 0);
   // a porch, in metres: a roof slab on two posts, a slab of snow on top
   const pb = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g.toNonIndexed(); };
-  const parts = [pb(2.6, .16, 1.5, 0, 2.6, .75), pb(.14, 2.5, .14, -1.1, 1.25, 1.35), pb(.14, 2.5, .14, 1.1, 1.25, 1.35), pb(2.7, .1, 1.55, 0, 2.72, .75)];
+  // (round columns, a step, and the front door in a dark red behind)
+  const col = (x, z) => { const g = new THREE.CylinderGeometry(.09, .11, 2.45, 6, 1, true); g.translate(x, 1.27, z); return g.toNonIndexed(); };
+  const parts = [pb(2.6, .16, 1.5, 0, 2.6, .75), col(-1.1, 1.35), col(1.1, 1.35), pb(2.7, .1, 1.55, 0, 2.72, .75), pb(2.4, .12, 1.5, 0, .06, .75)];
+  const door = pb(1, 2.05, .06, 0, 1.12, .03);
   const porchG = new THREE.BufferGeometry();
   const pos = [], nor = [];
   parts.forEach(g => { pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); });
+  const nDoor = door.attributes.position.count;
+  pos.push(...door.attributes.position.array); nor.push(...door.attributes.normal.array);
   porchG.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   porchG.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   snowyColours(porchG, [.62, .62, .6], SNOW, { lo: .5, hi: .9, amt: .95, rnd: r, vary: .1 });
+  { const cl = porchG.attributes.color, n0 = cl.count - nDoor; for (let k = n0; k < cl.count; k++) cl.setXYZ(k, .2, .035, .03); }
   const chims = [], porches = [];
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), UPV = new THREE.Vector3(0, 1, 0);
   homes.forEach(o => {
@@ -294,8 +465,11 @@ function townExtras(ctx, homes){
       o.chimney = L(lx, o.h + .3 + top + .2, lz);
     }
     if (r() < .45){
-      m4.compose(L((r() - .5) * o.w * .4, 0, o.d / 2), q, new THREE.Vector3(1, 1, 1));
+      o.porchX = (r() - .5) * o.w * .4;
+      m4.compose(L(o.porchX, 0, o.d / 2), q, new THREE.Vector3(1, 1, 1));
       porches.push(m4.clone());
+      // the porch lamp, on with the lamps, on the nearer rows
+      if (o.z > -60) ctx.bulbs.add(L(o.porchX + .75, 2.1, o.d / 2 + .12), 1200 + o.x, 2, .4, [1, .74, .48]);
     }
   });
   for (const [g, mat, list] of [[chimG, chimMat, chims], [porchG, porchMat, porches]]){
@@ -353,7 +527,7 @@ function buildSmoke(ctx){
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('aSeed', new THREE.Float32BufferAttribute(seed, 1));
-  const uniforms = { uT: { value: 0 }, uScale: { value: 300 }, uCol: { value: new THREE.Color() }, uA: { value: .6 } };
+  const uniforms = { uT: { value: 0 }, uScale: { value: 300 }, uCol: { value: new THREE.Color() }, uA: { value: .6 }, uDay: { value: 0 } };
   const mat = new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false,
     vertexShader: `attribute float aSeed;
@@ -370,11 +544,15 @@ function buildSmoke(ctx){
         vSeed = aSeed;
       }`,
     fragmentShader: `uniform vec3 uCol;
+      uniform float uDay;
       varying float vA, vSeed;
       void main(){
         vec2 q = gl_PointCoord - .5;
         float a = atan(q.y, q.x), d = length(q) * 2. * (1. + .14 * sin(a * 3. + vSeed * 17.) + .08 * sin(a * 7. + vSeed * 5.));
+        // by day the cores go near solid and only the edges stay soft: the
+        // hazed town behind is a mid grey, so a thin pale plume vanished in it
         float m = smoothstep(1., .25, d) * vA;
+        m = mix(m, smoothstep(0., .35, m) * .88, uDay);
         if (m < .004) discard;
         gl_FragColor = vec4(uCol, m);
       }`,
@@ -392,9 +570,14 @@ function buildSmoke(ctx){
   ctx.scene.add(pts);
   ctx.onLight.push((k, N, C, t) => {
     uniforms.uT.value = t;
-    // (at night the town's glow from below keeps it a shade over the sky)
+    // (at night the town's glow from below keeps it a shade over the sky;
+    // by day sunlit white, a touch of the sun's colour in it, brighter than
+    // the hazed town it rises against)
     const base = [.78, .8, .86], glow = [.1, .085, .1];
-    uniforms.uCol.value.setRGB(...base.map((v, i) => v * (k.ac[i] * 1.2 + k.kc[i] * .45) + glow[i] * k.K2));
+    const night = base.map((v, i) => v * (k.ac[i] * 1.2 + k.kc[i] * .45) + glow[i] * k.K2);
+    const day = [1.75, 1.8, 1.95].map((v, i) => v * (.8 + .07 * Math.min(k.kc[i], 3.5)));
+    uniforms.uCol.value.setRGB(...night.map((v, i) => v + (day[i] - v) * (1 - k.K2)));
     uniforms.uA.value = .45 + .4 * k.K2;
+    uniforms.uDay.value = 1 - k.K2;
   });
 }
