@@ -310,7 +310,7 @@ export function buildSkyline(ctx, { avoid = [] } = {}){
 // capsules round the outside of the rim. It turns on the clock (one turn
 // in about five minutes) and after dark the rim and the spokes light up
 // in soft pink and white, the capsules warm.
-export const EYE = { x: -13, z: -190, R: 8, ry: .28 };
+export const EYE = { x: -13, z: -172, R: 7.5, ry: .28 };
 export function buildEye(ctx){
   const { scene } = ctx;
   const { x, z, R, ry } = EYE;
