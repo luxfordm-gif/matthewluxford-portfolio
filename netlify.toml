@@ -4,3 +4,16 @@ publish = "_site"
 
 [build.environment]
 NODE_VERSION = "20"
+
+# 02 was called "Lights on" before it was renamed Home Alone
+[[redirects]]
+from = "/playground/lights-on"
+to = "/playground/home-alone"
+status = 301
+force = true
+
+[[redirects]]
+from = "/playground/lights-on.html"
+to = "/playground/home-alone"
+status = 301
+force = true
