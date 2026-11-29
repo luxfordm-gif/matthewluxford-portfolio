@@ -843,6 +843,8 @@ float sdCapsule(vec3 p, vec3 a, vec3 b, float r){
   return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)) - r;
 }
 float roofPlane(float y, float e){ return (y + .8 * e) * .781; }
+// how far the front door is open, 0 to 1 (set by story())
+float gDoor;
 
 void houseMap(vec3 p, inout float d, inout float m){
   float ax = abs(p.x);
@@ -918,13 +920,18 @@ void houseMap(vec3 p, inout float d, inout float m){
   float flue = sdBox(p - vec3(-5.2, 10.05, -4.), vec3(.3, .03, .2));
   if (flue < d){ d = flue; m = 10.; }
 
-  // the door, its sidelights and fanlight, a wreath, the porch lantern
-  float door = sdBox(p - vec3(0., 2., .05), vec3(.42, .95, .03));
+  // the door, its sidelights and fanlight, a wreath, the porch lantern. The
+  // door swings in on its left hinge (gDoor, set by story()) onto the lit hall
+  vec3 dq = p - vec3(-.42, 2., .05);
+  dq.xz = rot(-1.4 * gDoor) * dq.xz;
+  float door = sdBox(dq - vec3(.42, 0., 0.), vec3(.42, .95, .03));
   if (door < d){ d = door; m = 12.; }
+  float hall = sdBox(p - vec3(0., 2., .04), vec3(.42, .95, .012));
+  if (hall < d){ d = hall; m = 51.; }
   float pg = min(sdBox(vec3(ax - .66, p.y - 2., p.z - .03), vec3(.08, .95, .02)),
                  max(length(p.xy - vec2(0., 2.95)) - .74, max(2.95 - p.y, abs(p.z - .03) - .02)));
   if (pg < d){ d = pg; m = 20.; }
-  float wreath = length(vec2(length(p.xy - vec2(0., 2.25)) - .22, p.z - .12)) - .065;
+  float wreath = length(vec2(length(dq.xy - vec2(.42, .25)) - .22, dq.z - .07)) - .065;
   if (wreath < d){ d = wreath; m = 15.; }
   float lan = sdBox(p - vec3(0., 2.6, .9), vec3(.09, .14, .09));
   if (lan < d){ d = lan; m = 14.; }
@@ -1259,29 +1266,189 @@ void vanMap(vec3 p, inout float d, inout float m){
   float tail = sdBox(vec3(l.x - 2.6, l.y - .91, az - .89), vec3(.03, .17, .09));
   if (tail < d){ d = tail; m = 19.; }
 }
-// two men in long coats, one in a brimmed hat, one in a woolly cap; q is
-// local to the feet, facing +z
-void figure(vec3 q, float s, float hat, inout float d, inout float m){
-  q /= s;
-  float ax = abs(q.x);
-  // trousers and shoes below the hem
-  float c = sdCapsule(vec3(ax - .095, q.y, q.z), vec3(0., .08, 0.), vec3(0., .6, 0.), .07);
-  c = min(c, sdBox(vec3(ax - .1, q.y - .045, q.z - .04), vec3(.055, .045, .11)));
-  // the coat flares from the shoulders to a hem below the knee
-  float r = mix(.27, .19, clamp((q.y - .46) / .9, 0., 1.));
-  float coat = max((length(vec2(q.x, q.z * 1.35)) - r) * .72, abs(q.y - .93) - .47);
-  coat = min(coat, sdCapsule(q, vec3(-.19, 1.35, 0.), vec3(.19, 1.35, 0.), .09));
-  // arms hanging a little forward, a turned-up collar
-  coat = min(coat, sdCapsule(vec3(ax, q.y, q.z), vec3(.25, 1.33, 0.), vec3(.29, .86, .06), .075));
-  coat = min(coat, sdCapsule(q, vec3(0., 1.37, -.02), vec3(0., 1.44, -.04), .09));
-  c = min(c, coat) * s;
-  if (c < d){ d = c; m = 27.; }
-  float skin = min(length(q - vec3(0., 1.6, .01)) - .115, length(vec3(ax - .3, q.y - .8, q.z - .08)) - .05) * s;
-  if (skin < d){ d = skin; m = 28.; }
-  float h = hat > .5 ? min(max(length(q.xz) - .22, abs(q.y - 1.7) - .02), max(length(q.xz) - .12, abs(q.y - 1.79) - .08))
-                     : max(length(q - vec3(0., 1.63, -.01)) - .135, 1.6 - q.y);
-  h *= s;
-  if (h < d){ d = h; m = 27.; }
+// the cast: small capsule figures read by their costumes' colour blocks, no
+// faces. Every part goes through part(), which keeps the colour and shine of
+// whatever was hit for main (material 50).
+vec3 gFC;
+float gFS;
+void part(float s, vec3 col, float sp, inout float d, inout float m){
+  if (s < d){ d = s; m = 50.; gFC = col; gFS = sp; }
+}
+// p in a figure's own frame: feet at the origin, facing f along +z
+vec3 faceTo(vec3 q, vec2 f){ return vec3(q.x * f.y - q.z * f.x, q.y, q.x * f.x + q.z * f.y); }
+// a stoop: the body above the hips leans forward by lean per unit of height
+vec3 stoop(vec3 q, float lean){ return vec3(q.x, q.y, q.z - lean * max(q.y - .85, 0.)); }
+const vec3 SKIN = vec3(.55, .37, .28);
+// a grown-up in a long coat; q is in the figure's frame divided by its scale
+// sc. w widens the body, hem is where the coat stops, lean stoops it, ph
+// swings the legs (sw 0 standing, 1 walking), hl and hr are where the hands are
+void adult(vec3 q, float sc, float w, float hem, float lean, vec3 coat, vec3 trou, float ph, float sw, vec3 hl, vec3 hr, inout float d, inout float m){
+  float st = .26 * sin(ph) * sw;
+  float lg = min(sdCapsule(q, vec3(-.1 * w, .85, 0.), vec3(-.1 * w, .08, st), .075), sdCapsule(q, vec3(.1 * w, .85, 0.), vec3(.1 * w, .08, -st), .075));
+  part(lg * sc, q.y < .15 ? vec3(.02) : trou, 0., d, m);
+  vec3 s = stoop(q, lean);
+  // the coat flares from the shoulders to the hem, arms from the shoulders
+  float r = mix(.27, .2, clamp((s.y - hem) / (1.35 - hem), 0., 1.)) * w;
+  float c = max((length(vec2(s.x, s.z * 1.35)) - r) * .72, abs(s.y - (hem + 1.4) * .5) - (1.4 - hem) * .5);
+  c = min(c, sdCapsule(s, vec3(-.19 * w, 1.33, 0.), vec3(.19 * w, 1.33, 0.), .1));
+  c = min(c, sdCapsule(s, vec3(0., 1.37, -.02), vec3(0., 1.44, -.04), .09));
+  hl.z -= lean * max(hl.y - .85, 0.);
+  hr.z -= lean * max(hr.y - .85, 0.);
+  c = min(c, min(sdCapsule(s, vec3(-.25 * w, 1.32, 0.), hl, .075), sdCapsule(s, vec3(.25 * w, 1.32, 0.), hr, .075)));
+  part(c * sc, coat, 0., d, m);
+  part((length(s - vec3(0., 1.58, .01)) - .115) * sc, SKIN, 0., d, m);
+}
+// headwear and scarves, in the same stooped frame
+float beanie(vec3 s){ return min(max(length(s - vec3(0., 1.61, -.01)) - .135, 1.58 - s.y), max(length(s.xz - vec2(0., -.01)) - .14, abs(s.y - 1.6) - .035)); }
+float scarf(vec3 s, float w){ return min(length(vec2(length(vec2(s.x, s.z * 1.2)) - .13 * w, s.y - 1.42)) - .06, sdCapsule(s, vec3(.07, 1.42, .14), vec3(.1, 1.08, .19), .05)); }
+
+// Kevin: a small boy in a red bobble hat, a green parka, jeans and brown
+// boots, about two thirds of a grown-up's height; walking home he has a white
+// shopping bag in each hand. q is in his frame, in world units
+void kevin(vec3 q, float ph, float bags, inout float d, inout float m){
+  float sw = sin(ph);
+  float lg = min(sdCapsule(q, vec3(-.065, .52, 0.), vec3(-.065, .06, .17 * sw), .06), sdCapsule(q, vec3(.065, .52, 0.), vec3(.065, .06, -.17 * sw), .06));
+  part(lg, q.y < .12 ? vec3(.24, .13, .06) : vec3(.12, .19, .38), 0., d, m);
+  // a puffy parka to the hips, round shoulders, arms swinging as he walks;
+  // with the bags they hang straight down and a little out
+  float pk = max(length(vec2(q.x, q.z * 1.2)) - mix(.155, .13, clamp((q.y - .45) / .4, 0., 1.)), abs(q.y - .67) - .22);
+  pk = min(pk, sdCapsule(q, vec3(-.1, .84, 0.), vec3(.1, .84, 0.), .075));
+  vec3 hl = mix(vec3(-.17, .5, -.13 * sw), vec3(-.21, .52, -.04 * sw), bags);
+  vec3 hr = mix(vec3(.17, .5, .13 * sw), vec3(.21, .52, .04 * sw), bags);
+  pk = min(pk, min(sdCapsule(q, vec3(-.15, .83, 0.), hl, .05), sdCapsule(q, vec3(.15, .83, 0.), hr, .05)));
+  part(pk, vec3(.17, .2, .09), 0., d, m);
+  part(length(q - vec3(0., .965, .01)) - .095, SKIN, 0., d, m);
+  // the hat pulled down to the brows, the bobble on top
+  float hat = min(max(length(q - vec3(0., .98, -.005)) - .108, .97 - q.y), length(q - vec3(0., 1.1, -.01)) - .05);
+  part(hat, vec3(.6, .04, .04), 0., d, m);
+  if (bags > .5){
+    float bg = min(sdBox(q - hl - vec3(-.02, -.15, 0.), vec3(.04, .12, .1)), sdBox(q - hr - vec3(.02, -.15, 0.), vec3(.04, .12, .1)));
+    part(bg - .01, vec3(.93, .93, .9), .2, d, m);
+  }
+}
+
+// the neighbour: older and a little stooped, a long black coat, a black
+// beanie, a grey scarf, a snow shovel (wooden shaft, red D-handle, steel
+// blade). While he works, c runs through a stroke: push the blade along the
+// pavement, then lift it back. walk 1 while he walks, the shovel carried low
+void neighbour(vec3 q, float ph, float walk, float c, inout float d, inout float m){
+  float lift = c < .65 ? 0. : sin(3.1416 * (c - .65) / .35);
+  float bz = c < .65 ? mix(.6, 1.05, c / .65) : mix(1.05, .6, (c - .65) / .35);
+  vec3 B = vec3(0., .05 + .25 * lift, bz);
+  vec3 H = vec3(.12, .98, .28 + .35 * (bz - .6));
+  float lean = .14 + .25 * (bz - .6);
+  // carried: handle in the right hand, the blade out in front and low
+  B = mix(B, vec3(.3, .2, .55), walk);
+  H = mix(H, vec3(.3, .86, .05), walk);
+  lean = mix(lean, .1, walk);
+  vec3 hl = mix(mix(H, B, .4), vec3(-.29, .86, -.2 * sin(ph)), walk);
+  adult(q, 1., 1., .45, lean, vec3(.03, .03, .035), vec3(.05, .05, .055), ph, walk, hl, H, d, m);
+  vec3 s = stoop(q, lean);
+  part(beanie(s), vec3(.025, .025, .035), 0., d, m);
+  part(scarf(s, 1.), vec3(.24, .24, .24), 0., d, m);
+  vec3 ax = normalize(H - B);
+  part(sdCapsule(q, B + ax * .25, H, .04), vec3(.45, .3, .15), 0., d, m);
+  part(sdCapsule(q, H, H + ax * .13, .055), vec3(.55, .05, .04), 0., d, m);
+  // the blade, square to the shaft and tipped back a little
+  vec3 bq = q - B - ax * .12;
+  bq.yz = rot(-.25 * (1. - walk)) * bq.yz;
+  part(sdBox(bq, vec3(.22, .025, .19)) - .01, vec3(.2, .22, .26), .8, d, m);
+}
+
+// the two burglars: the tall one lanky in a long brown coat with bushy curly
+// hair; the short one stocky in a grey coat, a black beanie and a dark red scarf
+void tallBurglar(vec3 q, inout float d, inout float m){
+  const float sc = 1.1;
+  q /= sc;
+  adult(q, sc, .9, .5, 0., vec3(.17, .1, .055), vec3(.045, .04, .04), 0., 0., vec3(-.28, .86, .06), vec3(.28, .86, .06), d, m);
+  float hair = max(length(q - vec3(0., 1.63, -.03)) - .16 + .025 * sin(q.x * 60.) * sin(q.y * 55.) * sin(q.z * 50.), 1.52 - q.y + .5 * max(q.z, 0.));
+  part(hair * sc * .8, vec3(.16, .09, .05), 0., d, m);
+}
+void shortBurglar(vec3 q, inout float d, inout float m){
+  const float sc = .95;
+  q /= sc;
+  adult(q, sc, 1.25, .55, 0., vec3(.24, .24, .23), vec3(.045, .045, .05), 0., 0., vec3(-.36, .88, .06), vec3(.36, .88, .06), d, m);
+  part(beanie(q) * sc, vec3(.02, .02, .025), 0., d, m);
+  part(scarf(q, 1.25) * sc, vec3(.32, .03, .05), 0., d, m);
+}
+
+// the story along the Light slider (uN; uT only for walk cycles and the
+// shovel, so reduced motion still plays it out on the slider):
+// .015-.16 Kevin out of the front door, down the drive, off left along the
+// street; .34-.455 back the same way with the shopping, in, door shut.
+// .085-.115 the neighbour walks in from the right; shovels; .455-.52 walks off.
+// Kevin's route, front door to off the left of the picture
+const vec3 KEV0 = vec3(0., 1.05, -.35);
+const vec3 KEV1 = vec3(0., 1.05, 1.6);
+const vec3 KEV2 = vec3(0., .05, 3.3);
+const vec3 KEV3 = vec3(0., 0., 4.1);
+const vec3 KEV4 = vec3(-1.9, 0., 4.45);
+const vec3 KEV5 = vec3(-3.8, 0., 6.1);
+const vec3 KEV6 = vec3(-5.6, 0., 8.);
+const vec3 KEV7 = vec3(-6.7, 0., 10.);
+const vec3 KEV8 = vec3(-7.6, 0., 10.85);
+const vec3 KEV9 = vec3(-22., 0., 10.85);
+// where the neighbour shovels, which way he faces, where he walks in from,
+// and his dustbin
+const vec3 NEIGHBOUR = vec3(10.65, 0., 10.72);
+const vec2 NB_FACE = vec2(1., 0.);
+const vec3 NB_FROM = vec3(17.5, 0., 10.72);
+const vec3 NB_BIN = vec3(10.1, 0., 10.95);
+float gKOn, gKW, gKBag, gNOn, gNW, gNWalk, gNC;
+vec3 gKP, gNP;
+vec2 gKF, gNF;
+void kseg(vec3 a, vec3 b, inout float s, inout vec3 pos, inout vec2 dir){
+  float L = length(b - a);
+  if (s >= 0. && s <= L){ pos = a + (b - a) * s / L; dir = normalize((b - a).xz); }
+  s -= L;
+}
+// where Kevin is s along his route, and which way it runs; returns the route's length
+float kevinAt(float s, out vec3 pos, out vec2 dir){
+  pos = KEV0; dir = vec2(0., 1.);
+  float r = s;
+  kseg(KEV0, KEV1, r, pos, dir); kseg(KEV1, KEV2, r, pos, dir); kseg(KEV2, KEV3, r, pos, dir);
+  kseg(KEV3, KEV4, r, pos, dir); kseg(KEV4, KEV5, r, pos, dir); kseg(KEV5, KEV6, r, pos, dir);
+  kseg(KEV6, KEV7, r, pos, dir); kseg(KEV7, KEV8, r, pos, dir); kseg(KEV8, KEV9, r, pos, dir);
+  return s - r;
+}
+void story(){
+  // the door opens as he comes out and as he gets home, and shuts behind him
+  gDoor = smoothstep(0., .015, uN) * (1. - smoothstep(.035, .06, uN)) + smoothstep(.42, .44, uN) * (1. - smoothstep(.46, .48, uN));
+  float back = step(.25, uN);
+  float f = mix(clamp((uN - .015) / .145, 0., 1.), clamp((.455 - uN) / .115, 0., 1.), back);
+  gKOn = step(.001, f) * step(f, .999);
+  vec3 pp; vec2 dd;
+  float total = kevinAt(0., pp, dd);
+  kevinAt(f * total, gKP, gKF);
+  gKF *= 1. - 2. * back;
+  gKBag = back;
+  gKW = f * total * 7. + uT * 7.;
+  // the neighbour walks in, shovels, and walks off home
+  float nIn = clamp((uN - .085) / .03, 0., 1.), nOut = clamp((uN - .455) / .065, 0., 1.);
+  gNOn = step(.085, uN) * step(uN, .52);
+  gNP = mix(NB_FROM, NEIGHBOUR, nIn - nOut);
+  gNWalk = max(step(nIn, .999), step(.001, nOut));
+  vec2 wd = normalize(NEIGHBOUR.xz - NB_FROM.xz);
+  gNF = gNWalk > .5 ? wd * (1. - 2. * step(.001, nOut)) : NB_FACE;
+  gNW = (nIn + nOut) * length(NEIGHBOUR - NB_FROM) * 4.5 + uT * 6.;
+  gNC = fract(uT * .45 + uN * 40.);
+}
+// the neighbour, his shovel and his dustbin (out all day)
+void neighbourMap(vec3 p, inout float d, inout float m){
+  vec3 bq = p - NB_BIN;
+  float bb = max(length(bq.xz) - .4, abs(bq.y - .45) - .45);
+  if (bb < .5){
+    // a galvanised bin: ribbed sides, a domed lid with a handle
+    float bin = max(length(bq.xz) - .27 - .012 * step(.5, fract(bq.y * 6.)), abs(bq.y - .36) - .36);
+    bin = min(bin, max(length(bq.xz) - .3, abs(bq.y - .75) - .035));
+    bin = min(bin, max(length(bq - vec3(0., .62, 0.)) - .3, .75 - bq.y));
+    bin = min(bin, sdBox(bq - vec3(0., .9, 0.), vec3(.08, .03, .02)));
+    part(bin, mix(vec3(.5, .52, .54), vec3(.82, .86, .92), step(.86, bq.y)), .5, d, m);
+  } else d = min(d, bb);
+  if (gNOn < .5) return;
+  vec3 nq = p - gNP;
+  float nb = sdBox(nq - vec3(0., .95, 0.), vec3(1.45, 1., 1.45));
+  if (nb < .5) neighbour(faceTo(nq, gNF), gNW, gNWalk, gNC, d, m); else d = min(d, nb);
 }
 // the pizza car: a boxy red 80s two-door hatch at the foot of the steps, nose
 // towards the house, a blank sign box along the roof
@@ -1358,10 +1525,17 @@ vec2 map(vec3 p){
     fp.xz = rot(VANYAW) * fp.xz;
     float fb2 = max(length(vec2(fp.x + .5, fp.z - 1.57)) - .85, abs(fp.y - 1.) - 1.05);
     if (fb2 < .5){
-      figure(fp - vec3(-.85, 0., 1.55), 1.08, 0., d, m);
-      figure(fp - vec3(-.15, 0., 1.6), .97, 1., d, m);
+      tallBurglar(faceTo(fp - vec3(-.85, 0., 1.55), vec2(.34, .94)), d, m);
+      shortBurglar(faceTo(fp - vec3(-.15, 0., 1.6), vec2(-.34, .94)), d, m);
     } else d = min(d, fb2);
   }
+  // the cast: Kevin, and the neighbour with his shovel and bin
+  if (gKOn > .5){
+    vec3 kq = p - gKP;
+    float kb = sdBox(kq - vec3(0., .6, 0.), vec3(.4, .62, .4));
+    if (kb < .5) kevin(faceTo(kq, gKF), gKW, gKBag, d, m); else d = min(d, kb);
+  }
+  neighbourMap(p, d, m);
   vec3 cq = p - CAR;
   float cb = length(cq - vec3(0., .8, 0.)) - 2.3;
   if (cb < .5) carMap(p, d, m); else d = min(d, cb);
@@ -1463,6 +1637,7 @@ void main(){
   gPark = smoothstep(.3, .55, uN);
   gVan = (1. - gPark) * (1. - gPark) * 34.;
   gVanC = VAN + vec3(rot(-VANYAW) * vec2(gVan, 0.), 0.).xzy;
+  story();
   // high and almost square on, a touch to the left, as in the illustration:
   // a phone crop on the porch, the full picture at 4:5, wider on a laptop.
   // The JS sets uF from the same two blends.
@@ -1636,15 +1811,13 @@ void main(){
       float sc = min(length(vec2(length(q.xz) - .24, q.y - 1.27)) - .05, sdCapsule(q, vec3(.15, 1.27, .18), vec3(.2, 1., .25), .04));
       if (sc < .01) alb = vec3(.5, .04, .04);
       if (sdCapsule(q, vec3(0., 1.47, .18), vec3(0., 1.45, .32), .03) < .01) alb = vec3(.8, .3, .05);
-    } else if (m == 27.){
-      // one coat dark brown, the other near black; dark trousers, a cap and a hat
-      vec3 fp = p - VAN; fp.xz = rot(VANYAW) * fp.xz;
-      float a = step(fp.x, -.5);
-      alb = mix(vec3(.035, .035, .045), vec3(.1, .075, .05), a);
-      if (p.y < .5) alb = vec3(.018);
-      if (p.y > mix(1.6, 1.68, a)) alb = mix(vec3(.05, .035, .025), vec3(.08, .08, .1), a);
-    } else if (m == 28.){
-      alb = vec3(.55, .37, .28);
+    } else if (m == 50.){
+      // the cast: map() kept the colour and shine of the part it hit
+      alb = gFC; spc = gFS;
+    } else if (m == 51.){
+      // the hall through the open front door, lit from a lamp up top
+      alb = vec3(.9, .75, .55);
+      emi = vec3(1., .7, .4) * (.9 + .8 * smoothstep(1.2, 2.8, p.y));
     } else if (m == 29.){
       // a blank white sign box with a red trim, lit from inside at night
       vec3 l = p - CAR; l.xz = rot(CARYAW) * l.xz;
