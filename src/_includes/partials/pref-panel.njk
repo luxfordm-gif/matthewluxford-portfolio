@@ -51,6 +51,12 @@
         {value:"outlined",title:"Outlined in bulbs",sub:"A string round every window"}
       ]},
 {%- endif %}
+{%- if prefLook %}
+      {id:"look",label:"Look",options:[
+        {value:"dots",title:"Dots",sub:"Drawn small and dithered, like Home Alone"},
+        {value:"soft",title:"Soft miniature",sub:"Full resolution, soft light, tilt-shift blur"}
+      ]},
+{%- endif %}
 {%- if prefDetail %}
       {id:"detail",label:"Detail",options:[
         {value:"auto",title:"Auto",sub:"2 device px a dot, steps down on a slow machine"},
