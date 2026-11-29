@@ -187,8 +187,11 @@ function buttons(B, rig, mt, w, belly, ys, xs = [0]){
 }
 // a tall boot shaft over the trousers to mid-calf
 function bootShafts(B, rig, mt, r = .075, h = .24){
-  for (const l of rig.legs) B.add(l.knee, mt, cylG(r * 1.02, r * 1.08, h, 7), M4(0, -ADULT.shinL + h / 2 - .01, .004));
+  for (const l of rig.legs){
+    B.add(l.knee, mt, cylG(r * 1.02, r * 1.08, h, 7), M4(0, -ADULT.shinL + h / 2 - .01, .004));
+    // a turned-over cuff at the top
     B.add(l.knee, mt, cylG(r * 1.12, r * 1.12, .03, 7), M4(0, -ADULT.shinL + h - .02, .004));
+  }
 }
 
 const KINDS = [
