@@ -1,6 +1,9 @@
 // The day in beats: a list under the stage where each row is a button that
 // runs the Light slider to that part of the story. Scene-agnostic: the page
 // writes the rows (copy), the scene supplies the values (its story windows).
+// Unused since 29 Nov 2026 (Home Alone's Stills captions carry the day);
+// kept for a future scene, and it costs nothing: nothing imports it, so it
+// never reaches a bundle.
 //
 //   <ol data-beats>
 //     <li><button type="button" data-beat="morning">…</button>…</li>

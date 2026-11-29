@@ -161,11 +161,12 @@ export function story(N, t){
   return s;
 }
 
-// The day in beats, for the list under the stage (kit/beats.js). at: where a
-// click lands, picked from the windows above so the beat is mid-action and
-// in shot; to: where the beat hands over to the next; word: the stage's
-// readout (and the slider's aria-valuetext) while the slider is in it. The
-// copy for each row is on the page (src/playground/home-alone.njk).
+// The day in beats: at: a Light value mid-action and in shot, picked from
+// the windows above; to: where the beat hands over to the next; word: a
+// name for it. The page's list of beats (kit/beats.js) was taken off on
+// 29 Nov 2026, the Stills captions carry the day now, so nothing in the
+// bundle reads these (they're tree-shaken out); kept as the story's map
+// for review scripts and for a beats list if one comes back.
 export const BEATS = [
   { id: 'morning', word: 'Morning', at: .05, to: .1 },       // Kevin on the drive, the door shutting
   { id: 'midday', word: 'Midday', at: .15, to: .3 },         // the neighbour shovelling by the kerb

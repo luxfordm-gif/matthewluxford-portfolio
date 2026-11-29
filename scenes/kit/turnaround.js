@@ -5,16 +5,27 @@
 // and calls this offline in headless Chromium; nothing on the site loads it.
 //
 //   const ta = createTurnaround(canvas);
+//   const m = ta.measure({ object, angles, elev, beside });  // world units
+//   const scale = ta.fit(m, { width, height, fill, layout });
 //   ta.render({
 //     object,                 // a Group, origin on the ground, facing +z
 //     angles: [0, PI / 4, PI / 2, PI],   // turns, left to right
-//     width: 960, height: 320,           // the sheet in dots (height a max)
+//     width: 960, height: 480,           // the sheet in dots, always filled
+//     rows: 1,                // 2 stacks the views two by two, for long
+//                             // subjects (a van, a house) in the same frame
+//     scale,                  // dots a world unit: one per group of sheets
+//                             // (else fitted to this subject alone)
+//     fill: .62,              // the tallest view's share of its row's height
+//     cellFill: .84,          // 'cells': the widest view's share of a cell
+//     floor,                  // the ground line, dots up from the bottom
+//                             // (one per group; else the subject's centred)
 //     elev: .08,              // the camera's tilt down (radians)
-//     layout: 'cells',        // 'cells': even centres; 'gaps': even gaps
+//     layout: 'cells',        // 'cells': even centres; 'gaps': even gaps,
+//                             // the side margins the same as the gaps
 //     beside,                 // optional prop that stands to the right of
 //                             // every view without turning (a dustbin)
 //     blob,                   // [w, d] of the soft contact shadow, local
-//   });                       // → { width, height, scale } in dots
+//   });                       // → { width, height, scale, floor, box }
 //
 // Every view of a sheet is at one scale with its feet (or wheels) on one
 // line. The camera is orthographic, a little above, so nothing shrinks with
@@ -52,15 +63,15 @@ export function createTurnaround(canvas){
   // the studio: a floor that only takes shadows, a sky fill with a warm
   // bounce off the floor, and the key
   const scene = new THREE.Scene();
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: 0x000000, opacity: .22 }));
-  floor.receiveShadow = true;
+  const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: 0x000000, opacity: .22 }));
+  floorMesh.receiveShadow = true;
   const hemi = new THREE.HemisphereLight(new THREE.Color(.6, .62, .66), new THREE.Color(.42, .39, .35), Math.PI);
   const key = new THREE.DirectionalLight(new THREE.Color(1.55, 1.5, 1.42), Math.PI);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   key.shadow.radius = 6;
   key.shadow.bias = -.0005; key.shadow.normalBias = .02;
-  scene.add(floor, hemi, key, key.target);
+  scene.add(floorMesh, hemi, key, key.target);
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 2000);
 
   // a soft dark ellipse under the subject, where it meets the floor
@@ -100,10 +111,8 @@ export function createTurnaround(canvas){
     return e;
   }
 
-  function render({ object, angles, width = 960, height = 320, elev = .08, layout = 'cells', beside = null, besideAt = .7, blob = null, pad = .06, light = [-1, 1.25, 1.05] }){
-    const up = new THREE.Vector3(0, Math.cos(elev), -Math.sin(elev));
-    const dir = new THREE.Vector3(0, -Math.sin(elev), -Math.cos(elev));
-    // the turntable: the subject and its contact shadow turn together
+  // the turntable: the subject and its contact shadow turn together
+  function turntable(object, blob){
     const table = new THREE.Group();
     table.add(object);
     if (blob){
@@ -111,14 +120,15 @@ export function createTurnaround(canvas){
       b.scale.set(blob[0], 1, blob[1]); b.position.y = .004; b.renderOrder = 1; b.userData.taSkip = true;
       table.add(b);
     }
-    scene.add(table);
-    object.traverse(o => { if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
-    if (beside){
-      scene.add(beside);
-      beside.traverse(o => { if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
-    }
+    return table;
+  }
 
-    // measure each view
+  // measure(opts): each view's extent and the row's, in world units, at the
+  // sheet's camera tilt. A scene's sheet list uses it to pick one scale for
+  // a group of subjects (all the people, all the vehicles) before drawing.
+  function measure({ object, angles, elev = .08, beside = null, besideAt = .7 }){
+    const up = new THREE.Vector3(0, Math.cos(elev), -Math.sin(elev));
+    const table = turntable(object, null);
     const views = angles.map(a => {
       table.rotation.y = a;
       table.position.set(0, 0, 0);
@@ -131,33 +141,69 @@ export function createTurnaround(canvas){
       }
       return { a, e: ex, bx: beside ? e.x1 + besideAt : 0 };
     });
-    const n = views.length;
+    table.remove(object);
     const yTop = Math.max(...views.map(w => w.e.y1)), yBot = Math.min(...views.map(w => w.e.y0));
-    const tall = yTop - yBot;
-    const mw = Math.max(...views.map(w => w.e.x1 - w.e.x0));
-    const sumW = views.reduce((s, w) => s + w.e.x1 - w.e.x0, 0);
-    // the scale: fit the tallest view in the height, and the row in the width
-    const padY = height * pad * 1.6, padX = width * pad;
-    const sH = (height - 2 * padY) / tall;
-    const sW = layout === 'cells' ? (width - 2 * padX) / (n * mw * 1.08) : (width - 2 * padX) / (sumW * 1.1);
-    const s = Math.min(sH, sW);
-    // a sheet limited by its width comes in to fit its height
-    const H = sW < sH ? Math.round(tall * s + 2 * padY) : height, W = width;
-    // the centres of the views on the sheet, in dots
-    let cx;
-    if (layout === 'cells') cx = views.map((w, i) => W * (i + .5) / n - (w.e.x0 + w.e.x1) / 2 * s);
-    else {
-      const gap = (W - sumW * s) / (n + 1);
-      let x = gap;
-      cx = views.map(w => { const c = x - w.e.x0 * s; x += (w.e.x1 - w.e.x0) * s + gap; return c; });
+    return {
+      views, yTop, yBot, tall: yTop - yBot, n: views.length,
+      maxW: Math.max(...views.map(w => w.e.x1 - w.e.x0)),
+      sumW: views.reduce((s, w) => s + w.e.x1 - w.e.x0, 0),
+    };
+  }
+
+  // the views split into rows, top row first: [[0, 1], [2, 3]] for two
+  const split = (views, rows) => {
+    const k = Math.ceil(views.length / rows), out = [];
+    for (let i = 0; i < views.length; i += k) out.push(views.slice(i, i + k));
+    return out;
+  };
+  const rowW = row => row.reduce((s, w) => s + w.e.x1 - w.e.x0, 0);
+
+  // fit(m, opts): the largest scale (dots a world unit) that keeps a
+  // measured subject inside a width × height sheet. With rows > 1 the views
+  // stack in rows (a long subject, the van, the house), each row a band of
+  // height / rows. The tallest view takes `fill` of its band, the rest split
+  // above and below; for 'gaps' the side margins and the gaps between views
+  // are at least that top margin, for 'cells' the widest view takes at most
+  // `cellFill` of its cell.
+  function fit(m, { width = 960, height = 480, rows = 1, fill = .62, layout = 'cells', cellFill = .84 } = {}){
+    const band = height / rows;
+    const sH = fill * band / m.tall;
+    const margin = (1 - fill) / 2 * band;
+    const sW = Math.min(...split(m.views, rows).map(row => layout === 'cells'
+      ? width * cellFill / (row.length * m.maxW)
+      : (width - (row.length + 1) * margin) / rowW(row)));
+    return Math.min(sH, sW);
+  }
+
+  // render(opts): draws the sheet at exactly width × height dots, the one
+  // backdrop over all of it
+  function render({ object, angles, width = 960, height = 480, rows = 1, scale = 0, fill = .62, cellFill = .84, floor = null, elev = .08, layout = 'cells', beside = null, besideAt = .7, blob = null, light = [-1, 1.25, 1.05] }){
+    const up = new THREE.Vector3(0, Math.cos(elev), -Math.sin(elev));
+    const dir = new THREE.Vector3(0, -Math.sin(elev), -Math.cos(elev));
+    const m = measure({ object, angles, elev, beside, besideAt });
+    const { views, yBot, tall, maxW: mw } = m;
+    const s = scale || fit(m, { width, height, rows, fill, layout, cellFill });
+    const W = width, H = height, band = H / rows;
+    const table = turntable(object, blob);
+    scene.add(table);
+    object.traverse(o => { if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
+    if (beside){
+      scene.add(beside);
+      beside.traverse(o => { if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
     }
-    const base = (H - tall * s) / 2 - yBot * s;   // the ground line, dots up from the bottom
+    // the ground line, dots up from the bottom of each band: every row
+    // stands on the same line
+    const base = floor != null ? floor : (band - tall * s) / 2 - yBot * s;
 
     renderer.setSize(W, H, false);
     rt.setSize(W, H);
     postU.uR.value.set(W, H);
-    // the camera sees the whole sheet; each view is the subject moved along x
-    camera.left = 0; camera.right = W / s; camera.bottom = 0; camera.top = H / s;
+    renderer.setRenderTarget(rt);
+    renderer.setClearColor(new THREE.Color(...BACKDROP), 1);
+    renderer.clear();
+    // each band's camera sees that band; each view is the subject moved
+    // along x
+    camera.left = 0; camera.right = W / s; camera.bottom = 0; camera.top = band / s;
     const T = new THREE.Vector3(0, 0, 0).addScaledVector(up, -base / s);
     camera.position.copy(T).addScaledVector(dir, -500);
     camera.up.copy(up);
@@ -167,28 +213,46 @@ export function createTurnaround(canvas){
 
     const L = new THREE.Vector3(...light).normalize();
     const r = Math.max(tall, mw) * .9 + 1;
-    renderer.setRenderTarget(rt);
-    renderer.setClearColor(new THREE.Color(...BACKDROP), 1);
-    renderer.clear();
-    views.forEach((w, i) => {
-      const x = cx[i] / s;
-      table.rotation.y = w.a;
-      table.position.set(x, 0, 0);
-      if (beside) beside.position.set(x + w.bx, 0, 0);
-      key.target.position.set(x, 0, 0);
-      key.position.set(x + L.x * 60, L.y * 60, L.z * 60);
-      Object.assign(key.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 140 });
-      key.shadow.camera.updateProjectionMatrix();
-      renderer.clearDepth();
-      renderer.render(scene, camera);
+    const box = { left: Infinity, right: Infinity, top: Infinity, bottom: Infinity };
+    split(views, rows).forEach((row, ri) => {
+      const k = row.length;
+      // the centres of the views in the row, in dots: even cells, or even
+      // gaps with the side margins the same as the gaps
+      let cx;
+      if (layout === 'cells') cx = row.map((w, i) => W * (i + .5) / k - (w.e.x0 + w.e.x1) / 2 * s);
+      else {
+        const gap = (W - rowW(row) * s) / (k + 1);
+        let x = gap;
+        cx = row.map(w => { const c = x - w.e.x0 * s; x += (w.e.x1 - w.e.x0) * s + gap; return c; });
+      }
+      rt.viewport.set(0, (rows - 1 - ri) * band, W, band);
+      renderer.setRenderTarget(rt);
+      row.forEach((w, i) => {
+        const x = cx[i] / s;
+        table.rotation.y = w.a;
+        table.position.set(x, 0, 0);
+        if (beside) beside.position.set(x + w.bx, 0, 0);
+        key.target.position.set(x, 0, 0);
+        key.position.set(x + L.x * 60, L.y * 60, L.z * 60);
+        Object.assign(key.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 140 });
+        key.shadow.camera.updateProjectionMatrix();
+        renderer.clearDepth();
+        renderer.render(scene, camera);
+        // the margins round the subject, in dots, for the render log
+        box.left = Math.min(box.left, Math.round(cx[i] + w.e.x0 * s));
+        box.right = Math.min(box.right, Math.round(W - cx[i] - w.e.x1 * s));
+      });
     });
+    box.top = Math.round(band - base - m.yTop * s);
+    box.bottom = Math.round(base + yBot * s);
+    rt.viewport.set(0, 0, W, H);
     renderer.setRenderTarget(null);
     renderer.clear();
     renderer.render(postScene, postCam);
     scene.remove(table);
     if (beside) scene.remove(beside);
-    return { width: W, height: H, scale: s };
+    return { width: W, height: H, scale: s, floor: base, box };
   }
 
-  return { renderer, render };
+  return { renderer, render, measure, fit };
 }

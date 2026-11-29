@@ -193,17 +193,18 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 
 /* ============================================================== experiment */
 .pg-exp{position:relative}
+/* the title with its one line straight under it, left-aligned (Matthew,
+   29 Nov 2026: the line off in the right column "looks weird") */
 .pg-exp__head{
   max-width:var(--w-content);margin:0 auto;
   padding:calc(88px + 3vw) var(--pad) var(--sp-lg);
-  display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-md);align-items:end;
 }
 .pg-exp__head h1{
   margin:0;
   font-size:var(--fs-h2);font-weight:600;letter-spacing:-.025em;line-height:1.05;
 }
 .pg-exp__head h1 .n{display:block;font-size:.8rem;font-weight:500;letter-spacing:.14em;color:var(--muted);margin-bottom:.9rem}
-.pg-exp__head p{margin:0;max-width:var(--w-prose);color:var(--ink-2);font-size:var(--fs-body-lg);line-height:1.45}
+.pg-exp__head p{margin:1rem 0 0;max-width:var(--w-prose);color:var(--ink-2);font-size:var(--fs-body-lg);line-height:1.45}
 .pg-exp__note{
   max-width:var(--w-content);margin:0 auto;padding:var(--sp-lg) var(--pad) var(--sp-xl);
   display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-md);
@@ -220,7 +221,8 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 .ruled dt{margin:0;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 .ruled dd{margin:0;color:var(--ink-2)}
 @media (max-width:760px){
-  .pg-exp__head,.pg-exp__note{grid-template-columns:1fr;gap:1.25rem}
+  .pg-exp__note{grid-template-columns:1fr;gap:1.25rem}
+  .pg-exp__head p{margin-top:.75rem}
   .ruled__row{grid-template-columns:1fr;gap:.25rem}
 }
 

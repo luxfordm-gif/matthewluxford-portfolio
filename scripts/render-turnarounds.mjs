@@ -48,7 +48,7 @@ mkdirSync(OUT, { recursive: true });
 const hasCwebp = spawnSync('cwebp', ['-version']).status === 0;
 for (const id of ids){
   const t = Date.now();
-  const { width, height, url } = await page.evaluate(id => {
+  const { width, height, scale, box, url } = await page.evaluate(id => {
     const r = window.__turnaround.render(id);
     return { ...r, url: document.querySelector('canvas').toDataURL('image/png') };
   }, id);
@@ -57,6 +57,6 @@ for (const id of ids){
   let ok = false;
   if (hasCwebp) ok = spawnSync('cwebp', ['-lossless', '-z', '9', '-quiet', png, '-o', webp]).status === 0;
   if (!ok) ok = spawnSync('python3', ['-I', '-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2],"WEBP",lossless=True,quality=100,method=6)', png, webp]).status === 0;
-  console.log(`${id}: ${width}×${height} dots, ${Date.now() - t} ms` + (ok ? `, ${(statSync(webp).size / 1024).toFixed(0)} KB → ${webp.replace(ROOT + '/', '')}` : `, PNG left at ${png}`));
+  console.log(`${id}: ${width}×${height} dots, ${scale.toFixed(1)} a unit, margins ${box.top}/${box.right}/${box.bottom}/${box.left}, ${Date.now() - t} ms` + (ok ? `, ${(statSync(webp).size / 1024).toFixed(0)} KB → ${webp.replace(ROOT + '/', '')}` : `, PNG left at ${png}`));
 }
 await browser.close();

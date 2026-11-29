@@ -1,8 +1,7 @@
 // Lights on: the McCallister house in the snow, in three.js, dithered.
 // Entry point, bundled by scripts/build-scenes.mjs to
 // src/assets/playground/lights-on.js; the page imports it when the stage
-// nears the screen and calls mount(stage), then mountStory() for the day in
-// beats under it.
+// nears the screen and calls mount(stage).
 //
 // The kit (scenes/kit) does the engine: the low-res target and dither pass,
 // the sliders, time of day, the sky and the fairy lights. This file builds
@@ -12,7 +11,6 @@ import * as THREE from 'three';
 import { createStage, createLean } from '../kit/renderer.js';
 import { createLook } from '../kit/look.js';
 import { createSliders, colourWords, lightWords } from '../kit/sliders.js';
-import { createBeats } from '../kit/beats.js';
 import { createSky } from '../kit/sky.js';
 import { lightKeys, mix3, mul, sst } from '../kit/tod.js';
 import { createBulbMaterial, createBulbs, pointsGeometry } from '../kit/bulbs.js';
@@ -23,7 +21,7 @@ import { buildHouse } from './house.js';
 import { buildGrounds } from './grounds.js';
 import { buildTown } from './town.js';
 import { tree, treehouse, buildShrubs } from './trees.js';
-import { story, BIN, STREET_LAMP, BEATS } from './story.js';
+import { story, BIN, STREET_LAMP } from './story.js';
 import * as Kevin from './cast/kevin.js';
 import * as Neighbour from './cast/neighbour.js';
 import * as Burglars from './cast/burglars.js';
@@ -50,8 +48,8 @@ function hasWebGL2(){
   try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e){ return false; }
 }
 
-// mount(stage) builds the scene and returns what the story list drives it
-// by: { stage, sliders, dot } (sliders: kit/sliders.js; dot(): CSS px per
+// mount(stage) builds the scene and returns what the page drives it by (the
+// sliders' one-time nudge): { stage, sliders, dot } (sliders: kit/sliders.js; dot(): CSS px per
 // dot). null without WebGL 2.
 export function mount(stage){
   if (!stage) return null;
@@ -61,13 +59,6 @@ export function mount(stage){
   try { st = createStage(stage, { rows: 480 }); }
   catch (e){ stage.classList.add('is-nogl'); return null; }
   return build(stage, st);
-}
-
-// the day in beats ([data-beats]) under the stage, driven by mount()'s
-// return; without it (no WebGL) the rows stay plain text
-export function mountStory({ beats } = {}, api){
-  if (!api) return null;
-  return { beats: createBeats(beats, api, BEATS) };
 }
 
 function build(stage, st){

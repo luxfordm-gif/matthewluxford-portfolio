@@ -1,5 +1,5 @@
 // Turnaround sheets for the Home Alone page: the cast and the house, each
-// on its own in daylight, four views in a row (kit/turnaround.js). Not part
+// on its own in daylight, four views (kit/turnaround.js). Not part
 // of the site's bundle (scripts/build-scenes.mjs only bundles main.js):
 // scripts/render-turnarounds.mjs bundles this file and calls
 // window.__turnaround.render(id) for each sheet in headless Chromium, then
@@ -61,27 +61,63 @@ function house(){
   return { object: inner, size: bb.getSize(new THREE.Vector3()) };
 }
 
+// The groups: every sheet in a group shares a canvas, a camera tilt and one
+// scale (the group's biggest subject sets it), so the kid stands visibly
+// smaller than the adults and the car smaller than the van. Every sheet is
+// 960×480 dots (2:1, the van reference's shape, beside the others' 3:2),
+// shown a CSS px a dot on desktop beside the ChatGPT sheets at the same
+// height. The neighbour carries a shovel and has his bin beside him, so his
+// sheet runs longer (1200, even gaps): it takes the people's scale and only
+// its height counts towards it (long). fill: the biggest subject's share of
+// the height (of a row's, for two rows), the rest even above and below. People share a ground line; vehicles and the house are
+// long, so they stand two views to a row in two rows, centred.
+export const GROUPS = {
+  people: { width: 960, height: 480, fill: .6, elev: .06, layout: 'cells', floor: true },
+  vehicles: { width: 960, height: 480, rows: 2, fill: .66, elev: .12, layout: 'gaps' },
+  house: { width: 960, height: 480, rows: 2, fill: .7, elev: .16, layout: 'gaps' },
+};
+
 export const SHEETS = {
-  kevin: () => ({ object: figure(Kevin.create(), { ...day, props: { bags: 1 } }), angles: CAST, height: 320, elev: .06, blob: [.6, .5] }),
+  kevin: () => ({ group: 'people', object: figure(Kevin.create(), { ...day, props: { bags: 1 } }), angles: CAST, blob: [.6, .5] }),
   neighbour: () => {
     const bin = Neighbour.createBin();
-    return { object: figure(Neighbour.create(), { ...day, props: { shovel: null } }), beside: bin.object, besideAt: .45, angles: CAST, height: 320, elev: .06, blob: [.75, .6] };
+    return { group: 'people', width: 1200, layout: 'gaps', long: true, object: figure(Neighbour.create(), { ...day, props: { shovel: null } }), beside: bin.object, besideAt: .3, angles: CAST, blob: [.75, .6] };
   },
-  tall: () => ({ object: figure(Burglars.createTall(), { ...day, props: {} }), angles: CAST, height: 320, elev: .06, blob: [.75, .6] }),
-  short: () => ({ object: figure(Burglars.createShort(), { ...day, props: {} }), angles: CAST, height: 320, elev: .06, blob: [.8, .65] }),
-  van: () => ({ object: figure(Van.createVan(), { lights: 0, wheels: 0 }), angles: CAST, height: 320, elev: .12, layout: 'gaps', blob: [2.6, 6] }),
-  car: () => ({ object: figure(PizzaCar.createPizzaCar(), { lights: 0, wheels: 0 }), angles: CAST, height: 320, elev: .12, layout: 'gaps', blob: [2.1, 4.4] }),
+  tall: () => ({ group: 'people', object: figure(Burglars.createTall(), { ...day, props: {} }), angles: CAST, blob: [.75, .6] }),
+  short: () => ({ group: 'people', object: figure(Burglars.createShort(), { ...day, props: {} }), angles: CAST, blob: [.8, .65] }),
+  van: () => ({ group: 'vehicles', object: figure(Van.createVan(), { lights: 0, wheels: 0 }), angles: CAST, blob: [2.6, 6] }),
+  car: () => ({ group: 'vehicles', object: figure(PizzaCar.createPizzaCar(), { lights: 0, wheels: 0 }), angles: CAST, blob: [2.1, 4.4] }),
   house: () => {
     const h = house();
-    return { object: h.object, angles: [0, PI / 4, PI / 2, -PI / 2], width: 1152, height: 360, elev: .16, layout: 'gaps', pad: .04, blob: [h.size.x * 1.1, h.size.z * 1.1] };
+    return { group: 'house', object: h.object, angles: [0, PI / 4, PI / 2, -PI / 2], blob: [h.size.x * 1.1, h.size.z * 1.1] };
   },
 };
 
 window.__turnaround = {
   ids: Object.keys(SHEETS),
+  // one scale (and for people one ground line) per group: measure every
+  // sheet in the group, take the smallest fitted scale
+  groupFit(name){
+    this.fits = this.fits || {};
+    if (this.fits[name]) return this.fits[name];
+    const g = GROUPS[name];
+    let scale = Infinity, top = 0, bot = 0;
+    for (const id of this.ids){
+      const opt = SHEETS[id]();
+      if (opt.group !== name) continue;
+      const m = this.ta.measure({ ...g, ...opt });
+      // a long sheet takes the group's scale, only its height counts
+      const s = this.ta.fit(m, opt.long ? { ...g, ...opt, width: Infinity } : { ...g, ...opt });
+      if (s < scale){ scale = s; top = m.yTop; bot = m.yBot; }
+    }
+    // the ground line that centres the group's biggest subject
+    const floor = g.floor ? (g.height - (top - bot) * scale) / 2 - bot * scale : null;
+    return (this.fits[name] = { scale, floor });
+  },
   render(id, canvas = document.querySelector('canvas')){
     this.ta = this.ta || createTurnaround(canvas);
     const opt = SHEETS[id]();
-    return this.ta.render({ width: 960, ...opt });
+    const g = GROUPS[opt.group];
+    return this.ta.render({ ...g, ...this.groupFit(opt.group), ...opt });
   },
 };

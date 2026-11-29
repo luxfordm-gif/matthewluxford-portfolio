@@ -133,6 +133,43 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
   margin:0;padding:var(--pad);text-align:center;color:rgba(255,255,255,.75);
 }
 .dusk.is-nogl .dusk__ctl,.dusk.is-nogl .dusk__read,.dusk.is-nogl .dusk__hint{display:none}
+/* on a laptop or bigger the sliders are easy to miss against a busy scene
+   (Matthew, 29 Nov 2026), so they grow a little and firm up: a darker
+   track with a brighter ring and a soft shadow, a stronger rail, a bigger
+   thumb and labels. Stage colours, the same in both themes. */
+@media (min-width:1024px){
+  .dusk__ctl{gap:.8rem}
+  .dusk__track{
+    width:52px;height:clamp(240px,44vh,400px);
+    background:rgba(8,9,20,.68); /* fixed */
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),0 10px 30px -8px rgba(0,0,0,.55); /* fixed */
+  }
+  .dusk__ico{width:18px;height:18px;margin-left:-9px;opacity:.9}
+  .dusk__ico--top{top:15px}
+  .dusk__ico--bot{bottom:15px}
+  .dusk__rail{top:50px;bottom:50px;width:3px;margin-left:-1.5px;background:rgba(255,255,255,.3)} /* fixed */
+  .dusk__fill{background:rgba(255,255,255,.92)} /* fixed */
+  .dusk__thumb{
+    top:calc(50px + (1 - var(--v,0)) * (100% - 100px));
+    width:30px;height:30px;margin:-15px 0 0 -15px;
+    box-shadow:0 0 0 3px rgba(8,9,20,.35),0 3px 12px rgba(0,0,0,.5); /* fixed */
+  }
+  .dusk__label{
+    padding:.4rem .75rem;font-size:.74rem;
+    background:rgba(8,9,20,.68);color:#fff; /* fixed */
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.18); /* fixed */
+  }
+}
+/* the one-time nudge as the stage comes into view: the Light thumb eases up
+   a little and back, a soft ring round it while it moves */
+.dusk__thumb::after{
+  content:"";position:absolute;inset:-7px;border-radius:50%;
+  box-shadow:0 0 0 2px rgba(255,255,255,.55); /* fixed */
+  opacity:0;transform:scale(.8);
+  transition:opacity .5s var(--ease),transform .5s var(--ease);
+}
+.dusk__track.is-nudge .dusk__thumb::after{opacity:1;transform:none}
+
 @media (max-width:760px){
   .dusk{height:clamp(520px,86vh,900px);height:clamp(520px,86svh,900px)}
   /* the sky is the empty part on a phone, so the sliders sit up there */
@@ -144,40 +181,12 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
 
 
 /* ------------------------------------------------------- under the stage
-   The day: each row is a button that runs the Light slider to that beat
-   (scenes/kit/beats.js); the row the slider is in carries aria-current and
-   a dot. The buttons stay disabled, reading as plain rows, until the scene
-   is up. Then the stills and the turnarounds, each a reel like Reps' (the
-   @shared: reel block in layouts/playground.njk): dithered frames kept at
-   their native dots (lossless WebP), a whole number of CSS px a dot on
-   desktop, with crisp pixels; each turnaround after the ChatGPT costume
-   reference it was built from. */
-.pg-exp__note--day{padding-bottom:0}
-.beats{list-style:none;margin:0;padding:0}
-.beats li{border-top:1px solid var(--line)}
-.beats li:last-child{border-bottom:1px solid var(--line)}
-.beat{
-  display:grid;grid-template-columns:minmax(8rem,12rem) 1fr;gap:1.25rem;
-  width:100%;margin:0;padding:.9rem 0;
-  border:0;border-radius:0;background:none;color:inherit;
-  font:inherit;line-height:inherit;text-align:left;
-  cursor:pointer;-webkit-tap-highlight-color:transparent;
-}
-.beat:disabled{cursor:default}
-.beat:focus{outline:none}
-.beat:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:2px}
-.beat__when{position:relative;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
-.beat__what{font-weight:600;color:var(--ink)}
-/* the dot: filled on the beat the slider's in, a ring on hover */
-.beat__when::before{
-  content:"";position:absolute;left:-1rem;top:.5em;
-  width:7px;height:7px;border-radius:50%;
-  box-shadow:inset 0 0 0 1.5px var(--ink);
-  opacity:0;transition:opacity .25s var(--ease);
-}
-.beat:not(:disabled):hover .beat__when::before{opacity:.45}
-.beat[aria-current] .beat__when::before{opacity:1;background:var(--ink)}
-
+   The stills and the turnarounds, each a reel like Reps' (the @shared: reel
+   block in layouts/playground.njk): dithered frames kept at their native
+   dots (lossless WebP), a whole number of CSS px a dot on desktop, with
+   crisp pixels; each turnaround after the ChatGPT costume reference it was
+   built from. The Stills captions carry the day (it used to be a list of
+   beats under the stage too, the same lines twice). */
 /* a section of pictures: a small heading in the page's columns, then a reel
    that starts at the content edge and bleeds off the right */
 .ha-sec{padding:var(--sp-xl) 0 0}
@@ -189,9 +198,10 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
 .ha-sec__head p{margin:0;color:var(--ink-2)}
 .ha-sec .reel{margin-top:0}
 
+/* the closing note: a short paragraph over the notes */
+.pg-exp__note p.ha-close{margin:0 0 var(--sp-md);font-size:var(--fs-body-lg);line-height:1.5}
+
 @media (max-width:760px){
-  .beat{grid-template-columns:1fr;gap:.25rem}
-  .beat__when::before{left:-.85rem}
   .ha-sec__head{grid-template-columns:1fr;gap:.5rem}
 }
 </style>
@@ -235,37 +245,21 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
       <p class="dusk__nogl">This one needs WebGL, and this browser hasn't got it switched on.</p>
     </div>
 
-    <div class="pg-exp__note pg-exp__note--day">
-      <h3 id="the-day">The day</h3>
-      <ol class="beats" data-beats aria-labelledby="the-day">
-        {%- for b in [
-          ["morning", "Morning", "Kevin heads out."],
-          ["midday", "Midday", "The neighbour clears the drive."],
-          ["afternoon", "Afternoon", "Kevin's back with the shopping."],
-          ["sunset", "Sunset", "The pizza turns up."],
-          ["dusk", "Dusk", "The lights come on."],
-          ["night", "Night", "A van parks under the lamp."],
-          ["then", "Then", "A party nobody was invited to."]
-        ] %}
-        <li><button type="button" class="beat" data-beat="{{ b[0] }}" aria-controls="home-alone-light" disabled><span class="beat__when">{{ b[1] }}</span><span class="beat__what">{{ b[2] }}</span></button></li>
-        {%- endfor %}
-      </ol>
-    </div>
-
     {#- the stills: frames from the scene at their native dots (540×675,
-        lossless), a CSS px a dot on desktop, half that on phones -#}
+        lossless), a CSS px a dot on desktop, half that on phones, in day
+        order; the captions tell the day -#}
     <div class="ha-sec">
       <div class="ha-sec__head"><h3 id="stills">Stills</h3></div>
       {% reel "Stills", "cards", { dots: 675 } %}
         {%- for p in [
-          ["still-morning-kevin", "Morning", "Golden hour in the morning: a low sun across the snow and long blue shadows, Kevin in his red bobble hat walking down the drive past the lamp on the gate pier"],
-          ["still-midday-neighbour", "Midday", "Midday, the snow bright white: the neighbour in his long black coat shovelling by the kerb, his dustbin beside him, the porch steps behind"],
-          ["still-sunset-pizza", "Sunset", "Sunset, the brick glowing orange: the little red pizza car waiting at the foot of the steps, the windows lit and the shrubs capped with snow"],
-          ["still-dusk-porch", "Dusk", "Dusk, close on the porch: every window lit, bulbs round the arched portico, the wreath on the door, lit shrubs in the curved beds"],
-          ["still-night-van", "Night", "Night under the street lamp: the pale van with ladders on its roof parked at the kerb, a burglar in a long coat standing by its back doors"],
-          ["still-night-party", "Then", "Night, the front of the house: bulbs along the eaves and round the dormers, warm sash windows with party shadows on the blinds"],
-          ["still-night-wide", "Night", "Night, wide: the house in the snow from above, the town lit up on the hill behind, bare trees and the van at the kerb"],
-          ["still-night-1bit", "1-bit", "The same night in 1-bit, just navy and cream: the house, the lit windows and the town on the hill"]
+          ["still-morning-kevin", "Morning · Kevin heads out.", "Golden hour in the morning: a low sun across the snow and long blue shadows, Kevin in his red bobble hat walking down the drive past the lamp on the gate pier"],
+          ["still-midday-neighbour", "Midday · The neighbour clears the drive.", "Midday, the snow bright white: the neighbour in his long black coat shovelling by the kerb, his dustbin beside him, the porch steps behind"],
+          ["still-sunset-pizza", "Sunset · The pizza turns up.", "Sunset, the brick glowing orange: the little red pizza car waiting at the foot of the steps, the windows lit and the shrubs capped with snow"],
+          ["still-dusk-porch", "Dusk · The lights come on.", "Dusk, close on the porch: every window lit, bulbs round the arched portico, the wreath on the door, lit shrubs in the curved beds"],
+          ["still-night-van", "Night · A van parks under the lamp.", "Night under the street lamp: the pale van with ladders on its roof parked at the kerb, a burglar in a long coat standing by its back doors"],
+          ["still-night-party", "Then · A party nobody was invited to.", "Night, the front of the house: bulbs along the eaves and round the dormers, warm sash windows with party shadows on the blinds"],
+          ["still-night-wide", "Night · The whole town lit up.", "Night, wide: the house in the snow from above, the town lit up on the hill behind, bare trees and the van at the kerb"],
+          ["still-night-1bit", "1-bit · Same night, two colours.", "The same night in 1-bit, just navy and cream: the house, the lit windows and the town on the hill"]
         ] %}
         {% reel_card "/assets/playground/home-alone/" + p[0] + ".webp", p[2] + ", drawn in dithered dots", p[1], { pixel: true, width: 540, height: 675 } %}
         {%- endfor %}
@@ -275,27 +269,28 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
     {#- the turnarounds: each model (scenes/lights-on/turnaround.js, rendered
         by scripts/render-turnarounds.mjs) straight after the ChatGPT costume
         sheet it was built from, lettering painted out. The neighbour has no
-        sheet. Every slide is 320 CSS px tall: the figures' strips at a CSS px
-        a dot, the shorter strips at the same scale on the same baseline, the
-        references scaled to the height (phones too: a strip is swiped
-        through at a dot a CSS px, as before). -#}
+        sheet. Every slide is 480 CSS px tall on desktop, 240 on phones: the
+        model sheets are all 480 dots tall (960 wide, the neighbour 1200) at
+        a CSS px a dot (a device px at 2× on phones), the references scaled
+        to the same height. -#}
     <div class="ha-sec">
       <div class="ha-sec__head"><h3 id="turnarounds">Turnarounds</h3><p>Costume references made in ChatGPT, then built in three.js.</p></div>
-      {% reel "Turnarounds", "cards", { dots: 320, scaleSm: 1 } %}
+      {% reel "Turnarounds", "cards", { dots: 480 } %}
         {%- for t in [
-          ["kevin", "Kevin", 960, 320, "Kevin modelled in three.js, front, three-quarter, side and back: a red bobble hat and scarf, an olive parka over jeans and brown boots, a white shopping bag in each hand", "kevin", 1536, 1024, "Kevin: a red bobble hat, a red scarf, an olive parka over a cream cable-knit jumper, jeans and brown boots, front, side and back, with a close-up of his face and hat, close-ups of the knit, the zip, the backpack strap, the hat pattern and a boot, and a colour palette"],
-          ["neighbour", "The neighbour", 960, 268, "The neighbour modelled in three.js, front, three-quarter, side and back: a tall old man with a white beard in a long black overcoat and galoshes, his snow shovel held across him, his dustbin beside him"],
-          ["tall", "The tall one", 960, 320, "The tall burglar modelled in three.js, front, three-quarter, side and back: a mop of curls, a rust-brown coat worn open over a green cardigan, dark trousers and boots", "tall", 1536, 1024, "the tall burglar: a mop of brown curls, a long rust-brown wool coat with the collar up, worn open over a green cardigan, fingerless gloves, dark trousers and scuffed boots, front, three-quarter, side and back"],
-          ["short", "The short one", 960, 320, "The short burglar modelled in three.js, front, three-quarter, side and back: a black beanie, a long grey double-breasted overcoat, dark trousers and boots", "short", 1536, 1024, "the short burglar: a black knit beanie with two white feather tufts, a long grey herringbone double-breasted overcoat over a brown waistcoat, black gloves, dark trousers and black boots, front, three-quarter, side and back"],
-          ["van", "The van", 960, 195, "The van modelled in three.js, front, three-quarter, side and back: a pale 1980s cargo van with blank sides, a ladder, pipes and two big round fittings roped to the roof rack", "van", 1774, 887, "the van: a pale grey-blue 1980s cargo van with two ladders strapped to a roof rack and plain sides, from the side, the front and the back"],
-          ["car", "The pizza car", 960, 194, "The pizza car modelled in three.js, front, three-quarter, side and back: a small red hatchback with a blank sign on the roof", "pizza-car", 1536, 1024, "the pizza car: a small red 1980s hatchback with a sign on the roof and a panel on the door, both left blank, from the side, the front, the back, above and three-quarter"],
-          ["house", "The house", 1152, 214, "The house modelled in three.js, front, three-quarter, left end and right end: red brick with black shutters, a hipped slate roof under snow with two dormers, the portico and steps, curved brick beds of shrubs, the wings and the garage", "house", 1536, 1024, "the house: a red-brick Georgian house in the snow with black shutters, two dormers and an arched portico, from the front, three-quarter, the left side, the back and the right side, with close-ups of the door, a dormer, a window, the chimney, the steps and a planter"]
+          ["kevin", "Kevin", 960, "Kevin modelled in three.js, front, three-quarter, side and back: a red bobble hat and scarf, an olive parka over jeans and brown boots, a white shopping bag in each hand", "kevin", 1536, 1024, "Kevin: a red bobble hat, a red scarf, an olive parka over a cream cable-knit jumper, jeans and brown boots, front, side and back, with a close-up of his face and hat, close-ups of the knit, the zip, the backpack strap, the hat pattern and a boot, and a colour palette"],
+          ["neighbour", "The neighbour", 1200, "The neighbour modelled in three.js, front, three-quarter, side and back: a tall old man with a white beard in a long black overcoat and galoshes, his snow shovel held across him, his dustbin beside him"],
+          ["tall", "The tall one", 960, "The tall burglar modelled in three.js, front, three-quarter, side and back: a mop of curls, a rust-brown coat worn open over a green cardigan, dark trousers and boots", "tall", 1536, 1024, "the tall burglar: a mop of brown curls, a long rust-brown wool coat with the collar up, worn open over a green cardigan, fingerless gloves, dark trousers and scuffed boots, front, three-quarter, side and back"],
+          ["short", "The short one", 960, "The short burglar modelled in three.js, front, three-quarter, side and back: a black beanie, a long grey double-breasted overcoat, dark trousers and boots", "short", 1536, 1024, "the short burglar: a black knit beanie with two white feather tufts, a long grey herringbone double-breasted overcoat over a brown waistcoat, black gloves, dark trousers and black boots, front, three-quarter, side and back"],
+          ["van", "The van", 960, "The van modelled in three.js, front and three-quarter above, side and back below: a pale 1980s cargo van with blank sides, a ladder, pipes and two big round fittings roped to the roof rack", "van", 1774, 887, "the van: a pale grey-blue 1980s cargo van with two ladders strapped to a roof rack and plain sides, from the side, the front and the back"],
+          ["car", "The pizza car", 960, "The pizza car modelled in three.js, front and three-quarter above, side and back below: a small red hatchback with a blank sign on the roof", "pizza-car", 1536, 1024, "the pizza car: a small red 1980s hatchback with a sign on the roof and a panel on the door, both left blank, from the side, the front, the back, above and three-quarter"],
+          ["house", "The house", 960, "The house modelled in three.js, front and three-quarter above, left end and right end below: red brick with black shutters, a hipped slate roof under snow with two dormers, the portico and steps, curved brick beds of shrubs, the wings and the garage", "house", 1536, 1024, "the house: a red-brick Georgian house in the snow with black shutters, two dormers and an arched portico, from the front, three-quarter, the left side, the back and the right side, with close-ups of the door, a dormer, a window, the chimney, the steps and a planter"]
         ] %}
-        {%- if t[5] %}
-        {%- set ref = "/assets/playground/home-alone/ref-" + t[5] %}
-        {% reel_card ref + ".webp", "An AI-generated costume reference made in ChatGPT for " + t[8], t[1] + " · ChatGPT reference", { width: t[6], height: t[7], srcset: ref + "-sm.webp 800w, " + ref + ".webp " + t[6] + "w", sizes: ((320 * t[6] / t[7]) | round) + "px" } %}
+        {%- if t[4] %}
+        {%- set ref = "/assets/playground/home-alone/ref-" + t[4] %}
+        {%- set rw = (480 * t[5] / t[6]) | round %}
+        {% reel_card ref + ".webp", "An AI-generated costume reference made in ChatGPT for " + t[7], t[1] + " · ChatGPT reference", { width: t[5], height: t[6], srcset: ref + "-sm.webp 800w, " + ref + ".webp " + t[5] + "w", sizes: "(max-width: 760px) " + ((rw / 2) | round) + "px, " + rw + "px" } %}
         {%- endif %}
-        {% reel_card "/assets/playground/home-alone/turnaround-" + t[0] + ".webp", t[4] + ", drawn in dithered dots", t[1] + " · three.js model", { pixel: true, width: t[2], height: t[3] } %}
+        {% reel_card "/assets/playground/home-alone/turnaround-" + t[0] + ".webp", t[3] + ", drawn in dithered dots", t[1] + " · three.js model", { pixel: true, width: t[2], height: 480 } %}
         {%- endfor %}
       {% endreel %}
     </div>
@@ -303,8 +298,9 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
     <div class="pg-exp__note">
       <h3>Notes</h3>
       <div>
+        <p class="ha-close">Just me playing about with three.js, making a holiday scene. It started as a single WebGL shader that drew the whole street in maths. Then I wanted more detail than one shader could carry, so I rebuilt it in three.js.</p>
         <dl class="ruled">
-          <div class="ruled__row"><dt>Built with</dt><dd>three.js, dithered in one pass.</dd></div>
+          <div class="ruled__row"><dt>Dots</dt><dd>Drawn small, dithered in one pass.</dd></div>
           <div class="ruled__row"><dt>Look around</dt><dd>Drag to turn, pinch to zoom.</dd></div>
           <div class="ruled__row"><dt>No lettering</dt><dd>Costume and silhouette only.</dd></div>
         </dl>
@@ -336,8 +332,31 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
     if (started) return;
     started = true;
     import("/assets/playground/lights-on.js")
-      .then(function(m){ m.mountStory({ beats: document.querySelector("[data-beats]") }, m.mount(stage)); })
+      .then(function(m){ nudge(m.mount(stage)); })
       .catch(function(){ stage.classList.add("is-nogl"); });
+  }
+  // once, as most of the stage comes into view: the Light thumb eases up a
+  // little and back, so the sliders get noticed. Skipped with reduced
+  // motion, and if the slider's already been moved.
+  function nudge(api){
+    if (!api || !("IntersectionObserver" in window)) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var s = api.sliders, track = stage.querySelector('[data-slider="light"]');
+    var io2 = new IntersectionObserver(function(es){
+      if (!es[0].isIntersecting) return;
+      io2.disconnect();
+      var from = s.target.light, up = Math.min(1, from + .07);
+      setTimeout(function(){
+        if (s.target.light !== from) return;
+        track.classList.add("is-nudge");
+        s.ease("light", up, 700);
+        setTimeout(function(){
+          if (Math.abs(s.target.light - up) < 1e-3) s.ease("light", from, 800);
+          setTimeout(function(){ track.classList.remove("is-nudge"); }, 900);
+        }, 900);
+      }, 500);
+    }, { threshold: .6 });
+    io2.observe(stage);
   }
   if (!("IntersectionObserver" in window)) return start();
   var io = new IntersectionObserver(function(es){
