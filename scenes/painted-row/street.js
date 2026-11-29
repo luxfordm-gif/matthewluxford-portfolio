@@ -13,11 +13,9 @@ import { tree } from '../lights-on/trees.js';
 import { SNOW, lam } from './materials.js';
 import { HOUSES, houseX, doorDX, ROW_X0 } from './row.js';
 import { railings, garland, bow, bench, pillarBox, treeLights, buildTower, TOWER } from './london.js';
-import { buildSkyline, buildEye, CRESCENT, EYE } from './skyline.js';
+import { buildSkyline, buildEye, EYE } from './skyline.js';
 
 const PI = Math.PI;
-// the way a crescent house faces (skyline.js FACE)
-const facing = (x, z) => { const dx = -8 - x, dz = 58 - z, l = Math.hypot(dx, dz); return [dx / l, dz / l]; };
 export const KERB = 3.1, LANE = 4.75;
 export const LAMPS = [[-6.3 + 2.1, 2.55], [6.3 - 2.1, 2.55]];
 
@@ -95,12 +93,6 @@ function groundTexture(){
     g.strokeStyle = 'rgba(200,205,220,.25)'; g.lineWidth = 1;
     g.stroke();
   }
-  // a lane trodden along the crescent's pavement behind the row's right
-  // end (skyline.js), grey through the snow
-  g.strokeStyle = 'rgba(120,128,150,.2)'; g.lineWidth = 2.3 * W / 80;
-  g.beginPath();
-  CRESCENT.forEach(([x, z], i) => { const n = facing(x, z); const px = X(x + n[0] * 2.2), pz = Z(z + n[1] * 2.2); i ? g.lineTo(px, pz) : g.moveTo(px, pz); });
-  g.stroke();
   // snow drifting in a little noise
   g.fillStyle = 'rgba(255,255,255,.12)';
   for (let k = 0; k < 900; k++){ g.beginPath(); g.ellipse(r() * W, r() * W, 3 + r() * 10, 1 + r() * 2, 0, 0, 2 * PI); g.fill(); }
@@ -389,18 +381,9 @@ export function buildStreet(ctx){
   bench(ctx, ROW_X0 - 5.2, 1.15);
   // (clear of the walkers' lanes, crowd.js)
   pillarBox(ctx, -9.3, 2.6);
-  // lamps down the crescent behind the right end, on its pavement
-  CRESCENT.forEach(([x, z], i) => {
-    if (i % 2) return;
-    const n = facing(x, z), lx = x + n[0] * 1.6 + n[1] * 2.4, lz = z + n[1] * 1.6 - n[0] * 2.4;
-    b.box(M.iron, lx - .07, lx + .07, 0, 3.5, lz - .07, lz + .07);
-    b.lantern({ glass: M.lantern, iron: M.iron }, lx, 3.55, 4.1, lz, .18);
-    b.cyl(M.snow, .24, .08, .1, lx, 4.2, lz, 6);
-    bulbs.add(new THREE.Vector3(lx, 3.82, lz), 960 + i, 2, .75, [1, .8, .55]);
-  });
-  // London behind: the hill of terraces, the spires, the crescent, the
-  // clock tower and the Eye
-  buildSkyline(ctx, { avoid: [[TOWER[0], TOWER[1], 4], [EYE.x, EYE.z, 10], ...CRESCENT.map(([x, z]) => [x, z, 4])] });
+  // London behind: the hill of terraces, the spires, the side streets,
+  // the clock tower and the Eye
+  buildSkyline(ctx, { avoid: [[TOWER[0], TOWER[1], 4], [EYE.x, EYE.z, 9]] });
   ctx.clockFace = buildTower(ctx);
   ctx.eye = buildEye(ctx);
   return { ground };

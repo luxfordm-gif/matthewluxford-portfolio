@@ -1,9 +1,8 @@
 // London behind the row (29 Nov 2026, after Matthew's key art and
 // environment sheet): the snow running back and rising gently into a hill,
 // rows of distant terraces and rooftops climbing it with chimneys, a few
-// church spires and a dome, a crescent of tall stucco houses curving away
-// behind the right end of the row (the street going on into the distance,
-// with its lamps), and the London Eye. All of it hazed by the fog by day;
+// church spires and a dome, a terrace either side on a street behind the
+// row with its lamps, and the London Eye. All of it hazed by the fog by day;
 // after dark the windows light one by one and cut through the haze.
 //
 // Everything static goes into ctx.bf (one merged mesh per material, no
@@ -25,19 +24,9 @@ const sst = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); retu
 // in places across
 export const hill = (x, z) => 14 * sst(-110, -270, z) * (1 + .1 * Math.sin(x * .017 + 1.3));
 
-// the crescent's house fronts (centre of each front, at the pavement), from
-// just behind the row's right end, curving away to the right; street.js
-// lays its road and lamps along these
-export const CRESCENT = (() => {
-  const P = [];
-  for (let i = 0; i < 9; i++){
-    const t = i / 8;
-    P.push([16.6 + 10.5 * t + 1.5 * t * t, -5.5 - 38 * t]);
-  }
-  return P;
-})();
-// where the crescent faces: a little left of the camera
-const FACE = [-8, 58];
+// the terraces either side behind the row, along a street of their own
+// (x0, x1, z of their fronts)
+export const SIDE = [[-75, -22, -58], [20, 80, -64]];
 
 // --------------------------------------------------------------- material
 // GLSL: lamps on, as tod.js lightKeys lOn (dusk to dawn)
@@ -51,13 +40,13 @@ const lampsGLSL = `float lampsOn(float N){ return max(smoothstep(.45, .7, N), 1.
 //   spin     turn the vertices about local z at this many radians a second
 //            of U.uT (the Eye)
 //   fogCut   how much of the fog lit things cut through (0..1)
-export function skyMat({ color = [1, 1, 1], vertexColors = false, windows = false, flood = null, spin = 0, fogCut = .7, name = 'sky', side } = {}){
+export function skyMat({ color = [1, 1, 1], vertexColors = false, windows = false, flood = null, spin = 0, fogCut = .7, haze = 1, name = 'sky', side } = {}){
   const m = new THREE.MeshLambertMaterial({ color: new THREE.Color(...color), vertexColors });
   if (side) m.side = side;
   m.name = name;
   if (windows) m.userData.attrs = { aWin: [4, [0, 0, 0, 0]] };
   m.userData.noShadow = true;
-  const key = `painted-row:sky:${name}:${windows ? 1 : 0}:${flood ? flood.join(',') : '-'}:${spin}:${fogCut}`;
+  const key = `painted-row:sky:${name}:${windows ? 1 : 0}:${flood ? flood.join(',') : '-'}:${spin}:${fogCut}:${haze}`;
   m.customProgramCacheKey = () => key;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
@@ -84,12 +73,12 @@ export function skyMat({ color = [1, 1, 1], vertexColors = false, windows = fals
           vec2 tg = normalize(vec2(-vWn.z, vWn.x));
           vec2 q = vec2(dot(vWp.xz, tg) / 1.5, (vWp.y - vWin.y) / 2.9);
           vec2 cell = floor(q), f = fract(q);
-          float win = step(.3, f.x) * step(f.x, .72) * step(.26, f.y) * step(f.y, .8)
+          float win = step(.34, f.x) * step(f.x, .66) * step(.3, f.y) * step(f.y, .78)
             * step(0., q.y) * step(vWin.y + (cell.y + 1.) * 2.9, vWin.z + .3);
           float h = hash2(cell + vWin.w * 13.1), h2 = hash2(cell * 1.7 + vWin.w * 3.3 + 5.);
           float th = .46 + .3 * h, off = .012 + .02 * h2;
-          float on = step(h2, .62) * max(smoothstep(th, th + .03, uN), step(h, .3) * (1. - smoothstep(off, off + .005, uN)));
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.04, .05, .08), win * .85);
+          float on = step(h2, .5) * max(smoothstep(th, th + .03, uN), step(h, .3) * (1. - smoothstep(off, off + .005, uN)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.1, .11, .15), win * .6);
           // a few curtains drawn and a few rooms cooler than the rest
           vec3 lc = mix(vec3(1., .5, .17), vec3(1., .72, .42), h2) * (1.3 + .8 * h);
           lc = mix(lc, vec3(.75, .32, .2), step(.85, fract(h * 7.3)));
@@ -98,7 +87,7 @@ export function skyMat({ color = [1, 1, 1], vertexColors = false, windows = fals
         }` : ''}
       }`);
     fs = fs.replace('#include <fog_fragment>', `#ifdef USE_FOG
-      float fogFactor = (1.0 - exp(-max(vFogDepth - fogNear, 0.0) * fogFar)) * (1. - ${fogCut.toFixed(2)} * gLit);
+      float fogFactor = (1.0 - exp(-max(vFogDepth - fogNear, 0.0) * fogFar)) * (1. - ${fogCut.toFixed(2)} * gLit) * ${haze.toFixed(2)};
       gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor);
     #endif`);
     s.vertexShader = vs; s.fragmentShader = fs;
@@ -221,7 +210,7 @@ function dome(b, mat, x, z, y0, s = 1){
 export function buildSkyline(ctx, { avoid = [] } = {}){
   const { M, bulbs } = ctx;
   const b = ctx.bf;
-  const mat = skyMat({ vertexColors: true, windows: true, name: 'city' });
+  const mat = skyMat({ vertexColors: true, windows: true, fogCut: .5, name: 'city' });
   const r = rng(301);
   const blocked = (x, z, w) => avoid.some(([ax, az, ar]) => Math.abs(x - ax) < ar + w / 2 && Math.abs(z - az) < ar + 6);
 
@@ -276,14 +265,20 @@ export function buildSkyline(ctx, { avoid = [] } = {}){
   }
   dome(b, mat, -44, -330, hill(-44, -330), 1.1);
 
-  // the crescent: tall stucco houses curving away from behind the row's
-  // right end, each turned a little more to face down the street
-  CRESCENT.forEach(([x, z], i) => {
-    const ry = Math.atan2(FACE[0] - x, FACE[1] - z);
-    const m4 = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(1, 1, 1));
-    const cream = i % 3 === 2 ? [.86, .8, .7] : i % 3 === 1 ? [.9, .87, .8] : [.84, .82, .76];
-    building(b, mat, { x0: -2.6, x1: 2.6, d: 9, y0: 0, h: 9.2 - (i % 2) * .5, roof: 'mansard', wall: cream, seed: 900 + i, chim: 2, detail: true, m4 });
-  });
+  // a terrace either side, nearer, along a street behind the row (the
+  // street going on past the trees), its lamps lit at night
+  for (const [x0, x1, z] of SIDE){
+    let x = x0;
+    while (x < x1){
+      const w = 4.6 + r() * 1.6;
+      if (!blocked(x + w / 2, z, w)) building(b, mat, { x0: x, x1: x + w, d: 9, y0: 0, h: 8.4 + Math.floor(r() * 2) * 2.4, roof: r() < .5 ? 'mansard' : 'gable', wall: WALLS[Math.floor(r() * 6)], seed: 700 + Math.floor(x), chim: 2, detail: true, m4: new THREE.Matrix4().makeTranslation(0, 0, z) });
+      x += w;
+    }
+    for (let lx = x0 + 3; lx < x1; lx += 9){
+      b.put(mat, dress(boxG(lx - .08, lx + .08, 0, 3.4, z + 2.6, z + 2.76), DARK));
+      bulbs.add(new THREE.Vector3(lx, 3.6, z + 2.68), 970 + lx, 2, .8, [1, .8, .55]);
+    }
+  }
 }
 
 // --------------------------------------------------------------- the Eye
@@ -304,9 +299,9 @@ export function buildEye(ctx){
   group.rotation.y = ry;
   scene.add(group);
 
-  const steel = skyMat({ color: [.82, .84, .88], spin: SPIN, flood: [.7, .45, .75], fogCut: .55, name: 'eyeSteel' });
-  const capsM = skyMat({ color: [.7, .78, .85], spin: SPIN, flood: [1.6, 1.2, .75], fogCut: .7, name: 'eyeCaps' });
-  const legM = skyMat({ color: [.82, .84, .88], name: 'eyeLegs', flood: [.25, .2, .3], fogCut: .3 });
+  const steel = skyMat({ color: [.7, .72, .78], spin: SPIN, flood: [.7, .45, .75], fogCut: .55, haze: .6, name: 'eyeSteel' });
+  const capsM = skyMat({ color: [.62, .7, .78], spin: SPIN, flood: [1.6, 1.2, .75], fogCut: .7, haze: .6, name: 'eyeCaps' });
+  const legM = skyMat({ color: [.7, .72, .78], name: 'eyeLegs', flood: [.25, .2, .3], fogCut: .3, haze: .6 });
 
   // the rim: two rings a little apart (it's a truss), and the spokes from
   // both rings to either end of the hub, so they read as a shallow cone

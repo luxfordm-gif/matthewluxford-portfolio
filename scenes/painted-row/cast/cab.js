@@ -309,7 +309,7 @@ export function createCab(){
   }
   // a lip round each arch, snow along its top
   for (const [cz, x] of [[WB, hwY(.5) - .01], [WF, XO - .01]]) for (const s of [1, -1]){
-    const lip = new THREE.TorusGeometry(AR + .01, .028, 3, 10, PI + .16); lip.rotateZ(-.08); lip.scale(1, 1, 1.5); lip.rotateY(PI / 2);
+    const lip = new THREE.TorusGeometry(AR + .01, .028, 3, 8, PI + .16); lip.rotateZ(-.08); lip.scale(1, 1, 1.5); lip.rotateY(PI / 2);
     lip.translate(s * x, AY, cz);
     B.add(root, paint, lip);
     const sn = new THREE.TorusGeometry(AR + .028, .026, 3, 6, PI * .7); sn.rotateZ(PI * .15); sn.scale(1, 1, 1.5); sn.rotateY(PI / 2);
@@ -334,6 +334,9 @@ export function createCab(){
   }
 
   // ---------------------------------------------------------------- the cabin
+  // the roof's levels [y, inset across, at the front, at the back]
+  const ROOF = [[GUT - .03, 0, 0, 0], [GUT + .012, 0, 0, 0], [1.737, .02, .04, .07], [1.76, .06, .1, .16], [1.775, .13, .18, .28], [1.785, .25, .27, .4], [CROWN, .4, .36, .52]];
+  const roofRing = (y, dx, df, dr, zcap = 9) => planRing(y, hxG(GUT) + .025 - dx, Math.min(zcap, zfG(GUT) + .03 - df), zrG(GUT) - .03 + dr, Math.max(.14 - dx * .2, .05), Math.max(.3 - dx * .4, .06));
   {
     const lv = [1.07, WAIST, 1.3, 1.45, 1.58, GUT];
     B.add(root, paint, orient(loft(lv.map(y => planRing(y, hxG(y), zfG(y), zrG(y), GRF, GRR)))));
@@ -341,9 +344,7 @@ export function createCab(){
   // the roof: domed across, rounding down at both ends (more at the back),
   // a touch over the glasshouse
   {
-    const hx = hxG(GUT) + .025, zf = zfG(GUT) + .03, zr = zrG(GUT) - .03;
-    const lv = [[GUT - .03, 0, 0, 0], [GUT + .012, 0, 0, 0], [1.737, .02, .04, .07], [1.76, .06, .1, .16], [1.775, .13, .18, .28], [1.785, .25, .27, .4], [CROWN, .4, .36, .52]];
-    B.add(root, paint, orient(loft(lv.map(([y, dx, df, dr]) => planRing(y, hx - dx, zf - df, zr + dr, Math.max(.14 - dx * .2, .05), Math.max(.3 - dx * .4, .06))), false, true), V(0, 1, 0)));
+    B.add(root, paint, orient(loft(ROOF.map(([y, dx, df, dr]) => roofRing(y, dx, df, dr)), false, true), V(0, 1, 0)));
   }
   // the windows: a black rubber surround, the glass on it (lit from inside
   // at night), the seat backs dark against the glass
@@ -428,13 +429,13 @@ export function createCab(){
   for (const s of [1, -1]){
     const pod = cylG(.15, .16, .2, 14); pod.rotateX(PI / 2); pod.translate(s * HX, HY, HZ - .1);
     B.add(root, paint, pod);
-    const ring = new THREE.TorusGeometry(.138, .022, 3, 14); ring.translate(s * HX, HY, HZ);
+    const ring = new THREE.TorusGeometry(.138, .022, 3, 12); ring.translate(s * HX, HY, HZ);
     B.add(root, chrome, ring);
     const lens = new THREE.SphereGeometry(.14, 14, 2, 0, 2 * PI, 0, PI * .3); lens.rotateX(PI / 2); lens.scale(1, 1, .9); lens.translate(s * HX, HY, HZ - .11);
     B.add(root, head, lens);
     const sl = cylG(.052, .055, .1, 10); sl.rotateX(PI / 2); sl.translate(s * HX, .6, FZ - .03);
     B.add(root, side, sl);
-    const sr = new THREE.TorusGeometry(.054, .012, 3, 10); sr.translate(s * HX, .6, FZ + .02);
+    const sr = new THREE.TorusGeometry(.054, .012, 3, 8); sr.translate(s * HX, .6, FZ + .02);
     B.add(root, chrome, sr);
   }
   // the bumpers: a chrome bar wrapping round the corners, two upright
@@ -451,7 +452,7 @@ export function createCab(){
       const o = ball(.036, 5, 2, 0, 2 * PI, 0, PI / 2); o.translate(s * ox, by + .13, E + f * .075);
       B.add(root, chrome, o);
     }
-    const sn = pad([[0, by + .04, -.78, .03, .015], [0, by + .045, -.5, .04, .028], [0, by + .045, 0, .042, .032], [0, by + .045, .5, .04, .028], [0, by + .04, .78, .03, .015]]);
+    const sn = pad([[0, by + .04, -.78, .03, .015], [0, by + .045, 0, .042, .032], [0, by + .04, .78, .03, .015]]);
     sn.rotateY(PI / 2); sn.translate(0, 0, E + f * .02);
     B.add(root, snow, sn);
   }
@@ -508,7 +509,7 @@ export function createCab(){
       B.add(root, ribbon, lp);
       B.add(root, ribbon, rod3(V(cx, by, bz + .01), V(cx + s * .08, by - .2, bz + .02), .022, 4));
     }
-    const knot = new THREE.SphereGeometry(.038, 6, 4); knot.translate(cx, by, bz + .015);
+    const knot = new THREE.SphereGeometry(.038, 5, 3); knot.translate(cx, by, bz + .015);
     B.add(root, ribbon, knot);
   }
 
@@ -516,12 +517,14 @@ export function createCab(){
   const r0 = rng(23);
   // a thick cushion over the roof behind the sign, its edges a little lumpy
   {
-    const lv = [[1.74, .55, .3, -1.38], [1.8, .63, .35, -1.47], [1.845, .6, .3, -1.42], [1.88, .5, .2, -1.3], [1.905, .36, .06, -1.12], [1.92, .2, -.12, -.9]];
-    const rings = lv.map(([y, hx, zf, zr], i) => planRing(y, hx, zf, zr, .18, .34, 3).map(p => {
+    // it follows the roof's dome, thicker towards the crown, and stops
+    // short of the sign
+    const lv = [[1.72, .06, .14, .1, 0], [1.737, .03, .04, .08, .02], [1.76, .07, .1, .17, .055], [1.775, .14, .18, .29, .085], [1.785, .26, .27, .41, .11], [CROWN, .41, .36, .53, .125]];
+    const rings = lv.map(([y, dx, df, dr, up], i) => roofRing(y + up, dx, df, dr, SZ - .12).map(p => {
       if (i > 0){
-        const n = .03 * Math.sin(p.z * 8 + p.x * 5 + i) + .02 * Math.sin(p.z * 21 - p.x * 3);
+        const n = .035 * Math.sin(p.z * 8 + p.x * 5 + i) + .02 * Math.sin(p.z * 21 - p.x * 3);
         p.x *= 1 + n; p.z += n * .4 * Math.sign(p.z + .55);
-        if (i > 2) p.y += .02 * Math.sin(p.z * 6 + p.x * 9) * (i - 2) / 3;
+        if (i > 2) p.y += .025 * Math.sin(p.z * 6 + p.x * 9) * (i - 1) / 4;
       }
       return p;
     }));
@@ -537,9 +540,9 @@ export function createCab(){
     }
     B.add(root, snow, pad(st));
     const sb = [];
-    for (let k = 0; k <= 6; k++){
-      const x = lerp(-.7, .7, k / 6), z = -1.86 - .08 * (Math.abs(x) / .7) ** 3;
-      sb.push([z, WAIST - .02 - .05 * (Math.abs(x) / .7) ** 3, x, k === 0 || k === 6 ? .03 : .065, .04 + .012 * r0()]);
+    for (let k = 0; k <= 4; k++){
+      const x = lerp(-.7, .7, k / 4), z = -1.86 - .08 * (Math.abs(x) / .7) ** 3;
+      sb.push([z, WAIST - .02 - .05 * (Math.abs(x) / .7) ** 3, x, k === 0 || k === 4 ? .03 : .065, .04 + .012 * r0()]);
     }
     const g = pad(sb.map(([z, y, x, hw, th]) => [0, y, x, hw, th]));
     // laid across x: swap the pad's z for x, then bend it round the corners
@@ -564,7 +567,7 @@ export function createCab(){
   const wheels = [];
   for (const z of [WF, WB]) for (const s of [1, -1]){
     const g = new THREE.Group();
-    const tyre = new THREE.LatheGeometry([[.25, -.1], [.32, -.105], [.345, -.05], [.345, .05], [.32, .105], [.25, .1]].map(([r, y]) => new THREE.Vector2(r, y)), 11);
+    const tyre = new THREE.LatheGeometry([[.25, -.1], [.32, -.105], [.345, -.05], [.345, .05], [.32, .105], [.25, .1]].map(([r, y]) => new THREE.Vector2(r, y)), 10);
     tyre.rotateZ(PI / 2);
     B.add(g, black, tyre);
     const rim = cylG(.25, .25, .18, 12, true); rim.rotateZ(PI / 2);
