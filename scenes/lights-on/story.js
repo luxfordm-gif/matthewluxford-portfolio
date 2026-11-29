@@ -93,3 +93,20 @@ export function story(N, t){
   s.burglars = park > .99 && N > .77;
   return s;
 }
+
+// The day in beats, for the list under the stage (kit/beats.js). at: where a
+// click lands, picked from the windows above so the beat is mid-action and
+// in shot; to: where the beat hands over to the next; word: the stage's
+// readout (and the slider's aria-valuetext) while the slider is in it. The
+// copy for each row is on the page (src/playground/lights-on.njk).
+export const BEATS = [
+  { id: 'morning', word: 'Morning', at: .05, to: .1 },       // Kevin on the drive, the door shutting
+  { id: 'midday', word: 'Midday', at: .15, to: .3 },         // the neighbour shovelling by the kerb
+  { id: 'afternoon', word: 'Afternoon', at: .42, to: .47 },  // Kevin back up the drive, a bag in each hand
+  { id: 'sunset', word: 'Sunset', at: .585, to: .655 },      // the pizza car waiting at the steps
+  { id: 'dusk', word: 'Dusk', at: .685, to: .725 },          // the strings all on, the street still empty
+  { id: 'night', word: 'Night', at: .75, to: .8 },           // the van pulling in under the lamp
+  { id: 'then', word: 'Night', at: .92 },                    // the party in the windows, the burglars out
+];
+// the readout's word for a Light value, from the beats
+export const beatWord = v => (BEATS.find((b, i) => i === BEATS.length - 1 || v < b.to) || BEATS[0]).word;

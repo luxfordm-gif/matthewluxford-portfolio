@@ -1,7 +1,8 @@
 // Lights on: the McCallister house in the snow, in three.js, dithered.
 // Entry point, bundled by scripts/build-scenes.mjs to
 // src/assets/playground/lights-on.js; the page imports it when the stage
-// nears the screen and calls mount(stage).
+// nears the screen and calls mount(stage), then mountStory() for the day in
+// beats and the cast row under it.
 //
 // The kit (scenes/kit) does the engine: the low-res target and dither pass,
 // the sliders, time of day, the sky and the fairy lights. This file builds
@@ -10,7 +11,9 @@
 import * as THREE from 'three';
 import { createStage, createLean } from '../kit/renderer.js';
 import { createLook } from '../kit/look.js';
-import { createSliders } from '../kit/sliders.js';
+import { createSliders, colourWords } from '../kit/sliders.js';
+import { createBeats } from '../kit/beats.js';
+import { createCastRow } from '../kit/cast-row.js';
 import { createSky } from '../kit/sky.js';
 import { lightKeys, mix3, mul, sst } from '../kit/tod.js';
 import { createBulbMaterial, createBulbs, pointsGeometry } from '../kit/bulbs.js';
@@ -21,7 +24,8 @@ import { buildHouse } from './house.js';
 import { buildGrounds } from './grounds.js';
 import { buildTown } from './town.js';
 import { tree, treehouse } from './trees.js';
-import { story, BIN, STREET_LAMP } from './story.js';
+import { story, BIN, STREET_LAMP, BEATS, beatWord } from './story.js';
+import { ROSTER, ROSTER_ORIGIN } from './roster.js';
 import * as Kevin from './cast/kevin.js';
 import * as Neighbour from './cast/neighbour.js';
 import * as Burglars from './cast/burglars.js';
@@ -48,13 +52,30 @@ function hasWebGL2(){
   try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e){ return false; }
 }
 
+// mount(stage) builds the scene and returns what the story list and the
+// cast row drive it by: { stage, sliders, dot } (sliders: kit/sliders.js;
+// dot(): CSS px per dot). null without WebGL 2.
 export function mount(stage){
-  if (!stage || stage.__lightsOn) return;
-  if (!hasWebGL2()){ stage.classList.add('is-nogl'); return; }
+  if (!stage) return null;
+  if (stage.__lightsOn) return stage.__lightsOn.api;
+  if (!hasWebGL2()){ stage.classList.add('is-nogl'); return null; }
   let st;
   try { st = createStage(stage, { rows: 480 }); }
-  catch (e){ stage.classList.add('is-nogl'); return; }
-  build(stage, st);
+  catch (e){ stage.classList.add('is-nogl'); return null; }
+  return build(stage, st);
+}
+
+// the day in beats ([data-beats]) and the cast row ([data-cast]) under the
+// stage, driven by mount()'s return; without it (no WebGL) both stand down
+export function mountStory({ beats, cast } = {}, api){
+  if (!api){
+    if (cast) cast.classList.add('is-nogl');
+    return null;
+  }
+  return {
+    beats: createBeats(beats, api, BEATS),
+    cast: createCastRow(cast, ROSTER, { sliders: api.sliders, dot: api.dot, origin: ROSTER_ORIGIN }),
+  };
 }
 
 function build(stage, st){
@@ -338,6 +359,7 @@ function build(stage, st){
   const sliders = createSliders(stage, {
     onChange(key, v){ S[key] = v; st.invalidate(); },
     onDrag(on){ lean.sliding = on; },
+    words: { light: beatWord, colour: colourWords },
   });
   Object.assign(now, { light: S.light, colour: S.colour });
   // the one-time hint: shown until the first drag or pinch, then never again
@@ -352,8 +374,10 @@ function build(stage, st){
   st.size();
   st.loop(render);
 
+  const api = { stage, sliders, dot: () => st.px / Math.min(devicePixelRatio || 1, 3) };
   // for the review scripts: set a beat straight away, time one frame
   stage.__lightsOn = {
+    api,
     stats: Object.assign(st.stats, { staticTris, bulbs: bulbs.count, homes: town.homes }),
     set(light, colour){
       if (light != null){ sliders.set('light', light); now.light = S.light; }
@@ -367,4 +391,5 @@ function build(stage, st){
     frameSync(){ const t = performance.now(); render(t, 0); const gl = st.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return performance.now() - t; },
     stop(){ st.stop(); },
   };
+  return api;
 }

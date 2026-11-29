@@ -141,6 +141,77 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
   /* between the sliders, below the close button and theme toggle */
   .dusk__read{top:92px}
 }
+
+/* ------------------------------------------------------- the day, the cast
+   Under the stage, before the notes, in the notes' grid. The day: each row
+   is a button that runs the Light slider to that beat (scenes/kit/beats.js);
+   the row the slider is in carries aria-current and a dot. The buttons stay
+   disabled, reading as plain rows, until the scene is up. The cast: a tile
+   per cast member, each a small canvas drawn by one shared renderer
+   (scenes/kit/cast-row.js); three across, two on a tablet, a strip you
+   swipe on a phone. Hidden without WebGL. */
+.pg-exp__note--story{padding-bottom:0}
+/* the column holding the cast can't be widened by the phone's strip */
+.pg-exp__note--story > div{min-width:0}
+.pg-exp__note .story__lead{margin:0 0 1.25rem;color:var(--muted-strong)}
+.beats{list-style:none;margin:0;padding:0}
+.beats li{border-top:1px solid var(--line)}
+.beats li:last-child{border-bottom:1px solid var(--line)}
+.beat{
+  display:grid;grid-template-columns:minmax(8rem,12rem) 1fr;gap:1.25rem;
+  width:100%;margin:0;padding:.9rem 0;
+  border:0;border-radius:0;background:none;color:inherit;
+  font:inherit;line-height:inherit;text-align:left;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.beat:disabled{cursor:default}
+.beat:focus{outline:none}
+.beat:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:2px}
+.beat__when{position:relative;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.beat__what{color:var(--ink-2)}
+.beat__what strong{font-weight:600;color:var(--ink)}
+/* the dot: filled on the beat the slider's in, a ring on hover */
+.beat__when::before{
+  content:"";position:absolute;left:-1rem;top:.5em;
+  width:7px;height:7px;border-radius:50%;
+  box-shadow:inset 0 0 0 1.5px var(--ink);
+  opacity:0;transition:opacity .25s var(--ease);
+}
+.beat:not(:disabled):hover .beat__when::before{opacity:.45}
+.beat[aria-current] .beat__when::before{opacity:1;background:var(--ink)}
+
+.cast{
+  list-style:none;margin:0;padding:0;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-md) var(--sp-sm);
+}
+.cast__pic{
+  display:block;width:100%;height:auto;aspect-ratio:4/5;
+  border-radius:2px;
+  background:#1c1d38; /* fixed */
+  image-rendering:crisp-edges;image-rendering:pixelated;
+}
+.cast__name{margin:.85rem 0 .2rem;font-size:1rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.cast__line{margin:0;color:var(--ink-2);font-size:.95rem;line-height:1.45}
+.is-nogl.pg-exp__note--cast{display:none}
+/* without the scene the day is just the story: no promise of a slider */
+.pg-exp:has(.dusk.is-nogl) .story__lead--beats{display:none}
+@media (max-width:1100px){
+  .cast{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .beat{grid-template-columns:1fr;gap:.25rem}
+  .beat__when::before{left:-.85rem}
+  /* a strip you swipe, the next tile peeking in */
+  .cast{
+    display:flex;gap:1rem;
+    margin:0 calc(-1 * var(--pad));padding:0 var(--pad) .25rem;
+    overflow-x:auto;overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);
+    scrollbar-width:none;
+  }
+  .cast::-webkit-scrollbar{display:none}
+  .cast__tile{flex:0 0 min(64vw,280px);scroll-snap-align:start}
+}
 </style>
 {% endblock %}
 
@@ -158,7 +229,7 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
       <canvas role="img" aria-label="The red-brick house from Home Alone in the snow, with bare trees in front and a plumber's van at the kerb, drawn in dithered dots. Drag to look around, pinch to zoom"></canvas>
 
       <div class="dusk__ctl dusk__ctl--light">
-        <div class="dusk__track" role="slider" tabindex="0" aria-label="Light" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-slider="light">
+        <div class="dusk__track" id="lights-on-light" role="slider" tabindex="0" aria-label="Light" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-slider="light">
           <svg class="dusk__ico dusk__ico--top" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
           <span class="dusk__rail"><span class="dusk__fill"></span></span>
           <span class="dusk__thumb"></span>
@@ -182,6 +253,49 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
       <p class="dusk__nogl">This one needs WebGL, and this browser hasn't got it switched on.</p>
     </div>
 
+    <div class="pg-exp__note pg-exp__note--story">
+      <h3 id="the-day">The day</h3>
+      <div>
+        <p class="story__lead story__lead--beats">Pick a time and the Light slider runs the scene there.</p>
+        <ol class="beats" data-beats aria-labelledby="the-day">
+          {%- for b in [
+            ["morning", "Morning", "Kevin heads out.", "Door shut behind him, off down the street on his own. Nobody seems that bothered."],
+            ["midday", "Midday", "The neighbour clears the drive.", "Slow and steady, one scrape at a time. Not his drive, mind."],
+            ["afternoon", "Afternoon", "Kevin's back with the shopping.", "A bag in each hand. I made them white so they'd still read in the dots."],
+            ["sunset", "Sunset", "The pizza turns up.", "Round the drive, a wait at the steps, then round again and off. I'm not sure anyone paid."],
+            ["dusk", "Dusk", "The lights come on.", "Rooms first, at random. Then the strings, left to right, like someone's working along the house with a plug."],
+            ["night", "Night", "A van parks under the lamp.", "Ladders on the roof, nothing on the side. Right under the street light, which isn't very subtle."],
+            ["then", "Then", "A party nobody was invited to.", "Shadows on the blinds, hats and a raised glass, drifting from room to room. Nobody's checked the guest list."]
+          ] %}
+          <li><button type="button" class="beat" data-beat="{{ b[0] }}" aria-controls="lights-on-light" aria-labelledby="beat-{{ b[0] }}-when beat-{{ b[0] }}-what" aria-describedby="beat-{{ b[0] }}-more" disabled><span class="beat__when" id="beat-{{ b[0] }}-when">{{ b[1] }}</span><span class="beat__what"><strong id="beat-{{ b[0] }}-what">{{ b[2] }}</strong> <span id="beat-{{ b[0] }}-more">{{ b[3] }}</span></span></button></li>
+          {%- endfor %}
+        </ol>
+      </div>
+    </div>
+
+    <div class="pg-exp__note pg-exp__note--story pg-exp__note--cast" data-cast>
+      <h3 id="the-cast">The cast</h3>
+      <div>
+        <p class="story__lead">Everyone in it, on their own patch of snow, in whatever light the slider's in.</p>
+        <ul class="cast" aria-labelledby="the-cast">
+          {%- for c in [
+            ["kevin", "Kevin", "Small, out on his own, and back with exactly what he went for.", "Kevin, a small boy in a red bobble hat, a red scarf and an olive parka, a white shopping bag in each hand, walking on the spot"],
+            ["neighbour", "The neighbour", "Everyone's scared of him. He just wants the path clear.", "The neighbour, a tall old man with a white beard in a long dark overcoat, shovelling snow beside his dustbin"],
+            ["tall", "The tall one", "Collar up, a mop of curls. Does most of the looking.", "The tall burglar, thin, in a rust-brown coat worn open with the collar up and a mop of curls, taking a few steps and stopping to look round"],
+            ["short", "The short one", "Does most of the talking. Hasn't noticed the house is watching back.", "The short burglar, stocky, in a long grey double-breasted overcoat and a black beanie, taking a few steps and stopping to look round"],
+            ["van", "The van", "Ladders on the roof, nothing on the side. I left the lettering off on purpose.", "The plumber's van, a pale grey-blue 1980s cargo van with two ladders on a roof rack and blank sides"],
+            ["car", "The pizza car", "Red, a sign on the roof, and a driver who won't be coming up the steps.", "The pizza car, a small red hatchback with a sign on the roof"]
+          ] %}
+          <li class="cast__tile" data-cast-id="{{ c[0] }}">
+            <canvas class="cast__pic" width="160" height="200" role="img" aria-label="{{ c[3] }}, turning slowly on a patch of snow, drawn in dithered dots"></canvas>
+            <h4 class="cast__name">{{ c[1] }}</h4>
+            <p class="cast__line">{{ c[2] }}</p>
+          </li>
+          {%- endfor %}
+        </ul>
+      </div>
+    </div>
+
     <div class="pg-exp__note">
       <h3>Notes</h3>
       <div>
@@ -190,7 +304,8 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
           <div class="ruled__row"><dt>How it's built</dt><dd>three.js. The house, the street and the town up the hill are built from boxes, lathes and a few hundred instanced houses, lit by the sun or the moon and a handful of lamps. It draws at about a third of the screen's resolution, then one pass dithers it and it scales up with crisp pixels, so the dots stay big and it stays quick. The first version was one big shader that built everything out of maths. This one can grow more houses.</dd></div>
           <div class="ruled__row"><dt>Look around</dt><dd>Drag sideways to swing round the house a little, and pinch to zoom in. It's the camera that moves, not the picture, so the dots stay fine and the detail draws as you get closer. <em>Wreath, curtains, the lot.</em> Double tap to go back.</dd></div>
           <div class="ruled__row"><dt>The dither</dt><dd>An 8×8 Bayer grid. Each pixel checks its brightness against a fixed pattern of thresholds and picks ink or paper. That's the cross-hatch. The panel's Dither pattern toggle swaps it for noise, which scatters instead.</dd></div>
-          <div class="ruled__row"><dt>Light</dt><dd>The sun drops behind the trees and the moon comes up. The rooms light up first, at random. Then the strings come on left to right, <em>like someone's working along the house with a plug.</em> There's a story along the way too: Kevin nips out for the shopping, a pizza turns up at sunset, then after dark the van parks and the cut-out party guests start gliding past the windows.</dd></div>
+          <div class="ruled__row"><dt>Light</dt><dd>The sun drops behind the trees and the moon comes up, and the story runs along with it: the day above, beat by beat. It all hangs off that one value, so it runs backwards as happily as forwards and the same spot on the slider is always the same frame.</dd></div>
+          <div class="ruled__row"><dt>The cast</dt><dd>Boxes, lathes and a little rig each, with a walk cycle and a shovel stroke. Costume and silhouette only, <em>no faces, no lettering.</em> The tiles are drawn by one renderer between them, through the same dither as the stage, and only while they're on screen.</dd></div>
           <div class="ruled__row"><dt>Colour</dt><dd>At the bottom it's 1-bit: two inks, navy and cream. Going up, it adds saturation and more levels per channel until it's full colour. The dots never quite go, on purpose.</dd></div>
           <div class="ruled__row"><dt>Still to do</dt><dd><strong>Try it on an older phone.</strong> It needs WebGL 2, and the shadows and the town are where it'll struggle first.</dd></div>
         </dl>
@@ -221,9 +336,13 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
   function start(){
     if (started) return;
     started = true;
+    var parts = { beats: document.querySelector("[data-beats]"), cast: document.querySelector("[data-cast]") };
     import("/assets/playground/lights-on.js")
-      .then(function(m){ m.mount(stage); })
-      .catch(function(){ stage.classList.add("is-nogl"); });
+      .then(function(m){ m.mountStory(parts, m.mount(stage)); })
+      .catch(function(){
+        stage.classList.add("is-nogl");
+        if (parts.cast) parts.cast.classList.add("is-nogl");
+      });
   }
   if (!("IntersectionObserver" in window)) return start();
   var io = new IntersectionObserver(function(es){
