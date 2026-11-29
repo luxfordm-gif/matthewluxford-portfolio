@@ -18,7 +18,7 @@
 //             the roof; .955-.975 it curls up there and stays
 import * as THREE from 'three';
 import { sst, ramp } from '../kit/timeline.js';
-import { houseX, HOUSES } from './row.js';
+import { houseX, HOUSES, DOOR } from './row.js';
 import { KERB, LANE } from './street.js';
 
 export const PARK_X = -1.85, CAR_SCALE = 1.15;
@@ -103,7 +103,13 @@ export function story(N, t, roofY = 1.7){
       p = along(IN, ramp(T.inside[0], T.inside[1], N)); o.walk = p.dist / STRIDE; o.props.carry = 1;
     }
     // up on the pavement past the kerb
-    o.pos.set(p.x, p.z < KERB ? .14 : 0, p.z);
+    // up on the pavement past the kerb, then the door's two steps (row.js:
+    // the lower out to z .78, the upper to .48, DOOR.y0 at the sill)
+    let y = p.z < KERB ? .14 : 0;
+    if (Math.abs(p.x - DOOR_X) < .9){
+      if (p.z < .48) y = DOOR.y0 + .04; else if (p.z < .78) y = DOOR.y0 * .5 + .04;
+    }
+    o.pos.set(p.x, y, p.z);
     o.heading = p.heading;
   }
   // the tree: on the roof, lifting (0..1), carried, inside
