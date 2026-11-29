@@ -1,61 +1,215 @@
-// The black cab, after Matthew's London Christmas character sheet (29 Nov
-// 2026): a classic London taxi on FX4 lines. A tall upright cabin with a
-// thick rear pillar and a small near-upright back window, a long bonnet
-// between separate rounded front wings, round headlamps in chrome rings on
-// the wings with little amber lamps under them, an upright chrome grille,
-// chrome bumpers with overriders, rear doors hinged at the back (their hinges
-// and the two handles meeting at the centre pillar), mirrors on the doors,
-// and the roof sign at the front of the roof: a plain box that glows amber
-// when lit (no lettering). A holly wreath with berries and a red bow on the
-// grille, as on the sheet; snow on the roof, the bonnet, the wings and the
-// bumpers. Plates blank, no badges. ~4.5 long, 1.76 wide, 1.75 to the roof
-// (1.86 to the top of the sign). Faces +z, origin on the ground at its middle.
+// The black cab, after Matthew's London Christmas taxi sheet (29 Nov 2026):
+// a classic London taxi on Austin FX4 lines, short and tall. The body is
+// lofted from rounded cross-sections: a tub with a little tumblehome and a
+// round tail in plan and in profile, the rear arch cut into it; a narrow
+// bonnet between two separate front wings, each a rounded pontoon with the
+// headlamp pod in its nose, the arch cut out of it, sweeping down the front
+// door into a sill that runs back to the rear arch. A tall glasshouse with an
+// upright screen, three side windows a side, a domed roof rounding down at
+// both ends. Big round headlamps in chrome rings with small amber lamps
+// under them, the upright chrome slatted grille with a holly wreath and a
+// red bow on it, chrome bumpers with overriders, upright tail lamps (red
+// over amber), chrome hubcaps, chrome mirrors on stalks, rear doors hinged at
+// the back (their handles and the front doors' meeting at the centre
+// pillar), the roof sign a plain amber box (no lettering), plates blank
+// (black front, yellow rear). Snow thick on the roof, on the sign, the
+// bonnet, the wing tops and along the sills, the bumpers and the boot. At
+// night the windows glow warm from the lit inside, the seat backs dark
+// against them. ~4.56 long over the bumpers, 1.75 wide, 1.78 to the roof
+// (1.94 to the top of the sign), wheelbase 2.81. Faces +z, origin on the
+// ground at its middle.
 //
 // update({ lights, wheels })
-//   lights: 0..1, headlamps, sidelights, tail lamps and the roof sign (and
-//           their halos)
+//   lights: 0..1, headlamps, amber lamps, tail lamps, the roof sign, the warm
+//           windows (and the lamps' halos)
 //   wheels: distance travelled; the wheels turn by it
-// object.userData.lamps: headlamp, tail lamp and sign positions, car space.
+// object.userData: { tris, lamps, glow, size }; lamps are car-space points.
 import * as THREE from 'three';
-import { Builder, mat, lampMat, boxX, cylG, rodG, sideExtrude, arcPts, glowPoints, V, lerp } from '../../lights-on/cast/common.js';
+import { Builder, mat, lampMat, boxX, cylG, tubeG, ball, sideExtrude, arcPts, glowPoints, V, lerp, sst } from '../../lights-on/cast/common.js';
 import { rng } from '../../kit/tex.js';
 
 const PI = Math.PI;
-const W = 1.72, HW = W / 2;
-const WR = .33, WF = 1.42, WB = -1.38, AR = .41;
-const WAIST = 1.0, ROOF = 1.64;
-const FZ = 2.12, RZ = -2.12;
-// the glasshouse leans in a little: half width at height y
-const half = y => (HW - .05) * lerp(1, .84, Math.max(0, Math.min(1, (y - WAIST) / (ROOF - WAIST))));
 const SNOW = [.84, .87, .93];
 
-// a rounded top lofted along z through [z, top, shoulder radius, half width]
-// stations, rear to front, down to y yb; smooth, with flat end caps
-function loft(stations, yb, seg = 3){
-  const rings = stations.map(([z, top, r, hw]) => {
-    const pts = [[hw, yb], [hw, top - r]];
-    for (let i = 1; i <= seg; i++){ const a = i / seg * PI / 2; pts.push([hw - r + r * Math.cos(a), top - r + r * Math.sin(a)]); }
-    for (let i = 0; i < seg; i++){ const a = PI / 2 + i / seg * PI / 2; pts.push([-(hw - r) + r * Math.cos(a), top - r + r * Math.sin(a)]); }
-    pts.push([-hw, top - r], [-hw, yb]);
-    return { z, pts };
+// ---------------------------------------------------------------- plan
+const FZ = 2.1, RZ = -2.12;             // the wings' noses and the tail (bumpers beyond)
+const HW = .83;                         // the tub's half width, widest at the flanks
+const XI = .44, XO = .875;              // the front wings, inner and outer
+const WR = .345, WX = .69;              // wheels and track
+const WF = 1.32, WB = -1.4;             // axles: wheelbase 2.72
+const AR = .43, AY = WR;                // arches
+const WAIST = 1.12, GUT = 1.7, CROWN = 1.79;
+const WIN0 = 1.165, WIN1 = 1.655;       // the windows' sill and head
+const RCR = .26, TUBF = .95, RCF = .08; // the tub's round tail and front in plan
+const hwY = y => HW - .2 * (y - .62) ** 2;   // tumblehome
+const archY = (z, cz) => { const d = z - cz; return Math.abs(d) < AR ? AY + Math.sqrt(AR * AR - d * d) : -1; };
+
+// a smooth curve through [x, y] keys (monotone cubic)
+function curve(k){
+  const n = k.length, m = k.map((_, i) => {
+    const a = k[Math.max(i - 1, 0)], b = k[Math.min(i + 1, n - 1)];
+    return (b[1] - a[1]) / (b[0] - a[0]);
   });
-  const n = rings[0].pts.length, pos = [], idx = [];
-  for (const { z, pts } of rings) for (const [x, y] of pts) pos.push(x, y, z);
-  for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < n - 1; j++){
-    const a = i * n + j, b = (i + 1) * n + j, c = a + 1, d = b + 1;
-    idx.push(a, c, b, c, d, b);
+  for (let i = 1; i < n - 1; i++) if ((k[i][1] - k[i - 1][1]) * (k[i + 1][1] - k[i][1]) <= 0) m[i] = 0;
+  return x => {
+    if (x <= k[0][0]) return k[0][1];
+    if (x >= k[n - 1][0]) return k[n - 1][1];
+    let i = 0; while (x > k[i + 1][0]) i++;
+    const [x0, y0] = k[i], [x1, y1] = k[i + 1], h = x1 - x0, t = (x - x0) / h, t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * y1 + (t3 - t2) * h * m[i + 1];
+  };
+}
+
+// the tub's profile: the waist the length of the cabin, a short boot
+// rounding over into an upright tail; the underside
+const tubTop = curve([[RZ, 1.0], [RZ + .02, 1.045], [-2.07, 1.08], [-1.98, 1.105], [-1.86, WAIST], [TUBF, WAIST]]);
+const tubBot = curve([[RZ, .4], [RZ + .04, .35], [RZ + .12, .31], [-1.9, .3], [TUBF, .3]]);
+// the wings' top line: level along the bonnet, curving down the front
+// door's leading edge into the sill
+const wTop = curve([[-1.0, .4], [.4, .4], [.55, .46], [.67, .6], [.76, .8], [.83, .94], [.91, 1.01], [1.1, 1.035], [1.5, 1.04], [1.9, 1.03], [FZ, 1.01]]);
+const wXo = z => lerp(.866, XO, sst(.3, .8, z));
+const wXi = z => lerp(.74, XI, sst(.6, .85, z));
+// the glasshouse: sides leaning in a little, the screen near upright over
+// the back of the front arch, the back upright at the waist and curving in
+// towards the roof
+const tG = y => (y - WAIST) / (GUT - WAIST);
+const hxG = y => lerp(.74, .645, tG(y));
+const zfG = y => lerp(.86, .73, tG(y));
+const zrG = y => -1.8 + .2 * Math.max(0, tG(y)) ** 1.8;
+const GRF = .09, GRR = .2;
+// the bonnet between the wings
+const BH = .45;
+const bTop = curve([[.8, 1.13], [1.2, 1.12], [1.7, 1.1], [1.95, 1.08], [2.03, 1.06], [2.07, 1.04]]);
+
+// ---------------------------------------------------------------- geometry
+// a loft through rings of points (each ring the same count, closed round),
+// optionally capped at either end with a fan
+function loft(rings, cap0 = false, cap1 = false){
+  const N = rings[0].length, pos = [], idx = [];
+  for (const r of rings) for (const p of r) pos.push(p.x, p.y, p.z);
+  for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < N; j++){
+    const a = i * N + j, b = i * N + (j + 1) % N, c = (i + 1) * N + j, d = (i + 1) * N + (j + 1) % N;
+    idx.push(a, b, c, b, d, c);
+  }
+  const fan = (ri, flip) => {
+    const o = ri * N, r = rings[ri], ci = pos.length / 3;
+    const c = r.reduce((s, p) => s.add(p), V()).multiplyScalar(1 / N);
+    pos.push(c.x, c.y, c.z);
+    for (let j = 0; j < N; j++) flip ? idx.push(o + (j + 1) % N, o + j, ci) : idx.push(o + j, o + (j + 1) % N, ci);
+  };
+  if (cap1) fan(rings.length - 1, false);
+  if (cap0) fan(0, true);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  return g;
+}
+// turn the triangles so the normals point out along `out` at the vertex
+// furthest that way
+function orient(g, out = V(1, 0, 0)){
+  g.computeVertexNormals();
+  const p = g.attributes.position, n = g.attributes.normal;
+  let best = -Infinity, bi = 0;
+  for (let i = 0; i < p.count; i++){ const d = p.getX(i) * out.x + p.getY(i) * out.y + p.getZ(i) * out.z; if (d > best){ best = d; bi = i; } }
+  if (n.getX(bi) * out.x + n.getY(bi) * out.y + n.getZ(bi) * out.z < 0){
+    const ix = g.index.array;
+    for (let i = 0; i < ix.length; i += 3){ const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; }
+    g.index.needsUpdate = true;
+    g.computeVertexNormals();
+  }
+  return g;
+}
+// a plan ring: a rounded rectangle at height y, front → right → back → left
+function planRing(y, hx, zf, zr, rf, rr, na = 3){
+  const pts = [];
+  rf = Math.min(rf, hx * .95); rr = Math.min(rr, hx * .95);
+  const arc = (cx, cz, r, a0, a1) => { for (let k = 0; k <= na; k++){ const a = a0 + (a1 - a0) * k / na; pts.push(V(cx + r * Math.cos(a), y, cz + r * Math.sin(a))); } };
+  arc(hx - rf, zf - rf, rf, PI / 2, 0);
+  arc(hx - rr, zr + rr, rr, 0, -PI / 2);
+  arc(-hx + rr, zr + rr, rr, -PI / 2, -PI);
+  arc(-hx + rf, zf - rf, rf, -PI, -3 * PI / 2);
+  return pts;
+}
+// a polygon with its corners rounded (r each, or one per corner)
+function roundPoly(c, r, n = 3){
+  const out = [];
+  for (let i = 0; i < c.length; i++){
+    const p = new THREE.Vector2(...c[i]), a = new THREE.Vector2(...c[(i + c.length - 1) % c.length]), b = new THREE.Vector2(...c[(i + 1) % c.length]);
+    const rr = Array.isArray(r) ? r[i] : r;
+    const da = a.clone().sub(p).normalize(), db = b.clone().sub(p).normalize();
+    const p0 = p.clone().addScaledVector(da, rr), p1 = p.clone().addScaledVector(db, rr);
+    for (let k = 0; k <= n; k++){
+      const t = k / n;
+      out.push(p0.clone().multiplyScalar((1 - t) ** 2).addScaledVector(p, 2 * t * (1 - t)).addScaledVector(p1, t * t));
+    }
+  }
+  return out;
+}
+// a flat shape laid on a surface: map(u, v) → Vector3, facing `out`
+function laid(pts, map, out){
+  const g = new THREE.ShapeGeometry(new THREE.Shape(pts));
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++){ const v = map(p.getX(i), p.getY(i)); p.setXYZ(i, v.x, v.y, v.z); }
+  g.deleteAttribute('uv');
+  g.computeVertexNormals();
+  if (g.attributes.normal.getX(0) * out.x + g.attributes.normal.getY(0) * out.y + g.attributes.normal.getZ(0) * out.z < 0){
+    const ix = g.index.array;
+    for (let i = 0; i < ix.length; i += 3){ const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; }
+    g.computeVertexNormals();
+  }
+  return g;
+}
+// an open tube between two points, cheap, for seams and trim
+function rod3(a, b, r, seg = 3){
+  const d = new THREE.Vector3().subVectors(b, a), L = d.length();
+  const g = new THREE.CylinderGeometry(r, r, L, seg, 1, true);
+  g.applyMatrix4(new THREE.Matrix4().compose(a.clone().addScaledVector(d, .5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()), V(1, 1, 1)));
+  return g;
+}
+function polyRod(B, grp, m, pts, r, seg = 3){
+  for (let i = 0; i < pts.length - 1; i++) B.add(grp, m, rod3(pts[i], pts[i + 1], r, seg));
+}
+// a snow pad: half-ellipse sections lofted through stations [x, y, z, hw,
+// th] (y the base), tapered and capped at both ends
+function pad(st){
+  const rings = st.map(([x, y, z, hw, th]) => {
+    const r = [];
+    for (let k = 0; k <= 4; k++){ const a = k / 4 * PI; r.push(V(x + hw * Math.cos(a), y + th * Math.sin(a) ** .7, z)); }
+    r.push(V(x, y - .015, z));
+    return r;
+  });
+  return orient(loft(rings, true, true), V(0, 1, 0));
+}
+// the tail's surface z at (x, y), for things laid on it
+function tailZ(x, y){
+  const w = Math.min(.999, Math.abs(x) / hwY(y));
+  return RZ + RCR - RCR * Math.pow(1 - w ** 4, .25);
+}
+
+// a pane on a curved surface, as a grid: rows up v, each from −w(v) to
+// w(v) across u with its corners rounded by r; map(u, v) → Vector3
+function paneGrid(w, v0, v1, r, map, out, nv = 6, nu = 4){
+  const pos = [], idx = [];
+  for (let i = 0; i <= nv; i++){
+    const v = v0 + (v1 - v0) * i / nv;
+    const e = v < v0 + r ? v0 + r - v : v > v1 - r ? v - (v1 - r) : 0;
+    const hw = w(v) - r + Math.sqrt(Math.max(0, r * r - e * e));
+    for (let j = 0; j <= nu; j++){ const p = map(-hw + 2 * hw * j / nu, v); pos.push(p.x, p.y, p.z); }
+  }
+  for (let i = 0; i < nv; i++) for (let j = 0; j < nu; j++){
+    const a = i * (nu + 1) + j, b = a + 1, c = a + nu + 1, d = c + 1;
+    idx.push(a, b, c, b, d, c);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
-  const cap = (ring, front) => {
-    const c = new THREE.ShapeGeometry(new THREE.Shape(ring.pts.map(([x, y]) => new THREE.Vector2(x, y))));
-    if (!front) c.rotateY(PI);
-    c.translate(0, 0, ring.z);
-    return c;
-  };
-  return [g, cap(rings[rings.length - 1], true), cap(rings[0], false)];
+  if (V().fromBufferAttribute(g.attributes.normal, 0).dot(out) < 0){
+    for (let k = 0; k < idx.length; k += 3){ const t = idx[k + 1]; idx[k + 1] = idx[k + 2]; idx[k + 2] = t; }
+    g.setIndex(idx);
+    g.computeVertexNormals();
+  }
+  return g;
 }
 
 export function createCab(){
@@ -63,12 +217,14 @@ export function createCab(){
   root.name = 'cab';
   const B = new Builder();
   const paint = mat('cabPaint', [.026, .028, .034]);
-  const glass = mat('cabGlass', [.065, .07, .08]);
-  const steel = mat('cabSteel', [.07, .07, .075]);
+  const seam = mat('cabSeam', [.006, .006, .008]);
+  const well = mat('cabWell', [.01, .01, .011], { side: THREE.DoubleSide });
+  const steel = mat('cabSteel', [.05, .05, .055]);
   const black = mat('cabBlack', [.012, .012, .013]);
+  const seat = mat('cabSeat', [.018, .012, .009]);
   const chrome = mat('cabChrome', [.64, .65, .68]);
-  const plate = mat('cabPlate', [.015, .015, .016]);
-  const amber = mat('cabAmber', [.8, .35, .04]);
+  const plateB = mat('cabPlate', [.015, .015, .016]);
+  const plateY = mat('cabPlateYellow', [.75, .5, .05]);
   const holly = mat('cabHolly', [.03, .1, .035]);
   const hollyLt = mat('cabHollyLt', [.07, .17, .05]);
   const berry = mat('cabBerry', [.6, .02, .02]);
@@ -77,270 +233,380 @@ export function createCab(){
   const head = lampMat([.85, .82, .72], [1, .9, .7].map(v => v * 2.6));
   const side = lampMat([.8, .4, .08], [1, .55, .12].map(v => v * 1.6));
   const tail = lampMat([.35, .02, .02], [1, .08, .04].map(v => v * 1.6));
+  const tailA = lampMat([.7, .32, .04], [1, .5, .1].map(v => v * .5));
   const sign = lampMat([.72, .3, .03], [1, .42, .05].map(v => v * .95));
+  const glass = lampMat([.06, .065, .075], [1, .66, .34].map(v => v * .55));
 
-  // ------------------------------------------------------------ the body
-  // the cabin's tub: side profile extruded across, the rear arch cut, a
-  // rounded boot falling from the back window. The bevel grows the outline
-  // by bev, so the profile sits bev inside the real faces
-  const bev = .05;
-  B.add(root, paint, sideExtrude([
-    [RZ + bev, .38], [RZ + bev, .74], [-2.0, .84], [-1.85, .91], [-1.6, WAIST - bev], [.56, WAIST - bev], [.56, .33],
-    ...arcPts(WB, WR, AR + bev, 0, PI, 9), [RZ + bev, .33],
-  ], W, bev, 2));
-  // the bonnet between the wings, rounding down to the grille
-  B.add(root, paint, sideExtrude([
-    [.5, .45], [.5, .89], [1.1, .89], [1.8, .86], [1.98, .81], [FZ - .05, .72], [FZ - .05, .48], [2.0, .45],
-  ], 1.0, bev));
-  // the front wings: separate, rounded over the wheels, crowned down to the
-  // outside, the headlamps in their noses
-  for (const s of [1, -1]){
-    const wb = .065, ww = .42;
-    const g = sideExtrude([
-      [.5, .3], [.5, .86], [.8, .9], [1.3, .92], [1.72, .9], [1.95, .83], [2.06, .68], [2.06, .44], [1.95, .34],
-      ...arcPts(WF, WR, AR + wb, 0, PI, 9), [.6, .3],
-    ], ww, wb, 2);
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++){
-      const t = (p.getX(i) + ww / 2) / ww; // 0 inner .. 1 outer
-      const y = p.getY(i);
-      if (y > .55) p.setY(i, .55 + (y - .55) * (1 - .42 * t * t));
-    }
-    g.computeVertexNormals();
-    g.translate(s * (HW - ww / 2 + .01), 0, 0);
-    B.add(root, paint, g);
-  }
-  // a flare round each rear arch
-  for (const s of [1, -1]){
-    const g = new THREE.TorusGeometry(AR + .02, .04, 4, 12, PI);
-    g.rotateY(PI / 2); g.translate(s * (HW + .005), WR, WB);
-    B.add(root, paint, g);
-  }
-
-  // ------------------------------------------------------------ the cabin
-  // glass all round, leaning in; then the paint laid over it as pillars
+  // ---------------------------------------------------------------- the tub
+  // stations: the round tail, the middle (dense round the rear arch, so its
+  // cut is round), a small round front hidden by the wings and the bonnet.
+  // Each ring has a notch for the rear wheel: its roof follows the arch
   {
-    const gh = sideExtrude([[-1.62, WAIST - .02], [.56, WAIST - .02], [.38, ROOF], [-1.22, ROOF]], W - .1);
-    const p = gh.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setX(i, Math.sign(p.getX(i)) * half(p.getY(i)));
-    gh.computeVertexNormals();
-    B.add(root, glass, gh);
-  }
-  const skin = (s, pts, m, d = .014) => {
-    const g = sideExtrude(pts, .012);
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setX(i, s * (half(p.getY(i)) + (p.getX(i) > 0 ? d : .001)));
-    if (s < 0){
-      const a = p.array;
-      for (let i = 0; i < a.length; i += 9) for (let k = 0; k < 3; k++){ const t = a[i + 3 + k]; a[i + 3 + k] = a[i + 6 + k]; a[i + 6 + k] = t; }
+    const st = [];
+    const CAPN = 6;
+    for (let i = 0; i <= CAPN; i++){
+      const a = PI / 2 * (1 - i / CAPN);
+      st.push([RZ + RCR - RCR * Math.sqrt(Math.sin(a)), Math.sqrt(Math.cos(a))]);
     }
-    g.computeVertexNormals();
-    B.add(root, m, g);
-  };
-  for (const s of [1, -1]){
-    skin(s, [[.4, WAIST], [.56, WAIST], [.38, ROOF - .01], [.27, ROOF - .01]], paint);         // A-pillar
-    skin(s, [[-.22, WAIST], [-.1, WAIST], [-.1, ROOF - .01], [-.22, ROOF - .01]], paint);      // B-pillar
-    skin(s, [[-1.0, WAIST], [-.95, WAIST], [-.95, ROOF - .01], [-1.0, ROOF - .01]], paint);    // quarter light
-    skin(s, [[-1.62, WAIST], [-1.24, WAIST], [-1.1, ROOF - .01], [-1.22, ROOF - .01]], paint); // thick C-pillar
-    skin(s, [[-1.22, ROOF - .06], [.38, ROOF - .06], [.38, ROOF], [-1.22, ROOF]], paint);      // cant rail
-    skin(s, [[-1.62, WAIST - .01], [.56, WAIST - .01], [.56, WAIST + .025], [-1.62, WAIST + .025]], chrome, .02); // waist trim
-  }
-  // the raked back: paint all round a small back window; the screen split
-  // down the middle
-  const slope = (zA, zB, out, pieces) => {
-    const dy = ROOF - WAIST, dz = zB - zA, L = Math.hypot(dy, dz);
-    const n = V(0, -dz / L * out, dy / L * out);
-    const P = (u, v) => { const y = WAIST + dy * v; return V(u * (half(y) + .004), y, zA + dz * v).addScaledVector(n, .008); };
-    for (const [u0, u1, v0, v1, m] of pieces){
-      const a = P(u0, v0), b = P(u1, v0), c = P(u1, v1), d = P(u0, v1);
-      let g = new THREE.BufferGeometry().setFromPoints([a, b, c, a, c, d]);
-      g.computeVertexNormals();
-      if (V().fromBufferAttribute(g.attributes.normal, 0).dot(n) < 0){
-        g = new THREE.BufferGeometry().setFromPoints([a, c, b, a, d, c]);
-        g.computeVertexNormals();
-      }
-      B.add(root, m, g);
+    const mid = [-.7, -.35, 0, .35, .7];
+    for (let k = 0; k <= 9; k++) mid.push(WB + AR * Math.cos(k / 9 * PI));
+    mid.sort((a, b) => a - b);
+    for (const z of mid) if (z - st[st.length - 1][0] > .03 && TUBF - RCF - z > .03) st.push([z, 1]);
+    for (let i = 0; i <= 3; i++){
+      const a = PI / 2 * i / 3;
+      st.push([TUBF - RCF + RCF * Math.sqrt(Math.sin(a)), Math.sqrt(Math.cos(a))]);
     }
-  };
-  slope(-1.62, -1.22, -1, [[-1.02, -.5, 0, 1, paint], [.5, 1.02, 0, 1, paint], [-.5, .5, 0, .36, paint], [-.5, .5, .84, 1, paint]]);
-  slope(.56, .38, 1, [[-.03, .03, 0, 1, paint], [-1.02, 1.02, 0, .06, paint]]);
-  // the roof: domed across and rounding down at both ends, a touch over
-  // the glass
-  const RH = half(ROOF) + .03;
-  for (const g of loft([
-    [-1.27, ROOF - .03, .06, RH - .02], [-1.2, ROOF + .04, .12, RH], [-.95, ROOF + .085, .16, RH], [.18, ROOF + .085, .16, RH],
-    [.36, ROOF + .045, .12, RH], [.42, ROOF - .02, .06, RH - .02],
-  ], ROOF - .05)) B.add(root, paint, g);
-
-  // ------------------------------------------------------------ flank details
-  // the doors are told by their chrome: the front door's handle at its back
-  // edge and the rear door's at its front, both by the centre pillar; the
-  // rear door's hinges at its back edge. A black sill below.
-  const SX = HW + .005;
-  for (const s of [1, -1]){
-    const bx = (y0, y1, z0, z1, m, d = .025) => B.add(root, m, boxX(Math.min(s * SX, s * (SX + d)), Math.max(s * SX, s * (SX + d)), y0, y1, z0, z1));
-    bx(.84, .87, -.12, .02, chrome);
-    bx(.84, .87, -.34, -.2, chrome);
-    bx(.62, .7, -1.0, -.97, chrome, .03);
-    bx(.88, .95, -1.0, -.97, chrome, .03);
-    bx(.33, .4, -.93, .5, black, .02);
-    // the shut lines as fine dark strokes (the paint is near black, so
-    // they're a shade blacker)
-    bx(.4, WAIST - .02, .49, .505, black, .008);
-    bx(.4, WAIST - .02, -.17, -.155, black, .008);
-    bx(.4, WAIST - .02, -1.0, -.985, black, .008);
-    // a door mirror at the screen's foot
-    B.add(root, black, rodG(V(s * (HW - .02), WAIST + .04, .46), V(s * (HW + .1), WAIST + .1, .44), .015, 4));
-    B.add(root, black, boxX(Math.min(s * (HW + .07), s * (HW + .16)), Math.max(s * (HW + .07), s * (HW + .16)), WAIST + .05, WAIST + .15, .4, .47));
+    const rings = st.map(([z, w]) => {
+      const b = tubBot(z), t = tubTop(z), hw = HW * w;
+      const ys = Math.max(b, archY(z, WB));
+      const xn = Math.min(.55, hw * .9);
+      const rb = Math.min(.05, hw * .5), rt = Math.min(.06, hw * .5);
+      const half = [[0, b, 0], [xn, b, 0], [xn, ys, 0], [hw - rb, ys, 1], [hw - rb + rb * Math.cos(-PI / 4), ys + rb + rb * Math.sin(-PI / 4), 1]];
+      const y0 = ys + rb, y1 = t - rt;
+      for (let k = 0; k <= 2; k++) half.push([hw, y0 + (y1 - y0) * k / 2, 1]);
+      half.push([hw - rt + rt * Math.cos(PI / 4), y1 + rt * Math.sin(PI / 4), 1], [hw - rt, t, 1], [0, t + .016, 0]);
+      const tw = half.map(([x, y, k]) => [k ? x * hwY(y) / HW : x, y]);
+      const ring = tw.map(([x, y]) => V(x, y, z));
+      for (let k = tw.length - 2; k >= 1; k--) ring.push(V(-tw[k][0], tw[k][1], z));
+      return ring;
+    });
+    B.add(root, paint, orient(loft(rings)));
   }
 
-  // ------------------------------------------------------------ the nose
-  // the upright grille in a chrome surround, black behind its bars
-  const GZ = FZ;
-  B.add(root, black, boxX(-.26, .26, .47, .88, GZ - .02, GZ + .01));
-  B.add(root, chrome, boxX(-.29, .29, .86, .91, GZ - .02, GZ + .04));
-  B.add(root, chrome, boxX(-.29, .29, .44, .48, GZ - .02, GZ + .04));
-  for (const s of [1, -1]) B.add(root, chrome, boxX(Math.min(s * .26, s * .29), Math.max(s * .26, s * .29), .44, .91, GZ - .02, GZ + .04));
-  for (let k = -5; k <= 5; k++) B.add(root, chrome, boxX(k * .046 - .008, k * .046 + .008, .48, .86, GZ, GZ + .025));
-  // headlamps in the wings' noses, little amber lamps under them
-  const HX = HW - .2, HY = .8, HZ = 2.04;
+  // ---------------------------------------------------------------- the wings
+  // each a rounded pontoon: the arch cut by its underside, the nose rounding
+  // to the headlamp pod, the tail curving down the front door and running
+  // back as the sill to the rear arch
+  const RCW = .2;
   for (const s of [1, -1]){
-    const pod = cylG(.13, .15, .14, 14); pod.rotateX(PI / 2); pod.translate(s * HX, HY, HZ - .02);
+    const zs = [-.99, -.97, -.3, .35, .5, .6, .68, .75, .82];
+    for (let k = 10; k >= 0; k--) zs.push(WF + AR * Math.cos(k / 10 * PI));
+    zs.push(1.82);
+    const ring = (z, w) => {
+      const xo = wXo(z), xi = wXi(z), t = wTop(z);
+      const yb = Math.max(z > WF ? .42 : .27, archY(z, WF));
+      const H = t - yb;
+      const rt = Math.min(.15, H * .45, (xo - xi) * .45), rb = Math.min(.035, H * .2), ri = Math.min(.04, H * .2);
+      const pts = [[xi, yb], [(xi + xo) / 2, yb], [xo - rb, yb], [xo, yb + rb], [xo - .006, (yb + rb + t - rt) / 2], [xo - .012, t - rt]];
+      for (const a of [PI / 6, PI / 3]) pts.push([xo - .012 - rt + rt * Math.cos(a), t - rt + rt * Math.sin(a)]);
+      pts.push([xo - .012 - rt, t], [(xo - rt + xi + ri) / 2, t + .014], [xi + ri, t], [xi, t - ri], [xi, (yb + t) / 2]);
+      const xc = (xi + xo) / 2, yc = (yb + t) / 2 + .03, sy = .55 + .45 * w;
+      return pts.map(([x, y]) => V(s * (xc + (x - xc) * w), yc + (y - yc) * sy, z));
+    };
+    const rings = zs.map(z => ring(z, z < -.98 ? .05 : 1));
+    for (let i = 1; i <= 4; i++){
+      const a = PI / 2 * i / 4;
+      rings.push(ring(FZ - RCW + RCW * Math.sqrt(Math.sin(a)), Math.max(.04, Math.sqrt(Math.cos(a)))));
+    }
+    B.add(root, paint, orient(loft(rings, true, true), V(s, 0, 0)));
+  }
+  // the wheel wells, dark
+  for (const [cz, x0, x1] of [[WF, XI + .02, XO - .03], [WB, .55, HW - .04]]) for (const s of [1, -1]){
+    const c = new THREE.CylinderGeometry(AR - .004, AR - .004, x1 - x0, 10, 1, true, -.25, PI + .5);
+    c.rotateZ(PI / 2); c.translate(s * (x0 + x1) / 2, AY, cz);
+    B.add(root, well, c);
+    const d = new THREE.CircleGeometry(AR - .004, 10, -.25, PI + .5);
+    d.rotateY(PI / 2); d.translate(s * x0, AY, cz);
+    B.add(root, well, d);
+  }
+  // a lip round each arch, snow along its top
+  for (const [cz, x] of [[WB, hwY(.5) - .01], [WF, XO - .01]]) for (const s of [1, -1]){
+    const lip = new THREE.TorusGeometry(AR + .01, .028, 3, 12, PI + .16); lip.rotateZ(-.08); lip.scale(1, 1, 1.5); lip.rotateY(PI / 2);
+    lip.translate(s * x, AY, cz);
+    B.add(root, paint, lip);
+    const sn = new THREE.TorusGeometry(AR + .028, .026, 3, 8, PI * .7); sn.rotateZ(PI * .15); sn.scale(1, 1, 1.5); sn.rotateY(PI / 2);
+    sn.translate(s * (x + .004), AY + .008, cz);
+    B.add(root, snow, sn);
+  }
+
+  // ---------------------------------------------------------------- the bonnet
+  {
+    const zs = [.8, 1.2, 1.6, 1.85, 1.98, 2.05];
+    const ring = (z, hw, t) => {
+      const r = .08, half = [[0, .44], [hw - .03, .44], [hw, .47], [hw, t - r]];
+      half.push([hw - r + r * Math.cos(PI / 4), t - r + r * Math.sin(PI / 4)], [hw - r, t], [(hw - r) * .5, t + .02], [0, t + .026]);
+      const out = half.map(([x, y]) => V(x, y, z));
+      for (let k = half.length - 2; k >= 1; k--) out.push(V(-half[k][0], half[k][1], z));
+      return out;
+    };
+    const rings = zs.map(z => ring(z, BH, bTop(z)));
+    rings.push(ring(2.08, BH - .01, 1.025), ring(2.095, BH - .03, 1.0));
+    B.add(root, paint, orient(loft(rings, true, true), V(1, 0, 0)));
+    for (const s of [1, -1]) polyRod(B, root, seam, [.82, 1.4, 2.0, 2.07].map(z => V(s * (BH + .006), bTop(z) - .05, z)), .008);
+  }
+
+  // ---------------------------------------------------------------- the cabin
+  {
+    const lv = [1.07, WAIST, 1.3, 1.45, 1.58, GUT];
+    B.add(root, paint, orient(loft(lv.map(y => planRing(y, hxG(y), zfG(y), zrG(y), GRF, GRR)))));
+  }
+  // the roof: domed across, rounding down at both ends (more at the back),
+  // a touch over the glasshouse
+  {
+    const hx = hxG(GUT) + .025, zf = zfG(GUT) + .03, zr = zrG(GUT) - .03;
+    const lv = [[GUT - .03, 0, 0, 0], [GUT + .012, 0, 0, 0], [1.737, .02, .03, .05], [1.76, .06, .08, .13], [1.775, .13, .15, .24], [1.785, .25, .24, .36], [CROWN, .4, .34, .48]];
+    B.add(root, paint, orient(loft(lv.map(([y, dx, df, dr]) => planRing(y, hx - dx, zf - df, zr + dr, Math.max(.14 - dx * .2, .05), Math.max(.3 - dx * .4, .06))), false, true), V(0, 1, 0)));
+  }
+  // the windows: a black rubber surround, the glass on it (lit from inside
+  // at night), the seat backs dark against the glass
+  {
+    const grow = .02;
+    const pane = (c, r, map, out) => {
+      const cen = c.reduce((a, b) => [a[0] + b[0] / c.length, a[1] + b[1] / c.length], [0, 0]);
+      const big = c.map(([u, v]) => [u + Math.sign(u - cen[0]) * grow, v + Math.sign(v - cen[1]) * grow]);
+      B.add(root, black, laid(roundPoly(big, Array.isArray(r) ? r.map(x => x + grow) : r + grow), map(.003), out));
+      B.add(root, glass, laid(roundPoly(c, r), map(.007), out));
+    };
+    // the screen
+    pane([[-(hxG(WIN0) - GRF - .04), WIN0], [hxG(WIN0) - GRF - .04, WIN0], [hxG(WIN1) - GRF - .04, WIN1], [-(hxG(WIN1) - GRF - .04), WIN1]], .04,
+      d => (u, v) => V(u, v, zfG(v) + d), V(0, .3, 1));
+    // the back window on the curving back
+    {
+      const map = d => (u, v) => V(u, v, zrG(v) - d * (1 + 2 * tG(v)));
+      const w = v => hxG(v) - GRR - .04;
+      B.add(root, black, paneGrid(v => w(v) + grow, 1.2 - grow, 1.635 + grow, .1 + grow, map(.003), V(0, .2, -1)));
+      B.add(root, glass, paneGrid(w, 1.2, 1.635, .1, map(.008), V(0, .2, -1)));
+      B.add(root, seat, paneGrid(v => w(v) - .05, 1.205, 1.33, .06, map(.011), V(0, .2, -1), 2, 2));
+    }
+    // three a side: the front door's, the rear door's, the quarter light
+    const fFront = y => zfG(y) - GRF - .08, qBack = y => zrG(y) + GRR + .06;
+    for (const s of [1, -1]){
+      const map = d => (u, v) => V(s * (hxG(v) + d), v, u), out = V(s, .2, 0);
+      const sideC = (z0, z1) => [[z1(WIN0), WIN0], [z0(WIN0), WIN0], [z0(WIN1), WIN1], [z1(WIN1), WIN1]];
+      pane(sideC(fFront, () => -.1), [.03, .03, .05, .03], map, out);
+      pane(sideC(() => -.25, () => -.93), .035, map, out);
+      pane(sideC(() => -1.05, qBack), [.03, .03, .03, .12], map, out);
+      // seat backs: the driver's (or the folded seat), the bench in the back
+      B.add(root, seat, laid(roundPoly([[.2, WIN0 + .005], [-.04, WIN0 + .005], [-.04, 1.3], [.2, 1.3]], [.005, .005, .06, .06]), map(.01), out));
+      B.add(root, seat, laid(roundPoly([[-1.1, WIN0 + .005], [-1.5, WIN0 + .005], [-1.5, 1.27], [-1.1, 1.27]], [.005, .005, .05, .05]), map(.01), out));
+    }
+    // the wheel through the screen (right-hand drive: the driver on −x)
+    const pts = [];
+    for (let k = 0; k <= 8; k++){ const a = PI * .1 + k / 8 * PI * .8; pts.push(V(-.34 + .16 * Math.cos(a), WIN0 + .01 + .09 * Math.sin(a), zfG(WIN0 + .08) + .012)); }
+    polyRod(B, root, seat, pts, .013);
+  }
+
+  // ---------------------------------------------------------------- flanks
+  // shut lines, the handles meeting at the centre pillar, the rear door's
+  // hinges at its back edge, snow along the waist
+  for (const s of [1, -1]){
+    const at = (z, y, d = .003) => V(s * (hwY(y) + d), y, z);
+    const ys = [.42, .62, .82, 1.0, WAIST - .02];
+    polyRod(B, root, seam, ys.map(y => at(-.18, y)), .007);
+    polyRod(B, root, seam, ys.map(y => at(-1.0, y)), .007);
+    polyRod(B, root, seam, [[.77, .82], [.79, 1.0], [.8, WAIST - .02]].map(([z, y]) => at(z, y)), .007);
+    const bx = (z0, z1, y0, y1, m, d = .022) => B.add(root, m, boxX(Math.min(s * hwY(y0), s * (hwY(y0) + d)), Math.max(s * hwY(y0), s * (hwY(y0) + d)), y0, y1, z0, z1));
+    bx(-.14, -.03, 1.03, 1.055, chrome);
+    bx(-.33, -.22, 1.03, 1.055, chrome);
+    bx(-.995, -.965, .55, .63, chrome, .028);
+    bx(-.995, -.965, .92, 1.0, chrome, .028);
+    // the mirror on a chrome stalk at the screen's foot
+    const m0 = V(s * (hxG(WAIST) + .01), WAIST + .03, .74), m1 = V(s * (HW + .06), WAIST + .12, .71);
+    B.add(root, chrome, rod3(m0, m1, .013, 4));
+    const mh = ball(.065, 8, 4); mh.scale(1, .75, .45); mh.translate(m1.x + s * .015, m1.y + .04, m1.z);
+    B.add(root, chrome, mh);
+    const st = [];
+    for (const z of [.78, .5, 0, -.6, -1.2, -1.6, -1.8]) st.push([s * (hwY(WAIST) - .03), WAIST - .015, z, z === .78 || z === -1.8 ? .02 : .04, .028]);
+    B.add(root, snow, pad(st));
+  }
+
+  // ---------------------------------------------------------------- the nose
+  // the tall upright grille in a chrome surround, its top arched, black
+  // behind its slats
+  const GZ = 2.1, GY0 = .47, GY1 = 1.0, GW = .31;
+  {
+    B.add(root, black, boxX(-GW, GW, GY0, GY1 - .04, GZ - .04, GZ + .005));
+    const fr = roundPoly([[-GW, GY0], [GW, GY0], [GW, GY1], [-GW, GY1]], [.03, .03, .12, .12], 2).map(p => V(p.x, p.y, GZ + .015));
+    B.add(root, chrome, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fr, true), 24, .024, 4, true));
+    for (let k = -6; k <= 6; k++){
+      const x = k * .044, ex = Math.max(0, Math.abs(x) - (GW - .12));
+      const top = GY1 - .015 - (.12 - Math.sqrt(Math.max(0, .0144 - ex * ex)));
+      B.add(root, chrome, boxX(x - .009, x + .009, GY0 + .015, top, GZ - .005, GZ + .012));
+    }
+  }
+  // the headlamps, big, in pods in the wings' noses, chrome rings; the
+  // amber lamps below
+  const HX = .66, HY = .85, HZ = FZ + .07;
+  for (const s of [1, -1]){
+    const pod = cylG(.15, .16, .2, 14); pod.rotateX(PI / 2); pod.translate(s * HX, HY, HZ - .1);
     B.add(root, paint, pod);
-    const ring = cylG(.135, .135, .04, 14); ring.rotateX(PI / 2); ring.translate(s * HX, HY, HZ + .06);
+    const ring = new THREE.TorusGeometry(.138, .022, 4, 14); ring.translate(s * HX, HY, HZ);
     B.add(root, chrome, ring);
-    const lens = cylG(.112, .112, .04, 14); lens.rotateX(PI / 2); lens.translate(s * HX, HY, HZ + .075);
+    const lens = new THREE.SphereGeometry(.14, 14, 2, 0, 2 * PI, 0, PI * .3); lens.rotateX(PI / 2); lens.scale(1, 1, .9); lens.translate(s * HX, HY, HZ - .11);
     B.add(root, head, lens);
-    const sl = cylG(.045, .045, .04, 10); sl.rotateX(PI / 2); sl.translate(s * (HX - .1), .52, FZ + .005);
+    const sl = cylG(.052, .055, .1, 10); sl.rotateX(PI / 2); sl.translate(s * HX, .6, FZ - .03);
     B.add(root, side, sl);
+    const sr = new THREE.TorusGeometry(.054, .012, 3, 10); sr.translate(s * HX, .6, FZ + .02);
+    B.add(root, chrome, sr);
   }
-  // the bumpers: a chrome bar wrapping the corners, two overriders, a blank
-  // plate; the same at the back
-  for (const [z, d] of [[FZ + .1, 1], [RZ - .1, -1]]){
-    const bar = cylG(.055, .055, W - .12, 6); bar.rotateZ(PI / 2); bar.translate(0, .38, z);
+  // the bumpers: a chrome bar wrapping round the corners, two upright
+  // overriders, snow along the top; the plates
+  for (const f of [1, -1]){
+    const E = f > 0 ? FZ + .08 : RZ - .07, by = f > 0 ? .41 : .46, ox = f > 0 ? .47 : .52;
+    const pts = [];
+    for (const [x, dz] of [[-.87, -.22], [-.84, -.07], [-.72, 0], [-.4, .02], [0, .025], [.4, .02], [.72, 0], [.84, -.07], [.87, -.22]]) pts.push(V(x, by, E + f * dz));
+    const bar = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, .05, 5, false);
+    bar.translate(0, -by, 0); bar.scale(1, 1.15, 1); bar.translate(0, by, 0);
     B.add(root, chrome, bar);
     for (const s of [1, -1]){
-      B.add(root, chrome, rodG(V(s * (HW - .06), .38, z), V(s * (HW + .02), .38, z - d * .28), .055, 5));
-      const ov = cylG(.035, .035, .24, 6); ov.translate(s * .38, .4, z + d * .03);
-      B.add(root, chrome, ov);
+      B.add(root, chrome, rod3(V(s * ox, by - .13, E + f * .075), V(s * ox, by + .13, E + f * .075), .035, 5));
+      const o = ball(.036, 5, 2, 0, 2 * PI, 0, PI / 2); o.translate(s * ox, by + .13, E + f * .075);
+      B.add(root, chrome, o);
     }
-    B.add(root, plate, boxX(-.26, .26, .27, .37, z + d * .05 - .01, z + d * .05 + .01));
-    B.add(root, snow, boxX(-HW + .1, HW - .1, .43, .45, z - .03, z + .03));
+    const sn = pad([[0, by + .04, -.78, .03, .015], [0, by + .045, -.5, .04, .028], [0, by + .045, 0, .042, .032], [0, by + .045, .5, .04, .028], [0, by + .04, .78, .03, .015]]);
+    sn.rotateY(PI / 2); sn.translate(0, 0, E + f * .02);
+    B.add(root, snow, sn);
   }
-  // tail lamps: upright on the rear corners; a chrome boot handle
+  B.add(root, plateB, boxX(-.3, .3, .24, .34, FZ + .09, FZ + .105));
+  B.add(root, black, boxX(-.6, .6, .2, .32, -1.9, 2.0));
+
+  // ---------------------------------------------------------------- the tail
+  // upright lamps on the corners, red over amber in chrome; the yellow
+  // plate, the boot handle, the boot lid's shut line
   for (const s of [1, -1]){
-    B.add(root, chrome, boxX(s * .7 - .075, s * .7 + .075, .56, .8, RZ - .015, RZ + .02));
-    B.add(root, tail, boxX(s * .7 - .06, s * .7 + .06, .58, .78, RZ - .025, RZ));
+    const x = .655, y = .785, z = tailZ(x, y);
+    const ang = Math.atan2(tailZ(x + .02, y) - tailZ(x - .02, y), .04);
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, s * ang, 0));
+    const at = (m, geo) => B.add(root, m, geo, new THREE.Matrix4().compose(V(s * x, y, z), q, V(1, 1, 1)));
+    at(chrome, boxX(-.062, .062, -.165, .165, -.03, .012));
+    at(tail, boxX(-.05, .05, -.005, .15, -.042, 0));
+    at(tailA, boxX(-.05, .05, -.15, -.02, -.042, 0));
   }
-  B.add(root, chrome, boxX(-.14, .14, .7, .73, -2.05, -2.01));
+  B.add(root, plateY, boxX(-.27, .27, .67, .82, RZ - .015, RZ + .02));
+  B.add(root, chrome, boxX(-.1, .1, .9, .925, RZ - .01, RZ + .04));
+  polyRod(B, root, seam, [[-.5, .5], [-.53, .95], [-.42, 1.04], [.42, 1.04], [.53, .95], [.5, .5], [-.5, .5]].map(([x, y]) => V(x, y, tailZ(x, y) - .006)), .007);
 
-  // ------------------------------------------------------------ the sign
+  // ---------------------------------------------------------------- the sign
   // at the front of the roof: a black foot, the plain amber box on it
-  const SY = ROOF + .06, SZ = .1;
-  B.add(root, black, boxX(-.22, .22, SY - .02, SY + .03, SZ - .11, SZ + .11));
-  B.add(root, sign, boxX(-.2, .2, SY + .03, SY + .15, SZ - .08, SZ + .08));
-  B.add(root, black, boxX(-.21, .21, SY + .15, SY + .17, SZ - .09, SZ + .09));
-
-  // ------------------------------------------------------------ the wreath
-  // a ring of holly clumps on the grille, berries in it, a red bow at the top
+  const SY = 1.765, SZ = .45;
+  B.add(root, black, boxX(-.27, .27, SY - .03, SY + .03, SZ - .1, SZ + .1));
   {
-    const r = rng(41), cx = 0, cy = .68, cz = FZ + .1, R = .19;
-    for (let k = 0; k < 16; k++){
-      const a = k / 16 * 2 * PI + r() * .2, rr = R + (r() - .5) * .04;
-      const g = new THREE.IcosahedronGeometry(.055 + .025 * r(), 0);
-      g.scale(1.2, 1.2, .7);
+    const g = sideExtrude([[SZ - .08, SY + .03], [SZ + .08, SY + .03], ...arcPts(SZ + .045, SY + .14, .035, 0, PI / 2, 2), ...arcPts(SZ - .045, SY + .14, .035, PI / 2, PI, 2)], .48, .012);
+    B.add(root, sign, g);
+  }
+  B.add(root, black, boxX(-.255, .255, SY + .025, SY + .045, SZ - .095, SZ + .095));
+
+  // ---------------------------------------------------------------- the wreath
+  // a ring of holly clumps on the grille, berries in it, a red bow at its foot
+  {
+    const r = rng(41), cx = 0, cy = .8, cz = GZ + .06, R = .19;
+    for (let k = 0; k < 15; k++){
+      const a = k / 15 * 2 * PI + r() * .2, rr = R + (r() - .5) * .03;
+      const g = new THREE.IcosahedronGeometry(.058 + .02 * r(), 0);
+      g.scale(1.25, 1.25, .7);
       g.translate(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, cz + (r() - .5) * .03);
       B.add(root, k % 3 ? holly : hollyLt, g);
     }
     for (let k = 0; k < 9; k++){
-      const a = (k + .5) / 9 * 2 * PI + .3, rr = R + (r() - .5) * .06;
-      const g = new THREE.SphereGeometry(.022, 5, 3);
+      const a = (k + .5) / 9 * 2 * PI + .3, rr = R + (r() - .5) * .05;
+      const g = new THREE.OctahedronGeometry(.024, 0);
       g.translate(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, cz + .045);
       B.add(root, berry, g);
     }
-    const by = cy + R - .01, bz = cz + .06;
+    const by = cy - R + .03, bz = cz + .055;
     for (const s of [-1, 1]){
-      const lp = new THREE.TorusGeometry(.065, .022, 4, 9); lp.scale(1.4, .85, .6); lp.rotateZ(s * .3);
-      lp.translate(cx + s * .08, by + .01, bz);
+      const lp = new THREE.TorusGeometry(.07, .024, 4, 8); lp.scale(1.4, .85, .6); lp.rotateZ(s * .25);
+      lp.translate(cx + s * .1, by + .025, bz);
       B.add(root, ribbon, lp);
-      B.add(root, ribbon, rodG(V(cx, by, bz + .01), V(cx + s * .09, by - .2, bz + .02), .018, 4));
+      B.add(root, ribbon, rod3(V(cx, by, bz + .01), V(cx + s * .08, by - .2, bz + .02), .022, 4));
     }
-    const knot = new THREE.SphereGeometry(.035, 6, 4); knot.translate(cx, by, bz + .015);
+    const knot = new THREE.SphereGeometry(.038, 6, 4); knot.translate(cx, by, bz + .015);
     B.add(root, ribbon, knot);
   }
 
-  // ------------------------------------------------------------ the snow
+  // ---------------------------------------------------------------- the snow
   const r0 = rng(23);
-  // a soft mound over the roof, a few lumps along its edges
-  for (const g of loft([
-    [-1.18, ROOF + .04, .06, RH - .12], [-1.1, ROOF + .1, .12, RH - .06], [-.9, ROOF + .14, .16, RH - .04], [.12, ROOF + .14, .16, RH - .04],
-    [.3, ROOF + .09, .12, RH - .07], [.36, ROOF + .04, .06, RH - .13],
-  ], ROOF + .02)) B.add(root, snow, g);
-  for (let k = 0; k < 5; k++){
-    const z = lerp(-.95, .15, k / 4);
-    for (const s of [1, -1]){
-      const g = new THREE.SphereGeometry(.1 + .04 * r0(), 6, 2, 0, 2 * PI, 0, PI / 2); g.scale(1.2, .5, 1.5);
-      g.translate(s * (RH - .1 - .03 * r0()), ROOF + .06, z + (r0() - .5) * .1);
-      B.add(root, snow, g);
+  // a thick cushion over the roof behind the sign, its edges a little lumpy
+  {
+    const lv = [[1.73, .55, .33, -1.62], [1.8, .62, .38, -1.69], [1.855, .6, .36, -1.67], [1.885, .52, .3, -1.6], [1.9, .36, .2, -1.48]];
+    const rings = lv.map(([y, hx, zf, zr], i) => planRing(y, hx, zf, zr, .16, .32, 3).map(p => {
+      if (i === 1 || i === 2){ const n = .025 * Math.sin(p.z * 9 + p.x * 4) + .015 * Math.sin(p.z * 23); p.x *= 1 + n; p.z += n * .3 * Math.sign(p.z + .6); }
+      return p;
+    }));
+    B.add(root, snow, orient(loft(rings, false, true), V(0, 1, 0)));
+    B.add(root, snow, pad([[0, SY + .17, SZ - .075, .2, .02], [0, SY + .175, SZ, .25, .04], [0, SY + .17, SZ + .075, .2, .02]]));
+  }
+  // the bonnet; across the back's shoulder under the back window
+  {
+    const st = [];
+    for (let k = 0; k <= 6; k++){
+      const z = lerp(.86, 2.0, k / 6);
+      st.push([(r0() - .5) * .04, bTop(z) + .012, z, (.34 + .04 * r0()) * (k === 0 || k === 6 ? .7 : 1), .045 + .015 * r0()]);
     }
-  }
-  // on the bonnet, the wings' tops, the boot and the arch flares
-  for (let k = 0; k < 5; k++){
-    const g = new THREE.SphereGeometry(.1 + .04 * r0(), 6, 2, 0, 2 * PI, 0, PI / 2); g.scale(1.5, .3, 1.8);
-    g.translate((r0() - .5) * .35, .925 - .02 * k, lerp(.75, 1.65, k / 4) + (r0() - .5) * .1);
+    B.add(root, snow, pad(st));
+    const sb = [];
+    for (let k = 0; k <= 6; k++){
+      const x = lerp(-.7, .7, k / 6), z = -1.86 - .08 * (Math.abs(x) / .7) ** 3;
+      sb.push([z, WAIST - .02 - .05 * (Math.abs(x) / .7) ** 3, x, k === 0 || k === 6 ? .03 : .065, .04 + .012 * r0()]);
+    }
+    const g = pad(sb.map(([z, y, x, hw, th]) => [0, y, x, hw, th]));
+    // laid across x: swap the pad's z for x, then bend it round the corners
+    g.rotateY(PI / 2);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++){ const x = p.getX(i); p.setZ(i, p.getZ(i) - 1.86 - .1 * (Math.abs(x) / .7) ** 3); }
+    g.computeVertexNormals();
     B.add(root, snow, g);
   }
-  for (const s of [1, -1]) for (let k = 0; k < 4; k++){
-    const g = new THREE.SphereGeometry(.11 + .04 * r0(), 6, 2, 0, 2 * PI, 0, PI / 2); g.scale(1.1, .4, 1.6);
-    g.translate(s * (HW - .24), .96 - .03 * Math.abs(k - 1.5), lerp(.8, 1.7, k / 3));
-    B.add(root, snow, g);
-  }
-  for (let k = 0; k < 3; k++){
-    const g = new THREE.SphereGeometry(.13, 6, 2, 0, 2 * PI, 0, PI / 2); g.scale(1.6, .35, 1.1);
-    g.translate((k - 1) * .45, .86, -1.86);
-    B.add(root, snow, g);
-  }
+  // along each wing's top, down its trailing edge and back along the sill
   for (const s of [1, -1]){
-    const g = new THREE.TorusGeometry(AR + .03, .035, 4, 10, PI * .6); g.rotateZ(PI * .2); g.rotateY(PI / 2);
-    g.translate(s * (HW + .01), WR, WB);
-    B.add(root, snow, g);
+    const st = [];
+    for (const z of [1.98, 1.75, 1.5, 1.25, 1.02, .9, .8, .7, .6, .48, .3, 0, -.4, -.75, -.94]){
+      const u = sst(.6, .92, z);
+      const x = lerp(.85, .66, u), hw = lerp(.03, .17, u), th = lerp(.028, .05, u) * (.85 + .3 * r0());
+      st.push([s * x, wTop(z) - lerp(0, .012, u), z, hw * (z === 1.98 || z === -.94 ? .6 : 1), th]);
+    }
+    B.add(root, snow, pad(st));
   }
 
+  // ---------------------------------------------------------------- wheels
   const wheels = [];
   for (const z of [WF, WB]) for (const s of [1, -1]){
     const g = new THREE.Group();
-    const t = cylG(WR, WR, .2, 14); t.rotateZ(PI / 2); B.add(g, black, t);
-    const rim = cylG(.2, .2, .21, 12); rim.rotateZ(PI / 2); B.add(g, steel, rim);
-    const cap = cylG(.13, .15, .05, 10); cap.rotateZ(-s * PI / 2); cap.translate(s * .115, 0, 0); B.add(g, chrome, cap);
-    B.add(g, black, boxX(Math.min(s * .14, s * .145), Math.max(s * .14, s * .145), .04, .1, -.03, .03));
-    g.position.set(s * (HW - .13), WR, z);
+    const tyre = new THREE.LatheGeometry([[.25, -.1], [.32, -.105], [.345, -.05], [.345, .05], [.32, .105], [.25, .1]].map(([r, y]) => new THREE.Vector2(r, y)), 12);
+    tyre.rotateZ(PI / 2);
+    B.add(g, black, tyre);
+    const rim = cylG(.25, .25, .18, 12, true); rim.rotateZ(PI / 2);
+    B.add(g, steel, rim);
+    const disc = new THREE.CircleGeometry(.25, 12); disc.rotateY(s * PI / 2); disc.translate(s * .07, 0, 0);
+    B.add(g, steel, disc);
+    const cap = ball(.195, 12, 2, 0, 2 * PI, 0, PI / 2); cap.scale(1, .32, 1); cap.rotateZ(-s * PI / 2); cap.translate(s * .075, 0, 0);
+    B.add(g, chrome, cap);
+    for (let k = 0; k < 2; k++){
+      const h = boxX(-.006, .006, -.018, .018, -.018, .018);
+      h.translate(s * .125, .12 * (k ? -1 : 1), 0);
+      B.add(g, black, h);
+    }
+    g.position.set(s * WX, WR, z);
     root.add(g);
     wheels.push(g);
   }
   const tris = B.finish();
 
   const lamps = {
-    head: [V(HX, HY, HZ + .2), V(-HX, HY, HZ + .2)],
-    side: [V(HX - .1, .52, FZ + .1), V(-(HX - .1), .52, FZ + .1)],
-    tail: [V(.7, .68, RZ - .12), V(-.7, .68, RZ - .12)],
-    sign: V(0, SY + .09, SZ),
+    head: [V(HX, HY, HZ + .1), V(-HX, HY, HZ + .1)],
+    side: [V(HX, .6, FZ + .08), V(-HX, .6, FZ + .08)],
+    tail: [V(.655, .85, RZ - .05), V(-.655, .85, RZ - .05)],
+    sign: V(0, SY + .1, SZ),
     aim: V(0, -.6, 9),
   };
   const glow = glowPoints([
-    ...lamps.head.map(p => [p, .7, [1, .9, .7].map(v => v * 1.6)]),
+    ...lamps.head.map(p => [p, .75, [1, .9, .7].map(v => v * 1.6)]),
     ...lamps.side.map(p => [p, .3, [1, .55, .12].map(v => v * .6)]),
     ...lamps.tail.map(p => [p, .45, [1, .08, .04].map(v => v * .8)]),
     [lamps.sign, .9, [1, .45, .06].map(v => v * .7)],
   ]);
   root.add(glow);
-  root.userData = { tris, lamps, glow, size: { length: 4.5, width: HW * 2 + .04, height: SY + .17 } };
+  root.userData = { tris, lamps, glow, size: { length: 2 * FZ + .2, width: XO * 2, height: SY + .2 } };
 
   function update(st = {}){
     const L = Math.max(0, Math.min(1, st.lights ?? 0));
     head.emissive.copy(head.userData.emissiveBase).multiplyScalar(L);
     side.emissive.copy(side.userData.emissiveBase).multiplyScalar(L);
     tail.emissive.copy(tail.userData.emissiveBase).multiplyScalar(.05 + .95 * L);
+    tailA.emissive.copy(tailA.userData.emissiveBase).multiplyScalar(.05 + .95 * L);
     sign.emissive.copy(sign.userData.emissiveBase).multiplyScalar(.08 + .92 * L);
+    // the inside lit after dark (the scene keeps lights at .15 by day)
+    glass.emissive.copy(glass.userData.emissiveBase).multiplyScalar(sst(.2, 1, L));
     glow.userData.u.uOn.value = L;
     glow.visible = L > .01;
     const a = (st.wheels || 0) / WR;
