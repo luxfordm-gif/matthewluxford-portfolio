@@ -26,7 +26,7 @@ const WR = .33, WF = 1.42, WB = -1.38, AR = .41;
 const WAIST = 1.0, ROOF = 1.64;
 const FZ = 2.12, RZ = -2.12;
 // the glasshouse leans in a little: half width at height y
-const half = y => (HW - .05) * lerp(1, .88, Math.max(0, Math.min(1, (y - WAIST) / (ROOF - WAIST))));
+const half = y => (HW - .05) * lerp(1, .84, Math.max(0, Math.min(1, (y - WAIST) / (ROOF - WAIST))));
 const SNOW = [.84, .87, .93];
 
 export function createCab(){
@@ -47,7 +47,7 @@ export function createCab(){
   const head = lampMat([.85, .82, .72], [1, .9, .7].map(v => v * 2.6));
   const side = lampMat([.8, .4, .08], [1, .55, .12].map(v => v * 1.6));
   const tail = lampMat([.35, .02, .02], [1, .08, .04].map(v => v * 1.6));
-  const sign = lampMat([.8, .45, .08], [1, .6, .14].map(v => v * 1.5));
+  const sign = lampMat([.72, .3, .03], [1, .42, .05].map(v => v * .95));
 
   // ------------------------------------------------------------ the body
   // the cabin's tub: side profile extruded across, the rear arch cut, a
@@ -60,14 +60,14 @@ export function createCab(){
   ], W, bev, 2));
   // the bonnet between the wings, rounding down to the grille
   B.add(root, paint, sideExtrude([
-    [.5, .45], [.5, .94], [1.1, .94], [1.8, .9], [1.98, .84], [FZ - .05, .74], [FZ - .05, .48], [2.0, .45],
+    [.5, .45], [.5, .89], [1.1, .89], [1.8, .86], [1.98, .81], [FZ - .05, .72], [FZ - .05, .48], [2.0, .45],
   ], 1.0, bev));
   // the front wings: separate, rounded over the wheels, crowned down to the
   // outside, the headlamps in their noses
   for (const s of [1, -1]){
     const wb = .065, ww = .42;
     const g = sideExtrude([
-      [.5, .3], [.5, .84], [.75, .88], [1.3, .9], [1.75, .87], [1.97, .78], [2.06, .64], [2.06, .44], [1.95, .34],
+      [.5, .3], [.5, .86], [.8, .9], [1.3, .92], [1.72, .9], [1.95, .83], [2.06, .68], [2.06, .44], [1.95, .34],
       ...arcPts(WF, WR, AR + wb, 0, PI, 9), [.6, .3],
     ], ww, wb, 2);
     const p = g.attributes.position;
@@ -90,7 +90,7 @@ export function createCab(){
   // ------------------------------------------------------------ the cabin
   // glass all round, leaning in; then the paint laid over it as pillars
   {
-    const gh = sideExtrude([[-1.6, WAIST - .02], [.56, WAIST - .02], [.38, ROOF], [-1.33, ROOF]], W - .1);
+    const gh = sideExtrude([[-1.62, WAIST - .02], [.56, WAIST - .02], [.38, ROOF], [-1.22, ROOF]], W - .1);
     const p = gh.attributes.position;
     for (let i = 0; i < p.count; i++) p.setX(i, Math.sign(p.getX(i)) * half(p.getY(i)));
     gh.computeVertexNormals();
@@ -111,15 +111,31 @@ export function createCab(){
     skin(s, [[.4, WAIST], [.56, WAIST], [.38, ROOF - .01], [.27, ROOF - .01]], paint);         // A-pillar
     skin(s, [[-.22, WAIST], [-.1, WAIST], [-.1, ROOF - .01], [-.22, ROOF - .01]], paint);      // B-pillar
     skin(s, [[-1.0, WAIST], [-.95, WAIST], [-.95, ROOF - .01], [-1.0, ROOF - .01]], paint);    // quarter light
-    skin(s, [[-1.6, WAIST], [-1.22, WAIST], [-1.17, ROOF - .01], [-1.33, ROOF - .01]], paint); // thick C-pillar
-    skin(s, [[-1.33, ROOF - .06], [.38, ROOF - .06], [.38, ROOF], [-1.33, ROOF]], paint);      // cant rail
-    skin(s, [[-1.6, WAIST - .01], [.56, WAIST - .01], [.56, WAIST + .025], [-1.6, WAIST + .025]], chrome, .02); // waist trim
+    skin(s, [[-1.62, WAIST], [-1.24, WAIST], [-1.1, ROOF - .01], [-1.22, ROOF - .01]], paint); // thick C-pillar
+    skin(s, [[-1.22, ROOF - .06], [.38, ROOF - .06], [.38, ROOF], [-1.22, ROOF]], paint);      // cant rail
+    skin(s, [[-1.62, WAIST - .01], [.56, WAIST - .01], [.56, WAIST + .025], [-1.62, WAIST + .025]], chrome, .02); // waist trim
   }
-  // the back window's frame and the screen's, over the glass
-  B.add(root, paint, boxX(-half(1.3) - .01, -half(1.3) + .16, WAIST, ROOF - .02, -1.5, -1.36));
-  B.add(root, paint, boxX(half(1.3) - .16, half(1.3) + .01, WAIST, ROOF - .02, -1.5, -1.36));
-  // the roof: a rounded slab, a touch over the glass
-  B.add(root, paint, sideExtrude([[-1.37, ROOF - .03], [.4, ROOF - .03], [.36, ROOF + .05], [-1.3, ROOF + .07]], half(ROOF) * 2 + .06, .04));
+  // the raked back: paint all round a small back window; the screen split
+  // down the middle
+  const slope = (zA, zB, out, pieces) => {
+    const dy = ROOF - WAIST, dz = zB - zA, L = Math.hypot(dy, dz);
+    const n = V(0, -dz / L * out, dy / L * out);
+    const P = (u, v) => { const y = WAIST + dy * v; return V(u * (half(y) + .004), y, zA + dz * v).addScaledVector(n, .008); };
+    for (const [u0, u1, v0, v1, m] of pieces){
+      const a = P(u0, v0), b = P(u1, v0), c = P(u1, v1), d = P(u0, v1);
+      let g = new THREE.BufferGeometry().setFromPoints([a, b, c, a, c, d]);
+      g.computeVertexNormals();
+      if (V().fromBufferAttribute(g.attributes.normal, 0).dot(n) < 0){
+        g = new THREE.BufferGeometry().setFromPoints([a, c, b, a, d, c]);
+        g.computeVertexNormals();
+      }
+      B.add(root, m, g);
+    }
+  };
+  slope(-1.62, -1.22, -1, [[-1.02, -.6, 0, 1, paint], [.6, 1.02, 0, 1, paint], [-.6, .6, 0, .3, paint], [-.6, .6, .86, 1, paint]]);
+  slope(.56, .38, 1, [[-.03, .03, 0, 1, paint], [-1.02, 1.02, 0, .06, paint]]);
+  // the roof: a rounded slab, a touch over the glass, falling at the back
+  B.add(root, paint, sideExtrude([[-1.28, ROOF - .04], [.4, ROOF - .03], [.35, ROOF + .045], [-1.0, ROOF + .07], [-1.2, ROOF + .04]], half(ROOF) * 2 + .06, .045));
 
   // ------------------------------------------------------------ flank details
   // the doors are told by their chrome: the front door's handle at its back
@@ -152,7 +168,7 @@ export function createCab(){
   for (const s of [1, -1]) B.add(root, chrome, boxX(Math.min(s * .26, s * .29), Math.max(s * .26, s * .29), .44, .91, GZ - .02, GZ + .04));
   for (let k = -5; k <= 5; k++) B.add(root, chrome, boxX(k * .046 - .008, k * .046 + .008, .48, .86, GZ, GZ + .025));
   // headlamps in the wings' noses, little amber lamps under them
-  const HX = HW - .2, HY = .75, HZ = 2.07;
+  const HX = HW - .2, HY = .8, HZ = 2.04;
   for (const s of [1, -1]){
     const pod = cylG(.13, .15, .14, 14); pod.rotateX(PI / 2); pod.translate(s * HX, HY, HZ - .02);
     B.add(root, paint, pod);
@@ -166,10 +182,12 @@ export function createCab(){
   // the bumpers: a chrome bar wrapping the corners, two overriders, a blank
   // plate; the same at the back
   for (const [z, d] of [[FZ + .1, 1], [RZ - .1, -1]]){
-    B.add(root, chrome, rodG(V(-HW + .06, .38, z), V(HW - .06, .38, z), .055, 6));
+    const bar = cylG(.055, .055, W - .12, 6); bar.rotateZ(PI / 2); bar.translate(0, .38, z);
+    B.add(root, chrome, bar);
     for (const s of [1, -1]){
-      B.add(root, chrome, rodG(V(s * (HW - .06), .38, z), V(s * (HW + .02), .38, z - d * .28), .055, 6));
-      B.add(root, chrome, rodG(V(s * .38, .28, z + d * .03), V(s * .38, .52, z + d * .03), .035, 5));
+      B.add(root, chrome, rodG(V(s * (HW - .06), .38, z), V(s * (HW + .02), .38, z - d * .28), .055, 5));
+      const ov = cylG(.035, .035, .24, 6); ov.translate(s * .38, .4, z + d * .03);
+      B.add(root, chrome, ov);
     }
     B.add(root, plate, boxX(-.26, .26, .27, .37, z + d * .05 - .01, z + d * .05 + .01));
     B.add(root, snow, boxX(-HW + .1, HW - .1, .43, .45, z - .03, z + .03));
@@ -219,28 +237,28 @@ export function createCab(){
   // ------------------------------------------------------------ the snow
   const r0 = rng(23);
   // over the roof: a slab with lumps round its edge
-  B.add(root, snow, sideExtrude([[-1.24, ROOF + .07], [.3, ROOF + .05], [.28, ROOF + .085], [-1.2, ROOF + .1]], half(ROOF) * 2 - .1, .02));
-  for (let k = 0; k < 14; k++){
-    const u = k / 13, z = lerp(-1.25, .28, u);
+  B.add(root, snow, sideExtrude([[-1.05, ROOF + .085], [.3, ROOF + .06], [.27, ROOF + .09], [-1.0, ROOF + .11]], half(ROOF) * 2 - .1, .02));
+  for (let k = 0; k < 8; k++){
+    const u = k / 7, z = lerp(-1.1, .28, u);
     for (const s of [1, -1]){
-      const g = new THREE.SphereGeometry(.09 + .04 * r0(), 6, 3, 0, 2 * PI, 0, PI / 2); g.scale(1.3, .45, 1.2);
+      const g = new THREE.SphereGeometry(.12 + .04 * r0(), 6, 2, 0, 2 * PI, 0, PI / 2); g.scale(1.3, .45, 1.2);
       g.translate(s * (half(ROOF) - .06 - .03 * r0()), ROOF + .07, z);
       B.add(root, snow, g);
     }
   }
   // on the bonnet, the wings' tops, the boot and the arch flares
   for (let k = 0; k < 8; k++){
-    const g = new THREE.SphereGeometry(.12 + .05 * r0(), 6, 3, 0, 2 * PI, 0, PI / 2); g.scale(1.3, .4, 1.6);
-    g.translate((r0() - .5) * .7, .96, lerp(.7, 1.75, k / 7) + (r0() - .5) * .1);
+    const g = new THREE.SphereGeometry(.12 + .05 * r0(), 6, 2, 0, 2 * PI, 0, PI / 2); g.scale(1.3, .4, 1.6);
+    g.translate((r0() - .5) * .6, .92, lerp(.7, 1.75, k / 7) + (r0() - .5) * .1);
     B.add(root, snow, g);
   }
   for (const s of [1, -1]) for (let k = 0; k < 4; k++){
-    const g = new THREE.SphereGeometry(.1 + .04 * r0(), 6, 3, 0, 2 * PI, 0, PI / 2); g.scale(1.1, .4, 1.6);
-    g.translate(s * (HW - .2), .91 - .03 * Math.abs(k - 1.5), lerp(.75, 1.7, k / 3));
+    const g = new THREE.SphereGeometry(.11 + .04 * r0(), 6, 2, 0, 2 * PI, 0, PI / 2); g.scale(1.1, .4, 1.6);
+    g.translate(s * (HW - .23), .95 - .03 * Math.abs(k - 1.5), lerp(.8, 1.7, k / 3));
     B.add(root, snow, g);
   }
   for (let k = 0; k < 3; k++){
-    const g = new THREE.SphereGeometry(.13, 6, 3, 0, 2 * PI, 0, PI / 2); g.scale(1.6, .35, 1.1);
+    const g = new THREE.SphereGeometry(.13, 6, 2, 0, 2 * PI, 0, PI / 2); g.scale(1.6, .35, 1.1);
     g.translate((k - 1) * .45, .86, -1.86);
     B.add(root, snow, g);
   }
@@ -252,7 +270,7 @@ export function createCab(){
 
   const wheels = [];
   for (const z of [WF, WB]) for (const s of [1, -1]){
-    const g = wheel(B, black, chrome, WR, .2, s, .2);
+    const g = wheel(B, black, chrome, WR, .2, s, .16);
     g.position.set(s * (HW - .13), WR, z);
     root.add(g);
     wheels.push(g);
@@ -270,7 +288,7 @@ export function createCab(){
     ...lamps.head.map(p => [p, .7, [1, .9, .7].map(v => v * 1.6)]),
     ...lamps.side.map(p => [p, .3, [1, .55, .12].map(v => v * .6)]),
     ...lamps.tail.map(p => [p, .45, [1, .08, .04].map(v => v * .8)]),
-    [lamps.sign, .9, [1, .6, .14].map(v => v * .7)],
+    [lamps.sign, .9, [1, .45, .06].map(v => v * .7)],
   ]);
   root.add(glow);
   root.userData = { tris, lamps, glow, size: { length: 4.5, width: HW * 2 + .04, height: SY + .17 } };
