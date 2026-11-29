@@ -1,0 +1,59 @@
+---
+title: "Painted row · Playground — Matthew Luxford"
+description: "A row of painted houses in the snow and a little car bringing the tree home, built in three.js and drawn in dots. Drag it from dawn to night."
+canonical: "https://matthewluxford.co.uk/playground/painted-row.html"
+permalink: /playground/painted-row.html
+ogImageAlt: "Painted row, a Christmas scene in three.js by Matthew Luxford"
+fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
+ogType: "website"
+ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
+tags: experiment
+order: 3
+n: "03"
+expTitle: "Painted row"
+lead: "Six painted houses in the snow and a car bringing the tree home. Drag it from dawn to night."
+blurb: "Six painted houses in the snow and a car bringing the tree home."
+still: "/assets/playground/painted-row-still"
+stillPixel: true
+stillAlt: "A row of six narrow townhouses painted blue, pink, yellow, sage, orange brick and lilac, deep in snow at dusk with their windows lit, and a little blue car with a fir tree tied on its roof parked in front, drawn in dithered dots"
+prefDither: true
+prefDetail: true
+dusk:
+  label: "A row of six painted townhouses in the snow, with lamp posts, potted firs and a little blue car with a tree on its roof, drawn in dithered dots"
+  dir: "/assets/playground/painted-row"
+  poster: true
+  scene: "/assets/playground/painted-row.js"
+  key: "painted-row"
+---
+{% extends "layouts/playground.njk" %}
+
+{% block styles %}
+<style>
+{% include "partials/dusk-css.njk" %}
+</style>
+{% endblock %}
+
+{% block main %}
+  {#- 03 — a row of painted townhouses in the snow, built and lit in three.js
+      (scenes/painted-row), dithered in one pass by the same kit as Home
+      Alone. The little car comes in on the clock, parks, and goes again. -#}
+  <section class="pg-exp" id="painted-row" aria-labelledby="painted-row-title">
+    {% include "partials/dusk-stage.njk" %}
+
+    <div class="pg-exp__note">
+      <h3>Notes</h3>
+      <div>
+        <p class="ha-close">A Reel of a snowy row of painted houses turned up on my feed and I wanted to walk round it. Same engine as Home Alone, a new street on top.</p>
+        <dl class="ruled">
+          <div class="ruled__row"><dt>Dots</dt><dd>Drawn small, dithered in one pass.</dd></div>
+          <div class="ruled__row"><dt>Look around</dt><dd>Drag to turn. Zoom in, then drag to move about.</dd></div>
+          <div class="ruled__row"><dt>The car</dt><dd>Comes in with the tree, parks a while, then heads off.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+{% include "partials/dusk-script.njk" %}
+{% endblock %}

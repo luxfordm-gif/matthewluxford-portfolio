@@ -1,0 +1,270 @@
+// Painted row: six painted townhouses in the snow and a little car bringing
+// the tree home, in three.js, dithered. Entry point, bundled by
+// scripts/build-scenes.mjs to src/assets/playground/painted-row.js; the page
+// imports it when the stage nears the screen and calls mount(stage).
+//
+// The kit (scenes/kit) does the engine: the low-res target and dither pass,
+// the sliders, look around and zoom, time of day, the sky and the fairy
+// lights. This file builds the row (row.js) and the street (street.js),
+// drives the car (cast/car.js) on the clock, and sets the lights for the
+// Light value.
+import * as THREE from 'three';
+import { createStage, createLean } from '../kit/renderer.js';
+import { createLook } from '../kit/look.js';
+import { createZoomControls } from '../kit/zoom.js';
+import { createSliders, colourWords, lightWords } from '../kit/sliders.js';
+import { createSky } from '../kit/sky.js';
+import { lightKeys, mix3, mul, sst } from '../kit/tod.js';
+import { createBulbMaterial, createBulbs } from '../kit/bulbs.js';
+import { createBuilder } from '../kit/geo.js';
+import { BRICK_U, BRICK_V } from '../kit/tex.js';
+import { createMaterials, U, SNOW, patch, RENDER } from './materials.js';
+import { buildRow } from './row.js';
+import { buildStreet, LAMPS, LANE } from './street.js';
+import { createCar } from './cast/car.js';
+import { materials as castMaterials } from '../lights-on/cast/common.js';
+
+const PI = Math.PI;
+const KEY = 'painted-row';
+// pools of lamp light on the snow: x, z, radius, strength
+const POOLS = [[LAMPS[0][0], LAMPS[0][1] + .6, 3.2, 1], [LAMPS[1][0], LAMPS[1][1] + .6, 3.2, 1], [0, 0, 0, 0], [0, 0, 0, 0]];
+
+// cameras for a phone (9:19), 4:5 and 16:9, blended by the stage's shape.
+// All straight on and a little above, on a long lens so the row reads flat
+// like the illustration: the whole row on 16:9, the middle four houses on a
+// phone (drag to see the ends). f is the focal length (1 / tan of half the
+// vertical fov).
+const CAMS = {
+  P: { ro: [0, 12, 58], ta: [0, 8.6, 0], f: 1.6 },
+  R: { ro: [0, 11, 58], ta: [0, 6.6, 0], f: 2.0 },
+  W: { ro: [0, 9.5, 58], ta: [0, 4.4, 0], f: 3.0 },
+};
+
+// the car's run on the clock: in from the left, parked at the kerb in front
+// of the sage house a while, then away to the right, a gap, round again. At
+// t = 0 (the poster, reduced motion) it's parked.
+const RUN = 30, PARK_X = 1.9, ENTER = 9, STAY = 9, LEAVE = 8, FAR = 34;
+function carAt(t){
+  const u = ((t + ENTER + STAY * .5) % RUN + RUN) % RUN;
+  if (u < ENTER){ const k = u / ENTER, e = 1 - (1 - k) * (1 - k); return { x: -FAR + (PARK_X + FAR) * e, moving: k < .995 }; }
+  if (u < ENTER + STAY) return { x: PARK_X, moving: false };
+  if (u < ENTER + STAY + LEAVE){ const k = (u - ENTER - STAY) / LEAVE; return { x: PARK_X + (FAR - PARK_X) * k * k, moving: true }; }
+  return { x: FAR + 10, moving: false, gone: true };
+}
+
+function hasWebGL2(){
+  try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e){ return false; }
+}
+
+export function mount(stage){
+  if (!stage) return null;
+  if (stage.__scene) return stage.__scene.api;
+  if (!hasWebGL2()){ stage.classList.add('is-nogl'); return null; }
+  let st;
+  try { st = createStage(stage, { rows: 480 }); }
+  catch (e){ stage.classList.add('is-nogl'); return null; }
+  return build(stage, st);
+}
+
+function build(stage, st){
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x000000, 50, .02);
+  const camera = new THREE.PerspectiveCamera(30, 16 / 9, .5, 600);
+  const { M, G } = createMaterials();
+  const bm = createBulbMaterial();
+  const bulbs = createBulbs(bm.material);
+  const ctx = { scene, b: createBuilder(), bf: createBuilder(), M, G, bulbs, twigs: [], chimneys: [], patch };
+
+  // ---------------------------------------------------------------- build
+  buildRow(ctx);
+  const street = buildStreet(ctx);
+  const uv = new Map([[M.brickOr, [BRICK_U, BRICK_V]], [M.chimney, [BRICK_U, BRICK_V]],
+    ...['blue', 'pink', 'yellow', 'sage', 'lilac'].map(k => [M[k], [RENDER, RENDER]])]);
+  let staticTris = ctx.b.merge(scene, { uv });
+  staticTris += ctx.bf.merge(scene, { uv, shadows: false });
+  const twigMat = new THREE.LineBasicMaterial({ color: 0x000000, fog: true });
+  scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(ctx.twigs, 3)), twigMat));
+  scene.add(bulbs.build());
+
+  // the car, a soft blob under it, and its headlamps lighting the snow
+  const car = createCar();
+  for (const m of castMaterials.values()) if (m.name.startsWith('cast:treeCar')) patch(m, { rim: true });
+  car.object.traverse(o => { if (o.isMesh && o.material.name === 'cast:treeCarFir') patch(o.material, { rim: true }); });
+  const blobTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  })();
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 4.6).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: blobTex, transparent: true, opacity: .5, depthWrite: false }));
+  blob.position.y = .03; blob.renderOrder = 1;
+  car.object.add(blob);
+  const heads = [];
+  for (const s of [-1, 1]){
+    const L = new THREE.SpotLight(new THREE.Color(1, .92, .75), 0, 14, .4, .7, 1);
+    L.position.set(s * .5, .62, 1.75);
+    L.target.position.set(s * 1.1, -.5, 9);
+    car.object.add(L, L.target);
+    heads.push(L);
+  }
+  // a touch over life size, like the Reel's, so it holds its own by the row
+  car.object.scale.setScalar(1.15);
+  car.object.rotation.y = PI / 2;
+  car.object.position.set(PARK_X, 0, LANE);
+  scene.add(car.object);
+
+  // ---------------------------------------------------------------- sky, lights
+  const sky = createSky();
+  scene.add(sky.mesh);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, PI);
+  const sun = new THREE.DirectionalLight(0xffffff, PI);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 18, bottom: -18, near: 1, far: 150 });
+  sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
+  sun.target.position.set(0, 0, 2);
+  scene.add(hemi, sun, sun.target);
+  const pl = (x, y, z, c, dist, decay = 1) => { const l = new THREE.PointLight(new THREE.Color(...c), 0, dist, decay); l.position.set(x, y, z); scene.add(l); return l; };
+  const lampLs = LAMPS.map(([x, z]) => pl(x, 3.85, z + .1, [1, .78, .5], 9));
+  POOLS.forEach((q, i) => U.uPools.value[i].set(...q));
+
+  // ---------------------------------------------------------------- the light
+  const S = { light: 0, colour: 0, cam: null };
+  function setLight(N, C, t){
+    const k = lightKeys(N);
+    const { K2, lOn, kc, ac, hzc } = k;
+    sun.color.setRGB(...kc);
+    // the sun from the front: the Reel's row is lit full on
+    sun.position.set(k.L[0] * 60, k.L[1] * 60, 20 + Math.abs(k.L[2]) * 50);
+    twigMat.color.setRGB(...[.2, .17, .15].map((b, i) => b * (ac[i] * .9 + kc[i] * .35) + SNOW[i] * kc[i] * .12 + [.004, .006, .02][i] * K2));
+    hemi.color.setRGB(...ac); hemi.groundColor.setRGB(...mul(ac, .25));
+    const haze = mix3(hzc, SNOW.map((s, i) => s * (kc[i] * .3 + ac[i])), .5);
+    const fogC = mix3(haze, mix3(haze, [.86, .9, 1], .35), 1 - K2).map(v => v * (1 - .8 * (1 - C) * K2) * (1 - .45 * K2));
+    scene.fog.color.setRGB(...fogC);
+    scene.fog.far = .006 + .012 * K2;
+    sky.update(k, t);
+    U.uN.value = N; U.uT.value = t;
+    U.uSkyTint.value.setRGB(...k.glassTint);
+    M.lantern.emissive.setRGB(...mul([1, .75, .4], 3 * lOn));
+    for (const l of lampLs) l.intensity = 7 * lOn * (1 - .55 * (1 - C) * K2);
+    U.uPoolCol.value.setRGB(...mul([1, .6, .28], lOn * (.55 + .35 * K2) * (1 - .85 * (1 - C) * K2)));
+    U.uRim.value.setRGB(...mix3([.05, .05, .06], [.05, .07, .16], K2));
+    // the lit windows' glow on the snow in front, once the rooms are on
+    U.uSpill.value.setRGB(...mul([1, .62, .32], sst(.45, .7, N) * (.5 + .35 * K2) * (1 - .7 * (1 - C) * K2)));
+    bm.uniforms.uN.value = N; bm.uniforms.uLOn.value = lOn; bm.uniforms.uT.value = t;
+    bm.uniforms.uWin.value = 0;
+    st.post.K2.value = K2; st.post.uC.value = C; st.post.uT.value = t;
+    st.post.uSnowC.value.setRGB(...k.snowfall);
+    return k;
+  }
+
+  // ---------------------------------------------------------------- the car
+  function setCar(t, lOn){
+    const c = carAt(t);
+    car.object.visible = !c.gone;
+    car.object.position.x = c.x;
+    const L = c.moving ? Math.max(lOn, .0) : lOn * .25;
+    car.update({ lights: c.moving ? Math.max(L, sst(.3, .5, S.light)) : L, wheels: c.x });
+    for (const h of heads) h.intensity = c.moving ? 12 * lOn : 0;
+    return c;
+  }
+
+  // ---------------------------------------------------------------- camera
+  const lean = createLean(stage, st.reduce);
+  const look = createLook(stage, { reduce: st.reduce, lean, onChange: () => st.invalidate() });
+  const zoomUi = createZoomControls(stage, look, { onDrag(on){ lean.sliding = on; } });
+  st.busy = () => lean.sliding || look.dragging;
+  let shadowBig = false;
+  function setCamera(w, h){
+    const asp = w / h, tall = sst(.47, .8, asp), wide = sst(.8, 1.78, asp);
+    const c = S.cam || {
+      ro: mix3(mix3(CAMS.P.ro, CAMS.R.ro, tall), CAMS.W.ro, wide),
+      ta: mix3(mix3(CAMS.P.ta, CAMS.R.ta, tall), CAMS.W.ta, wide),
+      f: (CAMS.P.f + (CAMS.R.f - CAMS.P.f) * tall) * (1 - wide) + CAMS.W.f * wide,
+    };
+    const ta = new THREE.Vector3(...c.ta), rv = new THREE.Vector3(...c.ro).sub(ta);
+    const rl = rv.length();
+    const z = look.zoom;
+    const az = Math.atan2(rv.x, rv.z) + look.yaw + lean.x * 3 * PI / 180 / z, el = Math.asin(rv.y / rl) + look.pitch - lean.y * 2 * PI / 180 / z;
+    camera.position.set(ta.x + rl * Math.cos(el) * Math.sin(az), ta.y + rl * Math.sin(el), ta.z + rl * Math.cos(el) * Math.cos(az));
+    camera.lookAt(ta);
+    camera.fov = 2 * Math.atan(.5 / c.f) * 180 / PI;
+    camera.aspect = asp;
+    if (z > 1.001) camera.setViewOffset(w, h, (look.cx - .5 / z) * w, (look.cy - .5 / z) * h, w / z, h / z);
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+    scene.fog.near = rl + 6;
+    sky.place(camera, c.f, w, h, look);
+    bm.uniforms.uScale.value = h / (2 * Math.tan(camera.fov * PI / 360)) * z;
+    const big = z > 1.6;
+    if (big !== shadowBig){
+      shadowBig = big;
+      sun.shadow.mapSize.set(big ? 2048 : 1024, big ? 2048 : 1024);
+      if (sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; }
+    }
+  }
+  st.onResize((w, h) => {
+    setCamera(w, h);
+    const f = h >= 300 && w >= 400 ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter;
+    for (const g of Object.values(G)) if (g.map.minFilter !== f){ g.map.minFilter = f; g.map.needsUpdate = true; }
+  });
+
+  // ---------------------------------------------------------------- frame
+  const now = { light: 0, colour: 0 };
+  let tFixed = null;
+  const t0 = performance.now();
+  function render(ms, dt){
+    const e = st.reduce || dt === 0 ? 1 : 1 - Math.pow(.002, dt);
+    now.light += (S.light - now.light) * e;
+    now.colour += (S.colour - now.colour) * e;
+    const t = tFixed !== null ? tFixed : st.reduce ? 0 : (ms - t0) / 1000;
+    const leaning = lean.step();
+    const looking = look.step(dt);
+    if (Math.abs(st.zoom - look.zoom) > 1e-3) st.setZoom(look.zoom);
+    zoomUi.sync();
+    if (leaning || looking || lean.x || lean.y || look.yaw || look.pitch || look.zoom > 1) setCamera(st.w, st.h);
+    const k = setLight(now.light, now.colour, t);
+    setCar(t, k.lOn);
+    st.render(scene, camera);
+    return leaning || looking || Math.abs(S.light - now.light) + Math.abs(S.colour - now.colour) > .001;
+  }
+  const sliders = createSliders(stage, {
+    onChange(key, v){ S[key] = v; st.invalidate(); },
+    onDrag(on){ lean.sliding = on; },
+    words: { light: lightWords, colour: colourWords },
+  });
+  sliders.set('colour', 1);
+  Object.assign(now, { light: S.light, colour: S.colour });
+  const hint = stage.querySelector('[data-hint]');
+  let looked = false;
+  try { looked = localStorage.getItem(KEY + ':looked') === '1'; } catch (e){}
+  if (hint && !looked) setTimeout(() => { if (!look.used) hint.classList.add('is-on'); }, 1200);
+  look.onUse = () => {
+    if (hint) hint.classList.remove('is-on');
+    try { localStorage.setItem(KEY + ':looked', '1'); } catch (e){}
+  };
+  st.size();
+  st.loop(render);
+
+  const api = { stage, sliders, dot: () => st.px / Math.min(devicePixelRatio || 1, 3) };
+  // for the review scripts (the same hooks as Home Alone's __lightsOn)
+  stage.__scene = stage.__lightsOn = {
+    api,
+    stats: Object.assign(st.stats, { staticTris, bulbs: bulbs.count }),
+    set(light, colour){
+      if (light != null){ sliders.set('light', light); now.light = S.light; }
+      if (colour != null){ sliders.set('colour', colour); now.colour = S.colour; }
+      st.invalidate();
+    },
+    time(t){ tFixed = t; st.invalidate(); },
+    cam(c){ S.cam = c; setCamera(st.w, st.h); st.invalidate(); },
+    get view(){ return { yaw: look.yaw, pitch: look.pitch, zoom: look.zoom, cx: look.cx, cy: look.cy, w: st.w, h: st.h }; },
+    look(o){ look.set({ yaw: 0, pitch: 0, zoom: 1, cx: .5, cy: .5, ...o }); st.setZoom(look.zoom); setCamera(st.w, st.h); st.invalidate(); },
+    detail: () => st.detail(),
+    adapt(on){ st.adapt.on = on; st.adapt.reset(); st.size(); },
+    frameSync(){ const t = performance.now(); render(t, 0); const gl = st.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return performance.now() - t; },
+    stop(){ st.stop(); },
+  };
+  return api;
+}

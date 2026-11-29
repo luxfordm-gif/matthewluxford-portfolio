@@ -1,0 +1,50 @@
+{#- The stage of a three.js scene (Home Alone, Painted row): the canvas, the
+    poster over it while the scene loads, the Light and Colour sliders, Zoom
+    along the bottom, the readout and the one-time hint. Reads the page's
+    front matter `dusk`: { label (the canvas's description), dir (its assets
+    folder), poster (true once poster-wide/-tall.webp are rendered), scene,
+    key }. CSS: partials/dusk-css.njk; script: partials/dusk-script.njk. -#}
+<div class="dusk" data-dusk>
+  <canvas role="img" aria-label="{{ dusk.label }}. Drag to look around, pinch to zoom, and drag to move about once zoomed in"></canvas>
+{%- if dusk.poster %}
+  <picture class="dusk__poster" aria-hidden="true">
+    <source media="(max-aspect-ratio: 4/5)" srcset="{{ dusk.dir }}/poster-tall.webp" width="390" height="726">
+    <img src="{{ dusk.dir }}/poster-wide.webp" srcset="{{ dusk.dir }}/poster-wide.webp 720w, {{ dusk.dir }}/poster-wide@2x.webp 1440w" sizes="100vw" width="720" height="414" alt="" loading="eager" fetchpriority="high" decoding="async">
+  </picture>
+  {%- endif %}
+
+  <div class="dusk__ctl dusk__ctl--light">
+    <div class="dusk__track" id="{{ page.fileSlug }}-light" role="slider" tabindex="0" aria-label="Light" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-slider="light">
+      <svg class="dusk__ico dusk__ico--top" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
+      <span class="dusk__rail"><span class="dusk__fill"></span></span>
+      <span class="dusk__thumb"></span>
+      <span class="dusk__call" aria-hidden="true"><span class="dusk__call--mouse">Drag for night</span><span class="dusk__call--touch">Slide for night</span></span>
+      <svg class="dusk__ico dusk__ico--bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+    </div>
+    <span class="dusk__label" aria-hidden="true">Light</span>
+  </div>
+
+  <div class="dusk__ctl dusk__ctl--colour">
+    <div class="dusk__track" role="slider" tabindex="0" aria-label="Colour" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-slider="colour" style="--v:1">
+      <svg class="dusk__ico dusk__ico--top" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="4" fill="#e8463c"/><circle cx="16" cy="9" r="4" fill="#3fbf5f"/><circle cx="12" cy="16" r="4" fill="#4a78ff"/></svg>
+      <span class="dusk__rail"><span class="dusk__fill"></span></span>
+      <span class="dusk__thumb"></span>
+      <svg class="dusk__ico dusk__ico--bot" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+    </div>
+    <span class="dusk__label" aria-hidden="true">Colour</span>
+  </div>
+
+  {#- zoom: a third slider along the bottom, 1× to 3× (scenes/kit/zoom.js) -#}
+  <div class="dusk__zoom" data-zoom-ui>
+    <div class="dusk__track" role="slider" tabindex="0" aria-label="Zoom" aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext="1×" data-zoom-slider>
+      <svg class="dusk__ico dusk__ico--l" viewBox="-5 -5 34 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <span class="dusk__rail"><span class="dusk__fill"></span></span>
+      <span class="dusk__thumb"></span>
+      <svg class="dusk__ico dusk__ico--r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.5 15.5 21.5 21.5M10.5 7.5v6M7.5 10.5h6"/></svg>
+    </div>
+  </div>
+
+  <p class="dusk__read" aria-hidden="true" data-read>Dawn · Full colour</p>
+  <p class="dusk__hint" aria-hidden="true" data-hint><span class="dusk__hint--touch">Drag to look around<span class="dusk__hint-sep"> · </span>pinch in, then drag to move</span><span class="dusk__hint--mouse">Drag to look around<span class="dusk__hint-sep"> · </span>zoom in, then drag to move</span></p>
+  <p class="dusk__nogl">This one needs WebGL, and this browser hasn't got it switched on.</p>
+</div>

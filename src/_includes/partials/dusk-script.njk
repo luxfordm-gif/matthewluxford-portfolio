@@ -1,0 +1,98 @@
+{#- The loader for a three.js scene's stage (partials/dusk-stage.njk): the
+    bundle (dusk.scene, built from scenes/<name>/ by scripts/build-scenes.mjs)
+    is fetched as the stage nears the screen; without WebGL 2 the stage shows
+    .dusk__nogl instead. Then the call to the sliders, remembered per scene in
+    localStorage[dusk.key + ":slid"]. -#}
+<script>
+(function(){
+  var stage = document.querySelector("[data-dusk]");
+  if (!stage) return;
+  var html = document.documentElement;
+  // while the stage sits under the fixed chrome, give the toggle a dark pill
+  function chrome(){
+    var r = stage.getBoundingClientRect();
+    html.classList.toggle("is-dusk", r.top < 70 && r.bottom > 70);
+  }
+  addEventListener("scroll", chrome, { passive: true });
+  chrome();
+  var started = false;
+  function start(){
+    if (started) return;
+    started = true;
+    import("{{ dusk.scene }}")
+      .then(function(m){
+        var api = m.mount(stage);
+        // fade the poster once the scene has had a couple of frames to draw
+        if (!stage.classList.contains("is-nogl")) requestAnimationFrame(function(){ requestAnimationFrame(function(){ stage.classList.add("is-live"); }); });
+        call(api);
+      })
+      .catch(function(){ stage.classList.add("is-nogl"); });
+  }
+  // the call to the sliders: until the visitor first touches one, the Light
+  // thumb pulses (a ring every 2.5s) with "Drag for night" on a hairline
+  // beside it, and the Colour thumb echoes once. It starts when 60% of the
+  // stage is in view (the first time with the old nudge: the thumb eases up
+  // a little and back), pauses off screen, and stops for good on the first
+  // pointer or key on either slider, remembered so a return visit isn't
+  // nagged. Reduced motion: no pulse or nudge, the label just shows.
+  var KEY = "{{ dusk.key }}:slid";
+  function call(api){
+    if (!api) return;
+    var slid = false;
+    try { slid = localStorage.getItem(KEY) === "1"; } catch (e){}
+    if (slid) return;
+    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var s = api.sliders, light = stage.querySelector('[data-slider="light"]');
+    var tracks = stage.querySelectorAll("[data-slider]");
+    var done = false, shown = false, io2 = null;
+    var KEYS = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1 };
+    function off(){
+      if (done) return;
+      done = true;
+      try { localStorage.setItem(KEY, "1"); } catch (e){}
+      if (io2) io2.disconnect();
+      stage.classList.add("is-called");
+      stage.classList.remove("is-pulse");
+      setTimeout(function(){ stage.classList.remove("is-call", "is-called", "is-pause"); }, 700);
+      for (var i = 0; i < tracks.length; i++){
+        tracks[i].removeEventListener("pointerdown", off);
+        tracks[i].removeEventListener("keydown", onKey);
+      }
+    }
+    function onKey(e){ if (KEYS[e.key]) off(); }
+    for (var i = 0; i < tracks.length; i++){
+      tracks[i].addEventListener("pointerdown", off);
+      tracks[i].addEventListener("keydown", onKey);
+    }
+    function nudge(){
+      var from = s.target.light, up = Math.min(1, from + .07);
+      setTimeout(function(){
+        if (done || s.target.light !== from) return;
+        light.classList.add("is-nudge");
+        s.ease("light", up, 700);
+        setTimeout(function(){
+          if (!done && Math.abs(s.target.light - up) < 1e-3) s.ease("light", from, 800);
+          setTimeout(function(){ light.classList.remove("is-nudge"); }, 900);
+        }, 900);
+      }, 500);
+    }
+    function show(){
+      shown = true;
+      stage.classList.add("is-call");
+      if (!reduce){ stage.classList.add("is-pulse"); nudge(); }
+    }
+    if (!("IntersectionObserver" in window)) return show();
+    io2 = new IntersectionObserver(function(es){
+      var r = es[0].intersectionRatio;
+      if (!shown){ if (r >= .6) show(); return; }
+      stage.classList.toggle("is-pause", !es[0].isIntersecting);
+    }, { threshold: [0, .6] });
+    io2.observe(stage);
+  }
+  if (!("IntersectionObserver" in window)) return start();
+  var io = new IntersectionObserver(function(es){
+    if (es[0].isIntersecting){ io.disconnect(); start(); }
+  }, { rootMargin: "800px 0px" });
+  io.observe(stage);
+})();
+</script>
