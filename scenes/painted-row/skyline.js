@@ -23,7 +23,7 @@ const sst = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); retu
 
 // the ground behind: flat to z -90, then up a gentle hill, a little higher
 // in places across
-export const hill = (x, z) => 15 * sst(-90, -240, z) * (1 + .12 * Math.sin(x * .021 + 1.3));
+export const hill = (x, z) => 20 * sst(-95, -330, z) * (1 + .1 * Math.sin(x * .017 + 1.3));
 
 // the crescent's house fronts (centre of each front, at the pavement), from
 // just behind the row's right end, curving away to the right; street.js
@@ -151,8 +151,8 @@ function building(b, mat, { x0, x1, d, y0, h, roof = 'gable', wall, seed, chim =
     const rh = 2.6;
     ridge = ye + rh;
     put(dress(prismX([[.1, ye], [-.7, ye + rh * .85], [-1.3, ridge], [-d + 1, ridge], [-d - .1, ye]], x0, x1), ROOF));
-    // dormers through the steep front slope
-    const n = Math.max(1, Math.floor((x1 - x0) / 2.2));
+    // dormers through the steep front slope (the near crescent only)
+    const n = detail ? Math.max(1, Math.floor((x1 - x0) / 2.2)) : 0;
     for (let k = 0; k < n; k++){
       const xc = x0 + (x1 - x0) * (k + .5) / n;
       put(dress(boxG(xc - .45, xc + .45, ye + .5, ye + 1.7, -.9, -.25), wall, [1, ye + .1, ye + 2.4, seed + 50]));
@@ -248,22 +248,22 @@ export function buildSkyline(ctx, { avoid = [] } = {}){
   // rows of terraces up the hill, nearest first (so the depth test throws
   // away most of what's behind); the last row has no gaps, so the sky's
   // far woods never show through
-  const ROWS = [-46, -58, -72, -88, -106, -126, -148, -172, -198, -226, -258];
+  const ROWS = [-105, -128, -155, -185, -218, -255, -295, -335];
   ROWS.forEach((zr, ri) => {
     const last = ri === ROWS.length - 1;
-    const span = 140 + ri * 22;
+    const span = 150 + ri * 30;
     let x = -span - r() * 8;
     while (x < span){
-      const w = (5 + r() * 5) * (1 + ri * .07);
+      const w = (5 + r() * 5) * (1 + ri * .1);
       const xc = x + w / 2, z = zr + (r() - .5) * 3;
       if (!blocked(xc, z, w) && (last || r() > .08)){
-        const storeys = last ? 4 + Math.floor(r() * 3) : 3 + Math.floor(r() * (ri < 3 ? 3 : 4));
+        const storeys = last ? 3 + Math.floor(r() * 2) : 2 + Math.floor(r() * 3);
         const y0 = hill(xc, z);
         const roofs = ['gable', 'gable', 'mansard', 'flat'];
         building(b, mat, {
           x0: x, x1: x + w, d: 8 + r() * 5, y0, h: storeys * 2.9 + .6 + r() * .6,
           roof: roofs[Math.floor(r() * roofs.length)], wall: WALLS[Math.floor(r() * WALLS.length)],
-          seed: ri * 100 + Math.floor(xc), chim: ri < 7 ? 1 + Math.floor(r() * 2) : Math.floor(r() * 2),
+          seed: ri * 100 + Math.floor(xc), chim: ri < 4 ? 1 + Math.floor(r() * 2) : 0,
           m4: new THREE.Matrix4().makeTranslation(0, 0, z),
         });
       }
@@ -271,10 +271,10 @@ export function buildSkyline(ctx, { avoid = [] } = {}){
     }
   });
   // church spires and a dome rising out of the roofs
-  for (const [x, z, h, sp] of [[-118, -150, 15, 12], [-46, -120, 13, 11], [52, -182, 16, 13], [96, -110, 13, 10], [-170, -205, 16, 12], [150, -230, 17, 14]]){
+  for (const [x, z, h, sp] of [[-118, -190, 13, 11], [-62, -150, 11, 9], [48, -232, 13, 12], [92, -160, 11, 9], [-160, -270, 14, 12], [140, -280, 14, 12], [8, -300, 12, 11]]){
     church(b, mat, x, z, hill(x, z), { h, spire: sp, seed: x });
   }
-  dome(b, mat, -78, -214, hill(-78, -214), 1.15);
+  dome(b, mat, -40, -262, hill(-40, -262), .95);
 
   // the crescent: tall stucco houses curving away from behind the row's
   // right end, each turned a little more to face down the street
