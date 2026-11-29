@@ -27,6 +27,8 @@ import { story, PARK_X, CAR_SCALE } from './story.js';
 import { walker, SHOP_X, PAVE_Y } from './crowd.js';
 import { createShopper, SHOPPERS } from './cast/shoppers.js';
 import { createCat } from './cast/cat.js';
+import { createCab } from './cast/cab.js';
+import { createBus } from './cast/bus.js';
 import { materials as castMaterials } from '../lights-on/cast/common.js';
 
 const PI = Math.PI;
@@ -160,6 +162,35 @@ function build(stage, st){
     if (treeG) treeG.visible = was;
     return hits.length ? hits[0].point.y : 1.7;
   })();
+
+  // passing traffic on the clock (both on a 45 s round, out of step): the
+  // bus in the kerb-side lane by day, heading right, so it passes behind
+  // anything in the outer lane rather than hiding the row (and is gone
+  // before the Mini parks there); the cab in the outer lane, heading left,
+  // at any hour, its sign lit after dark
+  const OUT_LANE = 8.0, ROUND = 45, RUN_X = 42;
+  const traffic = [
+    { v: createBus(), speed: 6, offset: 0, when: N => N > .03 && N < .5, lane: () => LANE, dir: () => 1 },
+    { v: createCab(), speed: 8.5, offset: 22, when: () => true, lane: () => OUT_LANE, dir: () => -1 },
+  ];
+  for (const tr of traffic){
+    shadowed(tr.v.object);
+    const bb = new THREE.Box3().setFromObject(tr.v.object), sz = bb.getSize(new THREE.Vector3());
+    footBlob(tr.v.object, sz.x * 1.3, sz.z * 1.2);
+    tr.v.object.visible = false;
+    scene.add(tr.v.object);
+  }
+  function setTraffic(N, t, lOn){
+    for (const tr of traffic){
+      const u = (((t + tr.offset) % ROUND) + ROUND) % ROUND, d = u * tr.speed, dir = tr.dir(N);
+      const on = tr.when(N) && d < 2 * RUN_X;
+      tr.v.object.visible = on;
+      if (!on) continue;
+      tr.v.object.position.set(dir * (-RUN_X + d), 0, tr.lane(N));
+      tr.v.object.rotation.y = dir * PI / 2;
+      tr.v.update({ lights: Math.max(lOn, .15), wheels: d });
+    }
+  }
 
   // every cast material gets the warm spill, the pools and a faint rim
   for (const m of castMaterials.values()) patch(m, { rim: true });
@@ -330,6 +361,7 @@ function build(stage, st){
     if (leaning || looking || lean.x || lean.y || look.yaw || look.pitch || look.zoom > 1) setCamera(st.w, st.h);
     const k = setLight(now.light, now.colour, t);
     setStory(now.light, t, k.lOn);
+    setTraffic(now.light, t, k.lOn);
     st.render(scene, camera);
     return leaning || looking || Math.abs(S.light - now.light) + Math.abs(S.colour - now.colour) > .001;
   }

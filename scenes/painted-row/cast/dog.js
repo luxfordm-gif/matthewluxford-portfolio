@@ -62,7 +62,7 @@ export function createDog(){
       const low = new THREE.Group(); low.position.set(0, -.2, 0); top.add(low);
       B.add(low, coat, limb(.043, .036, .2, 6));
       // feathering down the back of the foreleg
-      B.add(low, light, lumpG(1, .2, 0, s), M4(0, -.06, -.032, .15, 0, 0, .025, .075, .03));
+      B.add(low, coat, lumpG(1, .2, 0, s), M4(0, -.06, -.032, .15, 0, 0, .025, .075, .03));
       const paw = new THREE.Group(); paw.position.set(0, -.2, 0); low.add(paw);
       B.add(paw, coat, ball(.038, 6, 4), M4(0, -.004, .018, 0, 0, 0, 1, .7, 1.3));
       legs.push({ fore, s, top, low, paw, ph: s > 0 ? 0 : .5 });
@@ -70,7 +70,7 @@ export function createDog(){
       top.position.set(s * .085, 0, 0); body.add(top);
       B.add(top, coat, limb(.075, .05, .2, 6));
       // the "trousers": a fringe off the back of the thigh
-      B.add(top, light, lumpG(1, .2, 1, s + 2), M4(0, -.1, -.045, .2, 0, 0, .045, .09, .05));
+      B.add(top, coat, lumpG(1, .2, 1, s + 2), M4(0, -.1, -.045, .2, 0, 0, .045, .09, .05));
       const low = new THREE.Group(); low.position.set(0, -.2, 0); top.add(low);
       B.add(low, coat, limb(.042, .034, .19, 6));
       const paw = new THREE.Group(); paw.position.set(0, -.19, 0); low.add(paw);
