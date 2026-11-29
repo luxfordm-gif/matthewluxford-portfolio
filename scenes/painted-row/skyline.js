@@ -230,29 +230,15 @@ function dome(b, mat, x, z, y0, s = 1){
   b.put(mat, dress(new THREE.CylinderGeometry(.9 * s, .9 * s, 2.6 * s, 8).translate(x, y0 + 22 * s, z), stone));
   b.put(mat, dress(new THREE.ConeGeometry(1.1 * s, 2.4 * s, 8).translate(x, y0 + 24.5 * s, z), [.55, .45, .2]));
   for (const sx of [-1, 1]) b.put(mat, dress(new THREE.CylinderGeometry(1.6 * s, 1.6 * s, 7 * s, 8).translate(x + sx * 8 * s, y0 + 13.5 * s, z + 4 * s), stone, [1, y0 + 10 * s, y0 + 17 * s, 79]));
-}
-
-// --------------------------------------------------------------- the build
-export function buildSkyline(ctx, { avoid = [] } = {}){
-  const { M, bulbs } = ctx;
-  const b = ctx.bf;
-  lightHook(ctx.scene);
-  const mat = skyMat({ vertexColors: true, windows: true, fogCut: .5, name: 'city' });
-  const r = rng(301);
-  const _cnt = () => [...b.bins.values()].flat().reduce((a, g) => a + g.attributes.position.count / 3, 0); let _c0 = _cnt();
-  const _log = l => { const c = _cnt(); console.warn('TRIS', l, c - _c0); _c0 = c; };
-  const blocked = (x, z, w) => avoid.some(([ax, az, ar]) => Math.abs(x - ax) < ar + w / 2 && Math.abs(z - az) < ar + 6);
-
-  // the ground: a wide sheet of snow under the main ground (which covers
-  // x, z -40..40), running back and up the hill
+  // the ground last (everything above is put nearest first, so the depth
+  // test throws away what's hidden): a wide sheet of snow behind the main
+  // ground (which covers x, z -40..40), running back and up the hill
   {
     const g = new THREE.PlaneGeometry(760, 470, 38, 47).rotateX(-PI / 2).translate(0, 0, -250);
-    const p = g.attributes.position, col = [];
+    const p = g.attributes.position;
     for (let i = 0; i < p.count; i++){
       const x = p.getX(i), z = p.getZ(i);
       p.setY(i, z < -38 ? hill(x, z) : -.03);
-      const v = .93 + .07 * Math.sin(x * .37 + z * .21) * Math.sin(z * .13);
-      col.push(v, v, v);
     }
     g.computeVertexNormals();
     const gg = g.toNonIndexed();
@@ -262,10 +248,32 @@ export function buildSkyline(ctx, { avoid = [] } = {}){
     fillAttr(gg, 'aWin', 4, [0, 0, 0, 0]);
     b.put(mat, gg);
   }
+}
 
-  _log('ground');
-  // rows of terraces up the hill, nearest first (so the depth test throws
-  // away most of what's behind); the last row has no gaps, so the sky's
+// --------------------------------------------------------------- the build
+export function buildSkyline(ctx, { avoid = [] } = {}){
+  const { M, bulbs } = ctx;
+  const b = ctx.bf;
+  lightHook(ctx.scene);
+  const mat = skyMat({ vertexColors: true, windows: true, fogCut: .5, name: 'city' });
+  const r = rng(301);
+  const blocked = (x, z, w) => avoid.some(([ax, az, ar]) => Math.abs(x - ax) < ar + w / 2 && Math.abs(z - az) < ar + 6);
+
+  // a terrace either side, nearer, along a street behind the row (the
+  // street going on past the trees), its lamps lit at night
+  for (const [x0, x1, z] of SIDE){
+    let x = x0;
+    while (x < x1){
+      const w = 4.6 + r() * 1.6;
+      if (!blocked(x + w / 2, z, w)) building(b, mat, { x0: x, x1: x + w, d: 9, y0: 0, h: 8.4 + Math.floor(r() * 2) * 2.4, roof: r() < .5 ? 'mansard' : 'gable', wall: WALLS[Math.floor(r() * 6)], seed: 700 + Math.floor(x), chim: 2, detail: true, m4: new THREE.Matrix4().makeTranslation(0, 0, z) });
+      x += w;
+    }
+    for (let lx = x0 + 3; lx < x1; lx += 9){
+      b.put(mat, dress(boxG(lx - .08, lx + .08, 0, 3.4, z + 2.6, z + 2.76), DARK));
+      bulbs.add(new THREE.Vector3(lx, 3.6, z + 2.68), 970 + lx, 2, .8, [1, .8, .55]);
+    }
+  }
+  // rows of terraces up the hill, nearest first; the last row has no gaps, so the sky's
   // far woods never show through
   const ROWS = [-118, -150, -246, -272, -300, -330, -362, -396];
   ROWS.forEach((zr, ri) => {
@@ -289,29 +297,13 @@ export function buildSkyline(ctx, { avoid = [] } = {}){
       x += w + (r() < .12 && !last ? r() * 4 : 0);
     }
   });
-  _log('rows');
   // church spires and a dome rising out of the roofs
   for (const [x, z, h, sp] of [[-118, -300, 14, 12], [-64, -255, 12, 10], [52, -290, 14, 13], [96, -250, 12, 10], [-170, -340, 15, 13], [150, -330, 15, 13], [6, -320, 13, 12], [-20, -150, 9, 8]]){
     church(b, mat, x, z, hill(x, z), { h, spire: sp, seed: x });
   }
   dome(b, mat, -44, -330, hill(-44, -330), 1.1);
 
-  _log('churches');
-  // a terrace either side, nearer, along a street behind the row (the
-  // street going on past the trees), its lamps lit at night
-  for (const [x0, x1, z] of SIDE){
-    let x = x0;
-    while (x < x1){
-      const w = 4.6 + r() * 1.6;
-      if (!blocked(x + w / 2, z, w)) building(b, mat, { x0: x, x1: x + w, d: 9, y0: 0, h: 8.4 + Math.floor(r() * 2) * 2.4, roof: r() < .5 ? 'mansard' : 'gable', wall: WALLS[Math.floor(r() * 6)], seed: 700 + Math.floor(x), chim: 2, detail: true, m4: new THREE.Matrix4().makeTranslation(0, 0, z) });
-      x += w;
-    }
-    for (let lx = x0 + 3; lx < x1; lx += 9){
-      b.put(mat, dress(boxG(lx - .08, lx + .08, 0, 3.4, z + 2.6, z + 2.76), DARK));
-      bulbs.add(new THREE.Vector3(lx, 3.6, z + 2.68), 970 + lx, 2, .8, [1, .8, .55]);
-    }
-  }
-  _log('side');
+
 }
 
 // --------------------------------------------------------------- the Eye

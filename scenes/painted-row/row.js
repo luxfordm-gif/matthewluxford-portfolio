@@ -144,7 +144,7 @@ export function buildRow(ctx){
     const n = Math.round((x1 - x0) / .7 * lumps * (.6 + r()));
     for (let k = 0; k < n; k++){
       const s = t * (1.1 + 1.2 * r());
-      lump(x0 + .08 + (x1 - x0 - .16) * r(), y + t * .7, (z0 + z1) / 2 + (z1 - z0) * .2 * r(), s * 1.5, s * .55, s, s < .1);
+      lump(x0 + .08 + (x1 - x0 - .16) * r(), y + t * .7, (z0 + z1) / 2 + (z1 - z0) * .2 * r(), s * 1.5, s * .55, s, true);
     }
   }
 
@@ -191,7 +191,7 @@ export function buildRow(ctx){
   // a red ribbon bow: two loops and two tails
   function bow(x, y, z, s = 1){
     for (const sx of [-1, 1]){
-      const g = new THREE.TorusGeometry(.07 * s, .022 * s, 3, 6); g.scale(1.3, .8, .6);
+      const g = new THREE.TorusGeometry(.07 * s, .022 * s, 3, 5); g.scale(1.3, .8, .6);
       bf.put(M.red, g, mat4(x + sx * .08 * s, y, z));
       bf.box(M.red, x + sx * .03 * s - .02 * s, x + sx * .03 * s + .02 * s, y - .2 * s, y, z - .01, z + .02);
     }
@@ -246,9 +246,9 @@ export function buildRow(ctx){
     b.put(G.sash, glass(g, G.sash, hw, hh, thFor(id), kind));
     // the sash's own frame in the reveal and its meeting rail
     const f = .05, z0 = -REVEAL - .01, z1 = -REVEAL + .04;
-    b.box(M.trim, x - hw, x + hw, y + hh - f, y + hh, z0, z1);
-    b.box(M.trim, x - hw, x - hw + f, y - hh, y + hh, z0, z1);
-    b.box(M.trim, x + hw - f, x + hw, y - hh, y + hh, z0, z1);
+    bf.box(M.trim, x - hw, x + hw, y + hh - f, y + hh, z0, z1);
+    bf.box(M.trim, x - hw, x - hw + f, y - hh, y + hh, z0, z1);
+    bf.box(M.trim, x + hw - f, x + hw, y - hh, y + hh, z0, z1);
     bf.box(M.trim, x - hw, x + hw, y - .028, y + .028, z0, z1 + .03);
     // the architrave: a flat band with a bead at the reveal's edge
     const a = .13;
@@ -397,7 +397,7 @@ export function buildRow(ctx){
     const gl = [V(x - gr, top - .5, .2)];
     for (let k = 0; k <= 12; k++){ const t = PI - PI * k / 12; gl.push(V(x + gr * Math.cos(t), top + gr * Math.sin(t) - .02, .2)); }
     gl.push(V(x + gr, top - .5, .2));
-    garland(gl, { rope: .06, sp: .12, id0: 700 + x * 3, lights: .13, r });
+    garland(gl, { rope: .06, sp: .12, id0: 700 + x * 3, lights: .17, r });
     bow(x, top + gr, .28, .9);
     // two steps, with snow on them
     b.box(M.stone, x - hw - .38, x + hw + .38, 0, y0 * .5, 0, .78);
@@ -530,17 +530,25 @@ export function buildRow(ctx){
     // wall, lumps on it and drips over the edge, icicles under the flatter
     // runs
     const flat = k => { const [x0, y0] = prof[k], [x1, y1] = prof[k + 1]; return Math.abs(y1 - y0) <= Math.abs(x1 - x0) * 3; };
-    const rollAt = [];
+    // the depth and the roll's radius at each point of the outline, so
+    // neighbouring runs meet
+    const tk = prof.map(() => .2 + .1 * r()), rk = prof.map(() => .12 + .05 * r());
+    const dirOf = k => { const [x0, y0] = prof[k], [x1, y1] = prof[k + 1]; return Math.atan2(y1 - y0, x1 - x0); };
     for (let k = 0; k < prof.length - 1; k++){
       if (!flat(k)) continue;
       const [x0, y0] = prof[k], [x1, y1] = prof[k + 1];
-      const t0 = .2 + .1 * r(), t1 = .2 + .1 * r();
+      const t0 = tk[k], t1 = tk[k + 1];
       const band = [[x0 - .03, h.H + y0 - .02], [x1 + .03, h.H + y1 - .02], [x1 + .03, h.H + y1 + t1], [x0 - .03, h.H + y0 + t0]];
       b.put(M.snow, slab(band, -.55, .08), mat4(xc));
-      const rr0 = .12 + .05 * r(), rr1 = .12 + .05 * r();
+      const rr0 = rk[k], rr1 = rk[k + 1];
       const a = V(xc + x0, h.H + y0 + t0 * .5, .1), c = V(xc + x1, h.H + y1 + t1 * .5, .1);
       b.rod(M.snow, a, c, rr0, rr1, 6);
-      rollAt.push([a, rr0], [c, rr1]);
+      // round off the run's start where it bends (or starts), and its end
+      // where the next run doesn't carry on
+      const bend0 = k === 0 || !flat(k - 1) || Math.abs(dirOf(k) - dirOf(k - 1)) > .35;
+      const bend1 = k === prof.length - 2 || !flat(k + 1) || Math.abs(dirOf(k + 1) - dirOf(k)) > .35;
+      if (bend0) lump(a.x, a.y, a.z, rr0 * 1.08, rr0 * 1.04, rr0 * 1.04);
+      if (bend1 && (k === prof.length - 2 || !flat(k + 1))) lump(c.x, c.y, c.z, rr1 * 1.08, rr1 * 1.04, rr1 * 1.04);
       const L = Math.hypot(x1 - x0, y1 - y0);
       const nl = Math.round(L / .5 * (.5 + r()));
       for (let j = 0; j < nl; j++){
@@ -562,8 +570,6 @@ export function buildRow(ctx){
         }
       }
     }
-    // round off the roll's joints
-    for (const [p, rr] of rollAt) lump(p.x, p.y, p.z, rr * 1.08, rr * 1.04, rr * 1.04);
 
     // the cornice under the gable floor: a crown on a row of brackets, snow
     // along its top and icicles under it
@@ -574,7 +580,7 @@ export function buildRow(ctx){
     const nb = 8;
     for (let k = 0; k < nb; k++){
       const px = xL + .22 + (xR - xL - .44) * k / (nb - 1);
-      b.box(M.trim, px - .05, px + .05, yC - .36, yC - .18, 0, .13);
+      bf.box(M.trim, px - .05, px + .05, yC - .36, yC - .18, 0, .13);
       bf.box(M.trim, px - .06, px + .06, yC - .4, yC - .34, 0, .09);
     }
     ledge(xL, xR, yC, -.02, .25, r, { t: .08, lumps: 1.4 });
