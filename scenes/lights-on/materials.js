@@ -69,7 +69,9 @@ export function patch(m, { warm = true, roof = false, town = false, rim = false,
         // a few of each house's windows lit, more as it gets dark
         vec2 cell = floor(vEmissiveMapUv * vec2(4., 2.));
         float h = hash2(cell + vec2(vInst * 3.7, vInst * 1.3));
-        float on = smoothstep(h, h + .05, uTownLit * (.12 + .5 * hash(vInst * 2.3)));
+        // (and a few still on before dawn, off by golden hour)
+        float lit = max(uTownLit, .5 * (1. - smoothstep(.01 + .022 * hash(vInst * 5.1), .016 + .022 * hash(vInst * 5.1), uN)));
+        float on = smoothstep(h, h + .05, lit * (.12 + .5 * hash(vInst * 2.3)));
         totalEmissiveRadiance = emissiveColor.rgb * uWarm * 1.6 * on;
       }\n`;
     }
@@ -222,7 +224,10 @@ export function glassMat(tx, warmScale = 1, curtains = true){
       s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       {
         vec2 loc = vEmissiveMapUv * 2. - 1.;
-        float on = smoothstep(vTh, vTh + .03, uN);
+        // and a few rooms still lit before dawn, off one by one by golden
+        // hour (tod.js DAWN_OFF)
+        float off = .012 + .02 * fract(vTh * 53.7);
+        float on = max(smoothstep(vTh, vTh + .03, uN), step(fract(vTh * 31.3), .5) * (1. - smoothstep(off, off + .005, uN)));
         vec3 em = emissiveColor.rgb * (uSkyTint + uWarm * ${warmScale.toFixed(2)} * on * (1.3 + .7 * (1. - dot(loc, loc) * .5)));
         // curtains tied back at the sides of a lit room, in soft folds
         float cw = ${curtains ? '.36 - .18 * exp(-pow((loc.y + .15) * 3., 2.))' : '-1.'};

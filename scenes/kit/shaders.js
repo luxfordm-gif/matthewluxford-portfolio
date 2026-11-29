@@ -74,8 +74,8 @@ void main(){
 export const skyFrag = /* glsl */`
 varying vec3 vDir;
 uniform vec2 uR, uOff;
-uniform float uT, K1, K2, uHz, uZ;
-uniform vec3 uTop, uHzc, uWoods;
+uniform float uT, uHz, uZ, uStars;
+uniform vec3 uTop, uHzc, uWoods, uSun, uSunC, uMoon;
 ${commonGLSL}
 void main(){
   vec3 rd = normalize(vDir);
@@ -86,16 +86,19 @@ void main(){
   vec2 uv = (fc - .5 * uR) / uR.y;
   float hz = uHz;
   vec3 c = mix(uTop, uHzc, pow(1. - clamp(rd.y * 1.8, 0., 1.), 3.));
-  vec2 sp = vec2(-.3 * min(asp, 1.6), hz + mix(.4, .04, K1) - .25 * K2);
+  // the sun and moon from the time of day (tod.js: x across, height over
+  // the horizon, how much): the sun comes up on the right in the morning
+  // (under the horizon before dawn, only its glow showing) and goes down on
+  // the left; the moon rises on the right at night
+  vec2 sp = vec2(uSun.x * min(asp, 1.6), hz + uSun.y);
   float ds = length(uv - sp);
-  vec3 sc = mix(vec3(1.4, 1.3, 1.1), vec3(1.8, .8, .3), K1);
-  c += sc * (smoothstep(.04, .035, ds) + .2 * exp(-ds * 5.)) * (1. - K2);
-  vec2 mp = vec2(.3 * min(asp, 1.6), hz + mix(-.15, .34, K2));
+  c += uSunC * (smoothstep(.04, .035, ds) * step(hz, sp.y) + .2 * exp(-ds * 5.)) * uSun.z;
+  vec2 mp = vec2(uMoon.x * min(asp, 1.6), hz + uMoon.y);
   float dm = length(uv - mp);
-  c = mix(c, vec3(1.25, 1.25, 1.15), smoothstep(.035, .03, dm) * K2);
-  c += vec3(.35, .45, .7) * exp(-dm * 8.) * .35 * K2;
+  c = mix(c, vec3(1.25, 1.25, 1.15), smoothstep(.035, .03, dm) * uMoon.z);
+  c += vec3(.35, .45, .7) * exp(-dm * 8.) * .35 * uMoon.z;
   vec2 cell = floor(gl_FragCoord.xy);
-  c += vec3(.9) * step(.9965, hash2(cell)) * K2 * smoothstep(hz + .02, hz + .2, uv.y) * (.6 + .4 * sin(uT * 2. + hash2(cell + 3.) * 40.));
+  c += vec3(.9) * step(.9965, hash2(cell)) * uStars * smoothstep(hz + .02, hz + .2, uv.y) * (.6 + .4 * sin(uT * 2. + hash2(cell + 3.) * 40.));
   float ax = atan(rd.x, -rd.z);
   float hgt = .006 + .016 * vnoise(vec2(ax * 18., 1.)) + .012 * vnoise(vec2(ax * 70., 5.)) + .006 * vnoise(vec2(ax * 220., 9.));
   if (rd.y < hgt) c = uWoods;
@@ -131,9 +134,13 @@ float twinkle(float id){
   float g = fract(uT * (.1 + .12 * h) + h2);
   return .9 * (1. - smoothstep(.8, .82, g) * (1. - smoothstep(.95, .97, g)) * step(.001, uT));
 }
+// on at dusk left to right (.5-.7), and still on from the night at the
+// very start of the day until they go off left to right at dawn (.012-.034,
+// tod.js DAWN_OFF)
 float bulbOn(float x){
-  float th = .5 + .2 * clamp((x + 12.) / 24., 0., 1.);
-  return smoothstep(th, th + .02, uN);
+  float u = clamp((x + 12.) / 24., 0., 1.);
+  float th = .5 + .2 * u, off = .012 + .018 * u;
+  return max(smoothstep(th, th + .02, uN), 1. - smoothstep(off, off + .006, uN));
 }
 void main(){
   vec4 wp = modelMatrix * vec4(position, 1.);
@@ -145,8 +152,8 @@ void main(){
   else if (aKind < 2.5) g = uLOn * 2.2;
   else if (aKind < 3.5) g = 1.;
   else if (aKind < 4.5){
-    float th = .46 + .2 * hash(floor(aId));
-    g = smoothstep(th, th + .03, uN) * twinkle(aId) * 2.6;
+    float th = .46 + .2 * hash(floor(aId)), off = .01 + .022 * hash(floor(aId) + .5);
+    g = max(smoothstep(th, th + .03, uN), 1. - smoothstep(off, off + .006, uN)) * twinkle(aId) * 2.6;
   }
   else g = bulbOn(wp.x) * twinkle(aId) * 3.5 * uWin;
   vCol = aCol * g * uGain;
