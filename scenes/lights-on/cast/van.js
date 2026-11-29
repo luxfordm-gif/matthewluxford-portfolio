@@ -183,12 +183,14 @@ export function createVan(){
     B.add(root, head, boxX(s * .8 - .12, s * .8 + .12, .71, .89, F, F + .03));
     B.add(root, amber, boxX(s * .8 - .13, s * .8 + .13, .58, .66, F - .005, F + .025));
   }
-  // the bumper, wrapping round the corners, two black guards on it
-  B.add(root, chrome, boxX(-HW - .05, HW + .05, .3, .52, F, F + .15));
-  for (const s of [1, -1]) B.add(root, chrome, boxX(s * (HW + .01) - .04, s * (HW + .01) + .04, .3, .52, F - .2, F));
-  for (const s of [1, -1]) B.add(root, black, boxX(s * .42 - .045, s * .42 + .045, .25, .62, F + .1, F + .22));
-  // a dark valance under the bumper
-  B.add(root, black, boxX(-HW + .05, HW - .05, .24, .32, F - .1, F + .08));
+  // the bumper across the foot of the nose, under the grille line, standing
+  // a few cm proud and wrapping round the corners; two black guards on it
+  // (it starts inside the nose: the body's bevel pulls its sides in)
+  B.add(root, chrome, boxX(-HW - .03, HW + .03, .37, .55, F - .06, F + .07));
+  for (const s of [1, -1]) B.add(root, chrome, boxX(s * (HW + .005) - .025, s * (HW + .005) + .025, .37, .55, F - .17, F - .06));
+  for (const s of [1, -1]) B.add(root, black, boxX(s * .42 - .04, s * .42 + .04, .33, .6, F + .03, F + .12));
+  // a dark valance tucked in under it
+  B.add(root, black, boxX(-HW + .08, HW - .08, .3, .38, F - .2, F - .02));
 
   // ------------------------------------------------------------ the back
   // the opening behind the rear doors, tall tail lamps on the corner posts
@@ -199,7 +201,8 @@ export function createVan(){
     // the hinges, two on each outer edge
     for (const y of [.74, 1.42]) B.add(root, black, boxX(s * RD - .03, s * RD + .03, y - .035, y + .035, BZ - .05, BZ - .005));
   }
-  B.add(root, chrome, boxX(-HW - .04, HW + .04, .32, .52, BZ - .18, BZ));
+  // the rear bumper under the doors, a few cm proud of the back
+  B.add(root, chrome, boxX(-HW - .02, HW + .02, .36, .54, BZ - .07, BZ + .05));
   // underneath: a dark tray so the street doesn't show through
   B.add(root, black, boxX(-.7, .7, .3, .45, BZ + .1, FZ - .1));
 
