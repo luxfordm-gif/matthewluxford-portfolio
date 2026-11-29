@@ -415,7 +415,7 @@ export function createMini(){
     }
     B.add(root, chrome, sweep(path, bumperSec));
     for (const s of [1, -1]){
-      B.add(root, chrome, rodG(V(s * .3, by - .09, E + f * .1), V(s * .3, by + .1, E + f * .1), .022, 5));
+      B.add(root, chrome, rodG(V(s * .3, by - .09, E + f * .08), V(s * .3, by + .1, E + f * .08), .022, 5));
     }
     const sn = boxX(-.5, .5, by + .03, by + .055, E + f * .04, E + f * .085);
     B.add(root, snow, sn);
@@ -450,7 +450,12 @@ export function createMini(){
     polyRod(B, root, seam, [V(-.42, .36, z + .01), V(-.44, .7, z + .02), V(-.38, .75, z + .045), V(.38, .75, z + .045), V(.44, .7, z + .02), V(.42, .36, z + .01), V(-.42, .36, z + .01)], .007);
     B.add(root, plateY, boxX(-.25, .25, .42, .52, z - .015, z + .01));
     B.add(root, chrome, boxX(-.1, .1, .58, .605, z - .03, z));
-    B.add(root, snow, boxX(-.5, .5, topZ(-1.22) - .01, topZ(-1.22) + .018, -1.3, -1.14));
+    for (let k = 0; k < 4; k++){
+      const x = -.42 + .28 * k, zz = -1.24 + .04 * (k % 2);
+      const g = new THREE.SphereGeometry(.11, 6, 2, 0, 2 * PI, 0, PI / 2); g.scale(1.3, .3, .9);
+      g.translate(x, topZ(zz) + .008 * (1 - (x / .7) ** 2) - .006, zz);
+      B.add(root, snow, g);
+    }
   }
   // the undertray, dark
   B.add(root, black, boxX(-.5, .5, .12, .2, -1.3, 1.3));
