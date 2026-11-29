@@ -333,7 +333,7 @@ export function buildEye(ctx){
   scene.add(group);
 
   const steel = skyMat({ color: [.4, .42, .48], spin: SPIN, flood: [1.2, .75, 1.3], fogCut: .55, haze: .45, name: 'eyeSteel' });
-  const capsM = skyMat({ color: [.5, .58, .66], spin: SPIN, flood: [2, 1.5, .95], fogCut: .7, haze: .45, name: 'eyeCaps' });
+  const capsM = skyMat({ color: [.5, .58, .66], spin: SPIN, flood: [1.1, .85, .6], fogCut: .5, haze: .45, name: 'eyeCaps' });
   const legM = skyMat({ color: [.4, .42, .48], name: 'eyeLegs', flood: [.4, .3, .45], fogCut: .3, haze: .45 });
 
   // the rim: two rings a little apart (it's a truss), and the spokes from
@@ -355,9 +355,12 @@ export function buildEye(ctx){
   const spokeMat = new THREE.LineBasicMaterial({ color: new THREE.Color(.5, .52, .58), transparent: true, opacity: .6 });
   spokeMat.customProgramCacheKey = () => 'painted-row:eyeSpokes';
   spokeMat.onBeforeCompile = s => {
-    s.uniforms.uT = U.uT;
+    s.uniforms.uT = U.uT; s.uniforms.uN = U.uN;
     s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       { float a = uT * ${SPIN.toFixed(5)}; float c = cos(a), sn = sin(a); transformed.xy = mat2(c, sn, -sn, c) * transformed.xy; }`);
+    // the spokes lit pale blue-white after dark
+    s.fragmentShader = `uniform float uN;\n${lampsGLSL}\n` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.75, .8, 1.3), lampsOn(uN));`);
   };
   group.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(spokes, 3)), spokeMat));
 
@@ -365,7 +368,7 @@ export function buildEye(ctx){
   const caps = [];
   for (let k = 0; k < 32; k++){
     const a = (k + .5) / 32 * 2 * PI;
-    caps.push(new THREE.SphereGeometry(1, 8, 5).scale(.42, .36, .85).translate(Math.cos(a) * (R + .42), Math.sin(a) * (R + .42), 0));
+    caps.push(new THREE.SphereGeometry(1, 8, 5).scale(.3, .26, .62).translate(Math.cos(a) * (R + .32), Math.sin(a) * (R + .32), 0));
   }
   const capsG = mergeParts(caps);
   group.add(new THREE.Mesh(capsG, capsM));
@@ -375,14 +378,14 @@ export function buildEye(ctx){
   // hub's back, and the cables tying it back
   const legs = [];
   for (const s of [-1, 1]){
-    const foot = new THREE.Vector3(s * R * .55, -(hubY - y0) - 2, -R * .55);
+    const foot = new THREE.Vector3(s * R * .8, -(hubY - y0) - 2, -R * .8);
     const top = new THREE.Vector3(0, 0, -1.3);
     const d = new THREE.Vector3().subVectors(top, foot), L = d.length();
-    const g = new THREE.CylinderGeometry(.28, .4, L, 6);
+    const g = new THREE.CylinderGeometry(.16, .26, L, 6);
     g.applyMatrix4(new THREE.Matrix4().compose(foot.clone().addScaledVector(d, .5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1)));
     legs.push(g);
   }
-  legs.push(new THREE.CylinderGeometry(.25, .25, R * 1.1, 6).rotateZ(PI / 2).translate(0, -(hubY - y0) + 3, -R * .5));
+  legs.push(new THREE.CylinderGeometry(.14, .14, R * 1.2, 6).rotateZ(PI / 2).translate(0, -(hubY - y0) + 3, -R * .62));
   const legG = mergeParts(legs);
   group.add(new THREE.Mesh(legG, legM));
   tris += legG.attributes.position.count / 3;
@@ -390,15 +393,11 @@ export function buildEye(ctx){
   // the lights: a ring round the rim and dots along the spokes, a soft
   // glow each, on with the lamps; pink and white like the real one
   const pos = [], col = [], sz = [];
-  const pink = [1, .45, .75], white = [1, .9, .85], blue = [.55, .65, 1];
+  const pink = [1, .45, .75], white = [1, .9, .85];
   for (let k = 0; k < 128; k++){
     const a = k / 128 * 2 * PI;
     pos.push(Math.cos(a) * R, Math.sin(a) * R, .36);
     col.push(...(k % 2 ? pink : white)); sz.push(.55);
-  }
-  for (let k = 0; k < NS; k += 2){
-    const a = k / NS * 2 * PI;
-    for (let j = 1; j < 5; j++){ pos.push(Math.cos(a) * R * j / 5, Math.sin(a) * R * j / 5, .9 * (1 - j / 5) + .3); col.push(...blue); sz.push(.4); }
   }
   const lg = new THREE.BufferGeometry();
   lg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

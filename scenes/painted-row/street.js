@@ -160,7 +160,7 @@ function pavementTexture(){
       for (const dx of doors) path = Math.max(path, 1 - Math.max(0, Math.abs(x - dx) - .4) / .25);
       const n = vnoise(x * 2.2, z * 2.2) * .6 + vnoise(x * 7, z * 7) * .4;
       const lane = Math.exp(-Math.pow((z - 1.85) / .5, 2)) * (.7 + .3 * vnoise(x * .5, 3));
-      const snow = Math.max(0, Math.min(1, (across + .55 - lane * .9 - path * .7 - n * .55) * 3.2));
+      const snow = Math.max(0, Math.min(1, (across + .55 - lane * 1.15 - path * .8 - n * .55) * 3.2));
       // stone: grey York flags, darker and a touch blue where wet
       const wet = .7 + .2 * n;
       let sr = .34 * shade * wet, sg = .34 * shade * wet, sb = .37 * shade * wet;
@@ -199,8 +199,8 @@ function wreath(ctx, x, y, z, R = .24){
   g.computeVertexNormals();
   // tip the normals up a little for the snow on the top: the ring faces z
   const n = g.attributes.normal;
-  for (let i = 0; i < n.count; i++) n.setY(i, n.getY(i) + .15 + .4 * Math.max(0, p.getY(i)) / R);
-  snowyColours(g, [.03, .13, .05], SNOW, { lo: .6, hi: .95, amt: .85, rnd: r, vary: .5 });
+  for (let i = 0; i < n.count; i++) n.setY(i, n.getY(i) + .3 * Math.max(0, p.getY(i)) / R);
+  snowyColours(g, [.03, .13, .05], SNOW, { lo: .75, hi: 1.05, amt: .7, rnd: r, vary: .5 });
   g.computeVertexNormals();
   b.put(M.foliage, g, mat4(x, y, z));
   for (let k = 0; k < 7; k++){
@@ -367,7 +367,7 @@ export function buildStreet(ctx){
   for (const [x, seed, lean] of [[ROW_X0 - 3.2, 5, -1], [-ROW_X0 + 3.2, 9, 1]]){
     const i0 = ctx.twigs.length;
     tree(ctx, x, -.4, seed, lean, { scale: .9 });
-    treeLights(ctx, i0, { every: 1.35, seed, wrap: [x, -.4, 3.2, .3] });
+    treeLights(ctx, i0, { every: 1.6, seed, wrap: [x, -.4, 3.2, .3] });
     b.lathe(M.snow, [[0, 0], [.75, 0], [.5, .12], [.3, .2], [0, .22]], x, 0, -.4, 10);
   }
   // railings past each end of the row, garlands of lights along them, a

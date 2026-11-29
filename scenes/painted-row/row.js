@@ -164,26 +164,28 @@ export function buildRow(ctx){
   // bow on the front, after the key art
   function windowBox(x, y, hw){
     const r = rng(winSeq * 13 + 5);
-    b.box(M.planter, x - hw, x + hw, y - .26, y, .02, .3);
+    b.box(M.planter, x - hw, x + hw, y - .22, y, .02, .3);
     b.box(M.planter, x - hw - .03, x + hw + .03, y - .03, y + .01, .0, .33);
     // a mound of fir along the box, bulging out over its front
     const nb = Math.round(hw * 6);
     for (let k = 0; k < nb; k++){
-      const bx = x - hw + .1 + (2 * hw - .2) * (k + .5) / nb + (r() - .5) * .06;
-      b.put(k % 2 ? M.green : M.fir, BUSH, mat4(bx, y + .07 + .03 * r(), .2 + .04 * r(), r() * 3, .15 + .04 * r(), .12 + .03 * r(), .14));
-      if (k % 2 === 0) lump(bx + (r() - .5) * .08, y + .17 + .03 * r(), .2, .12 + .04 * r(), .045, .09, true);
+      const bx = x - hw + .1 + (2 * hw - .2) * (k + .5) / nb + (r() - .5) * .06, by = y + .1 + .05 * r();
+      b.put(k % 2 ? M.green : M.fir, BUSH, mat4(bx, by, .24 + .05 * r(), r() * 3, .19 + .04 * r(), .16 + .04 * r(), .17));
+      // and a lower row bulging over the planter's front
+      if (k % 2) b.put(M.fir, BUSH, mat4(bx + .08, y - .04, .3, r() * 3, .14, .1, .1));
+      if (k % 2 === 0) lump(bx + (r() - .5) * .08, by + .14, .22, .13 + .04 * r(), .05, .1, true);
     }
     // sprigs poking out of it: forward, sideways and trailing down the front
     const n = Math.round(hw * 9);
     for (let k = 0; k < n; k++){
       const px = x - hw + .04 + (2 * hw - .08) * (k + r() * .8) / n;
       const dir = k % 2 ? V((r() - .5) * 1.4, .1 + .4 * r(), 1) : V((r() - .5) * .8, -.8 - r() * .4, .7);
-      sprig(k % 2 ? M.fir : M.green, px, y + .04, .26, dir, .14 + .1 * r(), .05 + .02 * r());
+      sprig(k % 2 ? M.fir : M.green, px, y + .06, .3, dir, .16 + .1 * r(), .05 + .02 * r());
     }
     // the ends spill out sideways
     for (const s of [-1, 1]) sprig(M.fir, x + s * (hw - .05), y + .04, .22, V(s, .2 + .3 * r(), .5), .24, .06);
-    for (let k = 0; k < 3; k++) berries(x - hw * .6 + hw * .6 * k + (r() - .5) * .1, y + .12 + .05 * r(), .33, r, 4);
-    bow(x, y - .1, .33, .85);
+    for (let k = 0; k < 3; k++) berries(x - hw * .6 + hw * .6 * k + (r() - .5) * .1, y + .14 + .06 * r(), .4, r, 4);
+    bow(x, y - .08, .38, .85);
   }
 
   // a red ribbon bow: two loops and two tails
