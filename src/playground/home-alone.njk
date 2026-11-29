@@ -7,12 +7,11 @@ ogImageAlt: "Home Alone, a Christmas scene in three.js by Matthew Luxford"
 fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 ogType: "website"
 ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
-closeHref: "/playground.html"
-closeLabel: "Back to the playground"
 tags: experiment
 order: 2
 n: "02"
 expTitle: "Home Alone"
+lead: "A Christmas scene in three.js, drawn in dots. Drag it from dawn to night."
 blurb: "A Christmas scene in three.js. Drag it from dawn to night."
 still: "/assets/playground/home-alone-still"
 stillPixel: true
@@ -24,9 +23,6 @@ prefDetail: true
 
 {% block styles %}
 <style>
-/* over the dither stage the toggle gets the sliders' dark pill, day or night */
-html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color:rgba(255,255,255,.25)} /* fixed */
-
 /* ------------------------------------------------------- 02 lights on
    three.js draws the scene at about a third of the screen's resolution and
    one pass dithers it (scenes/kit/renderer.js); the canvas is scaled up with
@@ -318,11 +314,6 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
       pass. Light runs morning to night (rooms light up first, then the strings
       come on left to right); Colour runs 1-bit to full colour. -#}
   <section class="pg-exp" id="home-alone" aria-labelledby="home-alone-title">
-    <div class="pg-exp__head">
-      <h1 id="home-alone-title"><span class="n">02</span>Home Alone</h1>
-      <p>A Christmas scene in three.js, drawn in dots. Drag it from dawn to night.</p>
-    </div>
-
     <div class="dusk" data-dusk>
       <canvas role="img" aria-label="The red-brick house from Home Alone in the snow, with bare trees in front and a plumber's van at the kerb, drawn in dithered dots. Drag to look around, pinch to zoom"></canvas>
 

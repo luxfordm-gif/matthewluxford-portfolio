@@ -34,7 +34,10 @@ h1,h2,h3,h4{text-wrap:balance}
 a{color:inherit;text-decoration:none}
 img,svg{display:block;max-width:100%}
 
-/* nav */
+/* @shared: nav-bar */
+/* the main nav bar (partials/nav.njk): the case studies and the Playground.
+   The scroll states (pinned, floating, hidden) come from
+   partials/nav-scroll.njk. */
 .nav{
   position:fixed;top:0;left:0;right:0;z-index:60;
   display:flex;align-items:center;justify-content:space-between;
@@ -74,7 +77,7 @@ img,svg{display:block;max-width:100%}
   background:currentColor;transform:scaleX(0);transform-origin:left;
   transition:transform .35s var(--ease);
 }
-.nav__links a:hover::after{transform:scaleX(1)}
+.nav__links a:hover::after,.nav__links a.is-active::after{transform:scaleX(1)}
 .nav__cta{
   display:inline-flex;align-items:center;gap:8px;
   height:44px;padding:0 26px;margin-left:-12px;border-radius:999px;
@@ -92,6 +95,7 @@ img,svg{display:block;max-width:100%}
 }
 .nav__cta:active{transform:scale(.97)}
 @media (max-width:760px){.nav__links{display:none}}
+/* @end-shared */
 
 /* @shared: nav-menu */
 /* phone menu — the burger in the bar and the full-screen list under it.
@@ -210,7 +214,9 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 @media (min-width:761px){.nav__menu{display:none !important}}
 /* @end-shared */
 
-/* back */
+/* @shared: case-head */
+/* the back link and the head: title, lead, meta (the case studies, and the
+   Playground's wall and experiments, which use the split head without meta) */
 .back{
   position:relative;z-index:5;
   padding:clamp(7rem,10vw,9rem) var(--pad) 0;
@@ -282,6 +288,7 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 .case__meta dd{margin:0;font-weight:600;font-size:1.05rem}
 @media (max-width:880px){.case__head{grid-template-columns:1fr}}
 @media (max-width:760px){.case__meta{grid-template-columns:1fr;gap:1.25rem}}
+/* @end-shared */
 
 /* award badge (Lifecake) */
 .award-badge{
@@ -740,34 +747,40 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 .reveal.is-in{opacity:1;transform:translate3d(0,0,0)}
 @media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}}
 
+/* @shared: head-reveal */
 /* masked heading reveal — same motion language as the homepage. A small JS
-   wrapper (see script below) wraps each target heading's contents in
-   .head-mask > .head-slide, preserving inner <em>/<br> markup. The slide is
-   released by the heading's own .is-in (hero, on load) or its section's .is-in
-   (body h2 + next title, via the existing scroll observer). */
+   wrapper wraps each target heading's contents in .head-mask > .head-slide,
+   preserving inner <em>/<br> markup. The slide is released by the heading's
+   own .is-in (the head, on load) or its section's .is-in (body h2 + next
+   title, via the scroll observer). The lead under the h1 fades up just
+   behind it. */
 .head-mask{display:block;overflow:hidden;padding:.06em 0 .12em;margin:-.06em 0 -.12em}
 .head-slide{display:block;transform:translateY(108%);transition:transform 1.15s var(--ease);will-change:transform}
-.case__head.is-in .case__title .head-slide,
-.case__body.is-in h2 .head-slide,
-.next.is-in .next__title .head-slide{transform:translateY(0)}
+.case__head.is-in .case__title .head-slide{transform:translateY(0)}
+.case__head .case__lead{
+  opacity:0;transform:translateY(16px);
+  transition:opacity .8s var(--ease), transform .8s var(--ease);
+}
+.case__head.is-in .case__lead{opacity:1;transform:none;transition-delay:.38s}
 @media (prefers-reduced-motion: reduce){
   .head-mask{overflow:visible}
   .head-slide{transform:none;transition:none}
+  .case__head .case__lead{opacity:1;transform:none;transition:none}
 }
+/* @end-shared */
+.case__body.is-in h2 .head-slide,
+.next.is-in .next__title .head-slide{transform:translateY(0)}
 
-/* case hero: the lead + meta under the h1 fade up just behind it (on load) */
+/* case hero: the award and meta fade up with the lead (on load) */
 .case__head .award-badge,
-.case__head .case__lead,
 .case__head .case__meta{
   opacity:0;transform:translateY(16px);
   transition:opacity .8s var(--ease), transform .8s var(--ease);
 }
 .case__head.is-in .award-badge{opacity:1;transform:none;transition-delay:.28s}
-.case__head.is-in .case__lead{opacity:1;transform:none;transition-delay:.38s}
 .case__head.is-in .case__meta{opacity:1;transform:none;transition-delay:.52s}
 @media (prefers-reduced-motion: reduce){
   .case__head .award-badge,
-  .case__head .case__lead,
   .case__head .case__meta{opacity:1;transform:none;transition:none}
 }
 
@@ -1063,40 +1076,8 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 
 {% include "partials/secret-footer.njk" %}
 
+{% include "partials/nav-scroll.njk" %}
 <script>
-(() => {
-  const nav = document.querySelector(".nav");
-  if (!nav) return;
-  const darkZones = [...document.querySelectorAll("[data-nav-dark]")];
-  let lastY = window.scrollY, ticking = false;
-  const updateNav = () => {
-    const y = window.scrollY;
-    const delta = y - lastY;
-    if (y < 24) {
-      nav.classList.remove("is-floating", "is-hidden");
-      nav.classList.add("is-pinned");
-    } else if (delta > 6) {
-      nav.classList.add("is-hidden");
-      nav.classList.remove("is-floating", "is-pinned");
-    } else if (delta < -6) {
-      nav.classList.remove("is-hidden", "is-pinned");
-      nav.classList.add("is-floating");
-    }
-    // invert the bar wherever it overlaps a dark section
-    const probe = nav.getBoundingClientRect().bottom - 2;
-    nav.classList.toggle("is-on-dark", darkZones.some((z) => {
-      const r = z.getBoundingClientRect();
-      return r.top <= probe && r.bottom >= probe;
-    }));
-    lastY = y;
-    ticking = false;
-  };
-  window.addEventListener("scroll", () => {
-    if (!ticking) { requestAnimationFrame(updateNav); ticking = true; }
-  }, { passive: true });
-  updateNav();
-})();
-
 (() => {
   const targets = document.querySelectorAll(".case__bleed:not(.case__bleed--top), .case__body, .case__hero, .case__hero-img, .case__gallery, .case__feature, .case__split, .outcomes, .next");
   // (reels step in through partials/reel-script.njk)

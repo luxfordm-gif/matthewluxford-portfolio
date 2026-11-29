@@ -1,0 +1,50 @@
+{#- The main nav bar's scroll states, for the case studies and the Playground
+    (the homepage has its own, with the timeline's hold). At the top it's
+    pinned and clear; scrolling down hides it; scrolling up brings it back
+    as a frosted band, inverted over [data-nav-dark] sections. Set navHold
+    to a selector before including this and the bar stays hidden while one
+    of those elements fills the strip under it (the Playground's stages, so
+    the bar never sits over a scene's sliders or readout). -#}
+<script>
+(() => {
+  const nav = document.querySelector(".nav");
+  if (!nav) return;
+  const darkZones = [...document.querySelectorAll("[data-nav-dark]")];
+  const holds = [...document.querySelectorAll({{ (navHold or "[data-nav-hold]") | dump | safe }})];
+  let lastY = window.scrollY, ticking = false;
+  const updateNav = () => {
+    const y = window.scrollY;
+    const delta = y - lastY;
+    const barH = nav.offsetHeight;
+    const held = holds.some((z) => {
+      const r = z.getBoundingClientRect();
+      return r.top < barH && r.bottom > barH;
+    });
+    if (held) {
+      nav.classList.add("is-hidden");
+      nav.classList.remove("is-floating", "is-pinned");
+    } else if (y < 24) {
+      nav.classList.remove("is-floating", "is-hidden");
+      nav.classList.add("is-pinned");
+    } else if (delta > 6) {
+      nav.classList.add("is-hidden");
+      nav.classList.remove("is-floating", "is-pinned");
+    } else if (delta < -6) {
+      nav.classList.remove("is-hidden", "is-pinned");
+      nav.classList.add("is-floating");
+    }
+    // invert the bar wherever it overlaps a dark section
+    const probe = nav.getBoundingClientRect().bottom - 2;
+    nav.classList.toggle("is-on-dark", darkZones.some((z) => {
+      const r = z.getBoundingClientRect();
+      return r.top <= probe && r.bottom >= probe;
+    }));
+    lastY = y;
+    ticking = false;
+  };
+  window.addEventListener("scroll", () => {
+    if (!ticking) { requestAnimationFrame(updateNav); ticking = true; }
+  }, { passive: true });
+  updateNav();
+})();
+</script>

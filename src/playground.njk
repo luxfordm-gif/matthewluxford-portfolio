@@ -5,6 +5,8 @@ canonical: "https://matthewluxford.co.uk/playground.html"
 ogType: "website"
 ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
 ogImageAlt: "Playground — animation ideas by Matthew Luxford"
+headTitle: "Playground."
+lead: "Ideas I want to see move, built in the browser rather than described in a deck. Some will make it onto the site. <strong>Most won't.</strong> Pick one."
 fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 ---
 {% extends "layouts/playground.njk" %}
@@ -24,7 +26,7 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
    A tile per experiment: the still, then the number, title and a line under
    a hairline. Two up on desktop, one on phones. Past 1800 the page widens
    with the screen so an ultra-wide gets bigger tiles, not wider margins. */
-.pg-head,.pg-wall,.terms-footer{max-width:max(var(--w-content),78vw)}
+.case__head,.pg-wall,.terms-footer{max-width:max(var(--w-content),78vw)}
 .pg-wall{
   margin:0 auto;padding:0 var(--pad) var(--sp-2xl);
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-xl) var(--sp-md);
@@ -65,12 +67,6 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 
 {% block main %}
 {%- set exps = collections.experiment | sort(false, false, "data.order") %}
-  <header class="pg-head">
-    <p class="pg-eyebrow">Playground</p>
-    <h1>Ideas I want to see move.</h1>
-    <p>Animation experiments, built in the browser rather than described in a deck. Some will make it onto the site. <em>Most won't.</em> Pick one.</p>
-  </header>
-
   {#- a tile per experiment, from the pages in src/playground/ (tag
       "experiment", sorted by order). A still is a 1600×1000 WebP with an
       800px -sm for phones, or with stillPixel a dithered frame at its own
