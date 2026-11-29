@@ -53,7 +53,7 @@ function buildHim(skin){
   const red = mat('cplRed', [.46, .025, .025]), cream = mat('cplCream', [.7, .62, .46]);
   const { skirt } = adultBody(B, rig, {
     w, hem: .48, coat, trou: mat('cplJeans', [.04, .065, .14]), cuff: mat('cplCuff', [.12, .17, .3]), boot: mat('cplHimBoot', [.2, .085, .03]),
-    hand: skin, skin, edge: brown, collar: 1.4, legR: .078, bootH: .13, bootW: .15,
+    hand: skin, skin, edge: brown, collar: 0, legR: .078, bootH: .13, bootW: .15,
   });
   // tweed: a faint nub to the cloth
   boucle(B, coat, .004);
@@ -102,7 +102,7 @@ function buildHer(skin){
   const red = mat('cplRed', [.46, .025, .025]), cream = mat('cplCream', [.7, .62, .46]);
   const boot = mat('cplHerBoot', [.36, .17, .065]), hair = mat('cplHair', [.15, .06, .022]);
   const { skirt } = adultBody(B, rig, {
-    w, hem: .5, coat, trou: mat('cplHerTrou', [.025, .024, .028]), boot, hand: red, skin, collar: 1.2,
+    w, hem: .5, coat, trou: mat('cplHerTrou', [.025, .024, .028]), boot, hand: red, skin, collar: 0,
     legR: .066, armR: .06, handR: .05, bootL: .27, bootW: .12, bootH: .11,
   });
   boucle(B, coat, .007);
@@ -121,17 +121,20 @@ function buildHer(skin){
   for (const s of [1, -1]) B.add(rig.neck, hair, lumpG(.048, .25, 0, s), M4(s * .1, .07, -.02, 0, 0, 0, .65, 1.4, .9));
   const hy = ADULT.hipY;
   const locks = [[0, .5, -.12, .075], [.07, .44, -.135, .065], [-.07, .44, -.135, .065], [0, .38, -.15, .07], [.06, .32, -.15, .06], [-.06, .32, -.15, .06], [0, .27, -.15, .05]];
-  for (const s of [1, -1]) locks.push([s * .14, .48, .03, .055], [s * .155, .4, .07, .05], [s * .145, .32, .1, .045]);
+  for (const s of [1, -1]) locks.push([s * .118, .57, -.01, .055], [s * .14, .48, .03, .055], [s * .155, .4, .07, .05], [s * .145, .32, .1, .045]);
   locks.forEach(([x, y, z, r], i) => B.add(rig.spine, hair, lumpG(r, .28, 0, i), M4(x, y, z, 0, 0, 0, .9, 1.3, .8)));
   // the chunky red scarf: wrapped twice, the ends hanging to the hip
   const ny = ADULT.neckY - hy;
   B.add(rig.spine, red, ringG(.098, .056, ny - .035, 10, 5, .95));
   B.add(rig.spine, red, ringG(.118, .052, ny - .1, 10, 5, .95));
   const zc = frontZ(CHEST, w, .72);
-  for (const [x, y1, k] of [[.06, .12, 1], [-.03, .2, -1]]){
-    const a = V(x, ny - .1, zc(.42) + .05), m = V(x + k * .015, (ny + y1) / 2, zc((ny + y1) / 2) + .05), b = V(x - k * .01, y1, zc(y1) + .05);
-    B.add(rig.spine, red, rodG(a, m, .042, 6));
-    B.add(rig.spine, red, rodG(m, b, .04, 6));
+  // the ends: wide and flat, a ridge of knit across every few cm
+  for (const [x, y1] of [[.055, .1], [-.04, .2]]){
+    for (let y = ny - .1, i = 0; y > y1; y -= .045, i++){
+      const z = zc(y - .02) + .04 + .004 * i;
+      B.add(rig.spine, red, boxX(x - .055, x + .055, y - .042, y, z - .02, z + .02));
+      B.add(rig.spine, red, boxX(x - .058, x + .058, y - .012, y, z - .023, z + .024));
+    }
   }
   const tris = B.finish();
   rig.root.userData.tris = tris;

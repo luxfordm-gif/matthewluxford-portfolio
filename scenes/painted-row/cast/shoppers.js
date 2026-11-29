@@ -30,7 +30,7 @@
 // the chest, so they ride the torso's twist and bob); bags hang from pivots
 // at the hands that stay upright and lag the arm's swing.
 import * as THREE from 'three';
-import { Builder, mat, M4, makeRig, rest, walk, ground, reach, frameOf, ball, cylG, ringG, boxX, rodG, lumpG, V, ADULT, adultBody, beanie, scarf, frontZ } from '../../lights-on/cast/common.js';
+import { Builder, mat, M4, makeRig, rest, walk, ground, reach, frameOf, ball, cylG, ringG, boxX, rodG, lumpG, V, ADULT, adultBody, scarf, frontZ } from '../../lights-on/cast/common.js';
 
 const PI = Math.PI;
 export const SHOPPERS = 5;
@@ -130,16 +130,18 @@ function wreath(B, g, T){
 
 // ---------------------------------------------------------------- hair, hats
 // heads sit at neck + (0, .14, .01), ~.1 round
+// a bobble hat worn back off the brow, so the face shows under the band
 function bobbleHat(B, g, mt){
-  beanie(B, g, mt, .116);
-  B.add(g, mt, ball(.058, 7, 5), M4(0, .305, -.012));
+  B.add(g, mt, ball(.118, 9, 5, 0, PI * 2, 0, PI / 2), M4(0, .18, -.012, -.12, 0, 0, 1, 1.08, 1));
+  B.add(g, mt, cylG(.124, .127, .06, 10), M4(0, .175, -.012, -.12, 0, 0));
+  B.add(g, mt, ball(.058, 7, 5), M4(0, .32, -.03));
 }
 // long wavy hair below a hat: locks at the sides, a mass down the back to
 // `len` below the hat's band, wavy ends, a lock forward over each shoulder
 function longHair(B, g, mt, len, seed){
   for (const s of [1, -1]){
-    B.add(g, mt, lumpG(.06, .22, 0, seed + s), M4(s * .088, .1, -.02, 0, 0, 0, .75, 1.3, 1));
-    B.add(g, mt, rodG(V(s * .09, .1, .01), V(s * .12, .12 - len * .72, .035), .036, 5));
+    B.add(g, mt, lumpG(.06, .22, 0, seed + s), M4(s * .09, .1, -.04, 0, 0, 0, .75, 1.3, 1));
+    B.add(g, mt, rodG(V(s * .095, .1, -.01), V(s * .12, .12 - len * .72, .035), .036, 5));
     B.add(g, mt, lumpG(.042, .3, 0, seed + 3 + s), M4(s * .118, .12 - len * .74, .04, 0, 0, 0, 1, 1.1, .8));
   }
   B.add(g, mt, lumpG(.12, .16, 1, seed), M4(0, .13 - len / 2, -.065, 0, 0, 0, 1.05, len / .24 + .1, .55));
@@ -147,8 +149,8 @@ function longHair(B, g, mt, len, seed){
 }
 // short dark hair: a cap swept back off the brow, close at the sides
 function shortHair(B, g, mt){
-  B.add(g, mt, ball(.112, 9, 5, 0, PI * 2, 0, PI * .55), M4(0, .14, -.006, -.38, 0, 0, 1.02, 1.06, 1.06));
-  B.add(g, mt, ball(.1, 8, 5), M4(0, .12, -.045, 0, 0, 0, 1.03, .95, .92));
+  B.add(g, mt, ball(.118, 9, 5, 0, PI * 2, 0, PI * .55), M4(0, .148, -.008, -.42, 0, 0, 1.02, 1.04, 1.06));
+  B.add(g, mt, ball(.1, 8, 5), M4(0, .125, -.045, 0, 0, 0, 1.06, .97, .95));
 }
 // glasses: two thin dark rings, a bridge, the arms back to the ears
 function glasses(B, g){
@@ -185,18 +187,19 @@ function buttons(B, rig, mt, w, belly, ys, xs = [0]){
 }
 // a tall boot shaft over the trousers to mid-calf
 function bootShafts(B, rig, mt, r = .075, h = .24){
-  for (const l of rig.legs) B.add(l.knee, mt, cylG(r * 1.12, r * 1.2, h, 7), M4(0, -ADULT.shinL + h / 2 - .01, .004));
+  for (const l of rig.legs) B.add(l.knee, mt, cylG(r * 1.02, r * 1.08, h, 7), M4(0, -ADULT.shinL + h / 2 - .01, .004));
+    B.add(l.knee, mt, cylG(r * 1.12, r * 1.12, .03, 7), M4(0, -ADULT.shinL + h - .02, .004));
 }
 
 const KINDS = [
   // 0: cream bouclé coat, bags in both hands
   {
     name: 'shopper-cream', scale: .95, shW: .9, hipW: .92, seed: .4, stride: .95, stoop: 0,
-    body: { w: .9, hem: .52, coat: 'boucle', edge: 'boucleDk', trou: 'leggings', boot: 'boot', hand: 'red', legR: .066, armR: .057, handR: .05, collar: 1.5, bootL: .27, bootW: .125 },
+    body: { w: .9, hem: .52, coat: 'boucle', edge: 'boucleDk', trou: 'leggings', boot: 'boot', hand: 'red', legR: .066, armR: .057, handR: .05, collar: 1, bootL: .27, bootW: .125 },
     build(B, rig, held){
       bobbleHat(B, rig.neck, m('cream'));
-      longHair(B, rig.neck, m('brownHair'), .3, 2);
-      bootShafts(B, rig, m('boot'), .066);
+      longHair(B, rig.neck, m('brownHair'), .36, 2);
+      bootShafts(B, rig, m('boot'), .066, .21);
       buttons(B, rig, m('boucleDk'), .9, 0, [.06, .18, .3], [.05]);
       // a tie belt round the waist
       B.add(rig.spine, m('boucle'), ringG(.205 * .9, .018, .02, 10, 3, .72 / .9 * .9 + .1));
@@ -209,7 +212,7 @@ const KINDS = [
   // 1: charcoal overcoat, navy scarf, two boxes in his arms
   {
     name: 'shopper-boxes', scale: 1, seed: 1.9, stride: 1, stoop: 0,
-    body: { w: 1, hem: .46, coat: 'charcoal', edge: 'charcoalDk', trou: 'chinos', boot: 'boot', hand: 'glove', legR: .075, armR: .062, collar: 1.3 },
+    body: { w: 1, hem: .46, coat: 'charcoal', edge: 'charcoalDk', trou: 'chinos', boot: 'boot', hand: 'glove', legR: .075, armR: .062, collar: 1 },
     build(B, rig, held){
       shortHair(B, rig.neck, m('darkHair'));
       scarf(B, rig.spine, m('navy'), 1, ADULT.hipY, [[.05, .03, 1.15], [-.03, -.03, 1.22]]);
@@ -219,13 +222,13 @@ const KINDS = [
       gift(B, held, T1, .3, .16, .24, m('kraft'), m('red'));
       gift(B, held, T2, .22, .13, .18, m('kraft'), m('red'));
     },
-    holds: [{ arm: 0, at: [.175, .15, .33], pole: [1, -.4, -.7] }, { arm: 1, at: [-.175, .15, .33], pole: [-1, -.4, -.7] }],
+    holds: [{ arm: 0, at: [.175, .15, .33], pole: [.45, -1, -.5] }, { arm: 1, at: [-.175, .15, .33], pole: [-.45, -1, -.5] }],
     bags: [null, [{ c: 'red', motif: 1, h: .24, w: .21 }]],
   },
   // 2: the grandmother, long red coat, handbag, bags
   {
     name: 'shopper-gran', scale: .92, seed: 3.1, stride: .8, stoop: .12,
-    body: { w: 1, hem: .3, belly: .03, coat: 'redCoat', edge: 'redCoatDk', trou: 'tights', boot: 'boot', hand: 'glove', legR: .068, armR: .062, collar: 1.2, bootL: .27, bootW: .13 },
+    body: { w: 1, hem: .3, belly: .03, coat: 'redCoat', edge: 'redCoatDk', trou: 'tights', boot: 'boot', hand: 'glove', legR: .068, armR: .062, collar: 1, bootL: .27, bootW: .13 },
     build(B, rig, held){
       curls(B, rig.neck, m('greyHair'));
       glasses(B, rig.neck);
@@ -234,7 +237,7 @@ const KINDS = [
       // red bands across the scarf's ends, its pattern
       for (const [x, dx, y] of [[.06, .02, 1.08], [-.03, -.03, 1.15]]){
         const a = V(x, ADULT.neckY - ADULT.hipY - .02, .1), b = V(x + dx, y - ADULT.hipY, .19);
-        for (const f of [.55, .85]) B.add(rig.spine, m('red'), rodG(a.clone().lerp(b, f - .04), a.clone().lerp(b, f + .04), .039, 5));
+        for (const f of [.5, .7, .9]) B.add(rig.spine, m('red'), rodG(a.clone().lerp(b, f - .02), a.clone().lerp(b, f + .02), .039, 5));
       }
       buttons(B, rig, m('redCoatDk'), 1, .03, [.04, .15, .26]);
       bootShafts(B, rig, m('boot'), .068, .18);
@@ -269,21 +272,21 @@ const KINDS = [
       for (const s of [1, -1]) B.add(rig.skirt, m('tweedLt'), boxX(-.065, .065, -.13, -.1, -.012, .012), M4(s * .15, 0, .18, 0, s * .55, 0));
       gift(B, held, M4(0, .1, .31, 0, .05, 0), .26, .16, .2, m('kraft'), m('red'));
     },
-    holds: [{ arm: 0, at: [.15, .07, .31], pole: [1, -.4, -.6] }, { arm: 1, at: [-.15, .07, .31], pole: [-1, -.4, -.6] }],
+    holds: [{ arm: 0, at: [.15, .07, .31], pole: [.45, -1, -.5] }, { arm: 1, at: [-.15, .07, .31], pole: [-.45, -1, -.5] }],
   },
   // 4: charcoal coat, the wreath in her right hand, a kraft bag in her left
   {
     name: 'shopper-wreath', scale: .95, shW: .9, hipW: .92, seed: 7.7, stride: .95, stoop: 0,
-    body: { w: .9, hem: .4, coat: 'charcoal', edge: 'charcoalDk', trou: 'jeans', boot: 'boot', hand: 'skin', legR: .066, armR: .057, handR: .05, collar: 1.4, bootL: .27, bootW: .125 },
+    body: { w: .9, hem: .4, coat: 'charcoal', edge: 'charcoalDk', trou: 'jeans', boot: 'boot', hand: 'skin', legR: .066, armR: .057, handR: .05, collar: 1, bootL: .27, bootW: .125 },
     build(B, rig, held){
       bobbleHat(B, rig.neck, m('cream'));
       longHair(B, rig.neck, m('brownHair'), .4, 5);
       scarf(B, rig.spine, m('cream'), .9, ADULT.hipY, [[.05, .02, 1.1], [-.03, -.02, 1.17]]);
-      bootShafts(B, rig, m('boot'), .066);
+      bootShafts(B, rig, m('boot'), .066, .21);
       buttons(B, rig, m('charcoalDk'), .9, 0, [.04, .15, .26], [.045]);
       wreath(B, held, M4(-.12, .02, .3, 0, -.2, 0));
     },
-    holds: [{ arm: 1, at: [-.235, .13, .28], pole: [-1, -.5, -.4] }],
+    holds: [{ arm: 1, at: [-.235, .13, .28], pole: [-.45, -1, -.45] }],
     bags: [[{ c: 'kraft', ry: .25, h: .3, w: .26, d: .11 }], null],
   },
 ];

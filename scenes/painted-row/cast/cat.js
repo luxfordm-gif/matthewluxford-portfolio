@@ -39,7 +39,7 @@ const JUMP = [
 ];
 // the loaf: belly on the ground, forepaws folded under the chest, hind legs
 // tucked, the head down a touch, the tail round the side to the front
-const LOAF = { y: .085, pitch: -.04, stretch: .94, headP: .12, headY: .25, legs: [[1.45, -2.7, 0], [1.45, -2.7, 0], [-1.55, 2.75, -1.2], [-1.55, 2.75, -1.2]], tail: 0, wrap: 1 };
+const LOAF = { y: .08, pitch: -.04, stretch: .86, headP: -.2, headY: .25, legs: [[1.45, -2.7, 0], [1.45, -2.7, 0], [-1.55, 2.75, -1.2], [-1.55, 2.75, -1.2]], tail: 0, wrap: 1 };
 
 function lerpPose(a, b, u, out){
   for (const k of ['y', 'pitch', 'stretch', 'headP', 'headY', 'tail', 'wrap']) out[k] = lerp(a[k], b[k], u);
@@ -172,14 +172,14 @@ export function createCat(){
       let rx, rz;
       if (i === 0){
         rx = lerp(-1.6, -.55, up) - P.pitch;
-        rx = lerp(rx, -1.95, w);
+        rx = lerp(rx, -2.25, w);
       } else {
-        const hook = i >= TAIL_N - 3 ? .42 : .12;
-        rx = lerp(lerp(.04, hook, up), i === 1 ? .38 : 0, w);
+        const hook = i >= TAIL_N - 3 ? .6 : .1;
+        rx = lerp(lerp(.04, hook, up), i === 1 ? .62 : 0, w);
       }
       rz = sway * (.4 + i * .12) * (1 - w);
       // wrapped: round the rump, then forward along the side
-      if (w > 0) rz += w * (i >= 1 && i <= 4 ? .78 : i > 4 ? .06 : 0);
+      if (w > 0) rz += w * (i >= 1 && i <= 3 ? 1.02 : i > 3 ? .08 : 0);
       g.rotation.set(rx, 0, rz);
     });
   }
