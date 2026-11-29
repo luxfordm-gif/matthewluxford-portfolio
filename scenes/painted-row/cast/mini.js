@@ -34,7 +34,7 @@ const SNOW = [.84, .87, .93];
 
 // ---------------------------------------------------------------- body plan
 const HW = .705, W = HW * 2;           // the widest, half way up the flanks
-const FZ = 1.47, RZ = -1.47;           // the body's nose and tail (bumpers beyond)
+const FZ = 1.45, RZ = -1.45;           // the body's nose and tail (bumpers beyond)
 const RCF = .32, RCR = .3;             // round corners in plan, nose and tail
 const WR = .26, TW = .15;              // 10-inch wheels
 const WF = 1.02, WB = -1.04, WX = .6;  // axles (wheelbase 2.06), track
@@ -62,9 +62,9 @@ function curve(k){
 }
 // the side profile: the top (boot, waist, scuttle, the bonnet sloping down
 // to a round nose) and the underside
-const topZ = curve([[RZ, .6], [-1.452, .695], [-1.41, .755], [-1.34, .792], [-1.24, .815], [-1.12, .83], [-.95, WAIST], [.7, WAIST + .004],
-  [.8, .834], [1.0, .818], [1.2, .792], [1.32, .765], [1.4, .728], [1.445, .68], [FZ, .6]]);
-const botZ = curve([[RZ, .27], [-1.43, .215], [-1.36, .19], [1.36, .19], [1.43, .215], [FZ, .27]]);
+const topZ = curve([[RZ, .6], [RZ + .018, .695], [RZ + .06, .755], [RZ + .13, .792], [RZ + .23, .815], [-1.12, .83], [-.95, WAIST], [.7, WAIST + .004],
+  [.8, .834], [1.0, .818], [FZ - .25, .792], [FZ - .13, .765], [FZ - .05, .728], [FZ - .015, .68], [FZ, .6]]);
+const botZ = curve([[RZ, .27], [RZ + .03, .215], [RZ + .1, .19], [FZ - .1, .19], [FZ - .03, .215], [FZ, .27]]);
 // the plan's round corners: the half width's share at z (1 in the middle)
 function planW(z){
   const t = z > FZ - RCF ? (z - FZ + RCF) / RCF : z < RZ + RCR ? (RZ + RCR - z) / RCR : 0;
@@ -372,7 +372,7 @@ export function createMini(){
   // the headlamps in humps on the wings, chrome rims; the sidelights under
   // them; the grille of thin bars in its moustache surround; two
   // spotlights on the bumper
-  const HL = { x: .5, y: .635, z: 1.5 };
+  const HL = { x: .5, y: .635, z: FZ + .03 };
   for (const s of [1, -1]){
     const pod = lathe([[.001, -.36], [.1, -.3], [.145, -.17], [.152, 0], [.14, .03]], 12);
     pod.rotateX(PI / 2); pod.translate(s * HL.x, HL.y, HL.z - .03);
@@ -400,10 +400,11 @@ export function createMini(){
   const bumperSec = [[0, -.04], [.03, -.036], [.045, 0], [.03, .036], [0, .04], [-.02, 0]];
   for (const f of [1, -1]){
     const E = f > 0 ? FZ : RZ, by = .3;
+    // the blade stands ~.04 off the body and wraps back round the corners
     const path = [];
     for (let i = 0; i <= 16; i++){
       const u = -1 + 2 * i / 16, x = u * .71 * Math.min(1, 1.02 * Math.abs(u) ** .001);
-      const ax = Math.abs(x), zz = E + f * (.055 - .3 * Math.max(0, (ax - .48) / .23) ** 2.2);
+      const ax = Math.abs(x), zz = E + f * (.045 - .3 * Math.max(0, (ax - .48) / .23) ** 2.2);
       path.push({ p: V(x, by, zz), n: V(0, 0, f) });
     }
     for (let i = 0; i < path.length; i++){
@@ -522,7 +523,7 @@ export function createMini(){
     // fronds: flat diamonds lying out over the mound like shingles,
     // sweeping outwards and a little towards the tip, drooping at the
     // sides; the ones on top lie flat enough to hold snow
-    const NF = 190, up = V(0, 1, 0), m4 = new THREE.Matrix4();
+    const NF = 175, up = V(0, 1, 0), m4 = new THREE.Matrix4();
     for (let k = 0; k < NF; k++){
       const yy = 1 - 1.6 * (k + .5) / NF, rr = Math.sqrt(Math.max(0, 1 - yy * yy)), a = k * 2.39996 + r() * .4;
       const d = V(rr * Math.cos(a), yy, rr * Math.sin(a));
