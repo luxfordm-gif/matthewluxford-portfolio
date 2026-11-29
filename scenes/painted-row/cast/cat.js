@@ -38,9 +38,8 @@ const JUMP = [
   { j: 1, ...STAND },
 ];
 // the loaf: shorter and rounder (puff), belly on the ground, forepaws
-// folded under the chest, hind legs tucked, the head up,
-// tucked, the head down a touch, the tail round the side to the front
-// the tail round the side to the front
+// folded under the chest, hind legs tucked, the head up, the tail round the
+// side to the front
 const LOAF = { y: .095, pitch: -.04, stretch: .8, puff: 1.2, headP: -.2, headY: .25, legs: [[1.45, -2.7, 0], [1.45, -2.7, 0], [-1.55, 2.75, -1.2], [-1.55, 2.75, -1.2]], tail: 0, wrap: 1 };
 
 function lerpPose(a, b, u, out){
