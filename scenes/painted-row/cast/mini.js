@@ -33,11 +33,11 @@ const PI = Math.PI;
 const SNOW = [.84, .87, .93];
 
 // ---------------------------------------------------------------- body plan
-const HW = .705, W = HW * 2;           // the widest, half way up the flanks
+const HW = .755, W = HW * 2;           // the widest, half way up the flanks
 const FZ = 1.45, RZ = -1.45;           // the body's nose and tail (bumpers beyond)
-const RCF = .32, RCR = .3;             // round corners in plan, nose and tail
+const RCF = .38, RCR = .32;             // round corners in plan, nose and tail
 const WR = .26, TW = .15;              // 10-inch wheels
-const WF = 1.02, WB = -1.04, WX = .6;  // axles (wheelbase 2.06), track
+const WF = 1.02, WB = -1.04, WX = .645;  // axles (wheelbase 2.06), track
 const AR = .335, AY = WR;              // arch radius and centre height
 const WAIST = .835;
 const DZ0 = .66, DZ1 = -.3, DY0 = .27; // the doors: front, rear edge, bottom
@@ -63,7 +63,7 @@ function curve(k){
 // the side profile: the top (boot, waist, scuttle, the bonnet sloping down
 // to a round nose) and the underside
 const topZ = curve([[RZ, .6], [RZ + .018, .695], [RZ + .06, .755], [RZ + .13, .792], [RZ + .23, .815], [-1.12, .83], [-.95, WAIST], [.7, WAIST + .004],
-  [.8, .834], [1.0, .818], [FZ - .25, .792], [FZ - .13, .765], [FZ - .05, .728], [FZ - .015, .68], [FZ, .6]]);
+  [.8, .832], [1.0, .806], [FZ - .25, .772], [FZ - .13, .738], [FZ - .06, .708], [FZ - .02, .675], [FZ, .62]]);
 const botZ = curve([[RZ, .27], [RZ + .03, .215], [RZ + .1, .19], [FZ - .1, .19], [FZ - .03, .215], [FZ, .27]]);
 // the plan's round corners: the half width's share at z (1 in the middle)
 function planW(z){
@@ -74,12 +74,12 @@ function planW(z){
 const sideX = (z, y) => hwY(y) * planW(z);
 
 // ---------------------------------------------------------------- the cabin
-const ROOFY = 1.245;                   // the gutter; the roof's crown ~1.35
-const hwG = y => lerp(.585, .485, (y - WAIST) / (ROOFY - WAIST));
+const ROOFY = 1.235;                   // the gutter; the roof's crown ~1.33
+const hwG = y => lerp(.625, .47, (y - WAIST) / (ROOFY - WAIST));
 const zfG = y => lerp(.76, .52, (y - WAIST) / (ROOFY - WAIST));
 const zrG = y => lerp(-1.2, -1.0, (y - WAIST) / (ROOFY - WAIST));
-const GRF = .07, GRR = .15;            // the cabin's corners in plan
-const WIN0 = .865, WIN1 = 1.215;           // the windows' sill and head
+const GRF = .07, GRR = .11;            // the cabin's corners in plan
+const WIN0 = .858, WIN1 = 1.224;           // the windows' sill and head
 
 // ---------------------------------------------------------------- geometry
 // a loft through rings of points (each ring the same count, closed round)
@@ -199,10 +199,9 @@ export function createMini(){
   const amber = mat('miniAmber', [.8, .35, .04]);
   const rope = mat('miniRope', [.42, .27, .13]);
   const red = mat('miniRibbon', [.62, .03, .03]);
-  const trunk = mat('miniTrunk', [.2, .12, .07]);
   const snow = mat('miniSnow', SNOW);
   const head = lampMat([.85, .82, .72], [1, .9, .7].map(v => v * 2.6));
-  const spot = lampMat([.85, .82, .72], [1, .88, .66].map(v => v * 2.2));
+  const spot = lampMat([.32, .32, .3], [1, .88, .66].map(v => v * 2.2));
   const tail = lampMat([.35, .02, .02], [1, .08, .04].map(v => v * 1.6));
 
   // ---------------------------------------------------------------- body
@@ -229,7 +228,7 @@ export function createMini(){
   // the top crowned a touch
   const rings = st.map(([z, w]) => {
     const b = botZ(z), t = topZ(z), H = t - b, hw = HW * w;
-    const rb = Math.min(.08, hw * .9, H * .3), rt = Math.min(.12, hw * .9, H * .3);
+    const rb = Math.min(.08, hw * .9, H * .3), rt = Math.min(.14, hw * .9, H * .3);
     const half = [[0, b], [hw - rb, b]];
     for (const a of [-PI / 3, -PI / 6]) half.push([hw - rb + rb * Math.cos(a), b + rb + rb * Math.sin(a)]);
     const y0 = b + rb, y1 = t - rt;
@@ -247,7 +246,7 @@ export function createMini(){
   // snap the flank's points near each arch onto its circle, so the cut is
   // round
   for (const r of rings) for (const p of r){
-    if (Math.abs(p.x) < .45) continue;
+    if (Math.abs(p.x) < .48) continue;
     for (const cz of [WF, WB]){
       const dz = p.z - cz, dy = p.y - AY, d = Math.hypot(dz, dy);
       if (d > AR - .05 && d < AR + .05 && d > 1e-4){ p.z = cz + dz * AR / d; p.y = AY + dy * AR / d; }
@@ -266,8 +265,8 @@ export function createMini(){
     for (let i = 0; i < p.length; i += 9){
       const cx = (p[i] + p[i + 3] + p[i + 6]) / 3, cy = (p[i + 1] + p[i + 4] + p[i + 7]) / 3, cz = (p[i + 2] + p[i + 5] + p[i + 8]) / 3;
       if (cy < .23 && Math.abs(cz) < 1.38 && n[i + 1] + n[i + 4] + n[i + 7] < -2.4) continue;
-      if (Math.abs(cx) > .45 && (Math.hypot(cz - WF, cy - AY) < AR - .004 || Math.hypot(cz - WB, cy - AY) < AR - .004)) continue;
-      const isDoor = cx < -.52 && cz < DZ0 && cz > DZ1 && cy > DY0;
+      if (Math.abs(cx) > .48 && (Math.hypot(cz - WF, cy - AY) < AR - .004 || Math.hypot(cz - WB, cy - AY) < AR - .004)) continue;
+      const isDoor = cx < -.56 && cz < DZ0 && cz > DZ1 && cy > DY0;
       const dst = isDoor ? drv : keep;
       for (let k = 0; k < 9; k++){ dst[0].push(isDoor ? p[i + k] - (k % 3 === 0 ? HX : k % 3 === 2 ? HZ : 0) : p[i + k]); dst[1].push(n[i + k]); }
     }
@@ -278,10 +277,10 @@ export function createMini(){
   // the wheel wells, dark, so the cut never shows through the body
   for (const cz of [WF, WB]) for (const s of [1, -1]){
     const c = new THREE.CylinderGeometry(AR + .005, AR + .005, .34, 12, 1, true, -.35, PI + .7);
-    c.rotateZ(PI / 2); c.translate(s * .54, AY, cz);
+    c.rotateZ(PI / 2); c.translate(s * .58, AY, cz);
     B.add(root, well, c);
     const d = new THREE.CircleGeometry(AR + .005, 12, -.35, PI + .7);
-    d.rotateY(PI / 2); d.translate(s * .37, AY, cz);
+    d.rotateY(PI / 2); d.translate(s * .41, AY, cz);
     B.add(root, well, d);
   }
   // the arch lips, flared, with snow lying along their tops
@@ -303,19 +302,19 @@ export function createMini(){
     polyRod(B, grp, seam, ys.slice(1).map(y => at(DZ0 - .005, y)), .007);
     polyRod(B, grp, seam, ys.slice(1).map(y => at(DZ1, y)), .007);
     polyRod(B, grp, seam, [-.28, 0, .3, .64].map(z => at(z, DY0 + .005)), .007);
-    B.add(root, green, tubeG(V(s * .655, .205, WB + AR + .03), V(s * .655, .205, WF - AR - .03), .016, 5));
-    B.add(root, snow, boxX(s > 0 ? .62 : -.68, s > 0 ? .68 : -.62, .222, .236, WB + AR + .05, WF - AR - .05));
+    B.add(root, green, tubeG(V(s * .7, .205, WB + AR + .03), V(s * .7, .205, WF - AR - .03), .016, 5));
+    B.add(root, snow, boxX(s > 0 ? .665 : -.725, s > 0 ? .725 : -.665, .222, .236, WB + AR + .05, WF - AR - .05));
     // the handle at the door's back, the mirror at its front
     B.add(grp, chrome, boxX(-.012, .012, -.012, .012, -.07, .07), new THREE.Matrix4().makeTranslation(at(-.18, .77, .012)));
-    const m0 = at(.56, .84, -.01), m1 = at(.54, .91, .07);
+    const m0 = at(.56, .84, -.01), m1 = at(.54, .9, .13);
     B.add(grp, chrome, rod3(m0, m1, .012, 3));
     const mh = cylG(.048, .048, .03, 8); mh.rotateX(PI / 2); mh.translate(m1.x, m1.y + .025, m1.z - .015);
     B.add(grp, chrome, mh);
   }
   // behind the driver's door: a dark aperture in the body, and the door's
   // own inner panel
-  B.add(root, inside, boxX(-.59, -.57, .24, .8, DZ1 - .03, DZ0 + .03));
-  B.add(door, inside, boxX(-.645 - HX, -.635 - HX, .29, .78, DZ1 + .02 - HZ, DZ0 - .02 - HZ));
+  B.add(root, inside, boxX(-.635, -.615, .24, .8, DZ1 - .03, DZ0 + .03));
+  B.add(door, inside, boxX(-.69 - HX, -.68 - HX, .29, .78, DZ1 + .02 - HZ, DZ0 - .02 - HZ));
 
   // ---------------------------------------------------------------- cabin
   // green, its sides leaning in, the glass laid on as rounded panes
@@ -333,7 +332,7 @@ export function createMini(){
   }
   // the big round rear window
   {
-    const c = [[hwG(WIN0) - GRR - .06, WIN0 + .01], [-(hwG(WIN0) - GRR - .06), WIN0 + .01], [-(hwG(WIN1) - GRR - .05), WIN1 - .02], [hwG(WIN1) - GRR - .05, WIN1 - .02]];
+    const c = [[hwG(WIN0) - GRR - .025, WIN0 + .015], [-(hwG(WIN0) - GRR - .025), WIN0 + .015], [-(hwG(WIN1) - GRR - .015), WIN1 - .025], [hwG(WIN1) - GRR - .015, WIN1 - .025]];
     B.add(root, glass, laid(roundPoly(c, .09, 4), (u, v) => V(u, v, zrG(v) - .005), V(0, .4, -1)));
   }
   // the side windows: the door's, its front edge along the screen pillar,
@@ -355,13 +354,13 @@ export function createMini(){
     g.translate(-HX, 0, -HZ);
     B.add(door, glass, g);
     const pt = (z, y) => V(-(hwG(y) + .012) - HX, y, z - HZ);
-    polyRod(B, door, green, [pt(doorFront(WIN0) + .02, WIN0), pt(doorFront(WIN1 + .02) + .02, WIN1 + .02), pt(doorBack() - .02, WIN1 + .02), pt(doorBack() - .02, WIN0)], .016);
+    polyRod(B, door, green, [pt(doorFront(WIN0) + .02, WIN0), pt(doorFront(WIN1 + .008) + .02, WIN1 + .008), pt(doorBack() - .02, WIN1 + .008), pt(doorBack() - .02, WIN0)], .016);
   }
   // the cream roof, domed, overhanging the cabin a touch: its edge is the
   // gutter, the welded seam round it a fine line in the body colour
   {
     const hx = hwG(ROOFY) + .03, zf = zfG(ROOFY) + .04, zr = zrG(ROOFY) - .04;
-    const lv = [[1.225, .03], [1.246, 0], [1.28, 0], [1.31, .025], [1.335, .08], [1.352, .22], [1.36, .4]];
+    const lv = [[1.215, .03], [1.236, 0], [1.262, 0], [1.285, .025], [1.304, .08], [1.317, .22], [1.323, .4]];
     B.add(root, cream, orient(loft(lv.map(([y, d]) => planRing(y, hx - d, zf - d, zr + d, Math.max(.12 - d * .3, .04), Math.max(.2 - d * .3, .04), 3)), true), V(0, 1, 0)));
     const ring = planRing(ROOFY - .006, hwG(ROOFY - .006) + .006, zfG(ROOFY - .006) + .006, zrG(ROOFY - .006) - .006, GRF, GRR, 2);
     ring.push(ring[0]);
@@ -372,28 +371,34 @@ export function createMini(){
   // the headlamps in humps on the wings, chrome rims; the sidelights under
   // them; the grille of thin bars in its moustache surround; two
   // spotlights on the bumper
-  const HL = { x: .5, y: .635, z: FZ + .03 };
+  // the headlamps high in the tops of the wings, in pods that run back
+  // along the wing tops and bulge forward past the grille, chrome rims
+  const HL = { x: .5, y: .68, z: FZ + .06 };
   for (const s of [1, -1]){
-    const pod = lathe([[.001, -.36], [.1, -.3], [.145, -.17], [.152, 0], [.14, .03]], 12);
-    pod.rotateX(PI / 2); pod.translate(s * HL.x, HL.y, HL.z - .03);
+    const pod = lathe([[.001, -.8], [.06, -.74], [.1, -.58], [.13, -.38], [.15, -.17], [.158, -.03], [.152, .01], [.135, .02]], 12);
+    pod.rotateX(PI / 2); pod.translate(s * HL.x, HL.y, HL.z - .02);
     B.add(root, green, pod);
-    const rim = new THREE.TorusGeometry(.125, .017, 3, 10); rim.translate(s * HL.x, HL.y, HL.z);
+    const rim = new THREE.TorusGeometry(.137, .02, 3, 12); rim.translate(s * HL.x, HL.y, HL.z);
     B.add(root, chrome, rim);
-    const lens = new THREE.SphereGeometry(.12, 12, 4, 0, 2 * PI, 0, PI * .3); lens.rotateX(PI / 2); lens.scale(1, 1, .9); lens.translate(s * HL.x, HL.y, HL.z - .1);
+    const lens = new THREE.SphereGeometry(.13, 12, 3, 0, 2 * PI, 0, PI * .3); lens.rotateX(PI / 2); lens.scale(1, 1, .9); lens.translate(s * HL.x, HL.y, HL.z - .1);
     B.add(root, head, lens);
-    const sl = cylG(.038, .038, .04, 8); sl.rotateX(PI / 2); sl.translate(s * .54, .45, sideZ(.54, .45) + .015);
+    const sl = cylG(.036, .036, .04, 8); sl.rotateX(PI / 2); sl.translate(s * .56, .47, sideZ(.56, .47) + .015);
     B.add(root, amber, sl);
   }
-  // the grille: a black recess, horizontal chrome bars, and the surround
-  // whose top runs straight across and whose bottom corners kick out
+  // the grille: a trapezoid wider at the top with round top corners, sat
+  // lower than and between the lamps, horizontal slats, and the moustache
+  // surround whose lower ends kick out under the lamps
+  const GY0 = .37, GY1 = HL.y - .03, gw = y => lerp(.3, .4, (y - GY0) / (GY1 - GY0));
   {
-    const z = FZ + .005, gx = .39, gy0 = .34, gy1 = .6;
-    B.add(root, black, boxX(-gx, gx, gy0, gy1, z - .04, z + .008));
-    for (let k = 0; k < 7; k++){ const y = gy0 + .025 + k * (gy1 - gy0 - .05) / 6; B.add(root, chrome, rod3(V(-gx + .01, y, z + .016), V(gx - .01, y, z + .016), .008, 3)); }
-    B.add(root, chrome, rod3(V(0, gy0 + .01, z + .02), V(0, gy1 - .01, z + .02), .008, 3));
-    const sp = [V(-gx - .12, gy0 - .005, z - .015), V(-gx - .03, gy0 + .01, z + .01), V(-gx - .015, gy0 + .08, z + .02), V(-gx - .02, gy1 - .06, z + .02),
-      V(-gx + .03, gy1 + .015, z + .025), V(0, gy1 + .025, z + .03), V(gx - .03, gy1 + .015, z + .025), V(gx + .02, gy1 - .06, z + .02), V(gx + .015, gy0 + .08, z + .02), V(gx + .03, gy0 + .01, z + .01), V(gx + .12, gy0 - .005, z - .015)];
-    B.add(root, chrome, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sp), 18, .02, 4, false));
+    const z = FZ + .012;
+    const shp = new THREE.Shape(roundPoly([[-gw(GY0), GY0], [gw(GY0), GY0], [gw(GY1), GY1], [-gw(GY1), GY1]], [.02, .02, .07, .07]));
+    const g = new THREE.ExtrudeGeometry(shp, { depth: .05, bevelEnabled: false, curveSegments: 1 }); g.translate(0, 0, z - .05);
+    B.add(root, black, g);
+    for (let k = 0; k < 7; k++){ const y = GY0 + .028 + k * (GY1 - GY0 - .06) / 6; B.add(root, chrome, rod3(V(-gw(y) + .02, y, z + .01), V(gw(y) - .02, y, z + .01), .008, 3)); }
+    const sp = [V(-.46, GY0 - .012, z - .03), V(-.33, GY0 - .004, z + .012), V(-gw(GY0 + .1) - .02, GY0 + .1, z + .018), V(-gw(GY1 - .07) - .02, GY1 - .07, z + .02),
+      V(-gw(GY1) + .03, GY1 + .016, z + .022), V(0, GY1 + .022, z + .025), V(gw(GY1) - .03, GY1 + .016, z + .022), V(gw(GY1 - .07) + .02, GY1 - .07, z + .02),
+      V(gw(GY0 + .1) + .02, GY0 + .1, z + .018), V(.33, GY0 - .004, z + .012), V(.46, GY0 - .012, z - .03)];
+    B.add(root, chrome, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sp), 20, .019, 4, false));
   }
   // the bumpers: a chrome blade wrapping round each end, overriders, snow
   // along the top; spotlights on the front one, plates under/over them
@@ -403,8 +408,8 @@ export function createMini(){
     // the blade stands ~.04 off the body and wraps back round the corners
     const path = [];
     for (let i = 0; i <= 12; i++){
-      const u = -1 + 2 * i / 12, x = u * .71;
-      const ax = Math.abs(x), zz = E + f * (.045 - .3 * Math.max(0, (ax - .48) / .23) ** 2.2);
+      const u = -1 + 2 * i / 12, x = u * .76;
+      const ax = Math.abs(x), zz = E + f * (.045 - .3 * Math.max(0, (ax - .52) / .24) ** 2.2);
       path.push({ p: V(x, by, zz), n: V(0, 0, f) });
     }
     for (let i = 0; i < path.length; i++){
@@ -417,26 +422,26 @@ export function createMini(){
     for (const s of [1, -1]){
       B.add(root, chrome, rod3(V(s * .3, by - .09, E + f * .08), V(s * .3, by + .1, E + f * .08), .022, 4));
     }
-    const sn = boxX(-.5, .5, by + .03, by + .055, E + f * .04, E + f * .085);
+    const sn = boxX(-.54, .54, by + .03, by + .055, E + f * .04, E + f * .085);
     B.add(root, snow, sn);
     for (const s of [1, -1]){
-      const sn2 = boxX(-.09, .09, by + .03, by + .052, -.02, .02); sn2.rotateY(-s * f * .55); sn2.translate(s * .6, 0, E + f * .0);
+      const sn2 = boxX(-.09, .09, by + .03, by + .052, -.02, .02); sn2.rotateY(-s * f * .55); sn2.translate(s * .65, 0, E + f * .0);
       B.add(root, snow, sn2);
     }
   }
   for (const s of [1, -1]){
-    const SZ = FZ + .13, SY = .45;
-    const can = lathe([[.001, -.07], [.06, -.06], [.08, .0], [.078, .035]], 10); can.rotateX(PI / 2); can.translate(s * .25, SY, SZ);
+    const SZ = FZ + .1, SY = .47, SX = .19;
+    const can = lathe([[.001, -.06], [.045, -.05], [.064, .0], [.062, .03]], 10); can.rotateX(PI / 2); can.translate(s * SX, SY, SZ);
     B.add(root, chrome, can);
-    const sl = cylG(.068, .068, .01, 10); sl.rotateX(PI / 2); sl.translate(s * .25, SY, SZ + .035);
+    const sl = cylG(.053, .053, .01, 10); sl.rotateX(PI / 2); sl.translate(s * SX, SY, SZ + .03);
     B.add(root, spot, sl);
-    B.add(root, chrome, tubeG(V(s * .25, SY - .07, SZ - .03), V(s * .25, .33, FZ + .07), .013, 4));
+    B.add(root, chrome, tubeG(V(s * SX, SY - .055, SZ - .02), V(s * SX, .33, FZ + .06), .012, 4));
   }
   B.add(root, plateB, boxX(-.25, .25, .15, .245, FZ + .05, FZ + .065));
   // the tail: upright lamps on the corners, the boot lid's seam, its
   // handle, a blank yellow plate on the lid
   for (const s of [1, -1]){
-    const x = .555, z = sideZ(x, .58, -1);
+    const x = .59, z = sideZ(x, .58, -1);
     const ang = Math.atan2(sideZ(x + .02, .58, -1) - sideZ(x - .02, .58, -1), .04);
     const bz = boxX(-.07, .07, -.13, .13, -.02, .015);
     B.add(root, chrome, bz, new THREE.Matrix4().compose(V(s * x, .58, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, s * ang, 0)), V(1, 1, 1)));
@@ -463,7 +468,7 @@ export function createMini(){
   {
     const r0 = rng(31);
     for (let k = 0; k < 7; k++){
-      const x = -.54 + 1.08 * k / 6, z = 1.12 + .2 * r0();
+      const x = -.56 + 1.12 * k / 6, z = 1.08 + .2 * r0();
       const g = new THREE.SphereGeometry(.1 + .05 * r0(), 6, 2, 0, 2 * PI, 0, PI / 2); g.scale(1.5, .35, 1.2);
       g.translate(x, topZ(z) + .01 * (1 - (x / .7) ** 2) - .004, z);
       B.add(root, snow, g);
@@ -492,73 +497,86 @@ export function createMini(){
   }
 
   // ---------------------------------------------------------------- rack
-  // a black gallery on four feet on the gutters
-  const RX = hwG(ROOFY) - .04, RY = 1.42, RZ0 = -.95, RZ1 = .42;
+  // a low black tray on short feet on the gutters, mostly under the tree
+  const RHX = hwG(ROOFY) + .03;          // the roof's half width at the gutter
+  const RX = RHX - .07, RY = 1.368, RZ0 = -.9, RZ1 = .38;
   for (const s of [1, -1]){
-    B.add(root, rack, tubeG(V(s * RX, RY, RZ0), V(s * RX, RY, RZ1), .02, 5));
-    for (const z of [RZ0 + .05, RZ1 - .05]) B.add(root, rack, tubeG(V(s * (RX + .02), ROOFY + .01, z), V(s * RX, RY, z), .018, 4));
+    B.add(root, rack, rod3(V(s * RX, RY, RZ0), V(s * RX, RY, RZ1), .013, 4));
+    for (const z of [RZ0 + .05, RZ1 - .05]) B.add(root, rack, rod3(V(s * (RX + .03), ROOFY + .005, z), V(s * RX, RY, z), .012, 3));
   }
-  for (const z of [RZ0, RZ0 + .45, RZ1 - .45, RZ1]) B.add(root, rack, tubeG(V(-RX, RY, z), V(RX, RY, z), .018, 4));
+  for (const z of [RZ0, RZ0 + .43, RZ1 - .43, RZ1]) B.add(root, rack, rod3(V(-RX, RY, z), V(RX, RY, z), .011, 3));
 
   // ---------------------------------------------------------------- tree
-  // a round, bushy mass about the roof's length: a lumpy core under
-  // sprays of needles pointing out all round, snow on the top, the butt
-  // of the trunk at the back, a big red bow at the front
-  const TR = { x: .6, y: .35, z: .84 };
-  const TC = V(0, RY + .02 + TR.y * .82, (RZ0 + RZ1) / 2 - .02);
+  // a bushy mound a little longer than the roof: a flat base on the rack,
+  // a gently peaked ridge along the top, sprays of needles lying out over
+  // it like shingles, longer bough tips poking past the outline at the
+  // ends, snow along the top, a big red bow low on the front
+  const TR = { x: .43, y: .34, z: .93 }, TB = -.28;
+  // the mound's surface for a unit direction (tree space)
+  const mound = d => {
+    const y = d.y >= 0 ? TR.y * Math.pow(d.y, .85) * (1 - .24 * Math.abs(d.x)) : Math.max(d.y * TR.y, TB * TR.y);
+    return V(d.x * TR.x, y, d.z * TR.z);
+  };
+  const TC = V(0, RY + .012 - TB * TR.y, (zfG(ROOFY) + zrG(ROOFY)) / 2 - .02);
   const tree = new THREE.Group();
   tree.position.copy(TC);
   root.add(tree);
+  let needles;
   {
     const r = rng(77);
     const treeM = new THREE.MeshLambertMaterial({ vertexColors: true });
     treeM.name = 'cast:miniFir';
     const geos = [];
-    // a lumpy core, so no gaps show between the fronds
+    // a lumpy core, so no gaps show between the sprays
     const core = new THREE.IcosahedronGeometry(1, 1);
     {
       const p = core.attributes.position;
       for (let i = 0; i < p.count; i++){
         const v = V(p.getX(i), p.getY(i), p.getZ(i)).normalize();
-        const k = .9 + .1 * Math.sin(v.x * 9 + 1) * Math.sin(v.z * 7 + 2);
-        p.setXYZ(i, v.x * TR.x * .8 * k, Math.max(v.y, -.6) * TR.y * .8 * k, v.z * TR.z * .84 * k);
+        const m = mound(v).multiplyScalar(.82 + .08 * Math.sin(v.x * 9 + 1) * Math.sin(v.z * 7 + 2));
+        p.setXYZ(i, m.x, Math.max(m.y, TB * TR.y), m.z);
       }
     }
     geos.push(core);
-    // fronds: flat diamonds lying out over the mound like shingles,
-    // sweeping outwards and a little towards the tip, drooping at the
-    // sides; the ones on top lie flat enough to hold snow
-    const NF = 160, up = V(0, 1, 0), m4 = new THREE.Matrix4();
-    for (let k = 0; k < NF; k++){
-      const yy = 1 - 1.6 * (k + .5) / NF, rr = Math.sqrt(Math.max(0, 1 - yy * yy)), a = k * 2.39996 + r() * .4;
-      const d = V(rr * Math.cos(a), yy, rr * Math.sin(a));
-      const nrm = V(d.x / TR.x, d.y / TR.y, d.z / TR.z).normalize();
-      const rad = V(d.x, 0, d.z);
-      if (rad.lengthSq() < 1e-4) rad.set(r() - .5, 0, r() - .5);
-      rad.normalize();
-      const out = nrm.clone().multiplyScalar(.55).addScaledVector(rad, .75).add(V((r() - .5) * .5, -.12 - .22 * Math.max(0, -yy + .3) - .1 * r(), .25 + (r() - .5) * .4)).normalize();
-      const len = .15 + .09 * r(), wid = .075 + .035 * r();
+    const up = V(0, 1, 0), m4 = new THREE.Matrix4();
+    // a flat diamond spray from `pos` pointing along `out`
+    const spray = (pos, out, len, wid) => {
       const g = new THREE.OctahedronGeometry(1, 0);
       g.scale(wid, .03, len / 2);
       g.translate(0, 0, len / 2 - .02);
       const xa = new THREE.Vector3().crossVectors(up, out);
       if (xa.lengthSq() < 1e-4) xa.set(1, 0, 0);
       xa.normalize();
-      const ya = new THREE.Vector3().crossVectors(out, xa);
-      g.applyMatrix4(m4.makeBasis(xa, ya, out));
-      const s = .8 + .12 * r();
-      g.translate(d.x * TR.x * s, Math.max(d.y, -.55) * TR.y * s, d.z * TR.z * s);
+      g.applyMatrix4(m4.makeBasis(xa, new THREE.Vector3().crossVectors(out, xa), out));
+      g.translate(pos.x, pos.y, pos.z);
       geos.push(g);
+    };
+    const NF = 150;
+    for (let k = 0; k < NF; k++){
+      const yy = 1 - 1.55 * (k + .5) / NF, rr = Math.sqrt(Math.max(0, 1 - yy * yy)), a = k * 2.39996 + r() * .4;
+      const d = V(rr * Math.cos(a), yy, rr * Math.sin(a));
+      const nrm = V(d.x / TR.x, d.y / TR.y, d.z / TR.z).normalize();
+      const rad = V(d.x, 0, d.z);
+      if (rad.lengthSq() < 1e-4) rad.set(r() - .5, 0, r() - .5);
+      rad.normalize();
+      const out = nrm.clone().multiplyScalar(.55).addScaledVector(rad, .75).add(V((r() - .5) * .5, -.1 - .2 * Math.max(0, -yy + .3) - .1 * r(), (r() - .5) * .3)).normalize();
+      spray(mound(d).multiplyScalar(.8 + .12 * r()), out, .14 + .09 * r(), .07 + .035 * r());
     }
-    // snow lying in lumps over the top
+    // bough tips poking out past the outline, most at the ends
+    for (let k = 0; k < 30; k++){
+      const end = k < 18, a = end ? (k % 2 ? 1 : -1) * PI / 2 + (r() - .5) * 1.3 : r() * 2 * PI, e = -.1 + .55 * r();
+      const d = V(Math.cos(e) * Math.cos(a), Math.sin(e), Math.cos(e) * Math.sin(a));
+      const out = V(d.x * 1.2, d.y * .5 - .05, d.z).normalize();
+      spray(mound(d).multiplyScalar(.86), out, .26 + .14 * r(), .045 + .02 * r());
+    }
+    // snow lying in lumps along the ridge
     for (let k = 0; k < 9; k++){
-      const a = r() * 2 * PI, q = Math.sqrt(r()) * .7;
-      const x = Math.cos(a) * q * TR.x, z = Math.sin(a) * q * TR.z * 1.05;
-      const yv = TR.y * Math.sqrt(Math.max(0, 1 - (x / TR.x) ** 2 - (z / TR.z) ** 2));
+      const x = (r() - .5) * .5 * TR.x, z = (-.8 + 1.6 * k / 8 + (r() - .5) * .1) * TR.z;
+      const d = V(x / TR.x, 0, z / TR.z); d.y = Math.sqrt(Math.max(.01, 1 - d.x * d.x - d.z * d.z));
       const g = new THREE.IcosahedronGeometry(1, 0);
-      g.scale(.12 + .07 * r(), .045, .14 + .08 * r());
+      g.scale(.1 + .06 * r(), .04, .13 + .07 * r());
       g.rotateY(r() * PI);
-      g.translate(x, yv + .015, z);
+      g.translate(x, mound(d.normalize()).y + .02, z);
       g.userData.snow = true;
       geos.push(g);
     }
@@ -570,44 +588,54 @@ export function createMini(){
       else snowyColours(ng, [.035, .11, .05], SNOW, { lo: .82, hi: .97, amt: .9, rnd: r, vary: .5 });
       return ng;
     });
-    const needles = new THREE.Mesh(mergeGeometries(list, false), treeM);
+    needles = new THREE.Mesh(mergeGeometries(list, false), treeM);
     needles.name = 'miniFirNeedles';
     tree.add(needles);
-    // the butt of the trunk out the back
-    const stump = cylG(.045, .055, .2, 6); stump.rotateX(PI / 2); stump.translate(0, -.06, -TR.z + .02);
-    B.add(tree, trunk, stump);
-    // the bow, big, on the front, a little to the right: two full loops,
-    // the knot, two tails hanging
-    const bx = .14, by = .06, bz = TR.z * .9;
+    // the bow, big, low on the tree's front at the base, a little to the
+    // right: two loops, the knot, two long tails hanging over the front of
+    // the roof
+    const bx = .1, by = TB * TR.y + .1, bz = TR.z * .95;
     for (const s of [-1, 1]){
-      const lp = new THREE.SphereGeometry(1, 8, 5); lp.scale(.15, .085, .045); lp.rotateZ(s * .32);
-      lp.translate(bx + s * .145, by + .045, bz + .02);
+      const lp = new THREE.SphereGeometry(1, 8, 5); lp.scale(.14, .08, .045); lp.rotateZ(s * .3);
+      lp.translate(bx + s * .13, by + .04, bz);
       B.add(tree, red, lp);
-      const tl = boxX(-.032, .032, -.13, .13, -.008, .008); tl.rotateZ(s * .3); tl.rotateX(-.25);
-      tl.translate(bx + s * .07, by - .14, bz + .06);
+      const tl = boxX(-.03, .03, -.17, .17, -.008, .008); tl.rotateZ(s * .22); tl.rotateX(-.18);
+      tl.translate(bx + s * .06, by - .18, bz + .05);
       B.add(tree, red, tl);
     }
-    const knot = ball(.05, 7, 5); knot.scale(1, 1.1, .8); knot.translate(bx, by + .01, bz + .05);
+    const knot = ball(.048, 7, 5); knot.scale(1, 1.1, .8); knot.translate(bx, by + .01, bz + .03);
     B.add(tree, red, knot);
   }
-  // three ropes over the tree, down to the gutters
+  // three ropes: each from the ridge down both sides, over the boughs, to
+  // the gutter outside the rack; close together at the crown, spreading
+  // out along the roof, so a tent from the front and a fan from the side
   const ropes = new THREE.Group();
   root.add(ropes);
-  for (const dz of [-.5, -.02, .46]){
-    const q = Math.sqrt(Math.max(0, 1 - (dz / TR.z) ** 2)), ax = TR.x * q + .05, ay = TR.y * q + .04, z = TC.z + dz;
-    const pts = [V(-(RX + .03), ROOFY + .02, z), V(-(RX + .02), RY + .02, z)];
-    for (let i = 0; i <= 10; i++){ const a = PI * i / 10; pts.push(V(-Math.cos(a) * ax, TC.y + Math.sin(a) * ay, z)); }
-    pts.push(V(RX + .02, RY + .02, z), V(RX + .03, ROOFY + .02, z));
-    B.add(ropes, rope, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 14, .018, 3, false));
+  for (const i of [-1, 0, 1]){
+    const zr = TC.z + i * .26, zg = TC.z + i * .6;
+    const pts = [];
+    for (const s of [-1, 1]){
+      const half = [];
+      const N = 6;
+      for (let k = 0; k <= N; k++){
+        const t = k / N, ph = PI / 2 * (1 - t) + -.12 * t, z = lerp(zr, zg, t * .8);
+        const q = Math.sqrt(Math.max(.05, 1 - ((z - TC.z) / TR.z) ** 2));
+        const m = mound(V(s * Math.cos(ph), Math.sin(ph), 0));
+        half.push(V(m.x * q * 1.04 + s * .02, TC.y + m.y * Math.sqrt(q) + .03, z));
+      }
+      half.push(V(s * (RHX + .012), ROOFY + .01, zg));
+      if (s < 0) pts.push(...half.reverse()); else pts.push(...half.slice(1));
+    }
+    B.add(ropes, rope, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, .016, 3, false));
   }
 
-  const tris = B.finish() + tree.children.reduce((s, o) => s + (o.name === 'miniFirNeedles' ? o.geometry.attributes.position.count / 3 : 0), 0);
+  const tris = B.finish() + needles.geometry.attributes.position.count / 3;
   root.traverse(o => { if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
 
   const lamps = {
     head: [V(HL.x, HL.y, HL.z + .05), V(-HL.x, HL.y, HL.z + .05)],
-    spot: [V(.25, .45, FZ + .2), V(-.25, .45, FZ + .2)],
-    tail: [V(.555, .63, RZ - .06), V(-.555, .63, RZ - .06)],
+    spot: [V(.19, .47, FZ + .16), V(-.19, .47, FZ + .16)],
+    tail: [V(.59, .63, RZ - .06), V(-.59, .63, RZ - .06)],
   };
   const glow = glowPoints([
     ...lamps.head.map(p => [p, .7, [1, .9, .7].map(v => v * 1.6)]),
@@ -615,10 +643,11 @@ export function createMini(){
     ...lamps.tail.map(p => [p, .45, [1, .08, .04].map(v => v * .8)]),
   ]);
   root.add(glow);
-  const treeSize = { x: TR.x * 2 + .2, y: TR.y * 2 + .15, z: TR.z * 2 + .3 };
+  needles.geometry.computeBoundingBox();
+  const tb = needles.geometry.boundingBox, treeSize = { x: tb.max.x - tb.min.x, y: tb.max.y - tb.min.y, z: tb.max.z - tb.min.z };
   root.userData = {
     ...root.userData, tris, lamps, glow,
-    size: { length: (FZ + .1) * 2, width: W, height: TC.y + TR.y + .12 },
+    size: { length: (FZ + .1) * 2, width: W, height: TC.y + tb.max.y },
     doors: { driver: door }, tree, ropes, treeSize,
   };
 

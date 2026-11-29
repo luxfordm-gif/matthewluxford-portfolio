@@ -29,6 +29,35 @@ const FZ = 2.12, RZ = -2.12;
 const half = y => (HW - .05) * lerp(1, .84, Math.max(0, Math.min(1, (y - WAIST) / (ROOF - WAIST))));
 const SNOW = [.84, .87, .93];
 
+// a rounded top lofted along z through [z, top, shoulder radius, half width]
+// stations, rear to front, down to y yb; smooth, with flat end caps
+function loft(stations, yb, seg = 3){
+  const rings = stations.map(([z, top, r, hw]) => {
+    const pts = [[hw, yb], [hw, top - r]];
+    for (let i = 1; i <= seg; i++){ const a = i / seg * PI / 2; pts.push([hw - r + r * Math.cos(a), top - r + r * Math.sin(a)]); }
+    for (let i = 0; i < seg; i++){ const a = PI / 2 + i / seg * PI / 2; pts.push([-(hw - r) + r * Math.cos(a), top - r + r * Math.sin(a)]); }
+    pts.push([-hw, top - r], [-hw, yb]);
+    return { z, pts };
+  });
+  const n = rings[0].pts.length, pos = [], idx = [];
+  for (const { z, pts } of rings) for (const [x, y] of pts) pos.push(x, y, z);
+  for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < n - 1; j++){
+    const a = i * n + j, b = (i + 1) * n + j, c = a + 1, d = b + 1;
+    idx.push(a, c, b, c, d, b);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const cap = (ring, front) => {
+    const c = new THREE.ShapeGeometry(new THREE.Shape(ring.pts.map(([x, y]) => new THREE.Vector2(x, y))));
+    if (!front) c.rotateY(PI);
+    c.translate(0, 0, ring.z);
+    return c;
+  };
+  return [g, cap(rings[rings.length - 1], true), cap(rings[0], false)];
+}
+
 export function createCab(){
   const root = new THREE.Group();
   root.name = 'cab';
@@ -134,8 +163,13 @@ export function createCab(){
   };
   slope(-1.62, -1.22, -1, [[-1.02, -.6, 0, 1, paint], [.6, 1.02, 0, 1, paint], [-.6, .6, 0, .3, paint], [-.6, .6, .86, 1, paint]]);
   slope(.56, .38, 1, [[-.03, .03, 0, 1, paint], [-1.02, 1.02, 0, .06, paint]]);
-  // the roof: a rounded slab, a touch over the glass, falling at the back
-  B.add(root, paint, sideExtrude([[-1.28, ROOF - .04], [.4, ROOF - .03], [.35, ROOF + .045], [-1.0, ROOF + .07], [-1.2, ROOF + .04]], half(ROOF) * 2 + .06, .045));
+  // the roof: domed across and rounding down at both ends, a touch over
+  // the glass
+  const RH = half(ROOF) + .03;
+  for (const g of loft([
+    [-1.27, ROOF - .03, .06, RH - .02], [-1.2, ROOF + .04, .12, RH], [-.95, ROOF + .085, .16, RH], [.18, ROOF + .085, .16, RH],
+    [.36, ROOF + .045, .12, RH], [.42, ROOF - .02, .06, RH - .02],
+  ], ROOF - .05)) B.add(root, paint, g);
 
   // ------------------------------------------------------------ flank details
   // the doors are told by their chrome: the front door's handle at its back
@@ -236,13 +270,16 @@ export function createCab(){
 
   // ------------------------------------------------------------ the snow
   const r0 = rng(23);
-  // over the roof: a slab with lumps round its edge
-  B.add(root, snow, sideExtrude([[-1.05, ROOF + .085], [.3, ROOF + .06], [.27, ROOF + .09], [-1.0, ROOF + .11]], half(ROOF) * 2 - .1, .02));
-  for (let k = 0; k < 8; k++){
-    const u = k / 7, z = lerp(-1.1, .28, u);
+  // a soft mound over the roof, a few lumps along its edges
+  for (const g of loft([
+    [-1.18, ROOF + .04, .06, RH - .12], [-1.1, ROOF + .1, .12, RH - .06], [-.9, ROOF + .14, .16, RH - .04], [.12, ROOF + .14, .16, RH - .04],
+    [.3, ROOF + .09, .12, RH - .07], [.36, ROOF + .04, .06, RH - .13],
+  ], ROOF + .02)) B.add(root, snow, g);
+  for (let k = 0; k < 5; k++){
+    const z = lerp(-.95, .15, k / 4);
     for (const s of [1, -1]){
-      const g = new THREE.SphereGeometry(.12 + .04 * r0(), 6, 2, 0, 2 * PI, 0, PI / 2); g.scale(1.3, .45, 1.2);
-      g.translate(s * (half(ROOF) - .06 - .03 * r0()), ROOF + .07, z);
+      const g = new THREE.SphereGeometry(.1 + .04 * r0(), 6, 2, 0, 2 * PI, 0, PI / 2); g.scale(1.2, .5, 1.5);
+      g.translate(s * (RH - .1 - .03 * r0()), ROOF + .06, z + (r0() - .5) * .1);
       B.add(root, snow, g);
     }
   }
