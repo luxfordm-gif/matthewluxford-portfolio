@@ -221,7 +221,7 @@ export function createCab(){
   const well = mat('cabWell', [.01, .01, .011], { side: THREE.DoubleSide });
   const steel = mat('cabSteel', [.05, .05, .055]);
   const black = mat('cabBlack', [.012, .012, .013]);
-  const seat = mat('cabSeat', [.018, .012, .009]);
+  const seat = mat('cabSeat', [.012, .011, .011]);
   const chrome = mat('cabChrome', [.64, .65, .68]);
   const plateB = mat('cabPlate', [.015, .015, .016]);
   const plateY = mat('cabPlateYellow', [.75, .5, .05]);
@@ -235,7 +235,7 @@ export function createCab(){
   const tail = lampMat([.35, .02, .02], [1, .08, .04].map(v => v * 1.6));
   const tailA = lampMat([.7, .32, .04], [1, .5, .1].map(v => v * .5));
   const sign = lampMat([.72, .3, .03], [1, .42, .05].map(v => v * .95));
-  const glass = lampMat([.06, .065, .075], [1, .66, .34].map(v => v * .55));
+  const glass = lampMat([.06, .065, .075], [1, .58, .24].map(v => v * .6));
 
   // ---------------------------------------------------------------- the tub
   // stations: the round tail, the middle (dense round the rear arch, so its
@@ -284,10 +284,10 @@ export function createCab(){
       const xo = wXo(z), xi = wXi(z), t = wTop(z);
       const yb = Math.max(z > WF ? .42 : .27, archY(z, WF));
       const H = t - yb;
-      const rt = Math.min(.15, H * .45, (xo - xi) * .45), rb = Math.min(.035, H * .2), ri = Math.min(.04, H * .2);
-      const pts = [[xi, yb], [xo - rb, yb], [xo, yb + rb], [xo - .006, (yb + rb + t - rt) / 2], [xo - .012, t - rt]];
+      const rt = Math.min(.22, H * .5, (xo - xi) * .55), rb = Math.min(.05, H * .2), ri = Math.min(.04, H * .2);
+      const pts = [[xi, yb], [xo - rb - .01, yb], [xo - .01, yb + rb], [xo, (yb + rb + t - rt) / 2], [xo - .012, t - rt]];
       for (const a of [PI / 6, PI / 3]) pts.push([xo - .012 - rt + rt * Math.cos(a), t - rt + rt * Math.sin(a)]);
-      pts.push([xo - .012 - rt, t], [(xo - rt + xi + ri) / 2, t + .014], [xi + ri, t], [xi, t - ri]);
+      pts.push([xo - .012 - rt, t], [(xo - .012 - rt + xi + ri) / 2, t + .01], [xi + ri, t], [xi, t - ri]);
       const xc = (xi + xo) / 2, yc = (yb + t) / 2 + .03, sy = .55 + .45 * w;
       return pts.map(([x, y]) => V(s * (xc + (x - xc) * w), yc + (y - yc) * sy, z));
     };
@@ -404,7 +404,7 @@ export function createCab(){
     const mh = ball(.065, 8, 4); mh.scale(1, .75, .45); mh.translate(m1.x + s * .015, m1.y + .04, m1.z);
     B.add(root, chrome, mh);
     const st = [];
-    for (const z of [.78, .5, 0, -.6, -1.2, -1.6, -1.8]) st.push([s * (hwY(WAIST) - .03), WAIST - .015, z, z === .78 || z === -1.8 ? .02 : .04, .028]);
+    for (const z of [.78, .4, -.6, -1.6, -1.8]) st.push([s * (hwY(WAIST) - .03), WAIST - .015, z, z === .78 || z === -1.8 ? .02 : .04, .028]);
     B.add(root, snow, pad(st));
   }
 
@@ -416,8 +416,8 @@ export function createCab(){
     B.add(root, black, boxX(-GW, GW, GY0, GY1 - .04, GZ - .04, GZ + .005));
     const fr = roundPoly([[-GW, GY0], [GW, GY0], [GW, GY1], [-GW, GY1]], [.03, .03, .12, .12], 2).map(p => V(p.x, p.y, GZ + .015));
     B.add(root, chrome, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fr, true), 18, .024, 4, true));
-    for (let k = -6; k <= 6; k++){
-      const x = k * .044, ex = Math.max(0, Math.abs(x) - (GW - .12));
+    for (let k = -5; k <= 5; k++){
+      const x = k * .052, ex = Math.max(0, Math.abs(x) - (GW - .12));
       const top = GY1 - .015 - (.12 - Math.sqrt(Math.max(0, .0144 - ex * ex)));
       B.add(root, chrome, boxX(x - .009, x + .009, GY0 + .015, top, GZ - .005, GZ + .012));
     }
@@ -488,8 +488,8 @@ export function createCab(){
   // a ring of holly clumps on the grille, berries in it, a red bow at its foot
   {
     const r = rng(41), cx = 0, cy = .8, cz = GZ + .06, R = .19;
-    for (let k = 0; k < 15; k++){
-      const a = k / 15 * 2 * PI + r() * .2, rr = R + (r() - .5) * .03;
+    for (let k = 0; k < 13; k++){
+      const a = k / 13 * 2 * PI + r() * .2, rr = R + (r() - .5) * .03;
       const g = new THREE.IcosahedronGeometry(.058 + .02 * r(), 0);
       g.scale(1.25, 1.25, .7);
       g.translate(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, cz + (r() - .5) * .03);
@@ -516,7 +516,7 @@ export function createCab(){
   const r0 = rng(23);
   // a thick cushion over the roof behind the sign, its edges a little lumpy
   {
-    const lv = [[1.74, .55, .3, -1.38], [1.8, .63, .35, -1.47], [1.85, .61, .33, -1.45], [1.885, .54, .27, -1.38], [1.91, .42, .17, -1.26], [1.925, .25, .04, -1.08]];
+    const lv = [[1.74, .55, .3, -1.38], [1.8, .63, .35, -1.47], [1.845, .6, .3, -1.42], [1.88, .5, .2, -1.3], [1.905, .36, .06, -1.12], [1.92, .2, -.12, -.9]];
     const rings = lv.map(([y, hx, zf, zr], i) => planRing(y, hx, zf, zr, .18, .34, 3).map(p => {
       if (i > 0){
         const n = .03 * Math.sin(p.z * 8 + p.x * 5 + i) + .02 * Math.sin(p.z * 21 - p.x * 3);
@@ -573,11 +573,9 @@ export function createCab(){
     B.add(g, steel, disc);
     const cap = ball(.195, 12, 2, 0, 2 * PI, 0, PI / 2); cap.scale(1, .32, 1); cap.rotateZ(-s * PI / 2); cap.translate(s * .075, 0, 0);
     B.add(g, chrome, cap);
-    for (let k = 0; k < 2; k++){
-      const h = boxX(-.006, .006, -.018, .018, -.018, .018);
-      h.translate(s * .125, .12 * (k ? -1 : 1), 0);
-      B.add(g, black, h);
-    }
+    B.add(g, black, boxX(-.006, .006, -.018, .018, -.018, .018).translate(s * .12, .11, 0));
+    const cap2 = cylG(.205, .205, .02, 12, true); cap2.rotateZ(PI / 2); cap2.translate(s * .07, 0, 0);
+    B.add(g, black, cap2);
     g.position.set(s * WX, WR, z);
     root.add(g);
     wheels.push(g);

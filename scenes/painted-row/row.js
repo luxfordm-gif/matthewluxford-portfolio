@@ -99,8 +99,8 @@ function bandPts(r0, r1, a0, a1, n = 10){
 // shared shapes, scaled into place: a lump of snow, a small one, an icicle
 // (its base at the origin, hanging down to y = -1), a sprig of fir (base at
 // the origin, pointing up y to 1), a berry, a bush of fir
-const SPH = new THREE.SphereGeometry(1, 7, 4);
-const SPH_S = new THREE.SphereGeometry(1, 5, 3);
+const SPH = new THREE.SphereGeometry(1, 6, 3);
+const SPH_S = new THREE.SphereGeometry(1, 5, 2);
 const ICE = new THREE.ConeGeometry(1, 1, 4, 1, true).rotateX(PI).translate(0, -.5, 0);
 const SPRIG = new THREE.ConeGeometry(1, 1, 5, 1).translate(0, .5, 0);
 const BERRY = new THREE.OctahedronGeometry(1, 0);
@@ -138,10 +138,10 @@ export function buildRow(ctx){
   function ledge(x0, x1, y, z0, z1, r, { t = .06, lumps = 1 } = {}){
     b.box(M.snow, x0, x1, y, y + t, z0, z1);
     const rr = t * .9;
-    b.rod(M.snow, V(x0 + rr * .4, y + t * .55, z1 - rr * .25), V(x1 - rr * .4, y + t * .55, z1 - rr * .25), rr, rr, 6);
+    b.rod(M.snow, V(x0 + rr * .4, y + t * .55, z1 - rr * .25), V(x1 - rr * .4, y + t * .55, z1 - rr * .25), rr, rr, 5);
     lump(x0 + rr * .4, y + t * .55, z1 - rr * .25, rr * 1.05, rr, rr, true);
     lump(x1 - rr * .4, y + t * .55, z1 - rr * .25, rr * 1.05, rr, rr, true);
-    const n = Math.round((x1 - x0) / .55 * lumps * (.6 + r()));
+    const n = Math.round((x1 - x0) / .7 * lumps * (.6 + r()));
     for (let k = 0; k < n; k++){
       const s = t * (1.1 + 1.2 * r());
       lump(x0 + .08 + (x1 - x0 - .16) * r(), y + t * .7, (z0 + z1) / 2 + (z1 - z0) * .2 * r(), s * 1.5, s * .55, s, s < .1);
@@ -154,7 +154,7 @@ export function buildRow(ctx){
   // a little cluster of red berries
   function berries(x, y, z, r, n = 3){
     for (let k = 0; k < n; k++){
-      const s = .028 + .012 * r();
+      const s = .032 + .014 * r();
       bf.put(M.red, BERRY, mat4(x + (r() - .5) * .09, y + (r() - .5) * .06, z + r() * .04, r() * 3, s, s, s));
     }
   }
@@ -166,28 +166,30 @@ export function buildRow(ctx){
     const r = rng(winSeq * 13 + 5);
     b.box(M.planter, x - hw, x + hw, y - .26, y, .02, .3);
     b.box(M.planter, x - hw - .03, x + hw + .03, y - .03, y + .01, .0, .33);
-    const n = Math.round(hw * 14);
+    // a mound of fir along the box, bulging out over its front
+    const nb = Math.round(hw * 6);
+    for (let k = 0; k < nb; k++){
+      const bx = x - hw + .1 + (2 * hw - .2) * (k + .5) / nb + (r() - .5) * .06;
+      b.put(k % 2 ? M.green : M.fir, BUSH, mat4(bx, y + .07 + .03 * r(), .2 + .04 * r(), r() * 3, .15 + .04 * r(), .12 + .03 * r(), .14));
+      if (k % 2 === 0) lump(bx + (r() - .5) * .08, y + .17 + .03 * r(), .2, .12 + .04 * r(), .045, .09, true);
+    }
+    // sprigs poking out of it: forward, sideways and trailing down the front
+    const n = Math.round(hw * 9);
     for (let k = 0; k < n; k++){
       const px = x - hw + .04 + (2 * hw - .08) * (k + r() * .8) / n;
-      const up = k % 3 !== 2;
-      const dir = up ? V((r() - .5) * 1.2, .6 + r(), .3 + r() * .9) : V((r() - .5) * .8, -.7 - r() * .5, .6 + r() * .4);
-      sprig(k % 2 ? M.green : M.fir, px, y + .02, .2 + .08 * r(), dir, .22 + .18 * r(), .05 + .03 * r());
+      const dir = k % 2 ? V((r() - .5) * 1.4, .1 + .4 * r(), 1) : V((r() - .5) * .8, -.8 - r() * .4, .7);
+      sprig(k % 2 ? M.fir : M.green, px, y + .04, .26, dir, .14 + .1 * r(), .05 + .02 * r());
     }
     // the ends spill out sideways
-    for (const s of [-1, 1]) sprig(M.fir, x + s * (hw - .05), y + .02, .22, V(s, .35 + .3 * r(), .5), .3, .06);
-    for (let k = 0; k < 4; k++){
-      const bx = x - hw + .15 + (2 * hw - .3) * (k + .5) / 4;
-      b.put(k % 2 ? M.green : M.fir, BUSH, mat4(bx, y + .05, .2, r() * 3, .15, .09, .12));
-      lump(bx + (r() - .5) * .08, y + .13 + .03 * r(), .2, .12 + .04 * r(), .045, .09, true);
-    }
-    for (let k = 0; k < 3; k++) berries(x - hw * .6 + hw * .6 * k + (r() - .5) * .1, y + .06 + .05 * r(), .32, r, 4);
+    for (const s of [-1, 1]) sprig(M.fir, x + s * (hw - .05), y + .04, .22, V(s, .2 + .3 * r(), .5), .24, .06);
+    for (let k = 0; k < 3; k++) berries(x - hw * .6 + hw * .6 * k + (r() - .5) * .1, y + .12 + .05 * r(), .33, r, 4);
     bow(x, y - .1, .33, .85);
   }
 
   // a red ribbon bow: two loops and two tails
   function bow(x, y, z, s = 1){
     for (const sx of [-1, 1]){
-      const g = new THREE.TorusGeometry(.07 * s, .022 * s, 4, 8); g.scale(1.3, .8, .6);
+      const g = new THREE.TorusGeometry(.07 * s, .022 * s, 3, 6); g.scale(1.3, .8, .6);
       b.put(M.red, g, mat4(x + sx * .08 * s, y, z));
       b.box(M.red, x + sx * .03 * s - .02 * s, x + sx * .03 * s + .02 * s, y - .2 * s, y, z - .01, z + .02);
     }
@@ -196,7 +198,7 @@ export function buildRow(ctx){
 
   // a garland of fir swagged along a polyline: a rope with sprigs bristling
   // out of it, and a string of lights along it
-  function garland(pts, { rope = .07, sp = .1, id0 = 0, lights = .16, r = rng(id0 + 1) } = {}){
+  function garland(pts, { rope = .07, sp = .13, id0 = 0, lights = .16, r = rng(id0 + 1) } = {}){
     for (let k = 0; k < pts.length - 1; k++) b.rod(M.green, pts[k], pts[k + 1], rope, rope, 5);
     for (let k = 0; k < pts.length - 1; k++){
       const a = pts[k], c = pts[k + 1], L = a.distanceTo(c), n = Math.max(1, Math.round(L / sp));
@@ -210,7 +212,7 @@ export function buildRow(ctx){
 
   // a wreath: a ring of fir with berries and a red bow at the bottom
   function wreath(x, y, z, r = .26){
-    const g = new THREE.TorusGeometry(r, r * .3, 5, 14);
+    const g = new THREE.TorusGeometry(r, r * .3, 4, 12);
     b.put(M.green, g, mat4(x, y, z + r * .2));
     const rr = rng(Math.round(x * 31 + y * 17));
     for (let k = 0; k < 10; k++){
@@ -393,7 +395,7 @@ export function buildRow(ctx){
     const gl = [V(x - gr, top - .5, .2)];
     for (let k = 0; k <= 12; k++){ const t = PI - PI * k / 12; gl.push(V(x + gr * Math.cos(t), top + gr * Math.sin(t) - .02, .2)); }
     gl.push(V(x + gr, top - .5, .2));
-    garland(gl, { rope: .06, sp: .09, id0: 700 + x * 3, lights: .13, r });
+    garland(gl, { rope: .06, sp: .12, id0: 700 + x * 3, lights: .13, r });
     bow(x, top + gr, .28, .9);
     // two steps, with snow on them
     b.box(M.stone, x - hw - .38, x + hw + .38, 0, y0 * .5, 0, .78);
@@ -488,10 +490,10 @@ export function buildRow(ctx){
     // a garland along the top rail, and one swagged below it
     const rail = [];
     for (let k = 0; k <= 8; k++) rail.push(V(x - hw + 2 * hw * k / 8, y + .86, .73));
-    garland(rail, { rope: .06, sp: .09, id0: 520 + x, lights: 0, r });
+    garland(rail, { rope: .06, sp: .12, id0: 520 + x, lights: 0, r });
     const pts = [];
     for (let k = 0; k <= 24; k++){ const t = k / 24, px = x - hw + 2 * hw * t; pts.push(new THREE.Vector3(px, y + .74 - .2 * Math.abs(Math.sin(t * PI * 3)), .76)); }
-    garland(pts, { rope: .08, sp: .08, id0: 500 + x, lights: .14, r });
+    garland(pts, { rope: .08, sp: .1, id0: 500 + x, lights: .14, r });
     for (let k = 0; k <= 3; k++){
       const px = x - hw + 2 * hw * k / 3;
       bow(px, y + .82, .82, .8);
