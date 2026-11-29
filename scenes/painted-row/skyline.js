@@ -230,24 +230,6 @@ function dome(b, mat, x, z, y0, s = 1){
   b.put(mat, dress(new THREE.CylinderGeometry(.9 * s, .9 * s, 2.6 * s, 8).translate(x, y0 + 22 * s, z), stone));
   b.put(mat, dress(new THREE.ConeGeometry(1.1 * s, 2.4 * s, 8).translate(x, y0 + 24.5 * s, z), [.55, .45, .2]));
   for (const sx of [-1, 1]) b.put(mat, dress(new THREE.CylinderGeometry(1.6 * s, 1.6 * s, 7 * s, 8).translate(x + sx * 8 * s, y0 + 13.5 * s, z + 4 * s), stone, [1, y0 + 10 * s, y0 + 17 * s, 79]));
-  // the ground last (everything above is put nearest first, so the depth
-  // test throws away what's hidden): a wide sheet of snow behind the main
-  // ground (which covers x, z -40..40), running back and up the hill
-  {
-    const g = new THREE.PlaneGeometry(760, 470, 38, 47).rotateX(-PI / 2).translate(0, 0, -250);
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++){
-      const x = p.getX(i), z = p.getZ(i);
-      p.setY(i, z < -38 ? hill(x, z) : -.03);
-    }
-    g.computeVertexNormals();
-    const gg = g.toNonIndexed();
-    const cc = new Float32Array(gg.attributes.position.count * 3);
-    for (let i = 0; i < cc.length; i += 3) cc[i] = SNOW[0], cc[i + 1] = SNOW[1], cc[i + 2] = SNOW[2];
-    gg.setAttribute('color', new THREE.BufferAttribute(cc, 3));
-    fillAttr(gg, 'aWin', 4, [0, 0, 0, 0]);
-    b.put(mat, gg);
-  }
 }
 
 // --------------------------------------------------------------- the build
@@ -273,8 +255,8 @@ export function buildSkyline(ctx, { avoid = [] } = {}){
       bulbs.add(new THREE.Vector3(lx, 3.6, z + 2.68), 970 + lx, 2, .8, [1, .8, .55]);
     }
   }
-  // rows of terraces up the hill, nearest first; the last row has no gaps, so the sky's
-  // far woods never show through
+  // rows of terraces up the hill, nearest first; the last row has no
+  // gaps, so the sky's far woods never show through
   const ROWS = [-118, -150, -246, -272, -300, -330, -362, -396];
   ROWS.forEach((zr, ri) => {
     const last = ri === ROWS.length - 1;
@@ -302,8 +284,24 @@ export function buildSkyline(ctx, { avoid = [] } = {}){
     church(b, mat, x, z, hill(x, z), { h, spire: sp, seed: x });
   }
   dome(b, mat, -44, -330, hill(-44, -330), 1.1);
-
-
+  // the ground last (everything above is put nearest first, so the depth
+  // test throws away what's hidden): a wide sheet of snow behind the main
+  // ground (which covers x, z -40..40), running back and up the hill
+  {
+    const g = new THREE.PlaneGeometry(760, 470, 38, 47).rotateX(-PI / 2).translate(0, 0, -250);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++){
+      const x = p.getX(i), z = p.getZ(i);
+      p.setY(i, z < -38 ? hill(x, z) : -.03);
+    }
+    g.computeVertexNormals();
+    const gg = g.toNonIndexed();
+    const cc = new Float32Array(gg.attributes.position.count * 3);
+    for (let i = 0; i < cc.length; i += 3) cc[i] = SNOW[0], cc[i + 1] = SNOW[1], cc[i + 2] = SNOW[2];
+    gg.setAttribute('color', new THREE.BufferAttribute(cc, 3));
+    fillAttr(gg, 'aWin', 4, [0, 0, 0, 0]);
+    b.put(mat, gg);
+  }
 }
 
 // --------------------------------------------------------------- the Eye
