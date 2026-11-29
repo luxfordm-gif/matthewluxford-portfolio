@@ -198,7 +198,8 @@ export function createCastRow(row, entries, { sliders = null, dot = () => 2, key
       if (moving && ms - last < 1000 / FPS - 2){ raf = requestAnimationFrame(draw); return; }
       last = ms;
       const t = reduce ? 0 : (ms - t0) / 1000;
-      const L = sliders ? sliders.target.light : 1, C = sliders ? sliders.target.colour : 1;
+      // the tiles keep at least most of the colour: in 1-bit a lone figure on snow is just a blob
+      const L = sliders ? sliders.target.light : 1, C = Math.max(.85, sliders ? sliders.target.colour : 1);
       const k = keys(L);
       light(k, C, t);
       const s0 = performance.now();

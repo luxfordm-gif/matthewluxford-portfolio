@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { createStage, createLean } from '../kit/renderer.js';
 import { createLook } from '../kit/look.js';
-import { createSliders, colourWords } from '../kit/sliders.js';
+import { createSliders, colourWords, lightWords } from '../kit/sliders.js';
 import { createBeats } from '../kit/beats.js';
 import { createCastRow } from '../kit/cast-row.js';
 import { createSky } from '../kit/sky.js';
@@ -24,7 +24,7 @@ import { buildHouse } from './house.js';
 import { buildGrounds } from './grounds.js';
 import { buildTown } from './town.js';
 import { tree, treehouse } from './trees.js';
-import { story, BIN, STREET_LAMP, BEATS, beatWord } from './story.js';
+import { story, BIN, STREET_LAMP, BEATS } from './story.js';
 import { ROSTER, ROSTER_ORIGIN } from './roster.js';
 import * as Kevin from './cast/kevin.js';
 import * as Neighbour from './cast/neighbour.js';
@@ -359,7 +359,7 @@ function build(stage, st){
   const sliders = createSliders(stage, {
     onChange(key, v){ S[key] = v; st.invalidate(); },
     onDrag(on){ lean.sliding = on; },
-    words: { light: beatWord, colour: colourWords },
+    words: { light: lightWords, colour: colourWords },
   });
   Object.assign(now, { light: S.light, colour: S.colour });
   // the one-time hint: shown until the first drag or pinch, then never again
