@@ -3,11 +3,14 @@
 // original shader's story():
 //   .00-.06  the door opens, Kevin steps out, the door shuts behind him
 //   .015-.16 Kevin down the steps, along the drive and off down the street
-//   .085-.115 the neighbour walks out to the kerb; shovels; .455-.52 home
+//   .07-.12  the neighbour walks out and along the gutter to the front of
+//            the McCallisters' island; shovels there; .455-.53 home
 //   .34-.455 Kevin back with a white bag in each hand; .42-.48 the door
 //   .49-.67  the pizza car: in off the street, round the drive to the steps,
 //            waits, then on round the horseshoe and away
-//   .66-.75  the van rolls in and parks; from .76 the two burglars by it
+//   .675-.76 the van rolls in and parks at the kerb in front of the left
+//            mouth of the drive, under the new street lamp; from .77 the two
+//            burglars by its back doors
 //   .76-.84  the party guests fade into five front windows (in the glass)
 import * as THREE from 'three';
 import { sst, ramp, Route, Spline, easeIn, easeOut } from '../kit/timeline.js';
@@ -17,11 +20,13 @@ export const KEVIN_ROUTE = new Route([
   [0, 1.05, -.35], [0, 1.05, 1.6], [0, .05, 3.3], [0, 0, 4.1], [-1.9, 0, 4.45], [-3.8, 0, 6.1],
   [-5.6, 0, 8], [-6.7, 0, 10], [-7.6, 0, 11.8], [-30, 0, 11.8],
 ]);
-// the neighbour: from his front door down his path to the kerb by the
-// McCallisters' right-hand wall, where he shovels facing left
-export const NEIGHBOUR_ROUTE = new Route([[20.2, .3, .4], [20.2, 0, 2], [20.2, 0, 11.2], [12.2, 0, 12.1]]);
+// the neighbour: from his front door down his path to the kerb, then left
+// along the gutter to the front of the McCallisters' island, where he
+// shovels facing left (in shot on a phone as well as on a wide screen); his
+// bin stands at the kerb by the right inner pier
+export const NEIGHBOUR_ROUTE = new Route([[20.2, .3, .4], [20.2, 0, 2], [20.2, 0, 11.4], [12, 0, 11.55], [2.7, 0, 11.6]]);
 export const NEIGHBOUR_FACE = -Math.PI / 2;
-export const BIN = new THREE.Vector3(13.35, 0, 11.5);
+export const BIN = new THREE.Vector3(4.15, 0, 11.3);
 // the pizza car: in from the street on the left, up the left arm of the
 // horseshoe, a stop at the foot of the steps nose to the right, then round
 // the right arm and away to the right
@@ -30,9 +35,11 @@ export const CAR_PATH = new Spline([
   [3.4, 5.35], [5.6, 6.7], [6.6, 8.9], [7.4, 11.1], [9.6, 12.4], [14, 12.6], [28, 12.6], [48, 12.6],
 ]);
 const CAR_STOP = CAR_PATH.nearest(.6, 5.05);
-// the van parks along the kerb on the left by the lamp post, nose to the
-// left; the burglars stand by its back doors
-export const VAN_AT = new THREE.Vector3(-16.5, 0, 12);
+// the van parks along the kerb in front of the drive's left mouth, nose to
+// the left, under the street lamp by the inner pier (STREET_LAMP); the
+// burglars stand by its back doors in the light
+export const VAN_AT = new THREE.Vector3(-7.4, 0, 12.15);
+export const STREET_LAMP = [-3.3, 10.45];
 export const VAN_HEADING = -Math.PI / 2;
 
 function carPhase(n){
@@ -61,12 +68,12 @@ export function story(N, t){
   };
 
   // the neighbour
-  const nIn = ramp(.085, .115, N), nOut = ramp(.455, .52, N);
+  const nIn = ramp(.07, .12, N), nOut = ramp(.455, .53, N);
   const nl = NEIGHBOUR_ROUTE.length;
   const nr = NEIGHBOUR_ROUTE.at((nIn - nOut) * nl, new THREE.Vector3());
   const walking = nIn < .999 || nOut > .001;
   s.neighbour = {
-    on: N >= .085 && N <= .52, pos: nr.pos, walking,
+    on: N >= .07 && N <= .53, pos: nr.pos, walking,
     heading: walking ? nr.heading + (nOut > .001 ? Math.PI : 0) : NEIGHBOUR_FACE,
     walk: walking ? ((nIn + nOut) * nl / 1.1 + t * 1) % 1 : null,
     shovel: walking ? null : (t * .45 + N * 40) % 1,
@@ -80,9 +87,9 @@ export function story(N, t){
   } else s.car = { on: false };
 
   // the van: slides in along its own length once the pizza car's gone
-  const park = sst(.66, .75, N);
+  const park = sst(.675, .76, N);
   const back2 = (1 - park) * (1 - park) * 34;
   s.van = { on: park > .001, pos: VAN_AT.clone().add(new THREE.Vector3(back2, 0, 0)), heading: VAN_HEADING, wheels: -back2, park };
-  s.burglars = park > .99 && N > .76;
+  s.burglars = park > .99 && N > .77;
   return s;
 }

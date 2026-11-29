@@ -73,13 +73,15 @@ void main(){
 `;
 export const skyFrag = /* glsl */`
 varying vec3 vDir;
-uniform vec2 uR;
-uniform float uT, K1, K2, uHz;
+uniform vec2 uR, uOff;
+uniform float uT, K1, K2, uHz, uZ;
 uniform vec3 uTop, uHzc, uWoods;
 ${commonGLSL}
 void main(){
   vec3 rd = normalize(vDir);
-  vec2 fc = gl_FragCoord.xy;
+  // where this dot sits in the whole, unzoomed frame (uOff, uZ: the zoomed
+  // window), so the sun and moon stay put in the sky while the camera zooms
+  vec2 fc = uOff + gl_FragCoord.xy / uZ;
   float asp = uR.x / uR.y;
   vec2 uv = (fc - .5 * uR) / uR.y;
   float hz = uHz;
@@ -116,7 +118,7 @@ attribute float aSize;
 attribute vec3 aCol;
 uniform float uT, uN, uScale, uLOn, uWin, uGain;
 varying vec3 vCol;
-varying float vSoft;
+varying float vSoft, vGlint;
 float hash(float n){ return fract(sin(n * 12.9898 + 4.1414) * 43758.5453); }
 float twinkle(float id){
   float h = hash(id), h2 = hash(id * 1.37 + .5), h3 = hash(id * 2.71 + .3);
@@ -149,17 +151,35 @@ void main(){
   else g = bulbOn(wp.x) * twinkle(aId) * 3.5 * uWin;
   vCol = aCol * g * uGain;
   vSoft = (aKind > 1.5 && aKind < 3.5) ? 1. : 0.;
-  gl_PointSize = clamp(aSize * uScale / -mv.z, 1.5, 48.);
+  float ps = aSize * uScale / -mv.z;
+  // a few of the near bulbs (one in twelve) and every lamp glint: a little
+  // four-pointed star, its sprite three times the size for the rays, the
+  // rays breathing in and out on their own clocks
+  vGlint = 0.;
+  bool star = (aKind < 1.5 || aKind > 4.5) ? hash(aId * 3.71 + .2) > .917 : (aKind > 1.5 && aKind < 2.5);
+  if (star && ps > 2.){
+    vGlint = (.55 + .45 * sin(uT * (1.3 + 1.7 * hash(aId * 1.9)) + hash(aId) * 30.)) * (aKind > 1.5 && aKind < 2.5 ? .55 : 1.);
+    ps *= 3.;
+  }
+  gl_PointSize = clamp(ps, 1.5, vGlint > 0. ? 96. : 48.);
   if (g < .001) gl_PointSize = 0.;
 }
 `;
 export const bulbFrag = /* glsl */`
 varying vec3 vCol;
-varying float vSoft;
+varying float vSoft, vGlint;
 void main(){
   vec2 q = gl_PointCoord - .5;
+  float rays = 0.;
+  if (vGlint > 0.){
+    // the star's sprite is three times the bulb's: the bulb in the middle
+    // third, thin rays out to the edges
+    vec2 a2 = abs(q) * 2.;
+    rays = (exp(-a2.y * 60.) * pow(max(1. - a2.x, 0.), 2.) + exp(-a2.x * 60.) * pow(max(1. - a2.y, 0.), 2.)) * vGlint * 1.4;
+    q *= 3.;
+  }
   float d = dot(q, q) * 4.;
-  float a = mix(exp(-d * 5.) + .25 * exp(-d * 1.5), .35 * exp(-d * 3.5), vSoft);
+  float a = mix(exp(-d * 5.) + .25 * exp(-d * 1.5), .35 * exp(-d * 3.5), vSoft) + rays;
   if (a < .01) discard;
   gl_FragColor = vec4(vCol * a, 1.);
 }

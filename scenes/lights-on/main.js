@@ -9,6 +9,7 @@
 // (cast/*.js) from story.js, and sets the lights for the Light value.
 import * as THREE from 'three';
 import { createStage, createLean } from '../kit/renderer.js';
+import { createLook } from '../kit/look.js';
 import { createSliders } from '../kit/sliders.js';
 import { createSky } from '../kit/sky.js';
 import { lightKeys, mix3, mul, sst } from '../kit/tod.js';
@@ -20,7 +21,7 @@ import { buildHouse } from './house.js';
 import { buildGrounds } from './grounds.js';
 import { buildTown } from './town.js';
 import { tree, treehouse } from './trees.js';
-import { story, BIN } from './story.js';
+import { story, BIN, STREET_LAMP } from './story.js';
 import * as Kevin from './cast/kevin.js';
 import * as Neighbour from './cast/neighbour.js';
 import * as Burglars from './cast/burglars.js';
@@ -28,6 +29,9 @@ import * as Van from './cast/van.js';
 import * as PizzaCar from './cast/pizza-car.js';
 
 const PI = Math.PI;
+const FIGURE_SCALE = 1.1;
+// the pools of lamp light on the snow: x, z, radius, strength
+const POOLS = [[-17.4, 10.0, 3.4, 1], [STREET_LAMP[0], STREET_LAMP[1] + .5, 3.6, 1.1], [18.5, 18.6, 3.2, .9], [-13.4, 10.6, 2.1, .6], [8.9, 10.6, 2.1, .6], [0, 3.6, 2.8, .7]];
 
 // cameras for a phone (9:19), the illustration's 4:5 and 16:9, blended by
 // the stage's shape. All from the front left, high, looking down: the house
@@ -37,7 +41,7 @@ const PI = Math.PI;
 const CAMS = {
   P: { ro: [-10, 34, 42], ta: [-.4, 5.2, -4], f: 1.25 },
   R: { ro: [-11, 42, 54], ta: [-1.4, 3.4, -2], f: 1.72 },
-  W: { ro: [-15, 32, 50], ta: [.6, 2.6, -2], f: 2.0 },
+  W: { ro: [-15, 31, 52.5], ta: [.4, 2.2, .3], f: 2.0 },
 };
 
 function hasWebGL2(){
@@ -81,7 +85,7 @@ function build(stage, st){
   const town = buildTown(ctx);
   // shrubs: one gently bumped ball, instanced, snow on the tops
   {
-    const g = new THREE.IcosahedronGeometry(1, 3);
+    const g = new THREE.IcosahedronGeometry(1, 4);
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++){
       const v = new THREE.Vector3().fromBufferAttribute(p, i);
@@ -121,11 +125,14 @@ function build(stage, st){
   // for vehicles glows at the lamps found from its bounding box
   function cast(c, { vehicle = false, blob = 1 } = {}){
     if (!c) return null;
+    // figures a touch over life size so they read from up here
+    if (!vehicle) c.object.scale.setScalar(FIGURE_SCALE);
     c.object.traverse(o => {
       if (!o.isMesh) return;
       o.castShadow = true;
-      // the warm spill from the house, unless the material has its own patch
-      for (const m of [].concat(o.material)) if ((m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshStandardMaterial) && m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile) patch(m);
+      // the warm spill from the house and the lamps' pools, and a faint rim,
+      // unless the material has its own patch
+      for (const m of [].concat(o.material)) if ((m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshStandardMaterial) && m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile) patch(m, { rim: true });
     });
     const bb = new THREE.Box3().setFromObject(c.object), sz = bb.getSize(new THREE.Vector3());
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), blobMat);
@@ -183,6 +190,8 @@ function build(stage, st){
   const pl = (x, y, z, c, dist, decay = 1) => { const l = new THREE.PointLight(new THREE.Color(...c), 0, dist, decay); l.position.set(x, y, z); scene.add(l); return l; };
   const porchL = pl(0, 2.6, 1.6, [1, .6, .28], 7);
   const lampL = pl(-17.4, 3.3, 10.0, [1, .78, .5], 9);
+  const streetL = pl(STREET_LAMP[0], 3.3, STREET_LAMP[1], [1, .74, .45], 9);
+  POOLS.forEach((q, i) => U.uPools.value[i].set(...q));
   const pierLs = [pl(-13.4, 1.95, 10.35, [1, .7, .42], 6), pl(8.9, 1.95, 10.35, [1, .7, .42], 6)];
   const garageL = pl(-11.5, 1.0, -3.0, [1, .66, .36], 6);
 
@@ -197,9 +206,15 @@ function build(stage, st){
     // the lit town at night
     twigMat.color.setRGB(...[.2, .17, .15].map((b, i) => b * (ac[i] * .9 + kc[i] * .35) + SNOW[i] * kc[i] * .12 + [.004, .006, .02][i] * K2));
     hemi.color.setRGB(...ac); hemi.groundColor.setRGB(...mul(ac, .2));
-    const fogC = mix3(hzc, SNOW.map((s, i) => s * (kc[i] * .3 + ac[i])), .5).map(v => v * (1 - .8 * (1 - C) * K2) * (1 - .45 * K2));
+    // fog from the target's distance on: by day an aerial haze, pale and
+    // cool, that pushes the town on the hill back behind the house; at night
+    // the dark that swallows it between the lit windows
+    const haze = mix3(hzc, SNOW.map((s, i) => s * (kc[i] * .3 + ac[i])), .5);
+    const fogC = mix3(haze, mix3(haze, [.86, .9, 1], .35), 1 - K2).map(v => v * (1 - .8 * (1 - C) * K2) * (1 - .45 * K2));
     scene.fog.color.setRGB(...fogC);
-    scene.fog.far = .009 + (.026 + .03 * (1 - C) - .009) * K2;
+    U.uHaze.value.setRGB(...mix3(haze, [.88, .92, 1], .4));
+    U.uHazeAmt.value = 1 - sst(.38, .72, N);
+    scene.fog.far = .016 + (.026 + .03 * (1 - C) - .016) * K2;
     sky.update(k, t);
     U.uN.value = N; U.uT.value = t;
     U.uSkyTint.value.setRGB(...k.glassTint);
@@ -210,6 +225,12 @@ function build(stage, st){
     if (dyn.stained) dyn.stained.emissiveIntensity = .1 + 1.1 * lOn;
     porchL.intensity = 4.5 * lOn;
     lampL.intensity = 7 * lOn;
+    streetL.intensity = 7 * lOn * (1 - .55 * (1 - C) * K2);
+    // (softer in 1-bit, where the night curve would burn the pools to white
+    // and lose the van and the burglars in them)
+    U.uPoolCol.value.setRGB(...mul([1, .58, .26], lOn * (.55 + .35 * K2) * (1 - .85 * (1 - C) * K2)));
+    // the rim: cool moonlight on the cast's edges after dark, a hint by day
+    U.uRim.value.setRGB(...mix3([.05, .05, .06], [.05, .07, .16], K2));
     for (const l of pierLs) l.intensity = 3 * lOn;
     garageL.intensity = 2.5 * lOn;
     ground.material.specular.setRGB(...mul([.3, .3, .36], .15 + .85 * K2));
@@ -245,13 +266,14 @@ function build(stage, st){
     van.glow.value = vl;
     // the burglars by the back of the van, sizing up the house
     const vp = s.van.pos;
-    place(tall, s.burglars, new THREE.Vector3(vp.x + 3.35, 0, vp.z - .35), 2.1, { walk: null, t, night, props: {} });
-    place(short, s.burglars, new THREE.Vector3(vp.x + 3.55, 0, vp.z + .65), 2.5, { walk: null, t, night, props: {} });
+    place(tall, s.burglars, new THREE.Vector3(vp.x + 3.9, 0, vp.z + .1), 2.1, { walk: null, t, night, props: {} });
+    place(short, s.burglars, new THREE.Vector3(vp.x + 3.7, 0, vp.z + 1.15), 2.5, { walk: null, t, night, props: {} });
   }
 
   // ---------------------------------------------------------------- camera
   const lean = createLean(stage, st.reduce);
-  let focal = 2, rl = 50;
+  const look = createLook(stage, { reduce: st.reduce, lean, onChange: () => st.invalidate() });
+  let focal = 2, rl = 50, shadowBig = false;
   function setCamera(w, h){
     const asp = w / h, tall = sst(.47, .8, asp), wide = sst(.8, 1.78, asp);
     const c = S.cam || {
@@ -262,16 +284,29 @@ function build(stage, st){
     focal = c.f;
     const ta = new THREE.Vector3(...c.ta), rv = new THREE.Vector3(...c.ro).sub(ta);
     rl = rv.length();
-    // orbit round the target with the pointer or the phone's tilt
-    const az = Math.atan2(rv.x, rv.z) + lean.x * 3 * PI / 180, el = Math.asin(rv.y / rl) - lean.y * 2 * PI / 180;
+    // orbit round the target: the drag (look), plus a lean after the pointer
+    // or the phone's tilt, smaller when zoomed in so it doesn't swim
+    const z = look.zoom;
+    const az = Math.atan2(rv.x, rv.z) + look.yaw + lean.x * 3 * PI / 180 / z, el = Math.asin(rv.y / rl) + look.pitch - lean.y * 2 * PI / 180 / z;
     camera.position.set(ta.x + rl * Math.cos(el) * Math.sin(az), ta.y + rl * Math.sin(el), ta.z + rl * Math.cos(el) * Math.cos(az));
     camera.lookAt(ta);
     camera.fov = 2 * Math.atan(.5 / focal) * 180 / PI;
     camera.aspect = asp;
+    // zoom: a window of the full frame, so it narrows the view towards the
+    // pinch rather than scaling dots
+    if (z > 1.001) camera.setViewOffset(w, h, (look.cx - .5 / z) * w, (look.cy - .5 / z) * h, w / z, h / z);
+    else camera.clearViewOffset();
     camera.updateProjectionMatrix();
     scene.fog.near = rl;
-    sky.place(camera, focal, w, h);
-    bm.uniforms.uScale.value = h / (2 * Math.tan(camera.fov * PI / 360));
+    sky.place(camera, focal, w, h, look);
+    bm.uniforms.uScale.value = h / (2 * Math.tan(camera.fov * PI / 360)) * z;
+    // sharper shadows once the zoom is well in
+    const big = z > 1.6;
+    if (big !== shadowBig){
+      shadowBig = big;
+      sun.shadow.mapSize.set(big ? 2048 : 1024, big ? 2048 : 1024);
+      if (sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; }
+    }
   }
   st.onResize((w, h) => {
     setCamera(w, h);
@@ -292,17 +327,28 @@ function build(stage, st){
     now.colour += (S.colour - now.colour) * e;
     const t = tFixed !== null ? tFixed : st.reduce ? 0 : (ms - t0) / 1000;
     const leaning = lean.step();
-    if (leaning || lean.x || lean.y) setCamera(st.w, st.h);
+    const looking = look.step(dt);
+    if (Math.abs(st.zoom - look.zoom) > 1e-3) st.setZoom(look.zoom);
+    if (leaning || looking || lean.x || lean.y || look.yaw || look.pitch || look.zoom > 1) setCamera(st.w, st.h);
     const k = setLight(now.light, now.colour, t);
     setStory(now.light, t, k.K2, k.lOn);
     st.render(scene, camera);
-    return leaning || Math.abs(S.light - now.light) + Math.abs(S.colour - now.colour) > .001;
+    return leaning || looking || Math.abs(S.light - now.light) + Math.abs(S.colour - now.colour) > .001;
   }
   const sliders = createSliders(stage, {
     onChange(key, v){ S[key] = v; st.invalidate(); },
     onDrag(on){ lean.sliding = on; },
   });
   Object.assign(now, { light: S.light, colour: S.colour });
+  // the one-time hint: shown until the first drag or pinch, then never again
+  const hint = stage.querySelector('[data-hint]');
+  let looked = false;
+  try { looked = localStorage.getItem('lights-on:looked') === '1'; } catch (e){}
+  if (hint && !looked) setTimeout(() => { if (!look.used) hint.classList.add('is-on'); }, 1200);
+  look.onUse = () => {
+    if (hint) hint.classList.remove('is-on');
+    try { localStorage.setItem('lights-on:looked', '1'); } catch (e){}
+  };
   st.size();
   st.loop(render);
 
@@ -316,6 +362,8 @@ function build(stage, st){
     },
     time(t){ tFixed = t; st.invalidate(); },
     cam(c){ S.cam = c; setCamera(st.w, st.h); st.invalidate(); },
+    get view(){ return { yaw: look.yaw, pitch: look.pitch, zoom: look.zoom, cx: look.cx, cy: look.cy, w: st.w, h: st.h }; },
+    look(o){ look.set({ yaw: 0, pitch: 0, zoom: 1, cx: .5, cy: .5, ...o }); st.setZoom(look.zoom); setCamera(st.w, st.h); st.invalidate(); },
     frameSync(){ const t = performance.now(); render(t, 0); const gl = st.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return performance.now() - t; },
     stop(){ st.stop(); },
   };

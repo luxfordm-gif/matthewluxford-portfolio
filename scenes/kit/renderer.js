@@ -52,13 +52,26 @@ export function createStage(stage, { rows: defaultRows = 480, shadows = true, wa
     pref: name => html.getAttribute('data-pref-' + name),
     rows(){ const v = parseInt(st.pref('detail'), 10); return v > 0 ? v : defaultRows; },
     onResize(f){ resizers.push(f); },
-    size(){
+    // the render size for the stage's box: about rows() dots tall, more
+    // while the camera is zoomed in (st.zoom) so the dots stay fine and new
+    // detail draws, never more than the device has pixels or ~1.1M dots
+    dims(){
       const r = stage.getBoundingClientRect();
       const dpr = Math.min(devicePixelRatio || 1, 3);
-      const n = st.rows(), cap = 300000 * (n / 340) * (n / 340);
+      const n = Math.min(st.rows() * Math.max(1, st.zoom), 1500), cap = Math.min(300000 * (n / 340) * (n / 340), 1.1e6);
       let px = Math.max(1, Math.round(r.height * dpr / n));
       while (Math.ceil(r.width * dpr / px) * Math.ceil(r.height * dpr / px) > cap) px++;
-      const w = Math.max(4, Math.ceil(r.width * dpr / px)), h = Math.max(4, Math.ceil(r.height * dpr / px));
+      return { r, dpr, px, w: Math.max(4, Math.ceil(r.width * dpr / px)), h: Math.max(4, Math.ceil(r.height * dpr / px)) };
+    },
+    zoom: 1,
+    // the camera's zoom changed: re-size only when the dot size steps
+    setZoom(z){
+      st.zoom = z;
+      const d = st.dims();
+      if (d.px !== st.px || d.w !== st.w || d.h !== st.h) st.size();
+    },
+    size(){
+      const { dpr, px, w, h } = st.dims();
       st.w = w; st.h = h; st.px = px;
       renderer.setSize(w, h, false);
       canvas.style.width = (w * px / dpr) + 'px';
@@ -106,16 +119,16 @@ export function createStage(stage, { rows: defaultRows = 480, shadows = true, wa
 // parallax: the camera leans a few degrees after the pointer, or after the
 // phone's tilt where that needs no permission prompt; none with reduced motion
 export function createLean(stage, reduce){
-  const lean = { x: 0, y: 0, to: { x: 0, y: 0 }, sliding: false,
+  const lean = { x: 0, y: 0, to: { x: 0, y: 0 }, sliding: false, hold: false,
     step(){ lean.x += (lean.to.x - lean.x) * .08; lean.y += (lean.to.y - lean.y) * .08; return Math.abs(lean.to.x - lean.x) + Math.abs(lean.to.y - lean.y) > .002; } };
   if (reduce) return lean;
   stage.addEventListener('pointermove', e => {
-    if (lean.sliding || e.pointerType === 'touch') return;
+    if (lean.sliding || lean.hold || e.pointerType === 'touch') return;
     const r = stage.getBoundingClientRect();
     lean.to.x = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1));
     lean.to.y = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1));
   });
-  stage.addEventListener('pointerleave', () => { if (!lean.sliding) lean.to.x = lean.to.y = 0; });
+  stage.addEventListener('pointerleave', () => { if (!lean.sliding && !lean.hold) lean.to.x = lean.to.y = 0; });
   const DOE = window.DeviceOrientationEvent;
   if (DOE && typeof DOE.requestPermission !== 'function'){
     let base = null;

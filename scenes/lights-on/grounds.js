@@ -64,6 +64,7 @@ function drawContact(g){
   blob(0, 8.95, 4.6, 2.1, .72);
   // the piers and the street walls
   for (const x of [-13.4, -4.3, 4.3, 8.9]) blob(x, 10.5, .9, .9, .6);
+  blob(-3.3, 10.45, .35, .35, .6);
   // the trees' roots
   for (const [x, z] of [[-13.5, 3], [11.5, 6.5], [-22, 5.5], [16.5, 2.5], [-31, 1.5], [31, 4]]) blob(x, z, 2.2, 1.6, .62);
   g.globalCompositeOperation = 'source-over';
@@ -158,8 +159,7 @@ export function buildGrounds(ctx){
     b.box(M.snow, x - .44, x + .44, 1.72, 1.78, z - .44, z + .44);
     if (lamp){
       b.box(M.iron, x - .14, x + .14, 1.72, 1.78, z - .14, z + .14);
-      b.box(M.lantern, x - .1, x + .1, 1.78, 2.1, z - .1, z + .1);
-      b.box(M.iron, x - .14, x + .14, 2.1, 2.16, z - .14, z + .14);
+      b.lantern({ glass: M.lantern, iron: M.iron }, x, 1.8, 2.12, z, .12);
       bulbs.add(new THREE.Vector3(x, 1.95, z), 900 + x, 2, 1.6, [1, .74, .5]);
     } else {
       const sg = new THREE.SphereGeometry(.24, 10, 6); sg.translate(x, 1.96, z);
@@ -193,6 +193,8 @@ export function buildGrounds(ctx){
     b.put(M.snow, sb);
   }
   lampPost(ctx, -17.4, 10.0);
+  // a second street lamp by the left inner pier: the van parks under it
+  lampPost(ctx, -3.3, 10.45);
   lampPost(ctx, 18.5, FAR_KERB + 1.4);
   snowman(ctx, -18.9, 8.4);
   return gm;
@@ -213,10 +215,10 @@ function wallAlong(b, M, pts, h0, h1){
 function lampPost(ctx, x, z){
   const { b, M, bulbs } = ctx;
   b.lathe(M.iron, [[0, 0], [.16, 0], [.16, .1], [.11, .18], [.1, .5], [.065, .62], [.055, 2.9], [.08, 2.95], [.08, 3.05], [0, 3.05]], x, 0, z, 10);
-  b.box(M.lantern, x - .17, x + .17, 3.08, 3.55, z - .17, z + .17);
-  const cap = new THREE.ConeGeometry(.3, .28, 4); cap.rotateY(PI / 4); cap.translate(x, 3.69, z);
-  b.put(M.iron, cap);
+  // a scrolled bracket ring under the lantern
   b.box(M.iron, x - .2, x + .2, 3.04, 3.09, z - .2, z + .2);
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) b.rod(M.iron, new THREE.Vector3(x, 2.8, z), new THREE.Vector3(x + dx * .17, 3.05, z + dz * .17), .018, .018, 4);
+  b.lantern({ glass: M.lantern, iron: M.iron }, x, 3.09, 3.55, z, .17);
   bulbs.add(new THREE.Vector3(x, 3.32, z), 950 + x, 2, 2.4, [1, .8, .55]);
 }
 function snowman(ctx, x, z){

@@ -4,8 +4,8 @@
 // house runs x -6.6..6.6, the eaves at 6.45.
 import * as THREE from 'three';
 import { mat4, snowyColours } from '../kit/geo.js';
-import { hash } from '../kit/tex.js';
-import { SNOW } from './materials.js';
+import { hash, rng } from '../kit/tex.js';
+import { SNOW, patch } from './materials.js';
 
 const PI = Math.PI;
 export const EAVE = 6.45, WEAVE = 3.7;
@@ -121,6 +121,40 @@ export function buildHouse(ctx){
   return { door };
 }
 
+// the wreath on the door: a lumpy ring of dark greens with red berries and a
+// red bow with two tails at the bottom, in the door's frame (hinge at x 0)
+function wreath(M){
+  const g = new THREE.Group();
+  const ring = new THREE.TorusGeometry(.2, .07, 8, 32);
+  const p = ring.attributes.position, n = ring.attributes.normal, col = new Float32Array(p.count * 3);
+  const r = rng(31);
+  for (let i = 0; i < p.count; i++){
+    const a = Math.atan2(p.getY(i), p.getX(i));
+    const k = 1 + .22 * Math.sin(a * 13 + 1) * Math.sin(a * 7) + .12 * (r() - .5);
+    p.setXYZ(i, p.getX(i) + n.getX(i) * .02 * k, p.getY(i) + n.getY(i) * .02 * k, p.getZ(i) + n.getZ(i) * .03 * k);
+    const berry = r() < .06 && n.getZ(i) > .3;
+    const v = .7 + .5 * r();
+    const c = berry ? [.5, .02, .02] : [.025 * v, .1 * v, .045 * v];
+    col.set(c, i * 3);
+  }
+  ring.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  ring.computeVertexNormals();
+  const leaf = patch(new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const m = new THREE.Mesh(ring, leaf);
+  m.position.set(.42, .43, .09);
+  g.add(m);
+  // the bow: two loops, a knot and two tails
+  const bowAt = (geo, x, y, z, rz = 0) => { const o = new THREE.Mesh(geo, M.red); o.position.set(.42 + x, .43 + y, .17 + z); o.rotation.z = rz; g.add(o); };
+  for (const sx of [-1, 1]){
+    const loop = new THREE.TorusGeometry(.055, .018, 5, 12); loop.scale(1.3, .8, .6);
+    bowAt(loop, sx * .07, -.2, 0, sx * .25);
+    const tail = new THREE.BoxGeometry(.035, .16, .012); tail.translate(0, -.08, 0);
+    bowAt(tail, sx * .015, -.21, -.005, sx * .35);
+  }
+  bowAt(new THREE.SphereGeometry(.03, 8, 6), 0, -.2, .01);
+  return g;
+}
+
 function garageInsideTexture(){
   const c = document.createElement('canvas'); c.width = 64; c.height = 32;
   const g = c.getContext('2d');
@@ -171,9 +205,7 @@ function porch(ctx){
   const dg = new THREE.PlaneGeometry(.84, 2.12); dg.translate(.42, 0, 0);
   const door = new THREE.Mesh(dg, M.door);
   door.position.set(-.42, 2.12, .04);
-  const wr = new THREE.TorusGeometry(.2, .065, 6, 18); wr.translate(.42, .43, .08);
-  const wreath = new THREE.Mesh(wr, M.green); door.add(wreath);
-  const bow = new THREE.Mesh(new THREE.BoxGeometry(.14, .13, .1).translate(.42, .21, .1), M.red); door.add(bow);
+  door.add(wreath(M));
   ctx.scene.add(door);
   b.box(M.trim, -.97, -.86, 1.06, 3.3, 0, .1); b.box(M.trim, .86, .97, 1.06, 3.3, 0, .1);
   b.box(M.trim, -.5, -.42, 1.06, 3.2, 0, .08); b.box(M.trim, .42, .5, 1.06, 3.2, 0, .08);
@@ -182,9 +214,8 @@ function porch(ctx){
   const fg = new THREE.PlaneGeometry(1.84, .92); fg.translate(0, 3.3 + .46, .03);
   fg.setAttribute('aTh', new THREE.BufferAttribute(new Float32Array(fg.attributes.position.count).fill(.4), 1));
   b.put(G.fan, fg);
-  b.box(M.iron, -.012, .012, 3.95, 4.6, .89, .91);
-  b.box(M.lantern, -.1, .1, 3.62, 3.95, .8, 1.0);
-  b.box(M.iron, -.12, .12, 3.95, 4.0, .78, 1.02);
+  b.box(M.iron, -.012, .012, 4.02, 4.6, .89, .91);
+  b.lantern({ glass: M.lantern, iron: M.iron }, 0, 3.62, 3.92, .9, .1);
   // black handrails: a rake down the steps that curls outwards at the foot
   for (const s of [-1, 1]){
     const pts = [[1.18, 1.98, 1.72], [1.18, 1.5, 2.45], [1.18, 1.08, 3.15], [1.26, .95, 3.65], [1.5, .92, 3.98], [1.8, .9, 4.06]]

@@ -357,7 +357,8 @@ export function glowPoints(list){
   pts.onBeforeRender = (renderer, scene, camera) => {
     const rt = renderer.getRenderTarget();
     const h = rt ? rt.height : renderer.getDrawingBufferSize(_sz).y;
-    u.uScale.value = camera.isPerspectiveCamera ? h / (2 * Math.tan(camera.fov * PI / 360)) : h;
+    // the projection's own y scale, so a zoomed view (setViewOffset) scales too
+    u.uScale.value = camera.isPerspectiveCamera ? h * camera.projectionMatrix.elements[5] / 2 : h;
   };
   pts.userData.u = u;
   return pts;

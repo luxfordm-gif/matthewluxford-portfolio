@@ -133,6 +133,22 @@ export function createBuilder(){
       const g = new THREE.ExtrudeGeometry(tri, { depth, bevelEnabled: false });
       return b.put(mat, g, m4);
     },
+    // a square carriage lantern centred on x, z from y0 to y1, half width
+    // hw: glass (mat.glass), iron corner posts and rails, a hipped cap and a
+    // finial (mat.iron), so it still reads as a lantern up close
+    lantern(mat, x, y0, y1, z, hw){
+      const f = hw * .16, h = y1 - y0;
+      b.box(mat.glass, x - hw * .9, x + hw * .9, y0 + f, y1 - f, z - hw * .9, z + hw * .9);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(mat.iron, x + sx * hw - f, x + sx * hw + f, y0, y1, z + sz * hw - f, z + sz * hw + f);
+      b.box(mat.iron, x - hw - f, x + hw + f, y0 - f, y0 + f, z - hw - f, z + hw + f);
+      b.box(mat.iron, x - hw - f, x + hw + f, y1 - f, y1 + f, z - hw - f, z + hw + f);
+      // a cross of glazing bars on each face
+      b.box(mat.iron, x - f * .5, x + f * .5, y0, y1, z - hw - f * .4, z + hw + f * .4);
+      b.box(mat.iron, x - hw - f * .4, x + hw + f * .4, y0, y1, z - f * .5, z + f * .5);
+      const cap = new THREE.ConeGeometry(hw * 1.75, h * .42, 4); cap.rotateY(PI / 4); cap.translate(x, y1 + f + h * .21, z);
+      b.put(mat.iron, cap);
+      b.lathe(mat.iron, [[0, 0], [hw * .25, 0], [hw * .3, hw * .3], [hw * .12, hw * .55], [0, hw * .6]], x, y1 + f + h * .4, z, 6);
+    },
     // merge every bin into a mesh and add it; uv maps a material to world-uv
     // scales [su, sv]
     merge(parent, { uv = new Map(), shadows = true } = {}){

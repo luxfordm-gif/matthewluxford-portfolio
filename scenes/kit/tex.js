@@ -38,7 +38,10 @@ export const rgb = (r, g, b) => `rgb(${c255(r)},${c255(g)},${c255(b)})`;
 // 8 bricks (.36) by 16 courses (.17): 2.88 by 2.72 world units
 export const BRICK_U = 2.88, BRICK_V = 2.72;
 export function brickTexture(){
-  const W = 512, H = 512, c = canvas(W, H), g = c.getContext('2d');
+  // 1024 square so the coursing holds when the camera zooms right in: each
+  // brick 128 by 64 with a recessed mortar joint, a little shading on its
+  // lower edge, a few burnt headers and some speckle
+  const W = 1024, H = 1024, c = canvas(W, H), g = c.getContext('2d');
   const r = rng(7);
   g.fillStyle = rgb(.36, .33, .31); g.fillRect(0, 0, W, H);
   const ch = H / 16, bw = W / 8;
@@ -46,15 +49,24 @@ export function brickTexture(){
     const off = (row % 2) * bw / 2;
     for (let k = -1; k < 9; k++){
       const t = .78 + .42 * r(), burnt = r() < .12 ? .7 : 1;
+      const x = k * bw + off + 3, y = row * ch + 3, w = bw - 6, h = ch - 5;
       g.fillStyle = rgb(.30 * t * burnt, .09 * t * burnt * (.9 + .2 * r()), .06 * t * burnt);
-      g.fillRect(k * bw + off + 2, row * ch + 2, bw - 4, ch - 3);
+      g.fillRect(x, y, w, h);
+      // the joint's shadow under the brick above, a worn lighter top edge
+      g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x, y, w, 3);
+      g.fillStyle = 'rgba(255,220,200,.05)'; g.fillRect(x, y + h - 3, w, 3);
     }
   }
-  // a little grain
+  // grain and speckle
   const id = g.getImageData(0, 0, W, H), d = id.data;
-  for (let i = 0; i < d.length; i += 4){ const n = (r() - .5) * 10; d[i] += n; d[i + 1] += n * .4; d[i + 2] += n * .3; }
+  for (let i = 0; i < d.length; i += 4){
+    const n = (r() - .5) * 12 + (r() < .01 ? -18 : 0);
+    d[i] += n; d[i + 1] += n * .4; d[i + 2] += n * .3;
+  }
   g.putImageData(id, 0, 0);
-  return tex(c);
+  const t = tex(c);
+  t.anisotropy = 8;
+  return t;
 }
 
 // slate rows: 6 by 6 world units
@@ -144,11 +156,36 @@ export function garageTexture(){
   for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) g.fillRect(k * 32 + 5, r * 32 + 6, 22, 20);
   return tex(c, false);
 }
+// a six-panel front door: raised fields with a lit top-left bevel and a
+// shadowed bottom-right, a brass knob, knocker and letter plate (no words)
 export function doorTexture(){
-  const c = canvas(64, 128), g = c.getContext('2d');
-  g.fillStyle = rgb(.015, .015, .016); g.fillRect(0, 0, 64, 128);
-  g.strokeStyle = rgb(.05, .05, .055); g.lineWidth = 3;
-  for (const [x, y, w, h] of [[8, 8, 20, 36], [36, 8, 20, 36], [8, 54, 20, 30], [36, 54, 20, 30], [8, 92, 20, 28], [36, 92, 20, 28]]) g.strokeRect(x, y, w, h);
-  return tex(c, false);
+  const W = 256, H = 512, c = canvas(W, H), g = c.getContext('2d');
+  g.fillStyle = rgb(.015, .015, .016); g.fillRect(0, 0, W, H);
+  // a faint grain down the stiles
+  const r = rng(13);
+  for (let i = 0; i < 260; i++){ const x = r() * W, y = r() * H; g.fillStyle = rgb(.022, .022, .024); g.fillRect(x, y, 1, 6 + r() * 20); }
+  const panel = (x, y, w, h) => {
+    const b = 7;
+    g.fillStyle = rgb(.055, .055, .06);
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.lineTo(x + w - b, y + b); g.lineTo(x + b, y + b); g.lineTo(x + b, y + h - b); g.lineTo(x, y + h); g.fill();
+    g.fillStyle = rgb(.004, .004, .005);
+    g.beginPath(); g.moveTo(x + w, y + h); g.lineTo(x, y + h); g.lineTo(x + b, y + h - b); g.lineTo(x + w - b, y + h - b); g.lineTo(x + w - b, y + b); g.lineTo(x + w, y); g.fill();
+    g.fillStyle = rgb(.024, .024, .026); g.fillRect(x + b, y + b, w - 2 * b, h - 2 * b);
+    g.strokeStyle = rgb(.04, .04, .044); g.lineWidth = 2; g.strokeRect(x + b + 6, y + b + 6, w - 2 * b - 12, h - 2 * b - 12);
+  };
+  for (const [x, y, w, h] of [[32, 32, 80, 144], [144, 32, 80, 144], [32, 216, 80, 120], [144, 216, 80, 120], [32, 368, 80, 112], [144, 368, 80, 112]]) panel(x, y, w, h);
+  const brass = (x, y, rr) => {
+    const gr = g.createRadialGradient(x - rr * .3, y - rr * .3, 0, x, y, rr);
+    gr.addColorStop(0, rgb(.9, .7, .3)); gr.addColorStop(1, rgb(.3, .18, .05));
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, 2 * Math.PI); g.fill();
+  };
+  // the knob on the latch side, a knocker ring and a letter plate
+  brass(214, 300, 9);
+  g.strokeStyle = rgb(.6, .42, .14); g.lineWidth = 5; g.beginPath(); g.arc(128, 196, 13, 0, 2 * Math.PI); g.stroke();
+  brass(128, 182, 6);
+  g.fillStyle = rgb(.55, .38, .12); g.fillRect(100, 350, 56, 12);
+  g.fillStyle = rgb(.12, .08, .03); g.fillRect(104, 354, 48, 4);
+  const t = tex(c, false);
+  t.anisotropy = 8;
+  return t;
 }
-

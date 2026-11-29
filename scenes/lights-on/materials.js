@@ -17,6 +17,13 @@ export const U = {
   uSkyTint: { value: new THREE.Color() }, uWarm: { value: new THREE.Color(1, .42, .11).multiplyScalar(.85) },
   uWallWarm: { value: new THREE.Color() }, uSpill: { value: new THREE.Color() },
   uSnowCol: { value: new THREE.Color(...SNOW) }, uTownLit: { value: 0 },
+  // pools of warm light on the snow under the lamps and the porch: x, z,
+  // radius, strength (set by main.js from POOLS), lit with uPoolCol
+  uPools: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uPoolCol: { value: new THREE.Color() },
+  // a faint edge light on the cast so they read against the dark
+  uRim: { value: new THREE.Color() },
+  // the day's haze over the town on the hill: colour and how much
+  uHaze: { value: new THREE.Color() }, uHazeAmt: { value: 0 },
 };
 
 const worldPosVert = `#include <project_vertex>
@@ -27,17 +34,17 @@ const worldPosVert = `#include <project_vertex>
   #endif`;
 
 // one onBeforeCompile per material, built from the parts it asks for
-export function patch(m, { warm = true, roof = false, town = false } = {}){
+export function patch(m, { warm = true, roof = false, town = false, rim = false, haze = false } = {}){
   if (m.onBeforeCompile && m.userData.patched) return m;
   m.userData.patched = true;
   // three caches programs by the onBeforeCompile source, the same text for
   // every patch: the key keeps a roof from borrowing the brick's program
-  const key = `lights-on:${warm ? 1 : 0}${roof ? 1 : 0}${town ? 1 : 0}`;
+  const key = `lights-on:${warm ? 1 : 0}${roof ? 1 : 0}${town ? 1 : 0}${rim ? 1 : 0}${haze ? 1 : 0}`;
   m.customProgramCacheKey = () => key;
   if (roof) m.userData.attrs = { ...(m.userData.attrs || {}), aRoof: [1, .5] };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
-    let vh = 'varying vec3 vWp;\n', fh = `varying vec3 vWp;\nuniform vec3 uWallWarm, uSpill, uSnowCol, uWarm;\nuniform float uN, uT, uTownLit;\n${commonGLSL}\n`;
+    let vh = 'varying vec3 vWp;\n', fh = `varying vec3 vWp;\nuniform vec3 uWallWarm, uSpill, uSnowCol, uWarm, uPoolCol, uRim;\nuniform vec4 uPools[6];\nuniform vec3 uHaze;\nuniform float uN, uT, uTownLit, uHazeAmt;\n${commonGLSL}\n`;
     let vb = worldPosVert, fb = '';
     if (roof){
       vh += 'attribute float aRoof;\nvarying float vRoof;\n'; fh += 'varying float vRoof;\n';
@@ -75,11 +82,32 @@ export function patch(m, { warm = true, roof = false, town = false } = {}){
           float sp = exp(-max(p.z - 3., 0.) * .4) * smoothstep(10.5, 9., abs(p.x)) * smoothstep(-.5, 1., p.z) * .45 + exp(-length(vec2(p.x, p.z - 3.)) * .5) * .4;
           add += uSpill * sp;
         }
+        // the lamps' pools: full on the ground, fading up anything standing
+        // in them (the cast, walls, the van) over the first few metres
+        float pool = 0.;
+        for (int i = 0; i < 6; i++){
+          vec2 d = p.xz - uPools[i].xy;
+          pool += exp(-dot(d, d) / (uPools[i].z * uPools[i].z)) * uPools[i].w;
+        }
+        add += uPoolCol * pool * mix(.5 * smoothstep(3.2, 0., p.y), 1., step(p.y, .05));
         totalEmissiveRadiance += diffuseColor.rgb * add;
+      }\n`;
+    }
+    if (rim){
+      fb += `{
+        float f = 1. - max(dot(normal, normalize(vViewPosition)), 0.);
+        totalEmissiveRadiance += uRim * f * f * f;
       }\n`;
     }
     s.vertexShader = vh + s.vertexShader.replace('#include <project_vertex>', vb);
     s.fragmentShader = fh + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + fb);
+    // aerial perspective by day: the town goes paler, cooler and flatter
+    // the further up the hill it is, so the house leads
+    if (haze) s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', `{
+        float hz = (smoothstep(-13., -24., vWp.z) * .34 + smoothstep(-22., -95., vWp.z) * .4) * uHazeAmt;
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, hz);
+      }
+      #include <fog_fragment>`);
   };
   return m;
 }
@@ -130,8 +158,8 @@ export function createMaterials(){
     upper: glassMat(TX.glassTextures(3, 4)),
     tri: glassMat(TX.glassTextures(2, 4, 3)),
     dormer: glassMat(TX.glassTextures(2, 3)),
-    side: glassMat(TX.glassTextures(1, 4), 1.2),
-    fan: glassMat(TX.fanlightTextures(), 1.2),
+    side: glassMat(TX.glassTextures(1, 4), 1.2, false),
+    fan: glassMat(TX.fanlightTextures(), 1.2, false),
     small: glassMat(TX.glassTextures(2, 2)),
   };
   return { T, M, G };
@@ -142,33 +170,50 @@ export function createMaterials(){
 // (non-zero) puts guests in it after dark, aWH is its half size in metres
 const partyGLSL = /* glsl */`
 float sdBox2(vec2 p, vec2 b){ vec2 q = abs(p) - b; return length(max(q, 0.)) + min(max(q.x, q.y), 0.); }
-// Kevin's pretend party: flat cut-out guests on strings gliding to and fro
-// behind the glass, one bobbing, one a tall cardboard cutout turning round
-float party(float id, vec2 w, float hw){
+float sdSeg(vec2 p, vec2 a, vec2 b){ vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)); }
+// Kevin's pretend party: cut-out guests on strings gliding to and fro behind
+// the drawn blinds, their shadows thrown big on the fabric (so a guest fills
+// most of a window, head in the top third, like the illustrations): one
+// bobbing, one a tall cardboard cutout turning round. Shapes vary by guest:
+// a hat, a bun, a raised arm with a glass
+float guest(vec2 q, float h, float h2, float fi){
+  float g = length(q * vec2(1., .92)) - .15;
+  // hair or a hat
+  float hat = step(.66, h2);
+  g = min(g, mix(1e3, sdBox2(q - vec2(0., .17), vec2(.13, .05)) - .02, hat));
+  g = min(g, mix(1e3, sdBox2(q - vec2(0., .12), vec2(.22, .012)), hat));
+  g = min(g, mix(1e3, length(q - vec2(-.05, .16)) - .08, step(.33, h2) * (1. - hat)));
+  // neck, shoulders and body
+  g = min(g, sdBox2(q - vec2(0., -.2), vec2(.055, .08)));
+  g = min(g, sdBox2(q - vec2(0., -.62), vec2(.2, .3)) - .1);
+  g = min(g, sdBox2(q - vec2(0., -1.2), vec2(.17, .4)) - .08);
+  // an arm up with a glass, or both down
+  float up = step(.5, hash(h * 9.1 + fi));
+  g = min(g, mix(sdSeg(q, vec2(.25, -.4), vec2(.3, -.95)) - .055, min(sdSeg(q, vec2(.25, -.4), vec2(.42, -.18)) - .05, sdBox2(q - vec2(.45, -.08), vec2(.035, .07))), up));
+  g = min(g, sdSeg(q, vec2(-.25, -.4), vec2(-.3, -.95)) - .055);
+  return g;
+}
+float party(float id, vec2 w, vec2 wh){
   float s = 1e3;
+  float sc = clamp(wh.y * 1.25, .7, 1.5);
   for (int i = 0; i < 2; i++){
     float fi = float(i);
     float h = hash(id * 3.1 + fi * 7.7), h2 = hash(id * 5.3 + fi * 1.9);
-    float x = (hw + .35) * sin(uT * (.2 + .3 * h) + (h - .5) * 1.2 + fi * 3.1416);
+    float x = (wh.x + .2) * sin(uT * (.2 + .3 * h) + (h - .5) * 1.2 + fi * 3.1416);
     float cut = step(.55, h2) * (1. - fi);
     float wide = mix(1., max(abs(cos(uT * .5 + h * 6.)), .12), cut);
-    vec2 q = vec2((w.x - x) / wide, w.y - .02 - .1 * h - .25 * cut - .05 * sin(uT * 3. + h * 9.) * fi * step(.4, h2)) / 1.75;
-    float g = length(q) - .15;
-    g = min(g, sdBox2(q - vec2(0., -.2), vec2(.06, .08)));
-    g = min(g, sdBox2(q - vec2(0., -.97), vec2(.17, .58)) - .11);
-    vec2 a = q - vec2(.25, -.36), ab = vec2(.14, .44);
-    float arm = length(a - ab * clamp(dot(a, ab) / dot(ab, ab), 0., 1.)) - .06;
-    g = min(g, mix(1e3, arm, step(.5, hash(id + fi * 3.3))));
-    s = min(s, g * wide * 1.75);
+    float bob = .05 * sin(uT * 3. + h * 9.) * fi * step(.4, h2);
+    vec2 q = vec2((w.x - x) / wide, w.y - wh.y * .42 + .06 * h - bob) / sc;
+    s = min(s, guest(q, h, h2, fi) * wide * sc);
   }
-  return 1. - smoothstep(-.01, .01, s);
+  return 1. - smoothstep(-.012, .012, s);
 }
 `;
-export function glassMat(tx, warmScale = 1){
+export function glassMat(tx, warmScale = 1, curtains = true){
   const m = new THREE.MeshLambertMaterial({ map: tx.map, emissive: 0xffffff, emissiveMap: tx.em });
   m.userData.attrs = { aTh: [1, .45], aParty: [1, 0], aWH: [2, [.5, .5]] };
   m.userData.glass = true;
-  m.customProgramCacheKey = () => `lights-on:glass${warmScale}`;
+  m.customProgramCacheKey = () => `lights-on:glass${warmScale}${curtains ? 'c' : ''}`;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
     s.vertexShader = 'attribute float aTh, aParty;\nattribute vec2 aWH;\nvarying float vTh, vParty;\nvarying vec2 vWH;\n' +
@@ -179,9 +224,13 @@ export function glassMat(tx, warmScale = 1){
         vec2 loc = vEmissiveMapUv * 2. - 1.;
         float on = smoothstep(vTh, vTh + .03, uN);
         vec3 em = emissiveColor.rgb * (uSkyTint + uWarm * ${warmScale.toFixed(2)} * on * (1.3 + .7 * (1. - dot(loc, loc) * .5)));
+        // curtains tied back at the sides of a lit room, in soft folds
+        float cw = ${curtains ? '.36 - .18 * exp(-pow((loc.y + .15) * 3., 2.))' : '-1.'};
+        float cur = smoothstep(1. - cw - .04, 1. - cw + .02, abs(loc.x)) * on;
+        em *= mix(vec3(1.), vec3(.42, .2, .11) * (.75 + .25 * sin(abs(loc.x) * 60. - loc.y * 2.)), cur);
         if (vParty > .5){
-          float sil = party(vParty, loc * vWH, vWH.x) * smoothstep(.76, .84, uN) * emissiveColor.r;
-          em *= 1. - sil;
+          float sil = party(vParty, loc * vWH, vWH) * smoothstep(.76, .84, uN) * emissiveColor.r * (1. - cur);
+          em *= 1. - .97 * sil;
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.01), sil);
         }
         totalEmissiveRadiance = em;

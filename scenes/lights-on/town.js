@@ -125,13 +125,13 @@ export function buildTown(ctx){
   const hp = hg.attributes.position;
   for (let i = 0; i < hp.count; i++) hp.setY(i, hill(hp.getX(i), hp.getZ(i)) - .02);
   hg.computeVertexNormals();
-  const hm = new THREE.Mesh(hg, M.snow);
+  const hm = new THREE.Mesh(hg, patch(lam(M.snow.color.toArray()), { haze: true }));
   hm.receiveShadow = true;
   scene.add(hm);
 
   const fac = townFacade();
-  const bodyMat = patch(new THREE.MeshLambertMaterial({ map: fac.map, emissive: 0xffffff, emissiveMap: fac.em }), { town: true });
-  const roofMat = patch(new THREE.MeshLambertMaterial({ color: new THREE.Color(.9, .9, .95), map: M.slate.map }), { roof: true, warm: false });
+  const bodyMat = patch(new THREE.MeshLambertMaterial({ map: fac.map, emissive: 0xffffff, emissiveMap: fac.em }), { town: true, haze: true });
+  const roofMat = patch(new THREE.MeshLambertMaterial({ color: new THREE.Color(.9, .9, .95), map: M.slate.map }), { roof: true, warm: false, haze: true });
   // unit body (base on the ground, centred), unit roof (ridge along x, base
   // y 0, peak y 1, z -.5..5), and its two gable ends
   const bodyG = new THREE.BoxGeometry(1, 1, 1); bodyG.translate(0, .5, 0);
@@ -201,7 +201,7 @@ export function buildTown(ctx){
   for (const im of [bodies, roofs, gables]){ im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); }
 
   // ---- the church, top right, its stained glass lit at night
-  const stone = patch(lam([.3, .29, .3]));
+  const stone = patch(lam([.3, .29, .3]), { haze: true });
   const bn = ctx.bf;
   const cx = CHURCH[0], cz = CHURCH[1], cy = hill(cx, cz) - .5;
   const C = mat4(cx, cy, cz, -.35);
