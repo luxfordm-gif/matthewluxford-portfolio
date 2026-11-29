@@ -63,7 +63,7 @@ function curve(k){
 // the side profile: the top (boot, waist, scuttle, the bonnet sloping down
 // to a round nose) and the underside
 const topZ = curve([[RZ, .6], [-1.452, .695], [-1.41, .755], [-1.34, .792], [-1.24, .815], [-1.12, .83], [-.95, WAIST], [.7, WAIST + .004],
-  [.8, .834], [1.0, .82], [1.2, .8], [1.32, .78], [1.4, .75], [1.445, .7], [FZ, .6]]);
+  [.8, .834], [1.0, .818], [1.2, .792], [1.32, .765], [1.4, .728], [1.445, .68], [FZ, .6]]);
 const botZ = curve([[RZ, .27], [-1.43, .215], [-1.36, .19], [1.36, .19], [1.43, .215], [FZ, .27]]);
 // the plan's round corners: the half width's share at z (1 in the middle)
 function planW(z){
@@ -75,7 +75,7 @@ const sideX = (z, y) => hwY(y) * planW(z);
 
 // ---------------------------------------------------------------- the cabin
 const ROOFY = 1.245;                   // the gutter; the roof's crown ~1.35
-const hwG = y => lerp(.6, .5, (y - WAIST) / (ROOFY - WAIST));
+const hwG = y => lerp(.585, .485, (y - WAIST) / (ROOFY - WAIST));
 const zfG = y => lerp(.76, .52, (y - WAIST) / (ROOFY - WAIST));
 const zrG = y => lerp(-1.2, -1.0, (y - WAIST) / (ROOFY - WAIST));
 const GRF = .07, GRR = .15;            // the cabin's corners in plan
@@ -186,7 +186,7 @@ export function createMini(){
   const B = new Builder();
   const green = mat('miniGreen', [.01, .045, .024]);
   const seam = mat('miniSeam', [.003, .012, .007]);
-  const cream = mat('miniCream', [.74, .7, .58]);
+  const cream = mat('miniCream', [.56, .5, .37]);
   const glass = mat('miniGlass', [.03, .035, .04]);
   const inside = mat('miniInside', [.008, .008, .009]);
   const well = mat('miniWell', [.012, .012, .013], { side: THREE.DoubleSide });
@@ -229,7 +229,7 @@ export function createMini(){
   // the top crowned a touch
   const rings = st.map(([z, w]) => {
     const b = botZ(z), t = topZ(z), H = t - b, hw = HW * w;
-    const rb = Math.min(.08, hw * .9, H * .3), rt = Math.min(.09, hw * .9, H * .3);
+    const rb = Math.min(.08, hw * .9, H * .3), rt = Math.min(.12, hw * .9, H * .3);
     const half = [[0, b], [hw - rb, b]];
     for (const a of [-PI / 3, -PI / 6]) half.push([hw - rb + rb * Math.cos(a), b + rb + rb * Math.sin(a)]);
     const y0 = b + rb, y1 = t - rt;
@@ -498,7 +498,7 @@ export function createMini(){
   // a round, bushy mass about the roof's length: a lumpy core under
   // sprays of needles pointing out all round, snow on the top, the butt
   // of the trunk at the back, a big red bow at the front
-  const TR = { x: .6, y: .31, z: .86 };
+  const TR = { x: .6, y: .35, z: .84 };
   const TC = V(0, RY + .02 + TR.y * .82, (RZ0 + RZ1) / 2 - .02);
   const tree = new THREE.Group();
   tree.position.copy(TC);
@@ -568,7 +568,7 @@ export function createMini(){
     needles.name = 'miniFirNeedles';
     tree.add(needles);
     // the butt of the trunk out the back
-    const stump = cylG(.055, .065, .3, 7); stump.rotateX(PI / 2); stump.translate(0, -.05, -TR.z - .02);
+    const stump = cylG(.045, .055, .2, 6); stump.rotateX(PI / 2); stump.translate(0, -.06, -TR.z + .02);
     B.add(tree, trunk, stump);
     // the bow, big, on the front, a little to the right: two full loops,
     // the knot, two tails hanging
