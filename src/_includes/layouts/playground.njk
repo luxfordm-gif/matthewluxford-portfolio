@@ -330,6 +330,14 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   border-radius:clamp(14px,1.4vw,20px);
   image-rendering:crisp-edges;image-rendering:pixelated;
 }
+/* a pixel card with a 2× file ({ hd }): a device px a dot at 1× and 2× on
+   desktop and 2× on phones. Where the browser has to shrink the 2× file
+   (125–150% laptop screens, 3× phones) nearest-neighbour drops dots into a
+   beat pattern, so there it's scaled smoothly */
+@media (min-width:761px) and (min-resolution:1.01dppx) and (max-resolution:1.99dppx),
+       (max-width:760px) and (min-resolution:2.01dppx){
+  .reel.reel--dots .reel__card--hd img{image-rendering:auto}
+}
 
 @media (max-width:760px){
   .reel{margin-top:clamp(3rem,8vw,4.5rem)}
