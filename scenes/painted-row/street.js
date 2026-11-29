@@ -235,7 +235,7 @@ function lamp(ctx, x, z){
   b.lathe(M.iron, [[0, 0], [.1, 0], [.18, .06]], x, 3.5, z, 8);
   b.lathe(M.iron, [[.28, 0], [.31, .04], [.2, .14], [.08, .22], [.04, .4], [.07, .44], [0, .5]], x, 4.17, z, 8);
   b.cyl(M.snow, .3, .1, .12, x, 4.28, z, 8);
-  b.lathe(M.snow, [[0, 0], [.48, 0], [.3, .1], [.18, .2], [0, .24]], x, 0, z, 10);
+  b.lathe(M.snow, [[0, 0], [.27, 0], [.24, .1], [.18, .2], [0, .24]], x, 0, z, 10);
   bulbs.add(new THREE.Vector3(x, 3.85, z), 950 + x, 2, .9, [1, .8, .55]);
   wreath(ctx, x, 2.05, z + .1, .24);
 }
@@ -297,7 +297,7 @@ function drift(ctx, x0, x1, z, h = .24, dp = .4){
 }
 
 export function buildStreet(ctx){
-  const { b, M, scene, bulbs } = ctx;
+  const { b, M, scene } = ctx;
   const gm = new THREE.MeshLambertMaterial({ map: groundTexture() });
   const { patch } = ctx;
   patch(gm, { wet: true });

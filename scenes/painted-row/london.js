@@ -103,7 +103,7 @@ export function pillarBox(ctx, x, z){
   b.box(M.iron, x - .13, x + .13, 1.27, 1.3, z + .2, z + .26);
   b.box(M.iron, x - .1, x + .1, .62, .78, z + .22, z + .245);
   b.lathe(M.snow, [[0, 0], [.27, 0], [.2, .08], [0, .12]], x, 1.72, z, 12);
-  b.lathe(M.snow, [[0, 0], [.4, 0], [.3, .1], [0, .12]], x, .14, z, 10);
+  b.lathe(M.snow, [[0, 0], [.3, 0], [.28, .08], [0, .1]], x, .14, z, 10);
 }
 
 // fairy lights through a bare tree's crown: bulbs at a scatter of the twig

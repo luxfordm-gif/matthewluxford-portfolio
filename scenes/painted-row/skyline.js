@@ -234,7 +234,7 @@ function dome(b, mat, x, z, y0, s = 1){
 
 // --------------------------------------------------------------- the build
 export function buildSkyline(ctx, { avoid = [] } = {}){
-  const { M, bulbs } = ctx;
+  const { bulbs } = ctx;
   const b = ctx.bf;
   lightHook(ctx.scene);
   const mat = skyMat({ vertexColors: true, windows: true, fogCut: .5, name: 'city' });
