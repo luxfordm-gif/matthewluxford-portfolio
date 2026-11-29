@@ -28,6 +28,8 @@ import { walker, SHOP_X, PAVE_Y } from './crowd.js';
 import { createShopper, SHOPPERS } from './cast/shoppers.js';
 import { createCat } from './cast/cat.js';
 import { createCab } from './cast/cab.js';
+import { createCouple } from './cast/couple.js';
+import { createKids } from './cast/kids.js';
 import { createBus } from './cast/bus.js';
 import { materials as castMaterials } from '../lights-on/cast/common.js';
 
@@ -145,6 +147,16 @@ function build(stage, st){
     { dir: -1, z: 2.15, speed: 1.1, offset: 40, seed: 5 },
   ];
   for (let i = 0; i < SHOPPERS; i++) addWalker(createShopper(i), plan[i]);
+  // the couple and their retriever, strolling, hand in hand
+  addWalker(createCouple(), { dir: 1, z: 1.55, speed: .85, offset: 18, seed: 6, gap: 10 });
+  // the kids' snowball fight, in the snowy verge across the road (in the
+  // foreground, clear of the walkers), from mid-morning to the afternoon
+  const kids = createKids();
+  kids.object.scale.setScalar(FIG);
+  shadowed(kids.object);
+  kids.object.position.set(-6.5, 0, 12.6);
+  kids.object.visible = false;
+  scene.add(kids.object);
 
   // the cat, late at night, and a glint in its eyes
   const cat = createCat();
@@ -293,6 +305,8 @@ function build(stage, st){
       fig.object.rotation.y = a.heading;
       fig.update({ walk: a.walk, speed: w.speed, t, props: {} });
     }
+    kids.object.visible = N > .05 && N < .44;
+    if (kids.object.visible) kids.update({ t });
     // the cat
     cat.object.visible = s.cat.on;
     if (s.cat.on){
