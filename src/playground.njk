@@ -660,7 +660,7 @@ html[data-pref-wall="fade"] .phone__stack img{transform:none;opacity:var(--a,1)}
           <div class="ruled__row"><dt>Where it came from</dt><dd>A reel of 3D scenes sinking into dither, with a slider that took them from day to night. The house is the one from Home Alone, van and all. <em>No lettering on the van.</em></dd></div>
           <div class="ruled__row"><dt>How it's built</dt><dd>One WebGL shader. It builds the house, the trees, the van and the snow out of maths, lights them, then dithers the result in the same pass. It draws at about a third of the screen's resolution and scales up with crisp pixels, so the dots stay big and it stays quick.</dd></div>
           <div class="ruled__row"><dt>The dither</dt><dd>An 8×8 Bayer grid. Each pixel checks its brightness against a fixed pattern of thresholds and picks ink or paper. That's the cross-hatch. The panel's Dither pattern toggle swaps it for noise, which scatters instead.</dd></div>
-          <div class="ruled__row"><dt>Light</dt><dd>The sun drops behind the trees and the moon comes up. The rooms light up first, at random. Then the strings come on left to right, <em>like someone's working along the house with a plug.</em></dd></div>
+          <div class="ruled__row"><dt>Light</dt><dd>The sun drops behind the trees and the moon comes up. The rooms light up first, at random. Then the strings come on left to right, <em>like someone's working along the house with a plug.</em> There's a story along the way too: Kevin nips out for the shopping, a pizza turns up at sunset, then after dark the van parks and the cut-out party guests start gliding past the windows.</dd></div>
           <div class="ruled__row"><dt>Colour</dt><dd>At the bottom it's 1-bit: two inks, navy and cream. Going up, it adds saturation and more levels per channel until it's full colour. The dots never quite go, on purpose.</dd></div>
           <div class="ruled__row"><dt>Still to do</dt><dd><strong>Try it on an older phone.</strong> It's lighting every pixel for real, so that's where it'll struggle first.</dd></div>
         </dl>
@@ -779,10 +779,11 @@ uniform float uT, uN, uC, uP, uF, uW;
 uniform vec2 uO;
 // cameras for a phone (9:19), the illustration's 4:5 and 16:9
 // all three from the front left, about 13 to 23 degrees round, so the left
-// end wall shows, and 19 to 40 degrees down. The tall ones stand further back
-// and look further down, so the street (the van, the neighbour) stays in
-const vec3 CAM_P_RO = vec3(-8.3, 30.65, 29.25);
-const vec3 CAM_P_TA = vec3(-1., 1.4, -3.1);
+// end wall shows, and 19 to 40 degrees down. On a phone the house comes first:
+// it fills the width under the sliders and the street runs off the bottom;
+// the 4:5 stands further back and looks further down, so the street stays in
+const vec3 CAM_P_RO = vec3(-9.6, 24.15, 28.55);
+const vec3 CAM_P_TA = vec3(-1.5, 6.3, -4.);
 const vec3 CAM_R_RO = vec3(-11., 27.65, 42.35);
 const vec3 CAM_R_TA = vec3(-1., 1.4, -2.);
 const vec3 CAM_W_RO = vec3(-20., 19., 44.);
@@ -1249,10 +1250,10 @@ void treePick(vec3 p, vec3 c, float s, float sd, inout float d){
 }
 // the church on the far street: a stone nave, a square tower to the front
 // with a tall lit window, and a spire
-// it's drawn at a little over half size, a village church, so most of the
-// spire fits under the top of the picture
-const vec3 CHURCH = vec3(35.5, 0., -55.);
-const float CHS = .6;
+// it's drawn small and far off, a village church across the town, so the
+// spire's tip stays inside the picture
+const vec3 CHURCH = vec3(36., 0., -60.);
+const float CHS = .27;
 void church(vec3 p, inout float d, inout float m){
   vec3 l = (p - CHURCH) / CHS;
   float cb = sdBox(l - vec3(0., 10.5, -1.), vec3(3.6, 10.5, 7.)) * CHS;
@@ -1276,19 +1277,20 @@ void hoodMap(vec3 p, inout float d, inout float m){
   // shadow and AO rays never reach this far back
   if (gS > .5) return;
   // everything sits in three boxes: back left, back middle, off to the right,
-  // then a back row along the far street with the church
-  float hb = min(sdBox(p - vec3(-13.5, 7., -30.5), vec3(15.5, 7., 21.5)), sdBox(p - vec3(20.5, 7., -31.), vec3(19.5, 7., 12.)));
+  // then a back row along a far street with the church: smaller houses,
+  // further off and darker, so it reads as a twinkly town in the distance
+  float hb = min(sdBox(p - vec3(-13.5, 7., -33.), vec3(15.5, 7., 24.)), sdBox(p - vec3(20.5, 7., -34.5), vec3(19.5, 7., 15.5)));
   hb = min(hb, sdBox(p - vec3(27.5, 7., -14.), vec3(10.5, 7., 15.)));
-  float hk = sdBox(p - vec3(6., 7., -55.), vec3(44., 7., 8.5));
+  float hk = sdBox(p - vec3(9., 4.5, -62.), vec3(39., 4.5, 8.5));
   if (min(hb, hk) > .5){ d = min(d, min(hb, hk)); return; }
   gPb = 1e3; gTb = 1e3;
   if (hb < .5){
-    hoodPick(p, vec3(-22., 0., -24.), .35, vec3(4.2, 3.4, 5.), 1., 1., 1., d);
-    hoodPick(p, vec3(-3., 0., -33.), 1.45, vec3(4.6, 5.2, 3.8), 0., 0., 2., d);
-    hoodPick(p, vec3(15., 0., -36.), .15, vec3(4.4, 3.3, 5.5), 1., 1., 3., d);
-    hoodPick(p, vec3(31., 0., -22.), 1.2, vec3(4., 5., 5.), 0., 1., 4., d);
-    hoodPick(p, vec3(30., 0., -6.), -.25, vec3(4., 5., 4.8), 0., 1., 5., d);
-    hoodPick(p, vec3(-16., 0., -45.), -.3, vec3(4.5, 5.2, 4.), 0., 1., 6., d);
+    hoodPick(p, vec3(-24., 0., -38.), .35, vec3(2.9, 2.3, 3.4), 1., 1., 1., d);
+    hoodPick(p, vec3(-4., 0., -44.), 1.45, vec3(3.1, 3.5, 2.6), 0., 0., 2., d);
+    hoodPick(p, vec3(16., 0., -46.), .15, vec3(2.9, 2.2, 3.7), 1., 1., 3., d);
+    hoodPick(p, vec3(33., 0., -30.), 1.2, vec3(2.9, 3.5, 3.5), 0., 1., 4., d);
+    hoodPick(p, vec3(31., 0., -10.), -.25, vec3(3.1, 3.8, 3.7), 0., 1., 5., d);
+    hoodPick(p, vec3(-17., 0., -52.), -.3, vec3(3., 3.5, 2.7), 0., 1., 6., d);
     treePick(p, vec3(-12., 0., -25.), 1., .7, d);
     treePick(p, vec3(6., 0., -24.), 1.1, 2.1, d);
     treePick(p, vec3(22., 0., -13.), 1., 4.4, d);
@@ -1296,13 +1298,13 @@ void hoodMap(vec3 p, inout float d, inout float m){
     treePick(p, vec3(-19., 0., -14.), .95, 5.2, d);
   } else d = min(d, hb);
   if (hk < .5){
-    hoodPick(p, vec3(-27., 0., -53.), .2, vec3(4., 4.8, 4.5), 0., 1., 7., d);
-    hoodPick(p, vec3(-12., 0., -57.), -.15, vec3(4.4, 3.4, 5.), 1., 1., 8., d);
-    hoodPick(p, vec3(3., 0., -53.), .1, vec3(4.2, 5., 4.2), 0., 1., 9., d);
-    hoodPick(p, vec3(16., 0., -56.), -.3, vec3(4., 4.6, 4.4), 0., 0., 10., d);
-    hoodPick(p, vec3(45., 0., -50.), .4, vec3(4.3, 3.3, 5.), 1., 1., 11., d);
-    treePick(p, vec3(-4., 0., -49.), 1., 3.3, d);
-    treePick(p, vec3(23., 0., -50.), .9, 6.1, d);
+    hoodPick(p, vec3(-26., 0., -62.), .2, vec3(2.9, 3.4, 3.2), 0., 1., 7., d);
+    hoodPick(p, vec3(-12., 0., -66.), -.15, vec3(3.1, 2.4, 3.5), 1., 1., 8., d);
+    hoodPick(p, vec3(2., 0., -62.), .1, vec3(3., 3.5, 3.), 0., 1., 9., d);
+    hoodPick(p, vec3(15., 0., -65.), -.3, vec3(2.8, 3.2, 3.1), 0., 0., 10., d);
+    hoodPick(p, vec3(43., 0., -58.), .4, vec3(3., 2.4, 3.5), 1., 1., 11., d);
+    treePick(p, vec3(-5., 0., -60.), .75, 3.3, d);
+    treePick(p, vec3(22., 0., -60.), .7, 6.1, d);
     church(p, d, m);
   } else d = min(d, hk);
   hoodHouse(p, gPc, gPyaw, gPs, gPgam, gPlit, gPid, d, m);
@@ -1326,8 +1328,8 @@ vec3 townLights(vec3 p, vec3 rd, float t){
 
 // the plumber's van: a pale grey-blue 80s cargo van with ladders strapped to
 // the roof rack, parked along the kerb with its nose to the left. It drives in
-// at dusk (gVan slides it along its own length) and two figures in long coats
-// wait beside it once it's parked.
+// after dark (gVan slides it along its own length) and two figures in long
+// coats wait beside it once it's parked.
 const vec3 VAN = vec3(-10.5, 0., 11.6);
 const float VANYAW = 0.;
 float gVan, gPark;
@@ -1490,6 +1492,8 @@ void shortBurglar(vec3 q, inout float d, inout float m){
 // .015-.16 Kevin out of the front door, down the drive, off left along the
 // street; .34-.455 back the same way with the shopping, in, door shut.
 // .085-.115 the neighbour walks in from the right; shovels; .455-.52 walks off.
+// .49-.67 the pizza car calls; .66-.75 the van; from .76 the burglars, and
+// the party in the windows.
 // Kevin's route, front door to off the left of the picture
 const vec3 KEV0 = vec3(0., 1.05, -.35);
 const vec3 KEV1 = vec3(0., 1.05, 1.6);
@@ -1507,8 +1511,12 @@ const vec3 NEIGHBOUR = vec3(4.5, 0., 13.8);
 const vec2 NB_FACE = vec2(-1., 0.);
 const vec3 NB_FROM = vec3(17.5, 0., 13.8);
 const vec3 NB_BIN = vec3(5.3, 0., 13.15);
-float gKOn, gKW, gKBag, gNOn, gNW, gNWalk, gNC;
-vec3 gKP, gNP;
+// the pizza car pulls up at the kerb by the foot of the drive, nose to the
+// left, on the house's side of the street
+const vec3 CAR = vec3(4.2, 0., 11.8);
+const float CARYAW = 3.1416;
+float gKOn, gKW, gKBag, gNOn, gNW, gNWalk, gNC, gCarOn;
+vec3 gKP, gNP, gCarP;
 vec2 gKF, gNF;
 void kseg(vec3 a, vec3 b, inout float s, inout vec3 pos, inout vec2 dir){
   float L = length(b - a);
@@ -1545,6 +1553,12 @@ void story(){
   gNF = gNWalk > .5 ? wd * (1. - 2. * step(.001, nOut)) : NB_FACE;
   gNW = (nIn + nOut) * length(NEIGHBOUR - NB_FROM) * 4.5 + uT * 6.;
   gNC = fract(uT * .45 + uN * 40.);
+  // the pizza car: once Kevin's home it comes along the street from the
+  // right, waits at the foot of the drive with its lights on, then drives
+  // off to the left before the van comes
+  float cIn = smoothstep(.49, .56, uN), cOut = smoothstep(.615, .67, uN);
+  gCarOn = step(.49, uN) * step(uN, .67);
+  gCarP = CAR + vec3((1. - cIn) * (1. - cIn) * 32. - cOut * cOut * 38., 0., 0.);
 }
 // the neighbour, his shovel and his dustbin (out all day)
 void neighbourMap(vec3 p, inout float d, inout float m){
@@ -1563,12 +1577,10 @@ void neighbourMap(vec3 p, inout float d, inout float m){
   float nb = sdBox(nq - vec3(0., .95, 0.), vec3(1.45, 1., 1.45));
   if (nb < .5) neighbour(faceTo(nq, gNF), gNW, gNWalk, gNC, d, m); else d = min(d, nb);
 }
-// the pizza car: a boxy red 80s two-door hatch at the foot of the steps, nose
-// towards the house, a blank sign box along the roof
-const vec3 CAR = vec3(.9, 0., 5.3);
-const float CARYAW = -.1745;
+// the pizza car: a boxy red 80s two-door hatch, a blank sign box along the
+// roof. It only calls in the evening (story() moves it)
 void carMap(vec3 p, inout float d, inout float m){
-  vec3 l = p - CAR;
+  vec3 l = p - gCarP;
   l.xz = rot(CARYAW) * l.xz;
   float az = abs(l.z);
   // the lower body up to the waist, the bonnet dropping to the nose
@@ -1630,10 +1642,12 @@ vec2 map(vec3 p){
   if (fb < .5) frontMap(p, d, m); else d = min(d, fb);
   treesMap(p, d, m);
   hoodMap(p, d, m);
-  vec3 vq = p - gVanC;
-  float vb = max(length(vq.xz) - 3.2, abs(vq.y - 1.45) - 1.45);
-  if (vb < .5) vanMap(p, d, m); else d = min(d, vb);
-  if (gPark > .99 && uN > .75){
+  if (gPark > .001){
+    vec3 vq = p - gVanC;
+    float vb = max(length(vq.xz) - 3.2, abs(vq.y - 1.45) - 1.45);
+    if (vb < .5) vanMap(p, d, m); else d = min(d, vb);
+  }
+  if (gPark > .99 && uN > .76){
     // the two of them by the cab door, on the side of the van we look at
     vec3 fp = p - VAN;
     fp.xz = rot(VANYAW) * fp.xz;
@@ -1650,9 +1664,10 @@ vec2 map(vec3 p){
     if (kb < .5) kevin(faceTo(kq, gKF), gKW, gKBag, d, m); else d = min(d, kb);
   }
   neighbourMap(p, d, m);
-  vec3 cq = p - CAR;
-  float cb = length(cq - vec3(0., .8, 0.)) - 2.3;
-  if (cb < .5) carMap(p, d, m); else d = min(d, cb);
+  if (gCarOn > .5){
+    float cb = length(p - gCarP - vec3(0., .8, 0.)) - 2.3;
+    if (cb < .5) carMap(p, d, m); else d = min(d, cb);
+  }
   float sb = sdBox(p - vec3(-13.1, 1.9, 9.7), vec3(1., 1.95, 1.2));
   if (sb < .5) streetMap(p, d, m); else d = min(d, sb);
   return vec2(d, m);
@@ -1678,11 +1693,47 @@ float bulbOn(float id, float x){
   float th = .5 + .2 * clamp((x + 12.) / 24., 0., 1.);
   return smoothstep(th, th + .02, uN);
 }
-// every bulb shimmers at its own pace, and now and then one flashes
+// each bulb has a habit: a quarter burn steady, some shimmer slowly, some
+// sparkle (a quick flicker and a short flash every couple of seconds), and the
+// odd one goes out for a moment and comes back. With no motion they all hold
 float twinkle(float id){
-  float h = hash(id), h2 = hash(id * 1.37 + .5);
-  float f = fract(uT * (.1 + .08 * h) + h2);
-  return .7 + .3 * sin(uT * (1.2 + 2.5 * h) + h2 * 40.) + 1.6 * smoothstep(.975, .99, f) * (1. - smoothstep(.99, 1., f));
+  float h = hash(id), h2 = hash(id * 1.37 + .5), h3 = hash(id * 2.71 + .3);
+  if (h3 < .25) return .92;
+  if (h3 < .55) return .68 + .32 * sin(uT * (.5 + 1.1 * h) + h2 * 40.);
+  if (h3 < .86){
+    float f = fract(uT * (.3 + .35 * h) + h2);
+    return .75 + .15 * sin(uT * (4. + 4. * h) + h2 * 30.) + 1.5 * smoothstep(.9, .94, f) * (1. - smoothstep(.95, 1., f));
+  }
+  float g = fract(uT * (.1 + .12 * h) + h2);
+  return .9 * (1. - smoothstep(.8, .82, g) * (1. - smoothstep(.95, .97, g)) * step(.001, uT));
+}
+// Kevin's pretend party: flat cut-out guests hung on strings, gliding to and
+// fro behind the glass, one bobbing, one a tall cardboard cutout turning
+// round. w is the hit in the window's own frame in world units, hw its half
+// width; returns how much of the glass a silhouette covers
+float sdBox2(vec2 p, vec2 b){ vec2 q = abs(p) - b; return length(max(q, 0.)) + min(max(q.x, q.y), 0.); }
+float party(float id, vec2 w, float hw){
+  float s = 1e3;
+  for (int i = 0; i < 2; i++){
+    float fi = float(i);
+    float h = hash(id * 3.1 + fi * 7.7), h2 = hash(id * 5.3 + fi * 1.9);
+    // they start out in view, one either side, so a still frame has guests
+    float x = (hw + .35) * sin(uT * (.2 + .3 * h) + (h - .5) * 1.2 + fi * 3.1416);
+    // the cutout turns, so it narrows to its edge and widens again
+    float cut = step(.55, h2) * (1. - fi);
+    float wide = mix(1., max(abs(cos(uT * .5 + h * 6.)), .12), cut);
+    // drawn a bit larger than life, close up to the glass, so they read
+    vec2 q = vec2((w.x - x) / wide, w.y - .12 - .1 * h - .25 * cut - .05 * sin(uT * 3. + h * 9.) * fi * step(.4, h2)) / 1.3;
+    float g = length(q) - .15;
+    g = min(g, sdBox2(q - vec2(0., -.2), vec2(.06, .08)));
+    g = min(g, sdBox2(q - vec2(0., -.97), vec2(.17, .58)) - .11);
+    // now and then an arm up, glass in hand
+    vec2 a = q - vec2(.25, -.36), ab = vec2(.14, .44);
+    float arm = length(a - ab * clamp(dot(a, ab) / dot(ab, ab), 0., 1.)) - .06;
+    g = min(g, mix(1e3, arm, step(.5, hash(id + fi * 3.3))));
+    s = min(s, g * wide * 1.3);
+  }
+  return 1. - smoothstep(-.01, .01, s);
 }
 float glowAt(vec3 ro, vec3 rd, float tHit, vec3 c, float k){
   float tc = dot(c - ro, rd);
@@ -1697,8 +1748,8 @@ vec3 tod(vec3 day, vec3 gold, vec3 dusk, vec3 night){
 }
 
 vec3 skyCol(vec3 rd, vec2 uv, float hz, float asp){
-  vec3 top = tod(vec3(.3, .5, .85), vec3(.3, .3, .55), vec3(.1, .08, .26), vec3(.006, .008, .04));
-  vec3 hzc = tod(vec3(.8, .86, .93), vec3(1., .5, .22), vec3(.85, .36, .4), vec3(.03, .035, .12));
+  vec3 top = tod(vec3(.3, .5, .85), vec3(.3, .3, .55), vec3(.1, .08, .26), vec3(.003, .005, .03));
+  vec3 hzc = tod(vec3(.8, .86, .93), vec3(1., .5, .22), vec3(.85, .36, .4), vec3(.012, .018, .08));
   vec3 c = mix(top, hzc, pow(1. - clamp(rd.y * 1.8, 0., 1.), 3.));
   // the sun goes down on the left, the moon comes up on the right
   vec2 sp = vec2(-.3 * min(asp, 1.6), hz + mix(.4, .04, K1) - .25 * K2);
@@ -1714,7 +1765,7 @@ vec3 skyCol(vec3 rd, vec2 uv, float hz, float asp){
   // a ragged line of woods along the far edge
   float ax = atan(rd.x, -rd.z);
   float hgt = .006 + .016 * vnoise(vec2(ax * 18., 1.)) + .012 * vnoise(vec2(ax * 70., 5.)) + .006 * vnoise(vec2(ax * 220., 9.));
-  if (rd.y < hgt) c = tod(vec3(.45, .52, .62), vec3(.22, .14, .24), vec3(.07, .05, .13), vec3(.008, .008, .03));
+  if (rd.y < hgt) c = tod(vec3(.45, .52, .62), vec3(.22, .14, .24), vec3(.07, .05, .13), vec3(.003, .004, .018));
   return c;
 }
 
@@ -1746,8 +1797,9 @@ void main(){
   K1 = smoothstep(0., .5, uN);
   K2 = smoothstep(.5, 1., uN);
   float lOn = smoothstep(.45, .7, uN);
-  // the van rolls in as it gets dark, and leaves again by day
-  gPark = smoothstep(.3, .55, uN);
+  // the van rolls in once it's dark and the pizza car's gone; the two
+  // burglars get out once it's parked
+  gPark = smoothstep(.66, .75, uN);
   gVan = (1. - gPark) * (1. - gPark) * 34.;
   gVanC = VAN + vec3(rot(-VANYAW) * vec2(gVan, 0.), 0.).xzy;
   story();
@@ -1768,11 +1820,11 @@ void main(){
   float hz = -uF * fw.y / up.y;
 
   // sun high on the left, then low and gold, then the twilight, then the moon
-  // from the front right: crisp white and blue by day, blue-violet by night
+  // from the front right: crisp white and blue by day, deep navy by night
   vec3 L = normalize(tod(vec3(-.5, .75, .6), vec3(-.85, .22, .4), vec3(-.6, .5, .4), vec3(.35, .55, .75)));
-  vec3 kc = tod(vec3(1., .95, .86) * 2.5, vec3(1.7, 1.02, .45) * 1.6, vec3(.5, .28, .5) * .5, vec3(.11, .065, 1.) * .21);
-  vec3 ac = tod(vec3(.24, .42, .9) * .7, vec3(.22, .26, .62) * .6, vec3(.08, .09, .3) * .9, vec3(.007, .004, .045));
-  vec3 hzc = tod(vec3(.78, .85, .95), vec3(.95, .68, .45), vec3(.22, .14, .38), vec3(.01, .016, .08));
+  vec3 kc = tod(vec3(1., .95, .86) * 2.5, vec3(1.7, 1.02, .45) * 1.6, vec3(.5, .28, .5) * .5, vec3(.07, .12, 1.) * .14);
+  vec3 ac = tod(vec3(.24, .42, .9) * .7, vec3(.22, .26, .62) * .6, vec3(.08, .09, .3) * .9, vec3(.003, .005, .032));
+  vec3 hzc = tod(vec3(.78, .85, .95), vec3(.95, .68, .45), vec3(.22, .14, .38), vec3(.006, .01, .055));
   // early morning: a low, cool pink sun from the right, long blue shadows
   float morn = 1. - smoothstep(0., .1, uN);
   L = normalize(mix(L, normalize(vec3(.85, .2, .35)), morn));
@@ -1864,6 +1916,16 @@ void main(){
       spc = (1. - fr) * .9;
       // warm amber, brightest in the middle of the room
       emi = (1. - fr) * vec3(1., .6, .25) * (1.3 + .7 * (1. - dot(loc, loc) * .5)) * on;
+      // once the burglars come, a party in five of the front windows
+      float pw = step(abs(win - 2.7), .05) + step(abs(win - 5.7), .05) + step(abs(win - 12.7), .05) + step(19.5, win) * step(win, 21.5);
+      float pf = smoothstep(.76, .84, uN) * pw;
+      if (pf > 0.){
+        vec2 wh = win >= 20. ? vec2(.95, .8) : win > 7. ? vec2(.48, .74) : vec2(.52, 1.);
+        float sil = party(win, loc * wh, wh.x) * pf * (1. - fr);
+        emi *= 1. - sil;
+        spc *= 1. - sil;
+        alb = mix(alb, vec3(.01), sil);
+      }
     } else if (m == 12.){
       alb = vec3(.015); spc = .3;
     } else if (m == 13.){
@@ -1918,14 +1980,15 @@ void main(){
       if (l.y > 2.2 && abs(l.z) < 1.2 && min(min(abs(l.x + .7), abs(l.x - .8)), abs(l.x - 2.1)) < .07) { alb = vec3(.28, .13, .05); spc = .1; }
       alb = mix(alb, SNOW, snowy * .6);
     } else if (m == 19.){
-      alb = vec3(.4, .02, .02); spc = .5; emi = vec3(1., .05, .03) * (.15 + 2.2 * lOn);
+      // tail lamps: the van's come on at dusk, the car's are on while it's here
+      alb = vec3(.4, .02, .02); spc = .5; emi = vec3(1., .05, .03) * max(.15 + 2.2 * lOn, 2. * gCarOn * step(length(p.xz - gCarP.xz), 2.5));
     } else if (m == 23.){
       alb = vec3(.015); spc = .5;
     } else if (m == 24.){
       alb = mix(vec3(.30, .19, .10), SNOW, snowy); spc = .5;
     } else if (m == 25.){
       // red paint, with the glass, grille, lamps and plate drawn on in car space
-      vec3 l = p - CAR; l.xz = rot(CARYAW) * l.xz;
+      vec3 l = p - gCarP; l.xz = rot(CARYAW) * l.xz;
       vec3 ln = n; ln.xz = rot(CARYAW) * ln.xz;
       float az = abs(l.z), side = step(.6, abs(ln.z));
       // the door window and the rear quarter, either side of the B-pillar
@@ -1937,7 +2000,10 @@ void main(){
       vec3 paint = vec3(.55, .05, .04) * (1. - .8 * sm);
       float nose = step(.6, ln.x) * step(1.85, l.x);
       paint = mix(paint, vec3(.02), nose * step(abs(l.y - .66), .11) * step(az, .72));
-      paint = mix(paint, vec3(.95, .92, .8), nose * step(abs(az - .57), .14) * step(abs(l.y - .66), .09));
+      // the headlamps, on while it's out on its round
+      float lamp = nose * step(abs(az - .57), .14) * step(abs(l.y - .66), .09);
+      paint = mix(paint, vec3(.95, .92, .8), lamp);
+      emi = lamp * vec3(1., .94, .8) * 3.;
       // a blank plate on the tailgate
       paint = mix(paint, vec3(.85), step(.6, -ln.x) * step(abs(l.y - .66), .055) * step(az, .19));
       alb = mix(mix(paint, vec3(.025, .03, .04), glass), SNOW, snowy * .6 * (1. - glass));
@@ -1958,12 +2024,12 @@ void main(){
       emi = vec3(1., .7, .4) * (.9 + .8 * smoothstep(1.2, 2.8, p.y));
     } else if (m == 29.){
       // a blank white sign box with a red trim, lit from inside at night
-      vec3 l = p - CAR; l.xz = rot(CARYAW) * l.xz;
+      vec3 l = p - gCarP; l.xz = rot(CARYAW) * l.xz;
       vec3 sq = l - vec3(-.35, 1.55, 0.);
       float fr = max(step(sq.y, -.11), step(.12, sq.y) * step(.5, n.y));
       fr = max(fr, step(.5 - .375 * sq.y - .045, abs(sq.x)));
       alb = mix(vec3(.92), vec3(.6, .06, .05), fr);
-      emi = (1. - fr) * vec3(1., .96, .88) * .9 * lOn;
+      emi = (1. - fr) * vec3(1., .96, .88) * (.6 + .4 * lOn);
     } else if (m == 30.){
       // the lamp post's globe
       alb = vec3(.9, .86, .72); spc = .6; emi = vec3(1., .8, .55) * (.1 + 3. * lOn);
@@ -2006,6 +2072,8 @@ void main(){
       alb = mix(alb, vec3(.05, .06, .08), gl);
       alb = mix(alb, mix(vec3(.1, .11, .13), SNOW, snowR), roofy);
       if (ln.y < -.5) alb = side * .6;
+      // they sit back in the dark, the far street most
+      alb *= 1. - .2 - .3 * step(6.5, gHid);
       spc = gl * .8;
       emi = gl * on * vec3(1., .6, .25) * (2. + .6 * hash(wid + 2.));
     } else if (m == 45.){
@@ -2055,14 +2123,20 @@ void main(){
     }
     // the lit rooms warm the brick and the snow just in front of the house
     float wf = smoothstep(.42, .62, uN) * smoothstep(11., 9., abs(p.x)) * exp(-max(p.z, 0.) * .45) * step(-8.5, p.z) * step(p.y, EAVE + .25);
-    col += alb * vec3(1., .55, .25) * wf * .3 * (1. - .7 * smoothstep(.5, .9, n.y));
+    col += alb * vec3(1., .55, .25) * wf * mix(.3, .14, K2) * (1. - .7 * smoothstep(.5, .9, n.y));
     // light from the strings spilling onto whatever's next to them
     col += alb * bulbCol(lbid) * bulbOn(lbid, lbx) * exp(-lb * 7.) * 1.2;
     if (m == 1.){
       float spill = exp(-max(p.z - 3., 0.) * .4) * smoothstep(10.5, 9., abs(p.x)) * smoothstep(-.5, 1., p.z) * .45;
       spill += exp(-length(vec2(abs(p.x) - 9.3, p.z - 10.2)) * 1.3) * .7;
       spill += exp(-length(vec2(p.x, p.z - 3.)) * .5) * .4;
-      col += alb * vec3(1., .66, .36) * spill * lOn;
+      col += alb * vec3(1., .66, .36) * spill * lOn * mix(1., .6, K2);
+      if (gCarOn > .5){
+        // the car's headlamps throw two pools along the street ahead of it
+        vec2 hq = rot(CARYAW) * (p.xz - gCarP.xz);
+        float hx = hq.x - 1.95;
+        col += alb * vec3(1., .92, .75) * step(0., hx) * exp(-hx * .3) * smoothstep(.5 + hx * .35, .1 + hx * .2, abs(hq.y)) * 1.3;
+      }
     }
     // the lamp post and the porch lantern light whatever's near them, the
     // snow, the van, the figures; wrapped a little so faces turned away still
@@ -2076,7 +2150,7 @@ void main(){
     // haze with distance, thicker at night; lit windows shine through it
     float fogF = 1. - exp(-max(t - rl, 0.) * mix(.02, .04 + .03 * (1. - uC), K2));
     // (the 1-bit night hazes to near black, so the distance drops away)
-    col = mix(col, mix(hzc, SNOW * (kc * .3 + ac), .5) * (1. - .8 * (1. - uC) * K2), fogF) + emi * .6 * fogF;
+    col = mix(col, mix(hzc, SNOW * (kc * .3 + ac), .5) * (1. - .8 * (1. - uC) * K2) * (1. - .45 * K2), fogF) + emi * .6 * fogF;
   } else {
     t = 1e4;
     col = skyCol(rd, uv, hz, asp);
@@ -2091,10 +2165,18 @@ void main(){
   col += vec3(1., .74, .5) * lg * .7 * lOn;
   vec3 tl = VAN + vec3(rot(-VANYAW) * vec2(2.64 + gVan, .89), 0.).xzy;
   vec3 tr = VAN + vec3(rot(-VANYAW) * vec2(2.64 + gVan, -.89), 0.).xzy;
-  col += vec3(1., .08, .04) * (glowAt(ro, rd, t, tl + vec3(0., .91, 0.), 6.) + glowAt(ro, rd, t, tr + vec3(0., .91, 0.), 6.)) * .5 * lOn;
+  col += vec3(1., .08, .04) * (glowAt(ro, rd, t, tl + vec3(0., .91, 0.), 6.) + glowAt(ro, rd, t, tr + vec3(0., .91, 0.), 6.)) * .5 * lOn * step(.001, gPark);
   // the lamp post's globe and the car's sign
   col += vec3(1., .8, .55) * glowAt(ro, rd, t, LAMP + vec3(0., 3.35, 0.), 3.) * .8 * lOn;
-  col += vec3(1., .96, .88) * glowAt(ro, rd, t, CAR + vec3(rot(-CARYAW) * vec2(-.35, 0.), 0.).xzy + vec3(0., 1.55, 0.), 5.) * .6 * lOn;
+  if (gCarOn > .5){
+    // its sign, its headlamps and their tail lamps
+    vec3 cx = vec3(rot(-CARYAW) * vec2(1., 0.), 0.).xzy, cz = vec3(-cx.z, 0., cx.x);
+    vec3 hc = gCarP + cx * 1.97 + vec3(0., .66, 0.);
+    vec3 tc = gCarP - cx * 1.93 + vec3(0., .71, 0.);
+    col += vec3(1., .96, .88) * glowAt(ro, rd, t, gCarP - cx * .35 + vec3(0., 1.55, 0.), 5.) * (.3 + .3 * lOn);
+    col += vec3(1., .92, .75) * (glowAt(ro, rd, t, hc + cz * .57, 5.) + glowAt(ro, rd, t, hc - cz * .57, 5.)) * .8;
+    col += vec3(1., .08, .04) * (glowAt(ro, rd, t, tc + cz * .58, 7.) + glowAt(ro, rd, t, tc - cz * .58, 7.)) * .4;
+  }
 
   // falling snow
   col = mix(col, tod(vec3(1.2), vec3(1.1, .95, .85), vec3(.6, .5, .7), vec3(.5, .5, .8)), snowfall(fc) * .9);
@@ -2113,7 +2195,8 @@ void main(){
   float lv = 1. + floor(uC * 3. + .5);
   float q = clamp(floor(lum * lv + b) / lv, 0., 1.);
   vec3 qz = clamp(q * mix(vec3(1.), hue, uC), 0., 1.);
-  vec3 ink = mix(vec3(.11, .11, .22), vec3(.03), uC);
+  // in colour the ink turns from near black to deep navy as night falls
+  vec3 ink = mix(vec3(.11, .11, .22), mix(vec3(.03), vec3(.015, .022, .075), K2), uC);
   vec3 paper = mix(vec3(.93, .91, .85), vec3(1.), uC * .7);
   gl_FragColor = vec4(mix(ink, paper, qz), 1.);
 }
@@ -2168,7 +2251,7 @@ void main(){
   function sstep(a, b, x){ x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
   function lens(asp){
     var tall = sstep(.47, .8, asp), wide = sstep(.8, 1.78, asp);
-    return (.78 + (1.45 - .78) * tall) * (1 - wide) + 2.05 * wide;
+    return (1. + (1.45 - 1.) * tall) * (1 - wide) + 2.05 * wide;
   }
   function size(){
     var r = stage.getBoundingClientRect();
