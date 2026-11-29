@@ -307,9 +307,9 @@ export function createMini(){
     B.add(root, snow, boxX(s > 0 ? .62 : -.68, s > 0 ? .68 : -.62, .222, .236, WB + AR + .05, WF - AR - .05));
     // the handle at the door's back, the mirror at its front
     B.add(grp, chrome, boxX(-.012, .012, -.012, .012, -.07, .07), new THREE.Matrix4().makeTranslation(at(-.18, .77, .012)));
-    const m0 = at(.56, .87, -.01), m1 = at(.53, .97, .1);
+    const m0 = at(.56, .84, -.01), m1 = at(.54, .91, .07);
     B.add(grp, chrome, rod3(m0, m1, .012, 3));
-    const mh = cylG(.055, .055, .035, 8); mh.rotateX(PI / 2); mh.translate(m1.x, m1.y + .03, m1.z - .02);
+    const mh = cylG(.048, .048, .03, 8); mh.rotateX(PI / 2); mh.translate(m1.x, m1.y + .025, m1.z - .015);
     B.add(grp, chrome, mh);
   }
   // behind the driver's door: a dark aperture in the body, and the door's
