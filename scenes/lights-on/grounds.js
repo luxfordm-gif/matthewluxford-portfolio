@@ -4,6 +4,7 @@
 // shadows (under walls, beds, trees, cars' parking spots) baked in.
 import * as THREE from 'three';
 import { rng, vnoise, sstep, canvas, rgb, tex } from '../kit/tex.js';
+import { snowyColours } from '../kit/geo.js';
 import { SNOW, patch } from './materials.js';
 import { KEVIN_ROUTE, NEIGHBOUR_ROUTE, CAR_PATH } from './story.js';
 
@@ -145,6 +146,11 @@ function drawContact(g){
   // the piers and the street walls
   for (const x of [-13.4, -4.3, 4.3, 8.9]) blob(x, 10.5, .9, .9, .6);
   blob(-3.3, 10.45, .35, .35, .6);
+  // the hedge, the picket fence, the bird table, the sledge, the snowman
+  strip(12.5, 18.9, 10.2, .7, .6);
+  strip(-24.6, -15.7, 10.72, .35, .78);
+  blob(-16.3, 5.4, .45, .4, .7); blob(-12.6, 3.75, .45, .35, .72); blob(-18.9, 8.45, .75, .6, .72);
+  for (const s of [-1, 1]) blob(s * 2.15, 3.8, .5, .42, .62);
   // the trees' roots
   for (const [x, z] of [[-13.5, 3], [11.5, 6.5], [-22, 5.5], [16.5, 2.5], [-31, 1.5], [31, 4]]) blob(x, z, 2.2, 1.6, .62);
   g.globalCompositeOperation = 'source-over';
@@ -292,6 +298,13 @@ export function buildGrounds(ctx){
   snowman(ctx, -18.9, 8.4);
   mailbox(ctx, -14.9, 10.66);
   hydrant(ctx, 15.2, 10.5);
+  pathLights(ctx);
+  picketFence(ctx, -24.6, -15.7, 10.7);
+  hedge(ctx, 12.5, 18.9, 9.85);
+  sledge(ctx, -12.78, 3.62);
+  birdTable(ctx, -16.3, 5.4);
+  // the path lights' caps glow with the lamps
+  if (ctx.onLight) ctx.onLight.push(k => M.pathGlass.emissive.setRGB(...[1, .72, .4].map(v => v * 2.2 * k.lOn)));
   // the neighbour's heap from the gutter, banked against the kerb
   drift(.9, 10.95, .75, .3, .3, .1);
   drift(1.6, 10.98, .45, .2, .22);
@@ -322,16 +335,131 @@ function lampPost(ctx, x, z){
 }
 function snowman(ctx, x, z){
   const { b, M } = ctx;
-  for (const [r, y] of [[.58, .5], [.42, 1.32], [.3, 1.92]]){ const g = new THREE.SphereGeometry(r, 14, 10); g.translate(x, y, z); b.put(M.snow, g); }
-  b.cyl(M.black, .22, .22, .05, x, 2.14, z, 12);
-  b.cyl(M.black, .15, .15, .3, x, 2.16, z, 12);
-  const nose = new THREE.ConeGeometry(.045, .26, 6); nose.rotateX(PI / 2); nose.translate(x, 1.92, z + .4);
+  for (const [r, y] of [[.58, .5], [.42, 1.32], [.3, 1.92]]){ const g = new THREE.SphereGeometry(r, 20, 14); g.translate(x, y, z); b.put(M.snow, g); }
+  // a black hat with a red band
+  b.cyl(M.black, .22, .22, .05, x, 2.14, z, 16);
+  b.cyl(M.black, .15, .15, .3, x, 2.16, z, 16);
+  b.cyl(M.red, .155, .155, .06, x, 2.2, z, 16);
+  const cap = new THREE.SphereGeometry(.14, 16, 4, 0, 2 * PI, 0, PI / 2); cap.scale(1, .3, 1); cap.translate(x, 2.46, z); b.put(M.snow, cap);
+  // a carrot nose, ridged, a little upturned
+  const nose = new THREE.ConeGeometry(.05, .3, 8, 3); nose.rotateX(PI / 2 - .12); nose.translate(x, 1.93, z + .42);
   b.put(M.orange, nose);
-  const sc = new THREE.TorusGeometry(.33, .07, 6, 14); sc.rotateX(PI / 2); sc.translate(x, 1.66, z);
+  // the scarf: a band round the neck and two tails hanging down the front
+  const sc = new THREE.TorusGeometry(.33, .075, 8, 20); sc.rotateX(PI / 2); sc.translate(x, 1.66, z);
   b.put(M.red, sc);
-  for (const [dx, y, dz] of [[-.1, 2.0, .27], [.1, 2.0, .27], [0, 1.45, .4], [0, 1.25, .42], [0, .85, .55]]){
-    const e = new THREE.SphereGeometry(.035, 5, 4); e.translate(x + dx, y, z + dz); b.put(M.black, e);
+  for (const [dx, rz, len] of [[.12, .12, .42], [.2, .22, .34]]){
+    const t = new THREE.BoxGeometry(.12, len, .04); t.translate(0, -len / 2, 0); t.rotateZ(rz); t.rotateX(-.35);
+    t.translate(x + dx, 1.64, z + .33);
+    b.put(M.red, t);
+    // a fringe of stripes on the tail
+    const f = new THREE.BoxGeometry(.125, .03, .045); f.translate(0, -len + .05, 0); f.rotateZ(rz); f.rotateX(-.35); f.translate(x + dx, 1.64, z + .33);
+    b.put(M.snow, f);
   }
+  // coal eyes, a coal smile and three buttons
+  const coal = [[-.1, 2.0, .27], [.1, 2.0, .27], [0, 1.45, .4], [0, 1.25, .42], [0, .85, .55]];
+  for (let k = 0; k < 5; k++){ const a = -.6 + k * .3; coal.push([Math.sin(a) * .12, 1.82 - Math.cos(a) * .04 + .03, .29 + Math.cos(a) * .012]); }
+  coal.forEach(([dx, y, dz], k) => {
+    const e = new THREE.SphereGeometry(k < 5 ? .035 : .022, 6, 5); e.translate(x + dx, y, z + dz); b.put(M.black, e);
+  });
+  // stick arms with forked twig hands
+  for (const s of [-1, 1]){
+    const sh = new THREE.Vector3(x + s * .36, 1.42, z + .02), el = new THREE.Vector3(x + s * .7, 1.62 + (s > 0 ? .12 : -.02), z + .1), hand = new THREE.Vector3(x + s * .98, 1.82 + (s > 0 ? .22 : .04), z + .14);
+    b.rod(M.stem, sh, el, .028, .022, 5);
+    b.rod(M.stem, el, hand, .022, .014, 5);
+    for (const [fx, fy] of [[.12, .1], [.15, -.02], [.04, .14]]) b.rod(M.stem, hand, hand.clone().add(new THREE.Vector3(s * fx, fy, .02)), .011, .006, 4);
+  }
+}
+
+// low bollard lights round the island inside the horseshoe: a black post, a
+// frosted cap lit with the lamps, a hat of snow; and their halos
+function pathLights(ctx){
+  const { b, M, bulbs } = ctx;
+  for (const [x, z] of [[-4.55, 7.05], [-2.4, 6.6], [2.4, 6.6], [4.55, 7.05], [-5.0, 9.6], [5.0, 9.6]]){
+    b.cyl(M.iron, .055, .05, .42, x, 0, z, 8);
+    b.cyl(M.pathGlass, .07, .07, .1, x, .42, z, 10);
+    b.cyl(M.iron, .09, .02, .07, x, .52, z, 10);
+    const sn = new THREE.SphereGeometry(.085, 10, 4, 0, 2 * PI, 0, PI / 2); sn.scale(1, .5, 1); sn.translate(x, .57, z);
+    b.put(M.snow, sn);
+    bulbs.add(new THREE.Vector3(x, .47, z), 960 + x * 3 + z, 2, .55, [1, .72, .45]);
+  }
+}
+
+// a white picket fence along the street, snow on its rails and caps, a
+// string of lights looped along it between the posts
+function picketFence(ctx, x0, x1, z){
+  const { b, bf, M, bulbs } = ctx;
+  b.box(M.trim, x0, x1, .32, .38, z - .02, z + .02);
+  b.box(M.trim, x0, x1, .72, .78, z - .02, z + .02);
+  bf.box(M.snow, x0, x1, .78, .8, z - .025, z + .025);
+  bf.box(M.snow, x0, x1, .38, .4, z - .025, z + .025);
+  for (let x = x0; x <= x1 + 1e-3; x += .16){
+    const post = Math.abs(((x - x0) / 1.92) - Math.round((x - x0) / 1.92)) < .01;
+    const w = post ? .05 : .03, h = post ? 1.0 : .92;
+    b.box(M.trim, x - w, x + w, 0, h, z + (post ? -.05 : .02), z + (post ? .05 : .045));
+    const cap = new THREE.ConeGeometry(w * 1.25, .07, 4); cap.rotateY(PI / 4); cap.translate(x, h + .035, z + (post ? 0 : .033));
+    bf.put(M.snow, cap);
+  }
+  const pts = [];
+  for (let x = x0; x < x1; x += 1.92) for (let k = 0; k <= 6; k++){ const t = k / 6; pts.push(new THREE.Vector3(x + Math.min(1.92, x1 - x) * t, .92 - .16 * Math.sin(PI * t), z + .07)); }
+  bulbs.line(pts, { sp: .22 });
+}
+
+// a low clipped hedge with snow on top and lights draped over it
+function hedge(ctx, x0, x1, z){
+  const { b, M, bulbs } = ctx;
+  const L = x1 - x0, n = Math.round(L / .5);
+  const g = new THREE.BoxGeometry(L, .9, .8, n * 3, 4, 3);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++){
+    const px = p.getX(i), py = p.getY(i), pz = p.getZ(i);
+    const k = .05 * Math.sin(px * 7.1 + pz * 3) * Math.sin(py * 9 + px * 2) + .04 * Math.sin(px * 13 + 1);
+    p.setXYZ(i, px, py + (py > .4 ? k * .6 + .04 * Math.sin(px * 2.3) : 0), pz * (1 + k * 1.6) - (py > .4 ? Math.sign(pz) * .06 : 0));
+  }
+  g.computeVertexNormals();
+  snowyColours(g, [.025, .085, .04], SNOW, { lo: .45, hi: .8, amt: .95, rnd: rng(61), vary: .3 });
+  g.translate((x0 + x1) / 2, .45, z);
+  b.put(M.foliage, g);
+  const pts = [];
+  for (let x = x0 + .1; x <= x1 - .1; x += .45) pts.push(new THREE.Vector3(x, .62 + .22 * Math.abs(Math.sin((x - x0) * 2.1)), z + .44));
+  bulbs.line(pts, { sp: .24 });
+}
+
+// a wooden sledge leaning on the treehouse trunk: two slatted runners curled
+// up at the front, five slats, a rope, snow on the top edge
+function sledge(ctx, x, z){
+  const { b, M } = ctx;
+  const R = new THREE.Matrix4().makeRotationY(-.5).premultiply(new THREE.Matrix4().makeTranslation(x, 0, z));
+  const lean = new THREE.Matrix4().makeRotationX(-1.15);
+  const m = R.clone().multiply(lean);
+  for (const s of [-1, 1]){
+    b.box(M.red, s * .2 - .02, s * .2 + .02, 0, 1.1, -.05, .03, m);
+    const curl = new THREE.TorusGeometry(.09, .018, 4, 8, PI); curl.rotateY(PI / 2); curl.translate(s * .2, 1.1, -.04);
+    b.put(M.red, curl, m);
+  }
+  for (let k = 0; k < 5; k++) b.box(M.wood, -.25, .25, .12 + k * .2, .27 + k * .2, .03, .06, m);
+  b.box(M.snow, -.25, .25, 1.02, 1.04, .03, .1, m);
+  b.rod(M.stem, new THREE.Vector3(-.2, 1.16, -.04).applyMatrix4(m), new THREE.Vector3(.02, .45, .25).applyMatrix4(m), .01, .01, 4);
+  b.rod(M.stem, new THREE.Vector3(.2, 1.16, -.04).applyMatrix4(m), new THREE.Vector3(.02, .45, .25).applyMatrix4(m), .01, .01, 4);
+}
+
+// a bird table on the lawn: a post, a tray with a roof on four little posts,
+// snow on the roof, seed, and a cardinal on the edge
+function birdTable(ctx, x, z){
+  const { b, M } = ctx;
+  b.box(M.wood, x - .04, x + .04, 0, 1.3, z - .04, z + .04);
+  for (const s of [-1, 1]) b.rod(M.wood, new THREE.Vector3(x, .15, z), new THREE.Vector3(x + s * .28, 0, z), .025, .025, 4);
+  b.box(M.wood, x - .3, x + .3, 1.3, 1.35, z - .25, z + .25);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(M.wood, x + sx * .27 - .015, x + sx * .27 + .015, 1.35, 1.65, z + sz * .22 - .015, z + sz * .22 + .015);
+  b.gableRoof(M.wood, x, .36, 1.65, 1.85, z - .32, z + .32, new THREE.Matrix4().makeRotationY(PI / 2).premultiply(new THREE.Matrix4().makeTranslation(x, 0, z)).multiply(new THREE.Matrix4().makeTranslation(-x, 0, -z)));
+  b.gableRoof(M.snow, x, .34, 1.68, 1.87, z - .3, z + .3, new THREE.Matrix4().makeRotationY(PI / 2).premultiply(new THREE.Matrix4().makeTranslation(x, 0, z)).multiply(new THREE.Matrix4().makeTranslation(-x, 0, -z)));
+  b.box(M.stem, x - .2, x + .2, 1.35, 1.37, z - .15, z + .15);
+  // the cardinal: body, head, crest, tail, a dark mask
+  const bx = x + .22, by = 1.42, bz = z + .2;
+  const body = new THREE.SphereGeometry(.05, 8, 6); body.scale(1.4, 1, 1); body.translate(bx, by, bz); b.put(M.red, body);
+  const head = new THREE.SphereGeometry(.033, 8, 6); head.translate(bx + .06, by + .04, bz); b.put(M.red, head);
+  const crest = new THREE.ConeGeometry(.018, .05, 5); crest.rotateZ(-.5); crest.translate(bx + .055, by + .08, bz); b.put(M.red, crest);
+  const tail = new THREE.BoxGeometry(.08, .012, .035); tail.rotateZ(.4); tail.translate(bx - .09, by + .02, bz); b.put(M.red, tail);
+  const beak = new THREE.ConeGeometry(.012, .03, 4); beak.rotateZ(-PI / 2); beak.translate(bx + .1, by + .04, bz); b.put(M.orange, beak);
 }
 
 // snow on a lantern's hipped cap (kit/geo.js lantern: y1 its top, hw its

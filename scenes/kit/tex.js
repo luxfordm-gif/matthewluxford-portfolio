@@ -69,23 +69,68 @@ export function brickTexture(){
   return t;
 }
 
-// slate rows: 6 by 6 world units
-export const SLATE = 6;
+// slate rows: 6 by 6 world units. 1024 square so the courses hold zoomed
+// in: 32 courses of 32px (each .1875 apart: the roof patch's snow ledges sit
+// on the same lines, lights-on/materials.js), slates of varied widths and
+// tone, the butt of each a touch lighter and a dark shadow line under it
+export const SLATE = 6, SLATE_ROW = 6 / 32;
 export function slateTexture(){
-  const W = 512, c = canvas(W, W), g = c.getContext('2d');
+  const W = 1024, c = canvas(W, W), g = c.getContext('2d');
   const r = rng(11);
-  g.fillStyle = rgb(.02, .018, .018); g.fillRect(0, 0, W, W);
-  const rh = 20;
+  g.fillStyle = rgb(.012, .011, .012); g.fillRect(0, 0, W, W);
+  const rh = 32;
   for (let y = 0; y < W; y += rh){
-    let x = -r() * 30;
+    let x = -r() * 40;
     while (x < W){
-      const w = 22 + r() * 14, t = .7 + .6 * r();
-      g.fillStyle = rgb(.05 * t, .045 * t, .045 * t * 1.05);
-      g.fillRect(x + 1, y + 1, w - 2, rh - 2);
+      const w = 34 + r() * 26, t = .65 + .7 * r(), b = r() < .06 ? .6 : 1;
+      const gr = g.createLinearGradient(0, y, 0, y + rh);
+      gr.addColorStop(0, rgb(.04 * t * b, .038 * t * b, .042 * t * b));
+      gr.addColorStop(.75, rgb(.055 * t * b, .052 * t * b, .058 * t * b));
+      gr.addColorStop(1, rgb(.075 * t * b, .07 * t * b, .078 * t * b));
+      g.fillStyle = gr;
+      g.fillRect(x + 1.5, y + 1, w - 3, rh - 4);
+      // a chipped corner now and then
+      if (r() < .15){ g.fillStyle = rgb(.012, .011, .012); g.beginPath(); g.moveTo(x + w - 2, y + rh - 3); g.lineTo(x + w - 10, y + rh - 3); g.lineTo(x + w - 2, y + rh - 11); g.fill(); }
       x += w;
     }
+    // the shadow under the course above
+    g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, y, W, 3);
   }
-  return tex(c);
+  const t = tex(c);
+  t.anisotropy = 8;
+  return t;
+}
+
+// a soldier course: bricks stood on end over a window, white for the
+// material to tint; mapped 0..1 across a lintel's face (box uvs)
+export function soldierTexture(){
+  const W = 512, H = 64, c = canvas(W, H), g = c.getContext('2d');
+  const r = rng(17);
+  g.fillStyle = rgb(.36, .33, .31); g.fillRect(0, 0, W, H);
+  const n = 16, bw = W / n;
+  for (let k = 0; k < n; k++){
+    const t = .78 + .42 * r(), burnt = r() < .15 ? .72 : 1;
+    g.fillStyle = rgb(.30 * t * burnt, .09 * t * burnt, .06 * t * burnt);
+    g.fillRect(k * bw + 2, 3, bw - 4, H - 6);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(k * bw + 2, 3, 2, H - 6);
+  }
+  return tex(c, false);
+}
+
+// louvred shutters: two panels of slats in a frame, near black green, each
+// slat lit along its top edge; mapped 0..1 on the shutter's face
+export function shutterTexture(){
+  const W = 64, H = 256, c = canvas(W, H), g = c.getContext('2d');
+  g.fillStyle = rgb(.02, .028, .025); g.fillRect(0, 0, W, H);
+  const panel = (y0, y1) => {
+    g.fillStyle = rgb(.006, .008, .008); g.fillRect(7, y0, W - 14, y1 - y0);
+    for (let y = y0 + 2; y < y1 - 3; y += 7){
+      g.fillStyle = rgb(.04, .052, .047); g.fillRect(8, y, W - 16, 2);
+      g.fillStyle = rgb(.014, .018, .017); g.fillRect(8, y + 2, W - 16, 3);
+    }
+  };
+  panel(8, 124); panel(134, 248);
+  return tex(c, false);
 }
 
 // clapboard: horizontal boards with a shadow line under each lap, white
@@ -148,13 +193,25 @@ export function fanlightTextures(){
   return { map: tex(make(rgb(.8, .8, .78), rgb(.05, .06, .08)), false), em: tex(make('#000', '#fff'), false) };
 }
 export function garageTexture(){
-  const c = canvas(128, 128), g = c.getContext('2d');
-  g.fillStyle = rgb(.78, .78, .76); g.fillRect(0, 0, 128, 128);
-  g.fillStyle = rgb(.6, .6, .6);
-  for (let k = 1; k < 4; k++) g.fillRect(0, k * 32 - 1, 128, 2);
-  g.fillStyle = rgb(.7, .7, .69);
-  for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) g.fillRect(k * 32 + 5, r * 32 + 6, 22, 20);
-  return tex(c, false);
+  // four rows of four raised panels, each with a lit top-left bevel and a
+  // shadowed bottom-right, a shadow line at each section joint
+  const W = 256, c = canvas(W, W), g = c.getContext('2d');
+  g.fillStyle = rgb(.78, .78, .76); g.fillRect(0, 0, W, W);
+  const sh = W / 4;
+  for (let row = 0; row < 4; row++){
+    g.fillStyle = rgb(.5, .5, .5); g.fillRect(0, row * sh, W, 3);
+    for (let k = 0; k < 4; k++){
+      const x = k * sh + 9, y = row * sh + 12, w = sh - 18, h = sh - 22, b = 5;
+      g.fillStyle = rgb(.9, .9, .88);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.lineTo(x + w - b, y + b); g.lineTo(x + b, y + b); g.lineTo(x + b, y + h - b); g.lineTo(x, y + h); g.fill();
+      g.fillStyle = rgb(.56, .56, .55);
+      g.beginPath(); g.moveTo(x + w, y + h); g.lineTo(x, y + h); g.lineTo(x + b, y + h - b); g.lineTo(x + w - b, y + h - b); g.lineTo(x + w - b, y + b); g.lineTo(x + w, y); g.fill();
+      g.fillStyle = rgb(.74, .74, .72); g.fillRect(x + b, y + b, w - 2 * b, h - 2 * b);
+    }
+  }
+  const t = tex(c, false);
+  t.anisotropy = 8;
+  return t;
 }
 // a six-panel front door: raised fields with a lit top-left bevel and a
 // shadowed bottom-right, a brass knob, knocker and letter plate (no words)

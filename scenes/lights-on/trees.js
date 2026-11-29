@@ -98,46 +98,88 @@ export function treehouse(ctx, x, y, z){
 // the tops, a few sparkles each (ctx.sparkle, when the scene has bulbs)
 export function buildShrubs(ctx, parent = ctx.scene){
   const { M, shrubs } = ctx;
-  const g = new THREE.IcosahedronGeometry(1, 4);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++){
-    const v = new THREE.Vector3().fromBufferAttribute(p, i);
-    const k = 1 + .05 * Math.sin(v.x * 4 + 1) * Math.sin(v.y * 3.5) * Math.sin(v.z * 4.5 + 2) + .025 * Math.sin(v.x * 11 + v.z * 9);
-    v.multiplyScalar(k); v.y = Math.max(v.y, -.55);
-    p.setXYZ(i, v.x, v.y, v.z);
-  }
-  g.computeVertexNormals();
-  snowyColours(g, [.03, .1, .05], SNOW, { lo: .5, hi: .8, rnd: rng(4), vary: .35 });
-  const im = new THREE.InstancedMesh(g, M.foliage, shrubs.length);
-  shrubs.forEach(([x, y, z, sx, sy, sz], i) => {
-    im.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(UP, i * 1.7), new THREE.Vector3(sx, sy, sz)));
-    if (ctx.sparkle) ctx.sparkle(new THREE.Vector3(x, y, z), new THREE.Vector3(sx, sy, sz).multiplyScalar(1.04), Math.round(10 * sx * sz / .25 + 3));
+  // three habits, so the beds aren't all one ball: a bumped round box
+  // ball, a lumpy spreading mound (clumped lobes, flatter) and an upright
+  // cone of a juniper; each a shade of its own green
+  const bumpy = (f) => {
+    const g = new THREE.IcosahedronGeometry(1, 4);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++){
+      const v = new THREE.Vector3().fromBufferAttribute(p, i);
+      f(v);
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+    g.computeVertexNormals();
+    return g;
+  };
+  const ball = bumpy(v => { v.multiplyScalar(1 + .05 * Math.sin(v.x * 4 + 1) * Math.sin(v.y * 3.5) * Math.sin(v.z * 4.5 + 2) + .025 * Math.sin(v.x * 11 + v.z * 9)); v.y = Math.max(v.y, -.55); });
+  const mound = bumpy(v => {
+    const lobes = .14 * Math.max(0, Math.sin(v.x * 5 + 2) * Math.sin(v.z * 5.5 + 1)) + .05 * Math.sin(v.x * 13 + v.y * 7) * Math.sin(v.z * 11);
+    v.multiplyScalar(1 + lobes); v.x *= 1.18; v.z *= 1.18; v.y = Math.max(v.y * .78, -.45);
   });
-  im.castShadow = im.receiveShadow = true;
-  parent.add(im);
-  return im;
+  const cone = bumpy(v => {
+    const t = (v.y + 1) / 2;
+    const w = Math.pow(1 - t, .8) * 1.05 + .06;
+    v.x *= w; v.z *= w; v.y = v.y * 1.25 + .2;
+    v.multiplyScalar(1 + .06 * Math.sin(Math.atan2(v.z, v.x) * 9 + v.y * 6));
+    v.y = Math.max(v.y, -.6);
+  });
+  const kinds = [[ball, [.03, .1, .05]], [mound, [.035, .095, .035]], [cone, [.02, .075, .06]]];
+  const lists = kinds.map(() => []);
+  shrubs.forEach((s, i) => lists[s[6] ?? (i % 5 === 2 ? 1 : i % 7 === 4 ? 2 : 0)].push(s));
+  const out = [];
+  kinds.forEach(([g, col], kk) => {
+    const list = lists[kk];
+    if (!list.length) return;
+    snowyColours(g, col, SNOW, { lo: .5, hi: .8, rnd: rng(4 + kk), vary: .35 });
+    const im = new THREE.InstancedMesh(g, M.foliage, list.length);
+    list.forEach(([x, y, z, sx, sy, sz], i) => {
+      const sc = kk === 2 ? new THREE.Vector3(sx * .8, sy * 1.25, sz * .8) : new THREE.Vector3(sx, sy, sz);
+      im.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(UP, i * 1.7 + kk), sc));
+      if (ctx.sparkle) ctx.sparkle(new THREE.Vector3(x, y + (kk === 2 ? sy * .2 : 0), z), sc.clone().multiplyScalar(1.04), Math.round(10 * sx * sz / .25 + 3));
+    });
+    im.castShadow = im.receiveShadow = true;
+    parent.add(im);
+    out.push(im);
+  });
+  return out[0];
 }
 
-// a snow-dusted fir: five drooping tiers on a lathe, ragged by angle, snow
-// lying on the tops of the tiers (vertex colours), a stub of trunk; lights
-// is how many warm sparkles to scatter through it (ctx.sparkle)
-export function fir(ctx, x, z, h, { seed = 1, lights = 0, y0 = 0, b = ctx.b } = {}){
+// a snow-dusted fir: tiers of drooping boughs on a lathe, each tier a
+// curved skirt (sagging out to its tips, then up the top to the next tier),
+// its rim cut into ragged bough tips by angle, snow lying on the tops of the
+// tiers (vertex colours), a stub of trunk. 26 sides near the house (14 past
+// 24m out), so the outline stays round and the tips read when the camera
+// zooms in; lights is how many warm sparkles to scatter through it
+// (ctx.sparkle)
+export function fir(ctx, x, z, h, { seed = 1, lights = 0, y0 = 0, b = ctx.b, segs = 0 } = {}){
   const { M } = ctx;
-  const r = rng(seed), tiers = 5, R = h * .3, yb = h * .12, dy = (h - yb) / tiers;
+  const r = rng(seed), tiers = h > 2 ? 6 : 4, R = h * .3, yb = h * .12, dy = (h - yb) / tiers;
+  // sides by how near the house it stands: round up close, fewer further out
+  if (!segs) segs = Math.hypot(x, z) < 24 ? 26 : 14;
   const prof = [[0, yb - .05]];
+  const rims = [];
   for (let i = 0; i < tiers; i++){
-    const ri = R * (1 - i / tiers * .82) * (.9 + .2 * r());
-    prof.push([ri, yb + i * dy - .04 * dy], [ri * .45, yb + (i + 1) * dy - .02]);
+    const ri = R * (1 - i / tiers * .84) * (.9 + .2 * r()), y = yb + i * dy;
+    // underside back in to the trunk, the drooping tip, then the bough's
+    // upper surface arching up to the next tier
+    prof.push([ri, y - .05 * dy], [ri * .86, y + .12 * dy], [ri * .6, y + .45 * dy], [ri * .36, y + .98 * dy]);
+    rims.push([y - .05 * dy, ri]);
   }
   prof.push([0, h]);
-  const g = new THREE.LatheGeometry(prof.map(([a, c]) => new THREE.Vector2(a, c)), 14);
+  const g = new THREE.LatheGeometry(prof.map(([a, c]) => new THREE.Vector2(a, c)), segs);
   const p = g.attributes.position;
+  const ph = r() * 6;
   for (let i = 0; i < p.count; i++){
-    const px = p.getX(i), pz = p.getZ(i), a = Math.atan2(pz, px), k = 1 + .14 * Math.sin(a * 5 + seed + p.getY(i) * 3) + .06 * Math.sin(a * 11 + seed * 3);
-    p.setXYZ(i, px * k, p.getY(i), pz * k);
+    const px = p.getX(i), pz = p.getZ(i), py = p.getY(i), a = Math.atan2(pz, px), rad = Math.hypot(px, pz);
+    // how near the rim of its tier this vertex is: the bough tips only
+    let tip = 0;
+    for (const [ry, rr] of rims) tip = Math.max(tip, Math.exp(-Math.pow((py - ry) / (dy * .22), 2)) * THREE.MathUtils.smoothstep(rad, rr * .6, rr));
+    const k = 1 + .1 * Math.sin(a * 5 + seed + py * 3) + .05 * Math.sin(a * 11 + seed * 3) + tip * (.16 * Math.abs(Math.sin(a * 9 + ph + py)) - .08);
+    p.setXYZ(i, px * k, py - tip * .06 * dy * Math.abs(Math.sin(a * 7 + ph)), pz * k);
   }
   g.computeVertexNormals();
-  snowyColours(g, [.02, .07, .04], SNOW, { lo: .2, hi: .6, amt: .85, rnd: r, vary: .4 });
+  snowyColours(g, [.02, .07, .04], SNOW, { lo: .5, hi: .9, amt: .8, rnd: r, vary: .4 });
   g.translate(x, y0, z);
   b.put(M.foliage, g);
   b.cyl(M.stem, .12 * h / 4, .09 * h / 4, yb + .1, x, y0, z, 6);
