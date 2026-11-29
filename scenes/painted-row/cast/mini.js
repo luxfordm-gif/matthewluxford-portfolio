@@ -10,7 +10,7 @@
 // and snow on the bonnet, the arches, the sills and the bumpers. A roof rack
 // carries a round, bushy fir with snow on its top, tied down with three
 // ropes and a big red bow at the front. Plates blank, no badges (no
-// lettering anywhere on the site). ~3.06 long, 1.41 wide, 1.35 to the roof,
+// lettering anywhere on the site). ~3.08 long, 1.41 wide, 1.36 to the roof,
 // ~2.1 to the top of the tree. Faces +z, origin on the ground at its middle.
 //
 // update({ lights, wheels, doors })
