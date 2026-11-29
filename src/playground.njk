@@ -1008,44 +1008,193 @@ void frontMap(vec3 p, inout float d, inout float m){
   } else d = min(d, wb);
 }
 
-// a bare tree limb, wrapped in a spiral of lights
-void limb(vec3 p, vec3 a, vec3 b, float r, inout float d, inout float m){
+// a bare tree limb. lit wraps it in a spiral of bulbs; tw (a length) grows
+// twigs off it so the crowns read as a tangle of branches. The twigs come by
+// repetition along the limb: each slot gets one at its own angle, and only
+// the nearest slot and a fork at the tip get worked out.
+void limb(vec3 p, vec3 a, vec3 b, float r, float lit, float tw, inout float d, inout float m){
   float c = sdCapsule(p, a, b, r);
   if (c < d){ d = c; m = 21.; }
+  if (lit < .5 && (tw <= 0. || c - tw * 1.2 > d)) return;
   vec3 ba = b - a;
   float L = length(ba);
   vec3 t = ba / L;
   vec3 u = normalize(cross(t, abs(t.y) < .9 ? vec3(0., 1., 0.) : vec3(1., 0., 0.)));
   vec3 v = cross(t, u);
+  if (tw > 0. && c - tw * 1.2 < d){
+    float sd = b.x * 3.1 + b.z * 1.7 + a.y * 2.3;
+    float rt = max(r * .4, .055);
+    float sp = max(.5, r * 3.);
+    float k = clamp(floor(dot(p - a, t) / sp - .3), ceil(.3 * L / sp), floor(.95 * L / sp));
+    float th = 6.2832 * hash(k * 1.7 + sd);
+    vec3 dir = normalize(t * .55 + u * cos(th) + v * sin(th) + vec3(0., .35, 0.));
+    vec3 o = a + t * k * sp;
+    float tc = sdCapsule(p, o, o + dir * tw * (.7 + .5 * hash(k + sd * 3.)), rt);
+    tc = min(tc, sdCapsule(p, b, b + normalize(t + u * .8 + vec3(0., .2, 0.)) * tw * .8, rt));
+    if (tc < d){ d = tc; m = 21.; }
+  }
+  if (lit < .5) return;
   float hs = clamp(floor(clamp(dot(p - a, t), 0., L) / .3 + .5) * .3, 0., L);
   float th = hs * 2.5;
   vec3 bp = a + t * hs + (u * cos(th) + v * sin(th)) * (r + .035);
   bulb(length(p - bp) - .045, hs * 1.7 + a.y * 3.3 + b.x * 5.1 + b.z * 2.3 + 4., p.x, d, m);
 }
+// a cylinder round a tree: centre c (xz, relative to its root), radius R, height H
+float treeBound(vec3 q, vec2 c, float R, float H){ return max(length(q.xz - c) - R, abs(q.y - H * .5) - H * .5); }
 void treesMap(vec3 p, inout float d, inout float m){
-  vec3 q = p - vec3(-10.6, 0., 5.8);
-  if (max(length(q.xz) - 3.6, abs(q.y - 5.7) - 5.9) < .5){
-    limb(q, vec3(0.), vec3(-.4, 8., 0.), .5, d, m);
-    limb(q, vec3(-.2, 4.5, 0.), vec3(2.2, 7.5, .4), .2, d, m);
-    limb(q, vec3(-.3, 6., 0.), vec3(-2.8, 9., 0.), .18, d, m);
-    limb(q, vec3(-.4, 7.5, 0.), vec3(1., 11., -.3), .15, d, m);
-    limb(q, vec3(-.2, 3.5, 0.), vec3(-2., 5., .8), .14, d, m);
-  } else d = min(d, max(length(q.xz) - 3.6, abs(q.y - 5.7) - 5.9));
-  q = p - vec3(6.4, 0., 7.2);
-  if (max(length(q.xz) - 3.2, abs(q.y - 6.) - 6.) < .5){
-    limb(q, vec3(0.), vec3(.3, 7., 0.), .32, d, m);
-    limb(q, vec3(.3, 5., 0.), vec3(2.6, 8.6, -.5), .18, d, m);
-    limb(q, vec3(.25, 6., 0.), vec3(-1.8, 9.5, .3), .16, d, m);
-    limb(q, vec3(.3, 7., 0.), vec3(1.2, 11.5, 0.), .15, d, m);
-    limb(q, vec3(.2, 4., 0.), vec3(-2.4, 6.4, .6), .13, d, m);
-  } else d = min(d, max(length(q.xz) - 3.2, abs(q.y - 6.) - 6.));
-  q = p - vec3(11., 0., 4.5);
-  if (max(length(q.xz) - 3.2, abs(q.y - 5.7) - 5.9) < .5){
-    limb(q, vec3(0.), vec3(.3, 9., 0.), .45, d, m);
-    limb(q, vec3(.2, 5., 0.), vec3(-2., 8., .3), .17, d, m);
-    limb(q, vec3(.3, 6.5, 0.), vec3(2.5, 9.5, 0.), .16, d, m);
-    limb(q, vec3(.3, 8., 0.), vec3(-.8, 11., 0.), .13, d, m);
-  } else d = min(d, max(length(q.xz) - 3.2, abs(q.y - 5.7) - 5.9));
+  // T1, left of the house, lit, leaning out to the left
+  vec3 q = p - vec3(-13.5, 0., 3.);
+  float tb = treeBound(q, vec2(-.6, 0.), 5.2, 13.5);
+  if (tb < .5){
+    limb(q, vec3(0.), vec3(-.3, 8.4, 0.), .42, 1., 0., d, m);
+    limb(q, vec3(-.2, 4., 0.), vec3(-2.5, 7., .4), .19, 1., 1., d, m);
+    limb(q, vec3(-.25, 5.4, 0.), vec3(1.2, 9.4, -.5), .15, 1., 1., d, m);
+    limb(q, vec3(-.3, 6.8, 0.), vec3(-1.5, 11., .3), .13, 1., 1., d, m);
+    limb(q, vec3(-.2, 3.2, 0.), vec3(-.5, 5.4, 2.), .12, 1., 1., d, m);
+    limb(q, vec3(-.3, 6., 0.), vec3(.4, 9., -2.), .11, 1., 1., d, m);
+  } else d = min(d, tb);
+  // T2, right of the drive, lit
+  q = p - vec3(11.5, 0., 6.5);
+  tb = treeBound(q, vec2(.6, 0.), 5., 13.);
+  if (tb < .5){
+    limb(q, vec3(0.), vec3(.35, 8., 0.), .4, 1., 0., d, m);
+    limb(q, vec3(.25, 4.6, 0.), vec3(2.4, 7.6, -.4), .18, 1., 1., d, m);
+    limb(q, vec3(.2, 5.6, 0.), vec3(-1.1, 9., -.6), .15, 1., 1., d, m);
+    limb(q, vec3(.35, 7., 0.), vec3(1.2, 10.8, .2), .13, 1., 1., d, m);
+    limb(q, vec3(.2, 3.6, 0.), vec3(.9, 5.6, 2.), .12, 1., 1., d, m);
+  } else d = min(d, tb);
+  // T3, behind the right wing, bare
+  q = p - vec3(10.6, 0., -10.6);
+  tb = treeBound(q, vec2(0.), 5.4, 14.5);
+  if (tb < .5){
+    limb(q, vec3(0.), vec3(-.4, 10., .2), .5, 0., 0., d, m);
+    limb(q, vec3(-.2, 5., 0.), vec3(2.3, 8.6, -.6), .2, 0., 1.2, d, m);
+    limb(q, vec3(-.3, 6.5, 0.), vec3(-2.4, 9.8, .4), .18, 0., 1.2, d, m);
+    limb(q, vec3(-.4, 8.2, 0.), vec3(.8, 12., -.4), .15, 0., 1.2, d, m);
+    limb(q, vec3(-.2, 4., 0.), vec3(.4, 6., -2.2), .13, 0., 1.2, d, m);
+  } else d = min(d, tb);
+  // T4, behind the left wing, bare, with the treehouse
+  q = p - vec3(-8.5, 0., -12.5);
+  tb = treeBound(q, vec2(0.), 5.2, 14.);
+  if (tb < .5){
+    limb(q, vec3(0.), vec3(.3, 10., 0.), .45, 0., 0., d, m);
+    limb(q, vec3(.2, 4.8, 0.), vec3(-2.4, 8., -.4), .19, 0., 1.2, d, m);
+    limb(q, vec3(.25, 6., 0.), vec3(2.2, 9.2, -.6), .17, 0., 1.2, d, m);
+    limb(q, vec3(.3, 7.6, 0.), vec3(-.6, 11.4, .2), .14, 0., 1.2, d, m);
+    limb(q, vec3(.2, 3.8, 0.), vec3(1., 5.8, -1.8), .12, 0., 1.2, d, m);
+    // the treehouse: a plank floor, timber walls, a pitched roof, one lit
+    // window to the front, braces under it and a ladder up the trunk
+    vec3 h = q - vec3(.15, 0., .25);
+    float th = sdBox(h - vec3(0., 4.9, 0.), vec3(1., .06, .9));
+    th = min(th, sdBox(h - vec3(0., 5.5, 0.), vec3(.9, .55, .8)));
+    th = min(th, sdCapsule(vec3(abs(h.x), h.yz), vec3(.1, 3.7, 0.), vec3(.85, 4.85, .7), .06));
+    vec3 lq = vec3(abs(h.x) - .2, h.y, h.z - .62);
+    float lad = sdCapsule(lq, vec3(0.), vec3(0., 4.9, 0.), .05);
+    float ry = clamp(.38 * floor(h.y / .38 + .5), .38, 4.56);
+    lad = min(lad, sdCapsule(vec3(h.x, h.y - ry, h.z - .62), vec3(-.2, 0., 0.), vec3(.2, 0., 0.), .04));
+    th = min(th, lad);
+    if (th < d){ d = th; m = 40.; }
+    float rf = max(max((abs(h.z) * .5 + h.y - 6.5) * .894, 5.98 - h.y), abs(h.x) - 1.05);
+    if (rf < d){ d = rf; m = 41.; }
+    float tw = sdBox(h - vec3(-.3, 5.55, .81), vec3(.22, .18, .02));
+    if (tw < d){ d = tw; m = 42.; }
+    float ex = clamp(.3 * floor(h.x / .3 + .5), -.9, .9);
+    bulb(length(vec3(h.x - ex, h.y - 5.98, h.z - 1.02)) - .045, ex * 4.3 + 71., p.x, d, m);
+  } else d = min(d, tb);
+}
+
+// the neighbourhood behind and beside the house: a handful of clapboard
+// houses with gable or gambrel roofs, lit windows, strings along the eaves,
+// and more bare trees between them. hoodMap records the house it hit so main
+// can draw its windows: its id, the hit in the house's own frame, its yaw,
+// and its size (half width, eave height, half length)
+float gHid, gHyaw;
+vec3 gHq, gHs;
+// the roof's height at a distance x out from the ridge: pitch .85, or a
+// gambrel (steep up to a knee at 0.6 of the half width, then shallow)
+float hoodRoofY(float x, vec3 s, float gam){
+  float w = s.x + .35;
+  return gam > .5 ? s.y + 1.6 * (w - max(x, .6 * s.x)) + .55 * max(.6 * s.x - x, 0.) : s.y + .85 * (w - x);
+}
+void hoodHouse(vec3 p, vec3 c, float yaw, vec3 s, float gam, float lit, float id, inout float d, inout float m){
+  vec3 l = p - c;
+  l.xz = rot(yaw) * l.xz;
+  float top = hoodRoofY(0., s, gam) + 1.;
+  float bb = sdBox(l - vec3(0., top * .5, 0.), vec3(s.x + .5, top * .5, s.z + .5));
+  if (bb > .5){ d = min(d, bb); return; }
+  float ax = abs(l.x);
+  float w = s.x + .35;
+  float walls = sdBox(l - vec3(0., s.y * .5, 0.), vec3(s.x, s.y * .5, s.z));
+  float roof;
+  if (gam > .5){
+    float yk = s.y + 1.6 * (w - .6 * s.x);
+    roof = max((1.6 * ax + l.y - s.y - 1.6 * w) * .53, (.55 * ax + l.y - yk - .33 * s.x) * .877);
+  } else roof = (.85 * ax + l.y - s.y - .85 * w) * .762;
+  roof = max(roof, max(s.y - l.y, abs(l.z) - s.z - .25));
+  float hb = min(walls, roof);
+  if (hb < d){ d = hb; m = 43.; gHid = id; gHyaw = yaw; gHq = l; gHs = s; }
+  // a brick chimney through the roof on the gable houses
+  if (gam < .5){
+    float ct = top - .1;
+    float ch = sdBox(l - vec3(s.x * .45, (s.y + ct) * .5, s.z * .5), vec3(.4, (ct - s.y) * .5, .4));
+    if (ch < d){ d = ch; m = 44.; }
+  }
+  // a string of warm bulbs along both eaves and up the gable ends
+  if (lit > .5){
+    float ez = clamp(.5 * floor(l.z / .5 + .5), -s.z - .2, s.z + .2);
+    bulb(length(vec3(ax - w + .05, l.y - s.y + .12, l.z - ez)) - .1, id * 13. + ez * 3.1, p.x, d, m);
+    float gx = clamp(.5 * floor(ax / .5 + .5), 0., w);
+    bulb(length(vec3(ax - gx, l.y - hoodRoofY(gx, s, gam) - .1, abs(l.z) - s.z - .3)) - .1, id * 17. + gx * 2.3 + sign(l.z) * 5., p.x, d, m);
+  }
+}
+// a bare tree for the neighbourhood: a trunk and four limbs round it, each
+// forking once at the end. Too far off for twigs to show, so none.
+void hoodTree(vec3 p, vec3 c, float s, float sd, inout float d, inout float m){
+  vec3 q = p - c;
+  float tb = treeBound(q, vec2(0.), 4.6 * s, 12.5 * s);
+  if (tb > .5){ d = min(d, tb); return; }
+  float tr = sdCapsule(q, vec3(0.), vec3(.2, 9.5, 0.) * s, .34 * s);
+  for (int i = 0; i < 4; i++){
+    float fi = float(i);
+    float an = sd + fi * 2.3;
+    vec3 dir = vec3(cos(an), 0., sin(an));
+    vec3 a = vec3(.026 * (3.2 + 1.3 * fi), 3.2 + 1.3 * fi, 0.) * s;
+    vec3 b = a + (dir * (2.6 - .3 * fi) + vec3(0., 2.8 + .3 * fi, 0.)) * s;
+    tr = min(tr, sdCapsule(q, a, b, (.18 - .025 * fi) * s));
+    tr = min(tr, sdCapsule(q, a + (b - a) * .6, b + (vec3(-dir.z, .9, dir.x) * 1.6 + dir * .6) * s, .08 * s));
+  }
+  if (tr < d){ d = tr; m = 21.; }
+}
+void hoodMap(vec3 p, inout float d, inout float m){
+  // everything sits in three boxes: behind the house, off to its right, and back left
+  float hb = min(sdBox(p - vec3(5., 7., -32.), vec3(35., 7., 18.)), sdBox(p - vec3(28., 7., -7.), vec3(11., 7., 7.)));
+  hb = min(hb, sdBox(p - vec3(-20., 7., -14.), vec3(7., 7., 6.)));
+  if (hb > .5){ d = min(d, hb); return; }
+  hoodHouse(p, vec3(-22., 0., -24.), .35, vec3(4.2, 3.4, 5.), 1., 1., 1., d, m);
+  hoodHouse(p, vec3(-3., 0., -33.), 1.45, vec3(4.6, 5.2, 3.8), 0., 0., 2., d, m);
+  hoodHouse(p, vec3(15., 0., -36.), .15, vec3(4.4, 3.3, 5.5), 1., 1., 3., d, m);
+  hoodHouse(p, vec3(31., 0., -22.), 1.2, vec3(4., 5., 5.), 0., 1., 4., d, m);
+  hoodHouse(p, vec3(30., 0., -6.), -.25, vec3(4., 5., 4.8), 0., 1., 5., d, m);
+  hoodHouse(p, vec3(-16., 0., -45.), -.3, vec3(4.5, 5.2, 4.), 0., 1., 6., d, m);
+  hoodTree(p, vec3(-12., 0., -25.), 1., .7, d, m);
+  hoodTree(p, vec3(6., 0., -24.), 1.1, 2.1, d, m);
+  hoodTree(p, vec3(22., 0., -13.), 1., 4.4, d, m);
+  hoodTree(p, vec3(36., 0., -33.), .9, 1.3, d, m);
+  hoodTree(p, vec3(-19., 0., -14.), .95, 5.2, d, m);
+}
+
+// far off, the town: tiny warm lights scattered in clumps over the distant
+// snow, each coming on at its own point in the dusk. They're cut on the ray's
+// angle so every light stays about a pixel across however far away it is.
+vec3 townLights(vec3 p, vec3 rd, float t){
+  if (t < 70.) return vec3(0.);
+  vec2 cell = floor(vec2(atan(rd.x, -rd.z), rd.y) * 380.);
+  float h = hash2(cell + 17.), h2 = hash2(cell + 3.1);
+  float clump = smoothstep(.45, .7, vnoise(p.xz * .045 + 3.));
+  float lit = step(1. - .09 * clump - .004, h);
+  float on = smoothstep(.45 + .25 * h2, .48 + .25 * h2, uN);
+  vec3 c = mix(vec3(1., .72, .42), vec3(.85, .88, 1.), step(.88, h2));
+  return c * lit * on * smoothstep(70., 95., t) * (1. + .35 * sin(uT * (1. + 2. * h2) + h * 30.));
 }
 
 // the plumber's van: a pale grey-blue 80s cargo van with ladders strapped to
@@ -1189,6 +1338,7 @@ vec2 map(vec3 p){
   float fb = min(sdBox(vec3(p.x, p.y - .45, p.z - 8.8), vec3(3.2, .5, 1.1)), sdBox(vec3(abs(p.x) - 10.95, p.y - 1.15, p.z - 10.2), vec3(2.15, 1.2, .55)));
   if (fb < .5) frontMap(p, d, m); else d = min(d, fb);
   treesMap(p, d, m);
+  hoodMap(p, d, m);
   vec3 vq = p - gVanC;
   float vb = max(length(vq.xz) - 3.2, abs(vq.y - 1.45) - 1.45);
   if (vb < .5) vanMap(p, d, m); else d = min(d, vb);
@@ -1478,6 +1628,49 @@ void main(){
     } else if (m == 30.){
       // the lamp post's globe
       alb = vec3(.9, .86, .72); spc = .6; emi = vec3(1., .8, .55) * (.1 + 3. * lOn);
+    } else if (m == 40.){
+      // the treehouse's timber, snow along the floor's edge
+      alb = mix(vec3(.28, .18, .11), SNOW, snowy * .8);
+    } else if (m == 41.){
+      alb = mix(vec3(.1, .08, .07), SNOW, smoothstep(.5, .8, n.y));
+    } else if (m == 42.){
+      alb = vec3(.05, .05, .06); spc = .6;
+      emi = vec3(1., .7, .4) * 2.2 * smoothstep(.44, .47, uN);
+    } else if (m == 43.){
+      // a neighbour's house: clapboard and white trim, snow on the roof, and
+      // windows laid out by repetition along each wall, some lit after dusk
+      vec3 l = gHq, ln = n;
+      ln.xz = rot(gHyaw) * ln.xz;
+      float hh = hash(gHid * 3.7);
+      vec3 side = mix(mix(vec3(.62, .6, .52), vec3(.48, .54, .6), step(.3, hh)), mix(vec3(.7, .7, .68), vec3(.55, .45, .36), step(.85, hh)), step(.6, hh));
+      side *= .9 + .1 * step(.12, fract(l.y / .3));
+      float roofy = step(.25, ln.y) * step(abs(ln.z), .7);
+      float wall = (1. - roofy) * step(abs(ln.y), .3);
+      float ends = step(.7, abs(ln.z));
+      float sc = ends > .5 ? l.x : l.z;
+      float hw = ends > .5 ? gHs.x : gHs.z;
+      float wy = l.y < 2.8 ? 1.5 : l.y < 5.3 ? 4. : 6.3;
+      float cmax = wy > 5. ? 0. : floor((hw - .9) / 2.);
+      float ci = clamp(floor(sc / 2. + .5), -cmax, cmax);
+      vec2 wq = vec2(sc - ci * 2., l.y - wy);
+      float gl = step(abs(wq.x), .42) * step(abs(wq.y), .6) * wall;
+      float fr = step(abs(wq.x), .52) * step(abs(wq.y), .7) * wall * (1. - gl);
+      float trim = max(step(hw - .18, abs(sc)) * step(l.y, gHs.y) * wall, fr);
+      float sh = step(.5, hash(gHid + 3.)) * step(.55, abs(wq.x)) * step(abs(wq.x), .8) * step(abs(wq.y), .6) * wall;
+      float wid = gHid * 17.3 + (ends > .5 ? sign(l.z) : sign(l.x) * 2.) * 5.1 + ci * 3.7 + wy * 1.9;
+      float hw2 = hash(wid), th = .42 + .2 * hash(wid + .7);
+      float on = step(.28, hw2) * smoothstep(th, th + .03, uN);
+      float snowR = clamp(smoothstep(.4, .85, ln.y) * .8 + .35 * smoothstep(.35, .65, vnoise(p.xz * 1.3 + p.y)), 0., 1.);
+      alb = mix(side, vec3(.8, .8, .78), trim);
+      alb = mix(alb, vec3(.03, .04, .04), sh);
+      alb = mix(alb, vec3(.05, .06, .08), gl);
+      alb = mix(alb, mix(vec3(.1, .11, .13), SNOW, snowR), roofy);
+      if (ln.y < -.5) alb = side * .6;
+      spc = gl * .8;
+      emi = gl * on * vec3(1., .72, .45) * (2. + .6 * hash(wid + 2.));
+    } else if (m == 44.){
+      // a neighbour's brick chimney
+      alb = mix(vec3(.3, .1, .07), SNOW, snowy);
     } else if (m == 22.){
       alb = SNOW * mix(.82, 1., snowy);
     } else if (m == 20.){
@@ -1510,6 +1703,9 @@ void main(){
     t = 1e4;
     col = skyCol(rd, uv, hz, asp);
   }
+
+  // the town's lights, far off over the snow
+  if (m == 1.) col += townLights(ro + rd * t, rd, t);
 
   // halos round the bulbs, the lanterns and the star
   if (minB < 1.) col += bulbCol(minId) * bulbOn(minId, minX) * twinkle(minId) * exp(-minB * 25.) * .7;
