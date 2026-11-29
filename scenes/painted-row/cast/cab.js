@@ -41,7 +41,7 @@ const AR = .43, AY = WR;                // arches
 const WAIST = 1.12, GUT = 1.7, CROWN = 1.79;
 const WIN0 = 1.165, WIN1 = 1.655;       // the windows' sill and head
 const RCR = .26, TUBF = .95, RCF = .08; // the tub's round tail and front in plan
-const hwY = y => HW - .2 * (y - .62) ** 2;   // tumblehome
+const hwY = y => HW - .27 * (y - .6) ** 2;   // tumblehome
 const archY = (z, cz) => { const d = z - cz; return Math.abs(d) < AR ? AY + Math.sqrt(AR * AR - d * d) : -1; };
 
 // a smooth curve through [x, y] keys (monotone cubic)
@@ -73,7 +73,7 @@ const wXi = z => lerp(.74, XI, sst(.6, .85, z));
 // the back of the front arch, the back upright at the waist and curving in
 // towards the roof
 const tG = y => (y - WAIST) / (GUT - WAIST);
-const hxG = y => lerp(.74, .645, tG(y));
+const hxG = y => lerp(.725, .64, tG(y));
 const zfG = y => lerp(.86, .73, tG(y));
 const zrG = y => -1.82 + .3 * Math.max(0, tG(y)) ** 1.7;
 const GRF = .09, GRR = .2;
@@ -365,10 +365,10 @@ export function createCab(){
       const w = v => hxG(v) - GRR + .02;
       B.add(root, black, paneGrid(v => w(v) + grow, 1.19 - grow, 1.645 + grow, .12 + grow, map(.003), V(0, .2, -1)));
       B.add(root, glass, paneGrid(w, 1.19, 1.645, .12, map(.008), V(0, .2, -1)));
-      B.add(root, seat, paneGrid(v => w(v) - .06, 1.195, 1.32, .06, map(.011), V(0, .2, -1), 2, 2));
+      B.add(root, seat, paneGrid(v => w(v) - .1, 1.195, 1.29, .05, map(.011), V(0, .2, -1), 2, 2));
     }
     // three a side: the front door's, the rear door's, the quarter light
-    const fFront = y => zfG(y) - GRF - .08, qBack = y => zrG(y) + GRR + .06;
+    const fFront = y => zfG(y) - GRF - .04, qBack = y => zrG(y) + GRR + .06;
     for (const s of [1, -1]){
       const map = d => (u, v) => V(s * (hxG(v) + d), v, u), out = V(s, .2, 0);
       const sideC = (z0, z1) => [[z1(WIN0), WIN0], [z0(WIN0), WIN0], [z0(WIN1), WIN1], [z1(WIN1), WIN1]];
@@ -400,9 +400,9 @@ export function createCab(){
     bx(-.995, -.965, .55, .63, chrome, .028);
     bx(-.995, -.965, .92, 1.0, chrome, .028);
     // the mirror on a chrome stalk at the screen's foot
-    const m0 = V(s * (hwY(WAIST) - .01), WAIST - .03, .7), m1 = V(s * (HW + .02), WAIST + .09, .68);
+    const m0 = V(s * (hwY(WAIST) - .01), WAIST - .02, .72), m1 = V(s * (HW + .03), WAIST + .04, .69);
     B.add(root, chrome, rod3(m0, m1, .013, 4));
-    const mh = ball(.065, 8, 4); mh.scale(1, .75, .45); mh.translate(m1.x + s * .015, m1.y + .04, m1.z);
+    const mh = ball(.07, 8, 4); mh.scale(1, .8, .45); mh.translate(m1.x + s * .01, m1.y + .05, m1.z);
     B.add(root, chrome, mh);
     const st = [];
     for (const z of [.78, .4, -.6, -1.6, -1.8]) st.push([s * (hwY(WAIST) - .03), WAIST - .015, z, z === .78 || z === -1.8 ? .02 : .04, .028]);
@@ -535,8 +535,8 @@ export function createCab(){
   {
     const st = [];
     for (let k = 0; k <= 6; k++){
-      const z = lerp(.86, 2.0, k / 6);
-      st.push([(r0() - .5) * .06, bTop(z) + .01, z, (.33 + .06 * r0()) * (k === 0 || k === 6 ? .7 : 1), .032 + .015 * r0()]);
+      const z = lerp(.86, 1.96, k / 6);
+      st.push([(r0() - .5) * .06, bTop(z) + .006, z, (.34 + .06 * r0()) * (k === 0 || k === 6 ? .7 : 1), .022 + .012 * r0()]);
     }
     B.add(root, snow, pad(st));
     const sb = [];
