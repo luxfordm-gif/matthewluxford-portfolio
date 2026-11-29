@@ -52,7 +52,7 @@ export function garland(ctx, x0, x1, z, h = 1.05, { swags = 4, seed = 1 } = {}){
     snowyColours(g, [.03, .12, .05], SNOW, { lo: .5, hi: .9, amt: .7, rnd: r, vary: .5 });
     b.put(M.foliage, g);
   }
-  bulbs.line(pts, { sp: .16, kind: 0, size: .12 });
+  bulbs.line(pts, { sp: .16, kind: 0, size: .16 });
   for (let k = 0; k <= swags; k++){
     const x = x0 + (x1 - x0) * k / swags;
     bow(ctx, x, h - .02, z + .09, .7);
