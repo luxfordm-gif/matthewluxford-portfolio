@@ -63,13 +63,13 @@ function buildHim(skin){
   // flap pockets on the skirt
   for (const s of [1, -1]) B.add(skirt, brown, boxG(.15, .025, .03), M4(s * .13, -.16, .19, 0, s * .55, 0));
   // the beard round the jaw and a little hair at the nape under the hat
-  B.add(rig.neck, brown, ball(.085, 8, 5), M4(0, .085, .035, 0, 0, 0, 1.2, .9, 1));
-  B.add(rig.neck, brown, ball(.05, 6, 4), M4(0, .05, .085, 0, 0, 0, 1.1, .9, .8));
-  B.add(rig.neck, brown, ball(.1, 7, 4), M4(0, .14, -.04, 0, 0, 0, 1.05, .8, .9));
+  B.add(rig.neck, brown, ball(.085, 8, 5), M4(0, .065, .02, 0, 0, 0, 1.18, .7, 1.05));
+  B.add(rig.neck, brown, ball(.045, 6, 4), M4(0, .045, .08, 0, 0, 0, 1.2, .85, .8));
+  B.add(rig.neck, brown, ball(.095, 7, 4), M4(0, .13, -.05, 0, 0, 0, 1.05, .8, .85));
   // the navy beanie, its turned-up rib and the bobble
   const navy = mat('cplNavy', [.022, .03, .1]);
   beanie(B, rig.neck, navy, .114);
-  B.add(rig.neck, navy, ringG(.118, .022, .135, 12, 4));
+  B.add(rig.neck, navy, ringG(.118, .02, .18, 12, 4));
   B.add(rig.neck, navy, lumpG(.058, .18, 1, 2), M4(0, .3, -.012));
   // the tartan scarf: a red wrap with a cream check line round it, two
   // banded ends down the front finished in a fringe
@@ -105,7 +105,7 @@ function buildHer(skin){
     w, hem: .5, coat, trou: mat('cplHerTrou', [.025, .024, .028]), boot, hand: red, skin, collar: 1.2,
     legR: .066, armR: .06, handR: .05, bootL: .27, bootW: .12, bootH: .11,
   });
-  boucle(B, coat, .009);
+  boucle(B, coat, .007);
   // tall boots: a shaft up the calf with a turned-down top
   for (const l of rig.legs){
     B.add(l.knee, boot, cylG(.074, .07, .2, 7), M4(0, -ADULT.shinL + .1, 0));
@@ -113,23 +113,23 @@ function buildHer(skin){
   }
   // the cream beanie, a deep rib and a big bobble
   beanie(B, rig.neck, cream, .116);
-  B.add(rig.neck, cream, cylG(.124, .126, .07, 12), M4(0, .14, -.008));
+  B.add(rig.neck, cream, cylG(.122, .124, .05, 12), M4(0, .18, -.008));
   B.add(rig.neck, cream, lumpG(.066, .2, 1, 5), M4(0, .305, -.012));
   // long wavy hair: round the back and sides of the head under the hat,
   // down the back to the shoulder blades and over the shoulders in front
-  B.add(rig.neck, hair, ball(.112, 8, 5), M4(0, .12, -.035, 0, 0, 0, 1.06, .95, 1));
-  for (const s of [1, -1]) B.add(rig.neck, hair, lumpG(.05, .25, 0, s), M4(s * .1, .06, -.005, 0, 0, 0, .7, 1.4, .9));
+  B.add(rig.neck, hair, ball(.11, 8, 5), M4(0, .125, -.05, 0, 0, 0, 1.04, .95, .95));
+  for (const s of [1, -1]) B.add(rig.neck, hair, lumpG(.048, .25, 0, s), M4(s * .1, .07, -.02, 0, 0, 0, .65, 1.4, .9));
   const hy = ADULT.hipY;
   const locks = [[0, .5, -.12, .075], [.07, .44, -.135, .065], [-.07, .44, -.135, .065], [0, .38, -.15, .07], [.06, .32, -.15, .06], [-.06, .32, -.15, .06], [0, .27, -.15, .05]];
   for (const s of [1, -1]) locks.push([s * .14, .48, .03, .055], [s * .155, .4, .07, .05], [s * .145, .32, .1, .045]);
   locks.forEach(([x, y, z, r], i) => B.add(rig.spine, hair, lumpG(r, .28, 0, i), M4(x, y, z, 0, 0, 0, .9, 1.3, .8)));
   // the chunky red scarf: wrapped twice, the ends hanging to the hip
   const ny = ADULT.neckY - hy;
-  B.add(rig.spine, red, ringG(.1, .062, ny - .005, 10, 5, .95));
-  B.add(rig.spine, red, ringG(.115, .055, ny - .07, 10, 5, .95));
+  B.add(rig.spine, red, ringG(.098, .056, ny - .035, 10, 5, .95));
+  B.add(rig.spine, red, ringG(.118, .052, ny - .1, 10, 5, .95));
   const zc = frontZ(CHEST, w, .72);
   for (const [x, y1, k] of [[.06, .12, 1], [-.03, .2, -1]]){
-    const a = V(x, ny - .06, zc(.45) + .05), m = V(x + k * .015, (ny + y1) / 2, zc((ny + y1) / 2) + .05), b = V(x - k * .01, y1, zc(y1) + .05);
+    const a = V(x, ny - .1, zc(.42) + .05), m = V(x + k * .015, (ny + y1) / 2, zc((ny + y1) / 2) + .05), b = V(x - k * .01, y1, zc(y1) + .05);
     B.add(rig.spine, red, rodG(a, m, .042, 6));
     B.add(rig.spine, red, rodG(m, b, .04, 6));
   }

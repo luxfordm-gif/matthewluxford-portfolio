@@ -6,7 +6,7 @@
 //   walk: 0..1 stride phase (or a distance's worth of them), or null to stand
 //   props.crouch 0..1: folded at the hips and knees, climbing out of the car
 //   props.reach 0..1: both hands up at the roof rack, untying
-//   props.carry 0..1: the tree on the right shoulder, held in both hands
+//   props.carry 0..1: the tree under the right arm, held in both hands
 //   (the tree itself is the Mini's, placed by main.js at carryPoint())
 import * as THREE from 'three';
 import { Builder, mat, M4, makeRig, rest, walk, ground, ball, cylG, ADULT, adultBody, beanie, scarf, reach, V } from '../../lights-on/cast/common.js';
@@ -55,12 +55,12 @@ export function createOwner(){
       tgt.set(a.side * .22 + .04 * Math.sin(t * 7 + a.side), 1.5 + .2 * up + .03 * Math.sin(t * 9 + a.side * 2), .38 * up);
       reach(rig, a, tgt.lerp(V(a.side * .25, .9, .05), 1 - up), pole.set(a.side, -.3, -.4));
     }
-    // the tree on the right shoulder: the right hand up by the shoulder
-    // under it, the left out in front steadying it
+    // the tree under the right arm: the right hand over its top, the left
+    // across the front steadying it
     if (carry > 0){
       const [R, L] = rig.arms[0].side < 0 ? rig.arms : [rig.arms[1], rig.arms[0]];
-      reach(rig, R, tgt.set(-.2, 1.52, .12).lerp(V(-.25, .9, .05), 1 - carry), pole.set(-1, -.6, -.2));
-      reach(rig, L, tgt.set(.02, 1.3, .55).lerp(V(.25, .9, .05), 1 - carry), pole.set(1, -.5, -.3));
+      reach(rig, R, tgt.set(-.42, 1.32, .2).lerp(V(-.25, .9, .05), 1 - carry), pole.set(-1, .2, -.4));
+      reach(rig, L, tgt.set(-.15, 1.05, .62).lerp(V(.25, .9, .05), 1 - carry), pole.set(1, -.5, -.3));
     }
     ground(rig);
   }
@@ -68,6 +68,7 @@ export function createOwner(){
   return { object: rig.root, update, rig };
 }
 
-// where the carried tree sits, in the owner's own space (facing +z): on the
-// right shoulder, the top forward and tipped up a little
-export const CARRY = { pos: new THREE.Vector3(-.2, 1.62, .2), pitch: -.18 };
+// where the carried tree sits, in the owner's own space (facing +z): under
+// the right arm at the hip, the top forward and tipped up a little, so the
+// owner's head and coat still show over it (on the shoulder it hid them)
+export const CARRY = { pos: new THREE.Vector3(-.55, .98, .18), pitch: -.12 };
