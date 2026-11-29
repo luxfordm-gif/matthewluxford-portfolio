@@ -142,18 +142,15 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
   .dusk__read{top:92px}
 }
 
-/* ------------------------------------------------------- the day, the cast
-   Under the stage, before the notes, in the notes' grid. The day: each row
-   is a button that runs the Light slider to that beat (scenes/kit/beats.js);
-   the row the slider is in carries aria-current and a dot. The buttons stay
-   disabled, reading as plain rows, until the scene is up. The cast: a tile
-   per cast member, each a small canvas drawn by one shared renderer
-   (scenes/kit/cast-row.js); three across, two on a tablet, a strip you
-   swipe on a phone. Hidden without WebGL. */
-.pg-exp__note--story{padding-bottom:0}
-/* the column holding the cast can't be widened by the phone's strip */
-.pg-exp__note--story > div{min-width:0}
-.pg-exp__note .story__lead{margin:0 0 1.25rem;color:var(--muted-strong)}
+
+/* ------------------------------------------------------- under the stage
+   The day: each row is a button that runs the Light slider to that beat
+   (scenes/kit/beats.js); the row the slider is in carries aria-current and
+   a dot. The buttons stay disabled, reading as plain rows, until the scene
+   is up. Then the stills and the turnarounds: dithered frames kept at their
+   native dot size (lossless WebP) and scaled up with crisp pixels; each
+   turnaround under the ChatGPT costume reference it was built from. */
+.pg-exp__note--day{padding-bottom:0}
 .beats{list-style:none;margin:0;padding:0}
 .beats li{border-top:1px solid var(--line)}
 .beats li:last-child{border-bottom:1px solid var(--line)}
@@ -168,8 +165,7 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
 .beat:focus{outline:none}
 .beat:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:2px}
 .beat__when{position:relative;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
-.beat__what{color:var(--ink-2)}
-.beat__what strong{font-weight:600;color:var(--ink)}
+.beat__what{font-weight:600;color:var(--ink)}
 /* the dot: filled on the beat the slider's in, a ring on hover */
 .beat__when::before{
   content:"";position:absolute;left:-1rem;top:.5em;
@@ -180,37 +176,42 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
 .beat:not(:disabled):hover .beat__when::before{opacity:.45}
 .beat[aria-current] .beat__when::before{opacity:1;background:var(--ink)}
 
-.cast{
-  list-style:none;margin:0;padding:0;
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-md) var(--sp-sm);
+/* a section of pictures: a small heading, then the pictures full width */
+.ha-sec{max-width:var(--w-content);margin:0 auto;padding:var(--sp-xl) var(--pad) 0}
+.ha-sec__head{
+  display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-md);align-items:baseline;
+  margin:0 0 var(--sp-md);
 }
-.cast__pic{
-  display:block;width:100%;height:auto;aspect-ratio:4/5;
-  border-radius:2px;
-  background:#1c1d38; /* fixed */
-  image-rendering:crisp-edges;image-rendering:pixelated;
+.ha-sec__head h3{margin:0;font-size:var(--fs-h4);font-weight:600;letter-spacing:-.015em}
+.ha-sec__head p{margin:0;color:var(--ink-2)}
+.ha-pix{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-rendering:pixelated}
+.ha-cap{
+  margin:.7rem 0 0;font-size:.72rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted-strong);
 }
-.cast__name{margin:.85rem 0 .2rem;font-size:1rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
-.cast__line{margin:0;color:var(--ink-2);font-size:.95rem;line-height:1.45}
-.is-nogl.pg-exp__note--cast{display:none}
-/* without the scene the day is just the story: no promise of a slider */
-.pg-exp:has(.dusk.is-nogl) .story__lead--beats{display:none}
-@media (max-width:1100px){
-  .cast{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
+
+.stills{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-sm)}
+
+.ta{list-style:none;margin:0;padding:0}
+.ta > li{padding:1.1rem 0 var(--sp-lg);border-top:1px solid var(--line)}
+.ta > li:last-child{padding-bottom:0}
+.ta__name{margin:0 0 1.1rem;font-size:1rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.ta figure{margin:0}
+.ta figure + figure{margin-top:var(--sp-md)}
+.ta__ref{display:block;width:100%;height:auto}
+
 @media (max-width:760px){
   .beat{grid-template-columns:1fr;gap:.25rem}
   .beat__when::before{left:-.85rem}
-  /* a strip you swipe, the next tile peeking in */
-  .cast{
-    display:flex;gap:1rem;
-    margin:0 calc(-1 * var(--pad));padding:0 var(--pad) .25rem;
-    overflow-x:auto;overscroll-behavior-x:contain;
-    scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);
-    scrollbar-width:none;
+  .ha-sec__head{grid-template-columns:1fr;gap:.5rem}
+  .stills{grid-template-columns:1fr}
+  /* a turnaround at a dot per CSS pixel, swiped sideways */
+  .ta__strip{
+    margin:0 calc(-1 * var(--pad));padding:0 var(--pad);
+    overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
   }
-  .cast::-webkit-scrollbar{display:none}
-  .cast__tile{flex:0 0 min(64vw,280px);scroll-snap-align:start}
+  .ta__strip::-webkit-scrollbar{display:none}
+  .ta__strip .ha-pix{width:auto;max-width:none}
 }
 </style>
 {% endblock %}
@@ -222,7 +223,7 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
   <section class="pg-exp" id="home-alone" aria-labelledby="home-alone-title">
     <div class="pg-exp__head">
       <h1 id="home-alone-title"><span class="n">02</span>Home Alone</h1>
-      <p>A house in the snow, drawn in dots. Drag Light down into the night and the rooms come on, then the strings. Drag Colour to go from two inks to the full set.</p>
+      <p>A Christmas scene in three.js, drawn in dots. Drag it from dawn to night.</p>
     </div>
 
     <div class="dusk" data-dusk>
@@ -253,61 +254,83 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
       <p class="dusk__nogl">This one needs WebGL, and this browser hasn't got it switched on.</p>
     </div>
 
-    <div class="pg-exp__note pg-exp__note--story">
+    <div class="pg-exp__note pg-exp__note--day">
       <h3 id="the-day">The day</h3>
-      <div>
-        <p class="story__lead story__lead--beats">Pick a time and the Light slider runs the scene there.</p>
-        <ol class="beats" data-beats aria-labelledby="the-day">
-          {%- for b in [
-            ["morning", "Morning", "Kevin heads out.", "Door shut behind him, off down the street on his own. Nobody seems that bothered."],
-            ["midday", "Midday", "The neighbour clears the drive.", "Slow and steady, one scrape at a time. Not his drive, mind."],
-            ["afternoon", "Afternoon", "Kevin's back with the shopping.", "A bag in each hand. I made them white so they'd still read in the dots."],
-            ["sunset", "Sunset", "The pizza turns up.", "Round the drive, a wait at the steps, then round again and off. I'm not sure anyone paid."],
-            ["dusk", "Dusk", "The lights come on.", "Rooms first, at random. Then the strings, left to right, like someone's working along the house with a plug."],
-            ["night", "Night", "A van parks under the lamp.", "Ladders on the roof, nothing on the side. Right under the street light, which isn't very subtle."],
-            ["then", "Then", "A party nobody was invited to.", "Shadows on the blinds, hats and a raised glass, drifting from room to room. Nobody's checked the guest list."]
-          ] %}
-          <li><button type="button" class="beat" data-beat="{{ b[0] }}" aria-controls="home-alone-light" aria-labelledby="beat-{{ b[0] }}-when beat-{{ b[0] }}-what" aria-describedby="beat-{{ b[0] }}-more" disabled><span class="beat__when" id="beat-{{ b[0] }}-when">{{ b[1] }}</span><span class="beat__what"><strong id="beat-{{ b[0] }}-what">{{ b[2] }}</strong> <span id="beat-{{ b[0] }}-more">{{ b[3] }}</span></span></button></li>
-          {%- endfor %}
-        </ol>
-      </div>
+      <ol class="beats" data-beats aria-labelledby="the-day">
+        {%- for b in [
+          ["morning", "Morning", "Kevin heads out."],
+          ["midday", "Midday", "The neighbour clears the drive."],
+          ["afternoon", "Afternoon", "Kevin's back with the shopping."],
+          ["sunset", "Sunset", "The pizza turns up."],
+          ["dusk", "Dusk", "The lights come on."],
+          ["night", "Night", "A van parks under the lamp."],
+          ["then", "Then", "A party nobody was invited to."]
+        ] %}
+        <li><button type="button" class="beat" data-beat="{{ b[0] }}" aria-controls="home-alone-light" disabled><span class="beat__when">{{ b[1] }}</span><span class="beat__what">{{ b[2] }}</span></button></li>
+        {%- endfor %}
+      </ol>
     </div>
 
-    <div class="pg-exp__note pg-exp__note--story pg-exp__note--cast" data-cast>
-      <h3 id="the-cast">The cast</h3>
-      <div>
-        <p class="story__lead">Everyone in it, on their own patch of snow, in whatever light the slider's in.</p>
-        <ul class="cast" aria-labelledby="the-cast">
-          {%- for c in [
-            ["kevin", "Kevin", "Small, out on his own, and back with exactly what he went for.", "Kevin, a small boy in a red bobble hat, a red scarf and an olive parka, a white shopping bag in each hand, walking on the spot"],
-            ["neighbour", "The neighbour", "Everyone's scared of him. He just wants the path clear.", "The neighbour, a tall old man with a white beard in a long dark overcoat, shovelling snow beside his dustbin"],
-            ["tall", "The tall one", "Collar up, a mop of curls. Does most of the looking.", "The tall burglar, thin, in a rust-brown coat worn open with the collar up and a mop of curls, taking a few steps and stopping to look round"],
-            ["short", "The short one", "Does most of the talking. Hasn't noticed the house is watching back.", "The short burglar, stocky, in a long grey double-breasted overcoat and a black beanie, taking a few steps and stopping to look round"],
-            ["van", "The van", "Ladders on the roof, nothing on the side. I left the lettering off on purpose.", "The plumber's van, a pale grey-blue 1980s cargo van with two ladders on a roof rack and blank sides"],
-            ["car", "The pizza car", "Red, a sign on the roof, and a driver who won't be coming up the steps.", "The pizza car, a small red hatchback with a sign on the roof"]
-          ] %}
-          <li class="cast__tile" data-cast-id="{{ c[0] }}">
-            <canvas class="cast__pic" width="160" height="200" role="img" aria-label="{{ c[3] }}, turning slowly on a patch of snow, drawn in dithered dots"></canvas>
-            <h4 class="cast__name">{{ c[1] }}</h4>
-            <p class="cast__line">{{ c[2] }}</p>
-          </li>
-          {%- endfor %}
-        </ul>
-      </div>
-    </div>
+    {#- the stills: frames from the scene at their native dot size, lossless -#}
+    <section class="ha-sec" aria-labelledby="stills">
+      <div class="ha-sec__head"><h3 id="stills">Stills</h3></div>
+      <ul class="stills">
+        {%- for p in [
+          ["still-morning-kevin", "Golden hour in the morning: a low sun across the snow and long blue shadows, Kevin in his red bobble hat walking down the drive past the lamp on the gate pier"],
+          ["still-midday-neighbour", "Midday, the snow bright white: the neighbour in his long black coat shovelling by the kerb, his dustbin beside him, the porch steps behind"],
+          ["still-sunset-pizza", "Sunset, the brick glowing orange: the little red pizza car waiting at the foot of the steps, the windows lit and the shrubs capped with snow"],
+          ["still-dusk-porch", "Dusk, close on the porch: every window lit, bulbs round the arched portico, the wreath on the door, lit shrubs in the curved beds"],
+          ["still-night-van", "Night under the street lamp: the pale van with ladders on its roof parked at the kerb, a burglar in a long coat standing by its back doors"],
+          ["still-night-party", "Night, the front of the house: bulbs along the eaves and round the dormers, warm sash windows with party shadows on the blinds"],
+          ["still-night-wide", "Night, wide: the house in the snow from above, the town lit up on the hill behind, bare trees and the van at the kerb"],
+          ["still-night-1bit", "The same night in 1-bit, just navy and cream: the house, the lit windows and the town on the hill"]
+        ] %}
+        <li><img class="ha-pix" src="/assets/playground/home-alone/{{ p[0] }}.webp" width="540" height="675" loading="lazy" decoding="async" alt="{{ p[1] }}, drawn in dithered dots"></li>
+        {%- endfor %}
+      </ul>
+    </section>
+
+    {#- the turnarounds: each model (scenes/lights-on/turnaround.js, rendered
+        by scripts/render-turnarounds.mjs) under the ChatGPT costume sheet it
+        was built from, cropped below the chin, lettering painted out. The
+        neighbour has no sheet. -#}
+    <section class="ha-sec" aria-labelledby="turnarounds">
+      <div class="ha-sec__head"><h3 id="turnarounds">Turnarounds</h3><p>Costume references made in ChatGPT, then built in three.js.</p></div>
+      <ul class="ta">
+        {%- for t in [
+          ["kevin", "Kevin", 960, 320, "Kevin modelled in three.js, front, three-quarter, side and back: a red bobble hat and scarf, an olive parka over jeans and brown boots, a white shopping bag in each hand", "kevin", 1536, 802, "Kevin: an olive parka over a cream cable-knit jumper, a red scarf, jeans and brown boots, front, side and back from the shoulders down, with close-ups of the knit, the zip, the backpack strap, the hat pattern and a boot, and a colour palette"],
+          ["neighbour", "The neighbour", 960, 268, "The neighbour modelled in three.js, front, three-quarter, side and back: a tall old man with a white beard in a long black overcoat and galoshes, his snow shovel held across him, his dustbin beside him"],
+          ["tall", "The tall one", 960, 320, "The tall burglar modelled in three.js, front, three-quarter, side and back: a mop of curls, a rust-brown coat worn open over a green cardigan, dark trousers and boots", "tall", 1536, 822, "the tall burglar: a long rust-brown wool coat with the collar up, worn open over a green cardigan, fingerless gloves, dark trousers and scuffed boots, front, three-quarter, side and back from the shoulders down"],
+          ["short", "The short one", 960, 320, "The short burglar modelled in three.js, front, three-quarter, side and back: a black beanie, a long grey double-breasted overcoat, dark trousers and boots", "short", 1536, 782, "the short burglar: a long grey herringbone double-breasted overcoat over a brown waistcoat, black gloves, dark trousers and black boots, front, three-quarter, side and back from the shoulders down"],
+          ["van", "The van", 960, 208, "The van modelled in three.js, front, three-quarter, side and back: a pale 1980s cargo van with blank sides and two ladders on a roof rack", "van", 1774, 887, "the van: a pale grey-blue 1980s cargo van with two ladders strapped to a roof rack and plain sides, from the side, the front and the back"],
+          ["car", "The pizza car", 960, 194, "The pizza car modelled in three.js, front, three-quarter, side and back: a small red hatchback with a blank sign on the roof", "pizza-car", 1536, 1024, "the pizza car: a small red 1980s hatchback with a sign on the roof and a panel on the door, both left blank, from the side, the front, the back, above and three-quarter"],
+          ["house", "The house", 1152, 214, "The house modelled in three.js, front, three-quarter, left end and right end: red brick with black shutters, a hipped slate roof under snow with two dormers, the portico and steps, curved brick beds of shrubs, the wings and the garage", "house", 1536, 1024, "the house: a red-brick Georgian house in the snow with black shutters, two dormers and an arched portico, from the front, three-quarter, the left side, the back and the right side, with close-ups of the door, a dormer, a window, the chimney, the steps and a planter"]
+        ] %}
+        {%- set ref = "/assets/playground/home-alone/ref-" + t[5] if t[5] else null %}
+        <li>
+          <h4 class="ta__name">{{ t[1] }}</h4>
+          {%- if ref %}
+          <figure>
+            <img class="ta__ref" src="{{ ref }}.webp" srcset="{{ ref }}-sm.webp 800w, {{ ref }}.webp {{ t[6] }}w" sizes="(max-width:1400px) 92vw, 1290px" width="{{ t[6] }}" height="{{ t[7] }}" loading="lazy" decoding="async" alt="An AI-generated costume reference made in ChatGPT for {{ t[8] }}">
+            <figcaption class="ha-cap">ChatGPT reference</figcaption>
+          </figure>
+          {%- endif %}
+          <figure>
+            <div class="ta__strip"><img class="ha-pix" src="/assets/playground/home-alone/turnaround-{{ t[0] }}.webp" width="{{ t[2] }}" height="{{ t[3] }}" loading="lazy" decoding="async" alt="{{ t[4] }}, drawn in dithered dots"></div>
+            <figcaption class="ha-cap">three.js model</figcaption>
+          </figure>
+        </li>
+        {%- endfor %}
+      </ul>
+    </section>
 
     <div class="pg-exp__note">
       <h3>Notes</h3>
       <div>
         <dl class="ruled">
-          <div class="ruled__row"><dt>Where it came from</dt><dd>A reel of 3D scenes sinking into dither, with a slider that took them from day to night. The house is the one from Home Alone, van and all. <em>No lettering on the van.</em></dd></div>
-          <div class="ruled__row"><dt>How it's built</dt><dd>three.js. The house, the street and the town up the hill are built from boxes, lathes and a few hundred instanced houses, lit by the sun or the moon and a handful of lamps. It draws at about a third of the screen's resolution, then one pass dithers it and it scales up with crisp pixels, so the dots stay big and it stays quick. The first version was one big shader that built everything out of maths. This one can grow more houses.</dd></div>
-          <div class="ruled__row"><dt>Look around</dt><dd>Drag sideways to swing round the house a little, and pinch to zoom in. It's the camera that moves, not the picture, so the dots stay fine and the detail draws as you get closer. <em>Wreath, curtains, the lot.</em> Double tap to go back.</dd></div>
-          <div class="ruled__row"><dt>The dither</dt><dd>An 8×8 Bayer grid. Each pixel checks its brightness against a fixed pattern of thresholds and picks ink or paper. That's the cross-hatch. The panel's Dither pattern toggle swaps it for noise, which scatters instead.</dd></div>
-          <div class="ruled__row"><dt>Light</dt><dd>The sun drops behind the trees and the moon comes up, and the story runs along with it: the day above, beat by beat. It all hangs off that one value, so it runs backwards as happily as forwards and the same spot on the slider is always the same frame.</dd></div>
-          <div class="ruled__row"><dt>The cast</dt><dd>Boxes, lathes and a little rig each, with a walk cycle and a shovel stroke. Costume and silhouette only, <em>no faces, no lettering.</em> The tiles are drawn by one renderer between them, through the same dither as the stage, and only while they're on screen.</dd></div>
-          <div class="ruled__row"><dt>Colour</dt><dd>At the bottom it's 1-bit: two inks, navy and cream. Going up, it adds saturation and more levels per channel until it's full colour. The dots never quite go, on purpose.</dd></div>
-          <div class="ruled__row"><dt>Still to do</dt><dd><strong>Try it on an older phone.</strong> It needs WebGL 2, and the shadows and the town are where it'll struggle first.</dd></div>
+          <div class="ruled__row"><dt>Built with</dt><dd>three.js, dithered in one pass.</dd></div>
+          <div class="ruled__row"><dt>Look around</dt><dd>Drag to turn, pinch to zoom.</dd></div>
+          <div class="ruled__row"><dt>No lettering</dt><dd>Costume and silhouette only.</dd></div>
         </dl>
       </div>
     </div>
@@ -336,13 +359,9 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
   function start(){
     if (started) return;
     started = true;
-    var parts = { beats: document.querySelector("[data-beats]"), cast: document.querySelector("[data-cast]") };
     import("/assets/playground/lights-on.js")
-      .then(function(m){ m.mountStory(parts, m.mount(stage)); })
-      .catch(function(){
-        stage.classList.add("is-nogl");
-        if (parts.cast) parts.cast.classList.add("is-nogl");
-      });
+      .then(function(m){ m.mountStory({ beats: document.querySelector("[data-beats]") }, m.mount(stage)); })
+      .catch(function(){ stage.classList.add("is-nogl"); });
   }
   if (!("IntersectionObserver" in window)) return start();
   var io = new IntersectionObserver(function(es){

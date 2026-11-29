@@ -3,7 +3,7 @@
 // the sky and the lit town, like the illustration's ink. The big left tree
 // holds the treehouse.
 import * as THREE from 'three';
-import { UP, mat4 } from '../kit/geo.js';
+import { UP, mat4, snowyColours } from '../kit/geo.js';
 import { rng } from '../kit/tex.js';
 import { SNOW } from './materials.js';
 
@@ -91,4 +91,29 @@ export function treehouse(ctx, x, y, z){
   for (const dx of [-.62, -.32]) b.box(M.wood, x + dx - .03, x + dx + .03, 0, y, z + 1.2, z + 1.26);
   for (let k = 1; k < y / .4; k++) b.box(M.wood, x - .62, x - .32, k * .4 - .02, k * .4 + .02, z + 1.2, z + 1.27);
   bulbs.line([new THREE.Vector3(x - 1.05, y + 1.25, z + .82), new THREE.Vector3(x, y + 2.0, z + .82), new THREE.Vector3(x + 1.05, y + 1.25, z + .82)], { sp: .18 });
+}
+
+// the shrubs collected in ctx.shrubs while the house and grounds build
+// ([x, y, z, sx, sy, sz] each): one gently bumped ball, instanced, snow on
+// the tops, a few sparkles each (ctx.sparkle, when the scene has bulbs)
+export function buildShrubs(ctx, parent = ctx.scene){
+  const { M, shrubs } = ctx;
+  const g = new THREE.IcosahedronGeometry(1, 4);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++){
+    const v = new THREE.Vector3().fromBufferAttribute(p, i);
+    const k = 1 + .05 * Math.sin(v.x * 4 + 1) * Math.sin(v.y * 3.5) * Math.sin(v.z * 4.5 + 2) + .025 * Math.sin(v.x * 11 + v.z * 9);
+    v.multiplyScalar(k); v.y = Math.max(v.y, -.55);
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals();
+  snowyColours(g, [.03, .1, .05], SNOW, { lo: .5, hi: .8, rnd: rng(4), vary: .35 });
+  const im = new THREE.InstancedMesh(g, M.foliage, shrubs.length);
+  shrubs.forEach(([x, y, z, sx, sy, sz], i) => {
+    im.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(UP, i * 1.7), new THREE.Vector3(sx, sy, sz)));
+    if (ctx.sparkle) ctx.sparkle(new THREE.Vector3(x, y, z), new THREE.Vector3(sx, sy, sz).multiplyScalar(1.04), Math.round(10 * sx * sz / .25 + 3));
+  });
+  im.castShadow = im.receiveShadow = true;
+  parent.add(im);
+  return im;
 }
