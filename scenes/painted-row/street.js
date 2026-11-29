@@ -3,11 +3,12 @@
 // fir in a pot by each door with bulbs wound round it, and a bare tree at
 // either end of the row.
 import * as THREE from 'three';
-import { mat4, snowyColours } from '../kit/geo.js';
+import { mat4, snowyColours, createBuilder } from '../kit/geo.js';
 import { canvas, tex, rng, vnoise, rgb } from '../kit/tex.js';
 import { tree } from '../lights-on/trees.js';
 import { SNOW } from './materials.js';
 import { HOUSES, houseX, ROW_X0 } from './row.js';
+import { railings, bench, pillarBox, treeLights, clockTower, TOWER, TOWER_SCALE } from './london.js';
 
 const PI = Math.PI;
 export const KERB = 3.1, LANE = 4.75;
@@ -26,13 +27,26 @@ function groundTexture(){
     d[i] = v * SNOW[0] * 255; d[i + 1] = v * SNOW[1] * 255; d[i + 2] = v * SNOW[2] * 255; d[i + 3] = 255;
   }
   g.putImageData(id, 0, 0);
-  // the road: a greyer, trodden band
-  g.fillStyle = 'rgba(120,124,135,.18)';
-  g.fillRect(0, Z(KERB + .2), W, Z(10.2) - Z(KERB + .2));
+  // the road: wet dark asphalt through the slush (the reflections of the
+  // lamps are laid on in the material, materials.js wet), soft slush banks
+  // along the kerb and the far side
+  const road = g.createLinearGradient(0, Z(KERB + .1), 0, Z(10.6));
+  road.addColorStop(0, 'rgba(55,60,74,.25)');
+  road.addColorStop(.12, 'rgba(48,52,66,.78)');
+  road.addColorStop(.88, 'rgba(48,52,66,.78)');
+  road.addColorStop(1, 'rgba(55,60,74,0)');
+  g.fillStyle = road;
+  g.fillRect(0, Z(KERB + .1), W, Z(10.6) - Z(KERB + .1));
+  // slush lying in patches on the wet
+  for (let k = 0; k < 520; k++){
+    const x = r() * W, z = Z(KERB + .3 + r() * 6.6);
+    g.fillStyle = `rgba(215,220,232,${.18 + .3 * r()})`;
+    g.beginPath(); g.ellipse(x, z, 4 + r() * 18, 1 + r() * 3, 0, 0, 2 * PI); g.fill();
+  }
   // ruts: two pairs, wavering a little, darker slush in the bottom of each
   for (const zc of [LANE - .68, LANE + .68, 8.0 - .68, 8.0 + .68]){
     for (let pass = 0; pass < 2; pass++){
-      g.strokeStyle = pass ? 'rgba(70,72,82,.4)' : 'rgba(110,114,126,.35)';
+      g.strokeStyle = pass ? 'rgba(30,32,42,.55)' : 'rgba(200,205,218,.35)';
       g.lineWidth = pass ? 1.5 : 4.5;
       g.beginPath();
       for (let x = -40; x <= 40; x += .5){
@@ -103,7 +117,7 @@ export function buildStreet(ctx){
   const { b, M, scene } = ctx;
   const gm = new THREE.MeshLambertMaterial({ map: groundTexture() });
   const { patch } = ctx;
-  patch(gm);
+  patch(gm, { wet: true });
   const gg = new THREE.PlaneGeometry(80, 80).rotateX(-PI / 2);
   const ground = new THREE.Mesh(gg, gm);
   ground.receiveShadow = true;
@@ -128,7 +142,24 @@ export function buildStreet(ctx){
   // two bigger firs at the ends of the row and a bare tree beyond each
   fir(ctx, ROW_X0 - .9, .9, 2.4, { pot: false, seed: 11 });
   fir(ctx, -ROW_X0 + .9, .9, 2.2, { pot: false, seed: 12 });
-  tree(ctx, ROW_X0 - 3.2, -.4, 5, -1, { scale: .9 });
-  tree(ctx, -ROW_X0 + 3.2, -.4, 9, 1, { scale: .9 });
+  // the bare trees at the ends, fairy lights through their branches
+  for (const [x, seed, lean] of [[ROW_X0 - 3.2, 5, -1], [-ROW_X0 + 3.2, 9, 1]]){
+    const i0 = ctx.twigs.length;
+    tree(ctx, x, -.4, seed, lean, { scale: .9 });
+    treeLights(ctx, i0, { every: 2.5, seed });
+  }
+  // railings past each end of the row, a bench on the left, the pillar box
+  railings(ctx, ROW_X0 - 7.5, ROW_X0 - 1.9, .9);
+  railings(ctx, -ROW_X0 + 1.9, -ROW_X0 + 7.5, .9);
+  bench(ctx, ROW_X0 - 5.2, 1.95);
+  pillarBox(ctx, -9.3, 2.35);
+  // the clock tower in the distance
+  // (in a group of its own, scaled down)
+  const tb = createBuilder(), tg = new THREE.Group();
+  ctx.clockFace = clockTower({ ...ctx, b: tb }, [0, 0]);
+  tb.merge(tg, { shadows: false });
+  tg.scale.setScalar(TOWER_SCALE);
+  tg.position.set(TOWER[0], 0, TOWER[1]);
+  scene.add(tg);
   return { ground };
 }

@@ -24,10 +24,10 @@ export const U = {
 const worldPosVert = `#include <project_vertex>
   vWp = (modelMatrix * vec4(transformed, 1.)).xyz;`;
 
-export function patch(m, { rim = false } = {}){
+export function patch(m, { rim = false, wet = false } = {}){
   if (m.userData.patched) return m;
   m.userData.patched = true;
-  const key = `painted-row:warm${rim ? 1 : 0}`;
+  const key = `painted-row:warm${rim ? 1 : 0}${wet ? 1 : 0}`;
   m.customProgramCacheKey = () => key;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
@@ -46,6 +46,21 @@ export function patch(m, { rim = false } = {}){
         }
         add += uPoolCol * pool * mix(.45 * smoothstep(3.4, 0., p.y), 1., step(p.y, .3));
         totalEmissiveRadiance += diffuseColor.rgb * add;
+        ${wet ? `
+        // the wet road: each lamp's light drawn down the road towards the
+        // camera as a long soft streak (the camera is out front at z ~58),
+        // broken by the slush
+        if (p.z > ${3.3} && p.z < 10.4){
+          float wetness = smoothstep(.55, .25, diffuseColor.g);
+          for (int i = 0; i < 2; i++){
+            vec2 l = uPools[i].xy;
+            float dz = p.z - l.y, cx = l.x * (1. - dz / (58. - l.y));
+            float d = abs(p.x - cx);
+            add = uPoolCol * 2.4 * exp(-d * d / .12) * exp(-dz * .16) * smoothstep(.3, 1.2, dz) * uPools[i].w;
+            totalEmissiveRadiance += add * wetness;
+          }
+          totalEmissiveRadiance += uSpill * .5 * wetness * exp(-(p.z - 3.3) * .3);
+        }` : ''}
         ${rim ? 'float f = 1. - max(dot(normal, normalize(vViewPosition)), 0.); totalEmissiveRadiance += uRim * f * f * f;' : ''}
       }`);
   };
@@ -106,6 +121,21 @@ export function glassMat(tx, { curtains = true, warm = 1 } = {}){
         float cw = ${curtains ? '.34 - .16 * exp(-pow((loc.y + .15) * 3., 2.))' : '-1.'};
         float cur = smoothstep(1. - cw - .04, 1. - cw + .02, abs(loc.x)) * on * (1. - step(.5, vKind) * step(vKind, 1.5));
         em *= mix(vec3(1.), vec3(.5, .16, .12) * (.75 + .25 * sin(abs(loc.x) * 60. - loc.y * 2.)), cur);
+        if (vKind < .5 && step(.4, fract(vTh * 71.3)) > .5){
+          // a little lit Christmas tree on the sill of most rooms, after the
+          // key art: dark by day, its bulbs on with the room
+          vec2 w = loc * vWH;
+          float y0 = -vWH.y + .04, y1 = y0 + vWH.y * .9, u = clamp((w.y - y0) / (y1 - y0), 0., 1.);
+          float thw = .2 * (1. - u) * (1. - .3 * fract(u * 3.)) + .01;
+          float tr = step(abs(w.x), thw) * step(y0, w.y) * step(w.y, y1);
+          vec2 gq = w / .06, cell = floor(gq);
+          float hb = hash2(cell + vTh * 9.), hc = hash2(cell + 3.1);
+          float bulb = smoothstep(.36, .12, length(fract(gq) - .5)) * step(.5, hb) * tr * on;
+          vec3 bc = hc < .5 ? vec3(1., .75, .35) : hc < .75 ? vec3(1., .15, .1) : vec3(.3, 1., .4);
+          em = mix(em, em * vec3(.06, .14, .08), tr);
+          em += bc * bulb * 2.2 * (.6 + .4 * sin(uT * (1.5 + 2. * hb) + hc * 30.));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.015, .04, .025), tr * .7);
+        }
         if (vKind > 1.5 && uTreeIn > .001){
           // the tree, brought in from the Mini: a dark tiered fir standing
           // in the middle of the room behind the curtains, a red pot,
@@ -238,12 +268,17 @@ export function createMaterials(){
     bark: new THREE.MeshLambertMaterial({ vertexColors: true }),
     // things that glow on their own
     lantern: lam([.75, .72, .6], { emissive: new THREE.Color(0, 0, 0) }),
+    // the clock tower: warm sandstone, its darker ribs and spire, and the
+    // faces (lit at night, so no warm patch on them)
+    towerStone: lam([.5, .42, .28]),
+    towerDark: lam([.3, .26, .19]),
+    clockFace: lam([.82, .8, .7], { emissive: new THREE.Color(0, 0, 0), fog: false }),
     // the story house's hall, seen through the open front door
     hall: lam([.3, .2, .12], { emissive: new THREE.Color(0, 0, 0) }),
   };
   for (const [k, m] of Object.entries(M)){
     m.name = k;
-    if (k !== 'lantern' && k !== 'hall') patch(m);
+    if (!['lantern', 'hall', 'clockFace'].includes(k)) patch(m);
   }
   const G = {
     sash: glassMat(TX.glassTextures(2, 4)),

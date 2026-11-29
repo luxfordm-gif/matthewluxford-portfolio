@@ -150,6 +150,10 @@ function build(stage, st){
     U.uN.value = N; U.uT.value = t;
     U.uSkyTint.value.setRGB(...k.glassTint);
     M.lantern.emissive.setRGB(...mul([1, .75, .4], 3 * lOn));
+    // the clock tower: its faces lit and the stone floodlit after dark
+    M.clockFace.emissive.setRGB(...mul([1, .86, .55], 2.6 * lOn));
+    M.towerStone.emissive.setRGB(...mul([1, .7, .4], .1 * lOn));
+    M.towerDark.emissive.setRGB(...mul([1, .7, .4], .05 * lOn));
     for (const l of lampLs) l.intensity = 7 * lOn * (1 - .55 * (1 - C) * K2);
     U.uPoolCol.value.setRGB(...mul([1, .6, .28], lOn * (.55 + .35 * K2) * (1 - .85 * (1 - C) * K2)));
     U.uRim.value.setRGB(...mix3([.05, .05, .06], [.05, .07, .16], K2));
