@@ -212,6 +212,8 @@ export function buildSkyline(ctx, { avoid = [] } = {}){
   const b = ctx.bf;
   const mat = skyMat({ vertexColors: true, windows: true, fogCut: .5, name: 'city' });
   const r = rng(301);
+  const _cnt = () => [...b.bins.values()].flat().reduce((a, g) => a + g.attributes.position.count / 3, 0); let _c0 = _cnt();
+  const _log = l => { const c = _cnt(); console.warn('TRIS', l, c - _c0); _c0 = c; };
   const blocked = (x, z, w) => avoid.some(([ax, az, ar]) => Math.abs(x - ax) < ar + w / 2 && Math.abs(z - az) < ar + 6);
 
   // the ground: a wide sheet of snow under the main ground (which covers
@@ -234,6 +236,7 @@ export function buildSkyline(ctx, { avoid = [] } = {}){
     b.put(mat, gg);
   }
 
+  _log('ground');
   // rows of terraces up the hill, nearest first (so the depth test throws
   // away most of what's behind); the last row has no gaps, so the sky's
   // far woods never show through
@@ -259,12 +262,14 @@ export function buildSkyline(ctx, { avoid = [] } = {}){
       x += w + (r() < .12 && !last ? r() * 4 : 0);
     }
   });
+  _log('rows');
   // church spires and a dome rising out of the roofs
   for (const [x, z, h, sp] of [[-118, -300, 14, 12], [-64, -255, 12, 10], [52, -290, 14, 13], [96, -250, 12, 10], [-170, -340, 15, 13], [150, -330, 15, 13], [6, -320, 13, 12], [-20, -150, 9, 8]]){
     church(b, mat, x, z, hill(x, z), { h, spire: sp, seed: x });
   }
   dome(b, mat, -44, -330, hill(-44, -330), 1.1);
 
+  _log('churches');
   // a terrace either side, nearer, along a street behind the row (the
   // street going on past the trees), its lamps lit at night
   for (const [x0, x1, z] of SIDE){
@@ -279,6 +284,7 @@ export function buildSkyline(ctx, { avoid = [] } = {}){
       bulbs.add(new THREE.Vector3(lx, 3.6, z + 2.68), 970 + lx, 2, .8, [1, .8, .55]);
     }
   }
+  _log('side');
 }
 
 // --------------------------------------------------------------- the Eye
