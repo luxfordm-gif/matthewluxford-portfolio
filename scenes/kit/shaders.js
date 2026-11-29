@@ -60,54 +60,6 @@ void main(){
 }
 `;
 
-// the soft look (data-pref-look="soft"): no dots. The scene at full
-// resolution, the same tone curve, a little bloom on the lights, a warm
-// grade, a vignette and a tilt-shift blur above and below the middle band so
-// it reads as a model; falling snow as soft flakes sized to the screen
-export const softFrag = /* glsl */`
-uniform sampler2D tScene;
-uniform vec2 uR;
-uniform float uT, K2;
-uniform vec3 uSnowC;
-${commonGLSL}
-float flakes(vec2 fc){
-  float s = 0., k = uR.y / 420.;
-  for (int j = 0; j < 3; j++){
-    float L = float(j);
-    float cs = (12. + L * 10.) * k;
-    vec2 q = fc / cs;
-    q.y += uT * (.5 + L * .35);
-    q.x += sin(uT * .4 + q.y * .7 + L * 2.) * .35;
-    vec2 id = floor(q);
-    vec2 f = fract(q) - .5 - (vec2(hash2(id + L * 7.), hash2(id + L * 13.)) - .5) * .6;
-    float r = (.06 + .05 * L);
-    s += step(.8, hash2(id * 1.3 + L)) * smoothstep(r, r * .3, length(f)) * (.55 + .2 * L);
-  }
-  return clamp(s, 0., 1.);
-}
-void main(){
-  vec2 fc = gl_FragCoord.xy, uv = fc / uR;
-  float d = abs(uv.y - .53);
-  float rad = smoothstep(.24, .5, d) * uR.y * .006;
-  vec3 c = texture2D(tScene, uv).rgb, acc = c, glow = vec3(0.);
-  for (int i = 0; i < 12; i++){
-    float a = float(i) * 2.39996, rr = sqrt((float(i) + .5) / 12.);
-    vec2 o = vec2(cos(a), sin(a)) * rr;
-    acc += texture2D(tScene, uv + o * rad / uR).rgb;
-    glow += max(texture2D(tScene, uv + o * uR.y * .014 / uR).rgb - .9, 0.);
-  }
-  c = acc / 13. + glow / 12. * .7;
-  c = mix(c, uSnowC, flakes(fc) * .85);
-  c = 1. - exp(-c * 1.15);
-  c = pow(c, vec3(1. / 2.2));
-  // warm, a touch softer in the blacks, like the Reel's paper
-  c = mix(vec3(.035, .03, .04), vec3(1.), c) * mix(vec3(1.), vec3(1.04, 1., .93), 1. - K2);
-  vec2 v = uv - .5;
-  c *= 1. - .22 * dot(v, v) * 2.;
-  gl_FragColor = vec4(c, 1.);
-}
-`;
-
 // the sky, from the original skyCol(): gradient, the sun going down on the
 // left, the moon and stars coming up on the right, a ragged line of woods
 export const skyVert = /* glsl */`

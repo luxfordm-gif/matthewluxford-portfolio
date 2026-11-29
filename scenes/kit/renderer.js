@@ -19,7 +19,7 @@
 // Dither: data-pref-dither="noise" swaps Bayer for noise. The loop runs only
 // while the stage is on screen; with reduced motion it draws on change only.
 import * as THREE from 'three';
-import { postVert, postFrag, softFrag } from './shaders.js';
+import { postVert, postFrag } from './shaders.js';
 
 THREE.ColorManagement.enabled = false;
 
@@ -36,7 +36,7 @@ export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)'
 // scene at ~2.4M pixels comfortably; the adaptive step catches the rest)
 const MIN_ROWS = 360, MAX_ROWS = 1100, MAX_DOTS = 2.4e6;
 
-export function createStage(stage, { rows: defaultRows = 480, shadows = true, watch = ['data-pref-dither', 'data-pref-winlights', 'data-pref-detail', 'data-pref-look'] } = {}){
+export function createStage(stage, { rows: defaultRows = 480, shadows = true, watch = ['data-pref-dither', 'data-pref-winlights', 'data-pref-detail'] } = {}){
   const html = document.documentElement;
   const canvas = stage.querySelector('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: true, stencil: false, powerPreference: 'high-performance' });
@@ -53,9 +53,6 @@ export function createStage(stage, { rows: defaultRows = 480, shadows = true, wa
   const post = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)),
     new THREE.ShaderMaterial({ uniforms: postU, vertexShader: postVert, fragmentShader: postFrag, depthTest: false, depthWrite: false }));
   post.frustumCulled = false;
-  // the soft look: same uniforms, its own pass (shaders.js softFrag)
-  const dotMat = post.material;
-  const softMat = new THREE.ShaderMaterial({ uniforms: postU, vertexShader: postVert, fragmentShader: softFrag, depthTest: false, depthWrite: false });
   const postScene = new THREE.Scene(); postScene.add(post);
   const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
@@ -117,19 +114,10 @@ export function createStage(stage, { rows: defaultRows = 480, shadows = true, wa
     // the render size for the stage's box: px is device px per dot, a whole
     // number. Finer while the camera is zoomed in (st.zoom) so new detail
     // draws, never finer than a device px or past the dot budget.
-    // the look: "dots" (the dither) or "soft" (full resolution, no dots)
-    soft: () => st.pref('look') === 'soft',
     dims(){
       const r = stage.getBoundingClientRect();
       const dpr = Math.min(devicePixelRatio || 1, 3);
       const H = r.height * dpr, W = r.width * dpr, mode = st.mode();
-      if (st.soft()){
-        // a device px a pixel, at most 2 device px a CSS px, within the budget
-        const sd = Math.min(dpr, 2) / dpr;
-        let px = 1 / sd;
-        while (Math.ceil(W / px) * Math.ceil(H / px) > Math.min(MAX_DOTS, adapt.budget) && px < 4) px += .25;
-        return { r, dpr, px, w: Math.max(4, Math.ceil(W / px)), h: Math.max(4, Math.ceil(H / px)) };
-      }
       const z = Math.max(1, st.zoom);
       let base, cap = MAX_DOTS, rowsMax = z > 1 ? 1500 : MAX_ROWS;
       if (mode === 'auto' || mode === 'fine'){
@@ -171,17 +159,10 @@ export function createStage(stage, { rows: defaultRows = 480, shadows = true, wa
       rt.setSize(w, h);
       postU.uR.value.set(w, h);
       postU.uP.value = st.pref('dither') === 'noise' ? 1 : 0;
-      const soft = st.soft();
-      post.material = soft ? softMat : dotMat;
-      canvas.style.imageRendering = soft ? 'auto' : '';
-      renderer.shadowMap.type = soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
-      if (soft !== st.wasSoft){ st.wasSoft = soft; st.recompile = true; }
       for (const f of resizers) f(w, h);
       st.invalidate();
     },
     render(scene, camera){
-      // the shadow type changed with the look: every material recompiles
-      if (st.recompile){ st.recompile = false; scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); }
       renderer.info.reset();
       renderer.setRenderTarget(rt);
       renderer.render(scene, camera);
