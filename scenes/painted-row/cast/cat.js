@@ -67,12 +67,15 @@ export function createCat(){
   // waist, the haunch rounder; hung from its middle so it pitches about it
   const body = new THREE.Group();
   root.add(body);
+  // the trunk alone stretches in the air (the legs and head move out instead)
+  const trunk = new THREE.Group();
+  body.add(trunk);
   const torso = lathe([[0, -.235], [.045, -.225], [.07, -.18], [.074, -.12], [.064, -.03], [.066, .05], [.078, .12], [.074, .18], [.05, .215], [0, .225]], 10);
   torso.rotateX(PI / 2);
-  B.add(body, fur, torso, M4(0, 0, 0, 0, 0, 0, .85, 1, 1));
+  B.add(trunk, fur, torso, M4(0, 0, 0, 0, 0, 0, .85, 1, 1));
   // a deeper chest and haunches either side
-  B.add(body, fur, ball(.07, 8, 5), M4(0, -.02, .12, 0, 0, 0, .95, 1.05, 1));
-  for (const s of [1, -1]) B.add(body, fur, ball(.055, 7, 5), M4(s * .028, -.005, -.15, 0, 0, 0, .8, 1.1, 1.2));
+  B.add(trunk, fur, ball(.07, 8, 5), M4(0, -.02, .12, 0, 0, 0, .95, 1.05, 1));
+  for (const s of [1, -1]) B.add(trunk, fur, ball(.055, 7, 5), M4(s * .028, -.005, -.15, 0, 0, 0, .8, 1.1, 1.2));
 
   // the head on a neck at the front of the chest
   const neck = new THREE.Group();
@@ -110,6 +113,7 @@ export function createCat(){
     const top = new THREE.Group();
     top.position.set(side * (front ? .036 : .042), front ? -.03 : -.02, front ? .13 : -.15);
     body.add(top);
+    top.userData.z = top.position.z;
     const segs = [top];
     const L = front ? FRONT : HIND;
     let g = top;
@@ -130,6 +134,7 @@ export function createCat(){
   let tg = new THREE.Group();
   tg.position.set(0, .03, -.215);
   body.add(tg);
+  const tailRoot = tg;
   for (let i = 0; i < TAIL_N; i++){
     const r0 = .02 - .009 * i / TAIL_N, r1 = .02 - .009 * (i + 1) / TAIL_N;
     const g = limb(r0, r1, TAIL_L, 6); g.rotateX(PI);
@@ -145,14 +150,18 @@ export function createCat(){
   function apply(P){
     body.position.set(0, P.y, 0);
     body.rotation.set(P.pitch, 0, 0);
-    body.scale.set(1, 1, P.stretch);
+    trunk.scale.set(1, 1, P.stretch);
+    neck.position.z = .19 * P.stretch;
+    tailRoot.position.z = -.215 * P.stretch;
     neck.rotation.set(-P.pitch * .7 + P.headP * .5, P.headY * .5, 0);
     head.rotation.set(P.headP * .5, P.headY * .5, P.headY * .15);
     legs.forEach((l, i) => {
       const a = P.legs[i];
+      l.segs[0].position.z = l.segs[0].userData.z * P.stretch;
+      // the legs keep their angles to the ground whatever the body's pitch
       l.segs.forEach((g, k) => g.rotation.set(a[k] + (k === 0 ? -P.pitch : 0), 0, 0));
       // the paw stays flat whatever the leg does
-      l.paw.rotation.set(-(a.slice(0, l.segs.length).reduce((s, v) => s + v, 0) - P.pitch) - P.pitch, 0, 0);
+      l.paw.rotation.set(-a.slice(0, l.segs.length).reduce((s, v) => s + v, 0), 0, 0);
     });
   }
   // the tail: up with a hook at the tip (tail 1), out low behind (0), or
@@ -198,7 +207,7 @@ export function createCat(){
         const q = ph + off[i], s = Math.sin(q), lift = Math.max(0, Math.cos(q));
         const front = i < 2;
         return front
-          ? [a[0] - .42 * s, a[1] - .9 * lift, 0]
+          ? [a[0] - .42 * s, a[1] + .8 * lift, 0]
           : [a[0] - .38 * s, a[1] + .55 * lift, a[2] - .35 * lift];
       });
       P.pitch += .02 * Math.sin(2 * ph);
