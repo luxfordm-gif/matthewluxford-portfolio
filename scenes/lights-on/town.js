@@ -4,10 +4,10 @@
 // strings of far lights), the church with its lit stained glass top right,
 // and the far trees.
 import * as THREE from 'three';
-import { mat4 } from '../kit/geo.js';
+import { mat4, snowyColours } from '../kit/geo.js';
 import { rng, canvas, rgb, tex } from '../kit/tex.js';
-import { lam, patch } from './materials.js';
-import { tree } from './trees.js';
+import { lam, patch, SNOW } from './materials.js';
+import { tree, fir } from './trees.js';
 
 const PI = Math.PI;
 // the church's front corner: top right of the picture in every shape
@@ -54,6 +54,13 @@ function clapHouse(ctx, o){
     ctx.windowAt(mat4(wx, up, 0).premultiply(R), .42, .62, { shutters: true, bulbs: false, lintel: false, glass: G.sash });
     if (Math.abs(wx - door) > 1.2) ctx.windowAt(mat4(wx, dn + .3, 0).premultiply(R), .45, .75, { shutters: true, bulbs: false, lintel: false });
   }
+  // a brick chimney through the roof, snow on its cap, smoke from some
+  const cx = front ? -hw * .5 : hw * .55, cz = front ? -d * .68 : -d / 2 + .55;
+  const top = front ? h + hw * pitch * 1.2 + .55 : h + d / 2 * pitch + .75;
+  b.box(M.brickDk, cx - .35, cx + .35, h, top, cz - .35, cz + .35, R);
+  b.box(M.stone, cx - .42, cx + .42, top, top + .12, cz - .42, cz + .42, R);
+  b.box(M.snow, cx - .38, cx + .38, top + .12, top + .17, cz - .38, cz + .38, R);
+  if (o.smoke) (ctx.chimneys = ctx.chimneys || []).push(new THREE.Vector3(cx, top + .25, cz).applyMatrix4(R));
   // the door and a small gabled porch with a lantern
   b.box(M.door, door - .45, door + .45, .3, 2.4, -.02, .04, R);
   b.box(M.trim, door - .9, door + .9, 2.7, 2.85, 0, 1.4, R);
@@ -113,8 +120,8 @@ export function buildTown(ctx){
   const r = rng(77);
 
   // ---- the near neighbours
-  clapHouse(ctx, { x: -25.5, z: -1, w: 8.4, d: 8, h: 5.6, mat: M.clapSage, front: true, door: -1.4 });
-  clapHouse(ctx, { x: 23.5, z: -1.5, w: 10.5, d: 8, h: 5.8, mat: M.clapBlue, door: -2.6 });
+  clapHouse(ctx, { x: -25.5, z: -1, w: 8.4, d: 8, h: 5.6, mat: M.clapSage, front: true, door: -1.4, smoke: true });
+  clapHouse(ctx, { x: 23.5, z: -1.5, w: 10.5, d: 8, h: 5.8, mat: M.clapBlue, door: -2.6, smoke: true });
   clapHouse(ctx, { x: 39, z: -3, w: 9, d: 8, h: 5.4, mat: M.clapCream, front: true, door: 1.6 });
   clapHouse(ctx, { x: -41.5, z: -3.5, w: 10, d: 8, h: 5.6, mat: M.clapBlue, door: 2.4 });
   // a couple across the street, backs to us, just their roofs in the bottom
@@ -199,6 +206,7 @@ export function buildTown(ctx){
     }
   });
   for (const im of [bodies, roofs, gables]){ im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); }
+  townExtras(ctx, homes);
 
   // ---- the church, top right, its stained glass lit at night
   const stone = patch(lam([.3, .29, .3]), { haze: true });
@@ -241,5 +249,152 @@ export function buildTown(ctx){
     if (Math.abs(tx) < 10 && tz > -30) continue;
     tree({ ...ctx, b: ctx.bf }, tx, tz, 100 + k, r() < .5 ? -1 : 1, { scale: .8 + r() * .3, lights: false, maxDepth: 5, y0: hill(tx, tz) - .2, rodMin: .07 });
   }
+  // ---- firs dusted with snow either side of the plot, and the neighbours'
+  // cars under snow on their drives and across the street
+  for (const [x, z, h, seed, lights] of [[-17.6, -1.8, 4.8, 1, 26], [-19.9, .9, 3.6, 2, 0], [-16.3, .9, 2.7, 3, 0],
+    [13.6, -3.6, 5.0, 4, 28], [15.9, -5.4, 3.8, 5, 0], [14.7, -1.0, 2.6, 6, 0], [-36.5, 5.5, 3.4, 7, 0], [35.5, 6.5, 3.2, 8, 0]]) fir(ctx, x, z, h, { seed, lights });
+  parkedCar(ctx, 27.1, 4.4, PI, [.24, .03, .03], 1);
+  parkedCar(ctx, -29.9, 4.0, PI, [.03, .07, .17], 2);
+  parkedCar(ctx, -17, 16.2, -PI / 2, [.05, .13, .08], 3);
+  parkedCar(ctx, 16.5, 16.2, -PI / 2, [.36, .3, .2], 4);
+  buildSmoke(ctx);
   return { homes: n };
+}
+
+// the far houses' extras, instanced: a chimney on most (a few smoking), a
+// little white porch with snow on its roof on the front of some. A generator
+// of their own, so the town's layout (rng 77) doesn't move
+function townExtras(ctx, homes){
+  const { scene } = ctx;
+  const r = rng(78);
+  const chimMat = patch(lam([.3, .12, .08]), { haze: true });
+  const porchMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), { haze: true });
+  const chimG = new THREE.BoxGeometry(1, 1, 1); chimG.translate(0, .5, 0);
+  // a porch, in metres: a roof slab on two posts, a slab of snow on top
+  const pb = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g.toNonIndexed(); };
+  const parts = [pb(2.6, .16, 1.5, 0, 2.6, .75), pb(.14, 2.5, .14, -1.1, 1.25, 1.35), pb(.14, 2.5, .14, 1.1, 1.25, 1.35), pb(2.7, .1, 1.55, 0, 2.72, .75)];
+  const porchG = new THREE.BufferGeometry();
+  const pos = [], nor = [];
+  parts.forEach(g => { pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); });
+  porchG.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  porchG.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  snowyColours(porchG, [.62, .62, .6], SNOW, { lo: .5, hi: .9, amt: .95, rnd: r, vary: .1 });
+  const chims = [], porches = [];
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), UPV = new THREE.Vector3(0, 1, 0);
+  homes.forEach(o => {
+    q.setFromAxisAngle(UPV, o.yaw);
+    const y = Math.min(hill(o.x - o.w / 2, o.z + o.d / 2), hill(o.x + o.w / 2, o.z + o.d / 2)) - .3;
+    const L = (lx, ly, lz) => new THREE.Vector3(lx, ly, lz).applyQuaternion(q).add(new THREE.Vector3(o.x, y, o.z));
+    const ph = o.d * o.pitch;
+    if (r() < .7){
+      const lx = (r() < .5 ? -1 : 1) * o.w * (.2 + .15 * r()), lz = (r() - .5) * o.d * .3;
+      const top = ph * (1 - Math.abs(lz) / (o.d / 2 + .35)) + .7 + .4 * r();
+      m4.compose(L(lx, o.h + .3, lz), q, new THREE.Vector3(.65, top, .65));
+      chims.push(m4.clone());
+      o.chimney = L(lx, o.h + .3 + top + .2, lz);
+    }
+    if (r() < .45){
+      m4.compose(L((r() - .5) * o.w * .4, 0, o.d / 2), q, new THREE.Vector3(1, 1, 1));
+      porches.push(m4.clone());
+    }
+  });
+  for (const [g, mat, list] of [[chimG, chimMat, chims], [porchG, porchMat, porches]]){
+    const im = new THREE.InstancedMesh(g, mat, list.length);
+    list.forEach((m, i) => im.setMatrixAt(i, m));
+    im.instanceMatrix.needsUpdate = true;
+    scene.add(im);
+  }
+  // smoke from a few of the nearer chimneys, spread across the picture
+  const near = homes.filter(o => o.chimney && o.z > -48).sort((a, b) => a.x - b.x);
+  const every = Math.max(1, Math.floor(near.length / 7));
+  near.forEach((o, i) => { if (i % every === 0) (ctx.chimneys = ctx.chimneys || []).push(o.chimney); });
+}
+
+// a parked car under snow: body, cabin, wheels, bumpers and lamps in vertex
+// colours (one bin: the foliage's material), snow lying on every top and a
+// cushion of it on the roof; nose along local +z
+function parkedCar(ctx, x, z, yaw, col, seed){
+  const { b, M } = ctx;
+  const R = mat4(x, 0, z, yaw), r = rng(seed * 31);
+  const put = (g, c, snow = true) => {
+    snowyColours(g, c, SNOW, snow ? { lo: .55, hi: .8, amt: .95, rnd: r, vary: .12 } : { amt: 0, rnd: r, vary: .1 });
+    b.put(M.foliage, g, R);
+  };
+  const box = (w, h, d, px, py, pz) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(px, py, pz); return g; };
+  put(box(1.76, .6, 4.4, 0, .6, 0), col);
+  // the cabin: dark glass, the roof on top under its cushion of snow
+  const sh = new THREE.Shape([[-1.0, .9], [1.45, .9], [1.15, 1.36], [-.5, 1.38]].map(([u, v]) => new THREE.Vector2(u, v)));
+  const cab = new THREE.ExtrudeGeometry(sh, { depth: 1.58, bevelEnabled: false });
+  cab.rotateY(PI / 2); cab.translate(-.79, 0, 0);
+  put(cab, [.02, .025, .035]);
+  const cushion = new THREE.SphereGeometry(1, 10, 4, 0, 2 * PI, 0, PI / 2);
+  cushion.scale(.72, .17, .95); cushion.translate(0, 1.37, -.2);
+  put(cushion, SNOW);
+  for (const sz of [-1, 1]){
+    put(box(1.8, .16, .12, 0, .42, sz * 2.22), [.45, .45, .47], false);
+    for (const sx of [-1, 1]){
+      const w = new THREE.CylinderGeometry(.33, .33, .22, 10); w.rotateZ(PI / 2); w.translate(sx * .8, .33, sz * 1.38);
+      put(w, [.02, .02, .022], false);
+      put(box(.32, .12, .04, sx * .6, .7, sz * 2.21), sz > 0 ? [.55, .55, .5] : [.35, .02, .02], false);
+    }
+  }
+}
+
+// chimney smoke: a column of soft puffs from each chimney top in
+// ctx.chimneys, rising and drifting away from the house on the wind,
+// swelling and fading; one Points draw. Its age runs off the clock, so a
+// held clock (reduced motion) holds it still. Lit by the time of day's
+// ambient and key, a touch warm from the town at night
+function buildSmoke(ctx){
+  const src = ctx.chimneys || [];
+  if (!src.length || !ctx.onLight) return;
+  const P = 9, pos = [], seed = [];
+  src.forEach((c, i) => { for (let k = 0; k < P; k++){ pos.push(c.x, c.y, c.z); seed.push(k / P + i * .371); } });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aSeed', new THREE.Float32BufferAttribute(seed, 1));
+  const uniforms = { uT: { value: 0 }, uScale: { value: 300 }, uCol: { value: new THREE.Color() }, uA: { value: .6 } };
+  const mat = new THREE.ShaderMaterial({
+    uniforms, transparent: true, depthWrite: false,
+    vertexShader: `attribute float aSeed;
+      uniform float uT, uScale, uA;
+      varying float vA, vSeed;
+      void main(){
+        float age = fract(uT * .04 + aSeed);
+        float wob = sin(uT * .35 + aSeed * 23.) * .35 * age;
+        vec3 p = position + vec3(-age * 4.2 + wob, age * 6. - age * age * 1.6, -age * 1.6 + wob * .5);
+        vec4 mv = viewMatrix * modelMatrix * vec4(p, 1.);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = clamp((.7 + 3. * age) * uScale / -mv.z, 1., 160.);
+        vA = smoothstep(0., .04, age) * pow(1. - age, 1.5) * uA;
+        vSeed = aSeed;
+      }`,
+    fragmentShader: `uniform vec3 uCol;
+      varying float vA, vSeed;
+      void main(){
+        vec2 q = gl_PointCoord - .5;
+        float a = atan(q.y, q.x), d = length(q) * 2. * (1. + .14 * sin(a * 3. + vSeed * 17.) + .08 * sin(a * 7. + vSeed * 5.));
+        float m = smoothstep(1., .25, d) * vA;
+        if (m < .004) discard;
+        gl_FragColor = vec4(uCol, m);
+      }`,
+  });
+  const pts = new THREE.Points(g, mat);
+  pts.frustumCulled = false;
+  pts.renderOrder = 2;
+  // the point scale from the frame being drawn: the viewport's height and
+  // the projection's own y scale (which carries the zoom)
+  const vp = new THREE.Vector4();
+  pts.onBeforeRender = (renderer, scene, camera) => {
+    renderer.getCurrentViewport(vp);
+    uniforms.uScale.value = vp.w * camera.projectionMatrix.elements[5] / 2;
+  };
+  ctx.scene.add(pts);
+  ctx.onLight.push((k, N, C, t) => {
+    uniforms.uT.value = t;
+    // (at night the town's glow from below keeps it a shade over the sky)
+    const base = [.78, .8, .86], glow = [.1, .085, .1];
+    uniforms.uCol.value.setRGB(...base.map((v, i) => v * (k.ac[i] * 1.2 + k.kc[i] * .45) + glow[i] * k.K2));
+    uniforms.uA.value = .45 + .4 * k.K2;
+  });
 }
