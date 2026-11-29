@@ -23,8 +23,9 @@
 //   walk: 0..1 stride phase (or a distance's worth of them), or null to stand
 //   (breathing, a slow look about; with a fixed t it holds still)
 //   speed: ~1 for a stroll, scales the stride a little
-//   props.bags: 0..1, shows the hand-held bags (default 1); props.carry: 0..1,
-//   shows what's held in the arms (boxes, the present, the wreath; default 1)
+//   props.bags: 0..1, the hand-held bags (default 1; 0 hides them, between
+//   shrinks them); props.carry: what's held in the arms (boxes, the present,
+//   the wreath; default 1, under .5 hidden and the arms let go)
 // Arms holding things stay on them while walking (two-bone IK to points on
 // the chest, so they ride the torso's twist and bob); bags hang from pivots
 // at the hands that stay upright and lag the arm's swing.
@@ -192,7 +193,7 @@ const KINDS = [
   {
     name: 'shopper-cream', scale: .95, shW: .9, hipW: .92, seed: .4, stride: .95, stoop: 0,
     body: { w: .9, hem: .52, coat: 'boucle', edge: 'boucleDk', trou: 'leggings', boot: 'boot', hand: 'red', legR: .066, armR: .057, handR: .05, collar: 1.5, bootL: .27, bootW: .125 },
-    build(B, rig){
+    build(B, rig, held){
       bobbleHat(B, rig.neck, m('cream'));
       longHair(B, rig.neck, m('brownHair'), .3, 2);
       bootShafts(B, rig, m('boot'), .066);
@@ -209,14 +210,14 @@ const KINDS = [
   {
     name: 'shopper-boxes', scale: 1, seed: 1.9, stride: 1, stoop: 0,
     body: { w: 1, hem: .46, coat: 'charcoal', edge: 'charcoalDk', trou: 'chinos', boot: 'boot', hand: 'glove', legR: .075, armR: .062, collar: 1.3 },
-    build(B, rig){
+    build(B, rig, held){
       shortHair(B, rig.neck, m('darkHair'));
       scarf(B, rig.spine, m('navy'), 1, ADULT.hipY, [[.05, .03, 1.15], [-.03, -.03, 1.22]]);
       buttons(B, rig, m('charcoalDk'), 1, 0, [.05, .17], [.07, -.07]);
       // the stack: a big box below, a smaller one on it, turned a little
       const T1 = M4(0, .19, .33, 0, .08, 0), T2 = M4(.012, .335, .31, 0, -.18, 0);
-      gift(B, rig.spine, T1, .3, .16, .24, m('kraft'), m('red'));
-      gift(B, rig.spine, T2, .22, .13, .18, m('kraft'), m('red'));
+      gift(B, held, T1, .3, .16, .24, m('kraft'), m('red'));
+      gift(B, held, T2, .22, .13, .18, m('kraft'), m('red'));
     },
     holds: [{ arm: 0, at: [.175, .15, .33], pole: [1, -.4, -.7] }, { arm: 1, at: [-.175, .15, .33], pole: [-1, -.4, -.7] }],
     bags: [null, [{ c: 'red', motif: 1, h: .24, w: .21 }]],
@@ -225,7 +226,7 @@ const KINDS = [
   {
     name: 'shopper-gran', scale: .92, seed: 3.1, stride: .8, stoop: .12,
     body: { w: 1, hem: .3, belly: .03, coat: 'redCoat', edge: 'redCoatDk', trou: 'tights', boot: 'boot', hand: 'glove', legR: .068, armR: .062, collar: 1.2, bootL: .27, bootW: .13 },
-    build(B, rig){
+    build(B, rig, held){
       curls(B, rig.neck, m('greyHair'));
       glasses(B, rig.neck);
       const sc = m('cream');
@@ -254,7 +255,7 @@ const KINDS = [
   {
     name: 'shopper-grandad', scale: .95, seed: 5.3, stride: .8, stoop: .14,
     body: { w: 1.05, hem: .48, belly: .05, coat: 'tweed', edge: 'tweedLt', trou: 'greyTrou', boot: 'boot', hand: 'gloveGreen', legR: .08, armR: .065, collar: 1 },
-    build(B, rig){
+    build(B, rig, held){
       flatCap(B, rig.neck, m('cap'));
       // grey hair below the cap at the sides and back
       for (const [x, z] of [[.092, -.02], [-.092, -.02], [.06, -.075], [-.06, -.075], [0, -.095]]) B.add(rig.neck, m('greyHair'), lumpG(.042, .25, 0, x * 30 + z * 10), M4(x, .135, z, 0, 0, 0, .8, 1, .8));
@@ -266,7 +267,7 @@ const KINDS = [
       buttons(B, rig, m('dark'), 1.05, .05, [.05, .16, .27]);
       // flap pockets, a shade lighter
       for (const s of [1, -1]) B.add(rig.skirt, m('tweedLt'), boxX(-.065, .065, -.13, -.1, -.012, .012), M4(s * .15, 0, .18, 0, s * .55, 0));
-      gift(B, rig.spine, M4(0, .1, .31, 0, .05, 0), .26, .16, .2, m('kraft'), m('red'));
+      gift(B, held, M4(0, .1, .31, 0, .05, 0), .26, .16, .2, m('kraft'), m('red'));
     },
     holds: [{ arm: 0, at: [.15, .07, .31], pole: [1, -.4, -.6] }, { arm: 1, at: [-.15, .07, .31], pole: [-1, -.4, -.6] }],
   },
@@ -274,13 +275,13 @@ const KINDS = [
   {
     name: 'shopper-wreath', scale: .95, shW: .9, hipW: .92, seed: 7.7, stride: .95, stoop: 0,
     body: { w: .9, hem: .4, coat: 'charcoal', edge: 'charcoalDk', trou: 'jeans', boot: 'boot', hand: 'skin', legR: .066, armR: .057, handR: .05, collar: 1.4, bootL: .27, bootW: .125 },
-    build(B, rig){
+    build(B, rig, held){
       bobbleHat(B, rig.neck, m('cream'));
       longHair(B, rig.neck, m('brownHair'), .4, 5);
       scarf(B, rig.spine, m('cream'), .9, ADULT.hipY, [[.05, .02, 1.1], [-.03, -.02, 1.17]]);
       bootShafts(B, rig, m('boot'), .066);
       buttons(B, rig, m('charcoalDk'), .9, 0, [.04, .15, .26], [.045]);
-      wreath(B, rig.spine, M4(-.12, .02, .3, 0, -.2, 0));
+      wreath(B, held, M4(-.12, .02, .3, 0, -.2, 0));
     },
     holds: [{ arm: 1, at: [-.235, .13, .28], pole: [-1, -.5, -.4] }],
     bags: [[{ c: 'kraft', ry: .25, h: .3, w: .26, d: .11 }], null],
@@ -295,10 +296,11 @@ export function createShopper(i = 0){
   const { skirt } = adultBody(B, rig, {
     ...o, coat: m(o.coat), edge: o.edge && m(o.edge), trou: m(o.trou), boot: m(o.boot), hand: m(o.hand), skin: mat('skin', C.skin),
   });
-  k.build(B, rig);
-
-  // what's held in the arms: a group on the chest the hands reach to
-  const carried = rig.spine.children.slice();
+  // what's held in the arms (boxes, the present, the wreath) rides the
+  // chest in its own group, the hands reach to points on it
+  const held = new THREE.Group();
+  rig.spine.add(held);
+  k.build(B, rig, held);
   const holds = (k.holds || []).map(h => ({ arm: rig.arms[h.arm], at: V(...h.at), pole: V(...h.pole) }));
 
   // the bags, on a pivot at each hand that stays upright
@@ -309,20 +311,11 @@ export function createShopper(i = 0){
     const pv = new THREE.Group();
     pv.position.set(0, -.04, 0);
     a.hand.add(pv);
-    for (const b of list) paperBag(B, pv, M4(b.x || 0, 0, b.z || 0, 0, b.ry || 0, 0), m(b.c), { w: b.w, h: b.h, d: b.d, motif: b.motif && m('gold'), handle: b.c === 'kraft' ? m('kraft') : undefined });
+    for (const b of list) paperBag(B, pv, M4(b.x || 0, 0, b.z || 0, 0, b.ry || 0, 0), m(b.c), { w: b.w, h: b.h, d: b.d, motif: b.motif && m('gold') });
     pivots.push({ pv, a });
   });
-  // the held things are built on the spine; keep the meshes the builder adds
-  // for them apart so props.carry can hide them
-  const tris = B.finish();
-  const carryMeshes = [];
-  rig.root.userData.tris = tris;
+  rig.root.userData.tris = B.finish();
   rig.root.name = k.name;
-  void carried;
-  // anything held (gifts, the wreath) is on the spine in a material only it
-  // uses: kraft, red ribbon, wreath greens. Find them by material
-  const carryMats = new Set(holds.length ? (k.name === 'shopper-wreath' ? [m('wreath'), m('wreathLt'), m('red')] : [m('kraft'), m('red')]) : []);
-  for (const c of rig.spine.children) if (c.isMesh && carryMats.has(c.material)) carryMeshes.push(c);
 
   const mm = new THREE.Matrix4(), tgt = new THREE.Vector3(), pole = new THREE.Vector3();
   const qInv = new THREE.Quaternion(), pp = new THREE.Vector3(), ss = new THREE.Vector3(), qs = new THREE.Quaternion(), eu = new THREE.Euler();
@@ -347,16 +340,11 @@ export function createShopper(i = 0){
     rig.neck.rotation.x -= k.stoop * .8;
     ground(rig);
     // hands on what they're holding
-    if (carry > 0 && holds.length){
+    held.visible = carry > .5;
+    if (held.visible){
       frameOf(rig, rig.spine, mm);
-      for (const h of holds){
-        tgt.copy(h.at).applyMatrix4(mm);
-        // with nothing to hold, back down by the side
-        if (carry < 1){ frameOf(rig, h.arm.hand, new THREE.Matrix4()); }
-        reach(rig, h.arm, tgt, pole.copy(h.pole));
-      }
+      for (const h of holds) reach(rig, h.arm, tgt.copy(h.at).applyMatrix4(mm), pole.copy(h.pole));
     }
-    for (const c of carryMeshes) c.visible = carry > .01;
     // the bags hang upright from the hands and lag the swing
     pivots.forEach(({ pv, a }) => {
       pv.visible = bag > .01;

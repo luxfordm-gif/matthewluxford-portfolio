@@ -126,8 +126,8 @@ export function createDog(){
     head.rotation.set(walking ? -.03 * Math.sin(2 * a + .5) : .08 * Math.sin(t * .53), 0, walking ? 0 : .08 * Math.sin(t * .29));
     // the tail carried level, curving up, wagging (faster on the move)
     wag.rotation.set(0, (walking ? .42 : .32) * Math.sin(t * (walking ? 9 : 6.5)), 0);
-    tail[0].rotation.x = 1.55 + (walking ? .06 * Math.sin(2 * a) : 0) - .6 * sit;
-    tail[1].rotation.x = .3; tail[2].rotation.x = .25;
+    tail[0].rotation.x = 1.55 + (walking ? .06 * Math.sin(2 * a) : 0) + .7 * sit;
+    tail[1].rotation.x = .3 * (1 - sit); tail[2].rotation.x = .25 * (1 - sit);
     tail[1].rotation.z = .12 * Math.sin(t * (walking ? 9 : 6.5) - 1);
   }
   update({ walk: null, t: 0 });
