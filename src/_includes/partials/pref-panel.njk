@@ -41,6 +41,23 @@
         {value:"fade",title:"Crossfade",sub:"Screens dissolve into each other"}
       ]},
 {%- endif %}
+{%- if prefDither %}
+      {id:"dither",label:"Dither pattern",options:[
+        {value:"bayer",title:"Ordered (Bayer)",sub:"A fixed grid of thresholds: the cross-hatch"},
+        {value:"noise",title:"Noise",sub:"A grainy scatter with no grid"}
+      ]},
+      {id:"winlights",label:"Window lights",options:[
+        {value:"off",title:"Warm glass only",sub:"Shutters stay black against lit rooms"},
+        {value:"outlined",title:"Outlined in bulbs",sub:"A string round every window"}
+      ]},
+{%- endif %}
+{%- if prefDetail %}
+      {id:"detail",label:"Detail",options:[
+        {value:"480",title:"480 rows",sub:"Finer dots, twice the work of 340"},
+        {value:"340",title:"340 rows",sub:"The first cut: chunky and cheap"},
+        {value:"640",title:"640 rows",sub:"Finest, for a fast machine"}
+      ]},
+{%- endif %}
     ]
   };
   // apply saved layout choices before first paint, so there's no flash
@@ -51,7 +68,7 @@
     });
   }catch(e){}
   var el=document.createElement("script");
-  el.src="assets/pref-panel.js";el.defer=true;
+  el.src="/assets/pref-panel.js";el.defer=true;
   document.head.appendChild(el);
 })();
 </script>

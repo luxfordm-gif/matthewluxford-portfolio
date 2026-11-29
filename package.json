@@ -2,13 +2,15 @@
   "name": "matthewluxford-portfolio",
   "version": "1.0.0",
   "private": true,
-  "description": "Matthew Luxford — portfolio site",
+  "description": "Matthew Luxford \u2014 portfolio site",
   "scripts": {
-    "build": "eleventy",
-    "dev": "eleventy --serve",
+    "build": "node scripts/build-scenes.mjs && eleventy",
+    "dev": "node scripts/build-scenes.mjs && (node scripts/build-scenes.mjs --watch & eleventy --serve)",
     "check": "node scripts/check-shared-css.js && node scripts/check-tokens.js"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^3.0.0"
+    "@11ty/eleventy": "^3.0.0",
+    "esbuild": "^0.24.0",
+    "three": "^0.170.0"
   }
 }
