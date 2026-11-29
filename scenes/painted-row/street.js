@@ -184,7 +184,7 @@ function pavementTexture(){
     g.beginPath(); g.ellipse(x, (z - PZ0) * uz, 2.6, 1.6, 0, 0, 2 * PI); g.fill();
   }
   const t = tex(c, false);
-  t.anisotropy = 8;
+  t.anisotropy = 2;
   return t;
 }
 
@@ -283,7 +283,7 @@ function litTree(ctx, x, z, h, seed){
 
 // a drift banked against the foot of a wall along x0..x1 (rounded ends)
 function drift(ctx, x0, x1, z, h = .24, dp = .4){
-  const { b, M } = ctx;
+  const { bf: b, M } = ctx;
   if (x1 - x0 < .2) return;
   const g = new THREE.CylinderGeometry(1, 1, 1, 8, 1, false, 0, PI).rotateZ(PI / 2).rotateY(0);
   // squash to a quarter round: the flat side against the wall
@@ -324,7 +324,7 @@ export function buildStreet(ctx){
     if (kr() < .65){
       const x0 = x + kr() * .3, x1 = x + .5 + kr() * .6;
       const g = new THREE.CylinderGeometry(.5, .5, x1 - x0, 6, 1, false, 0, PI).rotateZ(PI / 2).scale(1, .12, .18).translate((x0 + x1) / 2, .13, KERB + .06);
-      b.put(M.snow, g);
+      ctx.bf.put(M.snow, g);
     }
   }
   for (const [x, z] of LAMPS) lamp(ctx, x, z);
@@ -367,7 +367,7 @@ export function buildStreet(ctx){
   for (const [x, seed, lean] of [[ROW_X0 - 3.2, 5, -1], [-ROW_X0 + 3.2, 9, 1]]){
     const i0 = ctx.twigs.length;
     tree(ctx, x, -.4, seed, lean, { scale: .9 });
-    treeLights(ctx, i0, { every: 1.6, seed, wrap: [x, -.4, 3.2, .3] });
+    treeLights(ctx, i0, { every: 1.8, seed, wrap: [x, -.4, 3.2, .3] });
     b.lathe(M.snow, [[0, 0], [.75, 0], [.5, .12], [.3, .2], [0, .22]], x, 0, -.4, 10);
   }
   // railings past each end of the row, garlands of lights along them, a
