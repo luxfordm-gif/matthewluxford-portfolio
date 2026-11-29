@@ -25,7 +25,7 @@
 //   story can lift the tree off and hide them.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Builder, mat, lampMat, boxX, cylG, rodG, tubeG, lathe, ball, glowPoints, V, lerp } from '../../lights-on/cast/common.js';
+import { Builder, mat, lampMat, boxX, cylG, tubeG, lathe, ball, glowPoints, V, lerp } from '../../lights-on/cast/common.js';
 import { snowyColours } from '../../kit/geo.js';
 import { rng } from '../../kit/tex.js';
 
@@ -377,7 +377,7 @@ export function createMini(){
     const pod = lathe([[.001, -.36], [.1, -.3], [.145, -.17], [.152, 0], [.14, .03]], 12);
     pod.rotateX(PI / 2); pod.translate(s * HL.x, HL.y, HL.z - .03);
     B.add(root, green, pod);
-    const rim = new THREE.TorusGeometry(.125, .017, 3, 12); rim.translate(s * HL.x, HL.y, HL.z);
+    const rim = new THREE.TorusGeometry(.125, .017, 3, 10); rim.translate(s * HL.x, HL.y, HL.z);
     B.add(root, chrome, rim);
     const lens = new THREE.SphereGeometry(.12, 12, 4, 0, 2 * PI, 0, PI * .3); lens.rotateX(PI / 2); lens.scale(1, 1, .9); lens.translate(s * HL.x, HL.y, HL.z - .1);
     B.add(root, head, lens);
@@ -393,7 +393,7 @@ export function createMini(){
     B.add(root, chrome, rod3(V(0, gy0 + .01, z + .02), V(0, gy1 - .01, z + .02), .008, 3));
     const sp = [V(-gx - .12, gy0 - .005, z - .015), V(-gx - .03, gy0 + .01, z + .01), V(-gx - .015, gy0 + .08, z + .02), V(-gx - .02, gy1 - .06, z + .02),
       V(-gx + .03, gy1 + .015, z + .025), V(0, gy1 + .025, z + .03), V(gx - .03, gy1 + .015, z + .025), V(gx + .02, gy1 - .06, z + .02), V(gx + .015, gy0 + .08, z + .02), V(gx + .03, gy0 + .01, z + .01), V(gx + .12, gy0 - .005, z - .015)];
-    B.add(root, chrome, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sp), 22, .02, 4, false));
+    B.add(root, chrome, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sp), 18, .02, 4, false));
   }
   // the bumpers: a chrome blade wrapping round each end, overriders, snow
   // along the top; spotlights on the front one, plates under/over them
@@ -402,8 +402,8 @@ export function createMini(){
     const E = f > 0 ? FZ : RZ, by = .3;
     // the blade stands ~.04 off the body and wraps back round the corners
     const path = [];
-    for (let i = 0; i <= 16; i++){
-      const u = -1 + 2 * i / 16, x = u * .71 * Math.min(1, 1.02 * Math.abs(u) ** .001);
+    for (let i = 0; i <= 12; i++){
+      const u = -1 + 2 * i / 12, x = u * .71;
       const ax = Math.abs(x), zz = E + f * (.045 - .3 * Math.max(0, (ax - .48) / .23) ** 2.2);
       path.push({ p: V(x, by, zz), n: V(0, 0, f) });
     }
@@ -415,7 +415,7 @@ export function createMini(){
     }
     B.add(root, chrome, sweep(path, bumperSec));
     for (const s of [1, -1]){
-      B.add(root, chrome, rodG(V(s * .3, by - .09, E + f * .08), V(s * .3, by + .1, E + f * .08), .022, 5));
+      B.add(root, chrome, rod3(V(s * .3, by - .09, E + f * .08), V(s * .3, by + .1, E + f * .08), .022, 4));
     }
     const sn = boxX(-.5, .5, by + .03, by + .055, E + f * .04, E + f * .085);
     B.add(root, snow, sn);
@@ -528,7 +528,7 @@ export function createMini(){
     // fronds: flat diamonds lying out over the mound like shingles,
     // sweeping outwards and a little towards the tip, drooping at the
     // sides; the ones on top lie flat enough to hold snow
-    const NF = 175, up = V(0, 1, 0), m4 = new THREE.Matrix4();
+    const NF = 160, up = V(0, 1, 0), m4 = new THREE.Matrix4();
     for (let k = 0; k < NF; k++){
       const yy = 1 - 1.6 * (k + .5) / NF, rr = Math.sqrt(Math.max(0, 1 - yy * yy)), a = k * 2.39996 + r() * .4;
       const d = V(rr * Math.cos(a), yy, rr * Math.sin(a));
