@@ -510,9 +510,12 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 }
 .next a.next__cta:hover{transform:translateY(-2px)}
 
+/* @shared: reel */
 /* reel — horizontal snap-scrolling strip of phones or cards, a caption under
-   each, thin rules between slides (Reps). Native scroll on touch, drag on
-   desktop (JS below). The first slide lines up with the content's left edge. */
+   each, thin rules between slides (Reps, #92; the Playground uses it too).
+   Native scroll on touch, drag on desktop (partials/reel-script.njk). The
+   first slide lines up with the content's left edge. Shortcodes in
+   .eleventy.js. */
 .reel{
   margin:clamp(4rem,7vw,6rem) 0 0;
   border-top:1px solid var(--line);border-bottom:1px solid var(--line);
@@ -546,6 +549,62 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   max-width:28ch;
 }
 .reel__cap strong{color:var(--ink);font-weight:600}
+
+/* card reel — natural aspect at a fixed height */
+.reel--cards .reel__card{
+  height:clamp(260px,32vw,440px);
+  border-radius:clamp(14px,1.4vw,20px);overflow:hidden;
+  background:var(--line);
+}
+.reel--cards .reel__card img{height:100%;width:auto;max-width:none;display:block;pointer-events:none}
+.reel--shots .reel__card{
+  height:clamp(240px,27vw,400px);
+  background:var(--paper);
+  border:1px solid var(--line);
+  box-shadow:0 30px 60px -40px rgba(0,0,0,.22);
+}
+
+/* slides step in as the reel scrolls into view (the script adds .reveal, so
+   without it they simply show) */
+.reel.reveal{opacity:1;transform:none;transition:none}
+.reel.reveal .reel__item > *{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease), transform .8s var(--ease)}
+.reel.is-in .reel__item > *{opacity:1;transform:none}
+.reel.is-in .reel__item:nth-child(2) > *{transition-delay:.1s}
+.reel.is-in .reel__item:nth-child(3) > *{transition-delay:.2s}
+.reel.is-in .reel__item:nth-child(4) > *{transition-delay:.3s}
+.reel.is-in .reel__item:nth-child(5) > *{transition-delay:.4s}
+.reel.is-in .reel__item:nth-child(n+6) > *{transition-delay:.5s}
+@media (prefers-reduced-motion: reduce){.reel.reveal .reel__item > *{opacity:1;transform:none;transition:none}}
+
+/* dotted reel (the reel shortcode's third argument): every card is the same
+   height, dots × --reel-scale CSS px. A pixel card ({ pixel: true }) is a
+   dithered frame at its native dots, scaled by --reel-scale with crisp
+   pixels and sat on the card's bottom edge, so a shorter strip shares the
+   row's baseline and the captions stay on one line. Keep the scale a whole
+   number of CSS px a dot on desktop (1 by default); phones take
+   --reel-scale-sm (.5 by default: a dot per device px at 2×). */
+.reel--dots{--reel-scale:1}
+.reel.reel--dots .reel__card{height:calc(var(--reel-dots) * var(--reel-scale) * 1px)}
+.reel.reel--dots .reel__card--pixel{
+  display:flex;align-items:flex-end;
+  border-radius:0;overflow:visible;background:none;
+}
+.reel.reel--dots .reel__card--pixel img{
+  height:calc(var(--img-dots) * var(--reel-scale) * 1px);
+  border-radius:clamp(14px,1.4vw,20px);
+  image-rendering:crisp-edges;image-rendering:pixelated;
+}
+
+@media (max-width:760px){
+  .reel{margin-top:clamp(3rem,8vw,4.5rem)}
+  /* smaller phone, and real air between a slide and the rules either side of
+     it: at 66vw with 1.1rem gutters the slides sat shoulder to shoulder */
+  .reel__item{padding:2.25rem 2rem;gap:1.25rem;scroll-snap-align:center}
+  .reel--cards .reel__card{height:min(60vw,280px)}
+  .reel--shots .reel__card{height:min(46vw,220px)}
+  .reel--dots{--reel-scale:var(--reel-scale-sm,.5)}
+}
+/* @end-shared */
 
 /* @shared: phone */
 /* phone frame — a Pixel 10 Pro XL in CSS; the image is just the screen content.
@@ -610,41 +669,7 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   border-radius:999px;background:var(--nfg,#111);opacity:.75;
 }
 /* @end-shared */
-
-/* card reel — natural aspect at a fixed height */
-.reel--cards .reel__card{
-  height:clamp(260px,32vw,440px);
-  border-radius:clamp(14px,1.4vw,20px);overflow:hidden;
-  background:var(--line);
-}
-.reel--cards .reel__card img{height:100%;width:auto;max-width:none;display:block;pointer-events:none}
-.reel--shots .reel__card{
-  height:clamp(240px,27vw,400px);
-  background:var(--paper);
-  border:1px solid var(--line);
-  box-shadow:0 30px 60px -40px rgba(0,0,0,.22);
-}
-
-/* slides step in as the reel scrolls into view */
-.reel.reveal{opacity:1;transform:none;transition:none}
-.reel .reel__item > *{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease), transform .8s var(--ease)}
-.reel.is-in .reel__item > *{opacity:1;transform:none}
-.reel.is-in .reel__item:nth-child(2) > *{transition-delay:.1s}
-.reel.is-in .reel__item:nth-child(3) > *{transition-delay:.2s}
-.reel.is-in .reel__item:nth-child(4) > *{transition-delay:.3s}
-.reel.is-in .reel__item:nth-child(5) > *{transition-delay:.4s}
-.reel.is-in .reel__item:nth-child(n+6) > *{transition-delay:.5s}
-@media (prefers-reduced-motion: reduce){.reel .reel__item > *{opacity:1;transform:none;transition:none}}
-
-@media (max-width:760px){
-  .reel{margin-top:clamp(3rem,8vw,4.5rem)}
-  /* smaller phone, and real air between a slide and the rules either side of
-     it: at 66vw with 1.1rem gutters the slides sat shoulder to shoulder */
-  .reel__item{padding:2.25rem 2rem;gap:1.25rem;scroll-snap-align:center}
-  .phone{--pw:min(54vw,240px)}
-  .reel--cards .reel__card{height:min(60vw,280px)}
-  .reel--shots .reel__card{height:min(46vw,220px)}
-}
+@media (max-width:760px){.phone{--pw:min(54vw,240px)}}
 
 /* ruled rows — facts, steps or figures as plain type between hairlines.
    Matthew read glassy stat cards, pill flows and boxed numbers as "AI
@@ -1065,7 +1090,8 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 })();
 
 (() => {
-  const targets = document.querySelectorAll(".case__bleed:not(.case__bleed--top), .case__body, .case__hero, .case__hero-img, .case__gallery, .case__feature, .case__split, .reel, .outcomes, .next");
+  const targets = document.querySelectorAll(".case__bleed:not(.case__bleed--top), .case__body, .case__hero, .case__hero-img, .case__gallery, .case__feature, .case__split, .outcomes, .next");
+  // (reels step in through partials/reel-script.njk)
   targets.forEach(el => el.classList.add("reveal"));
   if (!("IntersectionObserver" in window)) {
     targets.forEach(el => el.classList.add("is-in"));
@@ -1075,12 +1101,6 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
     for (const e of entries) {
       if (e.isIntersecting) {
         e.target.classList.add("is-in");
-        // A reel's slides sit off to the side, so their lazy images only start
-        // loading on the swipe that reveals them (a blank phone on 4G). Load the
-        // whole strip once the reel itself is on screen.
-        if (e.target.classList.contains("reel")) {
-          e.target.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = "eager"; });
-        }
         io.unobserve(e.target);
       }
     }
@@ -1108,49 +1128,6 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   // hero sits above the fold: release the h1 mask + fade the lead/meta on load
   const head = document.querySelector(".case__head");
   if (head) requestAnimationFrame(() => head.classList.add("is-in"));
-})();
-
-(() => {
-  // Reels: drag with a mouse on desktop (touch scrolls natively). Snap is
-  // switched off while dragging so the strip follows the pointer, then back
-  // on so it settles on a slide. A real drag swallows the click that ends it.
-  document.querySelectorAll(".reel__track").forEach((track) => {
-    let down = false, moved = false, startX = 0, startLeft = 0, pid = null;
-    track.addEventListener("pointerdown", (e) => {
-      if (e.pointerType !== "mouse" || e.button !== 0) return;
-      down = true; moved = false; pid = e.pointerId;
-      startX = e.clientX; startLeft = track.scrollLeft;
-    });
-    track.addEventListener("pointermove", (e) => {
-      if (!down || e.pointerId !== pid) return;
-      const dx = e.clientX - startX;
-      if (!moved && Math.abs(dx) > 4) {
-        moved = true;
-        track.classList.add("is-dragging");
-        track.setPointerCapture(pid);
-      }
-      if (moved) track.scrollLeft = startLeft - dx;
-    });
-    const end = (e) => {
-      if (!down) return;
-      down = false;
-      if (moved) {
-        const left = track.scrollLeft;
-        track.classList.remove("is-dragging");
-        track.scrollLeft = left; // re-enabling snap settles on the nearest slide
-      }
-    };
-    track.addEventListener("pointerup", end);
-    track.addEventListener("pointercancel", end);
-    track.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
-    track.addEventListener("keydown", (e) => {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      const item = track.querySelector(".reel__item");
-      if (!item) return;
-      e.preventDefault();
-      track.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * item.offsetWidth, behavior: "smooth" });
-    });
-  });
 })();
 
 (() => {
@@ -1186,4 +1163,5 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   checkReveal();
 })();
 </script>
+{% include "partials/reel-script.njk" %}
 {% endblock %}

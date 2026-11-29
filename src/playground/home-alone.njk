@@ -147,9 +147,11 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
    The day: each row is a button that runs the Light slider to that beat
    (scenes/kit/beats.js); the row the slider is in carries aria-current and
    a dot. The buttons stay disabled, reading as plain rows, until the scene
-   is up. Then the stills and the turnarounds: dithered frames kept at their
-   native dot size (lossless WebP) and scaled up with crisp pixels; each
-   turnaround under the ChatGPT costume reference it was built from. */
+   is up. Then the stills and the turnarounds, each a reel like Reps' (the
+   @shared: reel block in layouts/playground.njk): dithered frames kept at
+   their native dots (lossless WebP), a whole number of CSS px a dot on
+   desktop, with crisp pixels; each turnaround after the ChatGPT costume
+   reference it was built from. */
 .pg-exp__note--day{padding-bottom:0}
 .beats{list-style:none;margin:0;padding:0}
 .beats li{border-top:1px solid var(--line)}
@@ -176,42 +178,21 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
 .beat:not(:disabled):hover .beat__when::before{opacity:.45}
 .beat[aria-current] .beat__when::before{opacity:1;background:var(--ink)}
 
-/* a section of pictures: a small heading, then the pictures full width */
-.ha-sec{max-width:var(--w-content);margin:0 auto;padding:var(--sp-xl) var(--pad) 0}
+/* a section of pictures: a small heading in the page's columns, then a reel
+   that starts at the content edge and bleeds off the right */
+.ha-sec{padding:var(--sp-xl) 0 0}
 .ha-sec__head{
+  max-width:var(--w-content);margin:0 auto var(--sp-md);padding:0 var(--pad);
   display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-md);align-items:baseline;
-  margin:0 0 var(--sp-md);
 }
 .ha-sec__head h3{margin:0;font-size:var(--fs-h4);font-weight:600;letter-spacing:-.015em}
 .ha-sec__head p{margin:0;color:var(--ink-2)}
-.ha-pix{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-rendering:pixelated}
-.ha-cap{
-  margin:.7rem 0 0;font-size:.72rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--muted-strong);
-}
-
-.stills{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-sm)}
-
-.ta{list-style:none;margin:0;padding:0}
-.ta > li{padding:1.1rem 0 var(--sp-lg);border-top:1px solid var(--line)}
-.ta > li:last-child{padding-bottom:0}
-.ta__name{margin:0 0 1.1rem;font-size:1rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
-.ta figure{margin:0}
-.ta figure + figure{margin-top:var(--sp-md)}
-.ta__ref{display:block;width:100%;height:auto}
+.ha-sec .reel{margin-top:0}
 
 @media (max-width:760px){
   .beat{grid-template-columns:1fr;gap:.25rem}
   .beat__when::before{left:-.85rem}
   .ha-sec__head{grid-template-columns:1fr;gap:.5rem}
-  .stills{grid-template-columns:1fr}
-  /* a turnaround at a dot per CSS pixel, swiped sideways */
-  .ta__strip{
-    margin:0 calc(-1 * var(--pad));padding:0 var(--pad);
-    overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
-  }
-  .ta__strip::-webkit-scrollbar{display:none}
-  .ta__strip .ha-pix{width:auto;max-width:none}
 }
 </style>
 {% endblock %}
@@ -271,32 +252,36 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
       </ol>
     </div>
 
-    {#- the stills: frames from the scene at their native dot size, lossless -#}
-    <section class="ha-sec" aria-labelledby="stills">
+    {#- the stills: frames from the scene at their native dots (540×675,
+        lossless), a CSS px a dot on desktop, half that on phones -#}
+    <div class="ha-sec">
       <div class="ha-sec__head"><h3 id="stills">Stills</h3></div>
-      <ul class="stills">
+      {% reel "Stills", "cards", { dots: 675 } %}
         {%- for p in [
-          ["still-morning-kevin", "Golden hour in the morning: a low sun across the snow and long blue shadows, Kevin in his red bobble hat walking down the drive past the lamp on the gate pier"],
-          ["still-midday-neighbour", "Midday, the snow bright white: the neighbour in his long black coat shovelling by the kerb, his dustbin beside him, the porch steps behind"],
-          ["still-sunset-pizza", "Sunset, the brick glowing orange: the little red pizza car waiting at the foot of the steps, the windows lit and the shrubs capped with snow"],
-          ["still-dusk-porch", "Dusk, close on the porch: every window lit, bulbs round the arched portico, the wreath on the door, lit shrubs in the curved beds"],
-          ["still-night-van", "Night under the street lamp: the pale van with ladders on its roof parked at the kerb, a burglar in a long coat standing by its back doors"],
-          ["still-night-party", "Night, the front of the house: bulbs along the eaves and round the dormers, warm sash windows with party shadows on the blinds"],
-          ["still-night-wide", "Night, wide: the house in the snow from above, the town lit up on the hill behind, bare trees and the van at the kerb"],
-          ["still-night-1bit", "The same night in 1-bit, just navy and cream: the house, the lit windows and the town on the hill"]
+          ["still-morning-kevin", "Morning", "Golden hour in the morning: a low sun across the snow and long blue shadows, Kevin in his red bobble hat walking down the drive past the lamp on the gate pier"],
+          ["still-midday-neighbour", "Midday", "Midday, the snow bright white: the neighbour in his long black coat shovelling by the kerb, his dustbin beside him, the porch steps behind"],
+          ["still-sunset-pizza", "Sunset", "Sunset, the brick glowing orange: the little red pizza car waiting at the foot of the steps, the windows lit and the shrubs capped with snow"],
+          ["still-dusk-porch", "Dusk", "Dusk, close on the porch: every window lit, bulbs round the arched portico, the wreath on the door, lit shrubs in the curved beds"],
+          ["still-night-van", "Night", "Night under the street lamp: the pale van with ladders on its roof parked at the kerb, a burglar in a long coat standing by its back doors"],
+          ["still-night-party", "Then", "Night, the front of the house: bulbs along the eaves and round the dormers, warm sash windows with party shadows on the blinds"],
+          ["still-night-wide", "Night", "Night, wide: the house in the snow from above, the town lit up on the hill behind, bare trees and the van at the kerb"],
+          ["still-night-1bit", "1-bit", "The same night in 1-bit, just navy and cream: the house, the lit windows and the town on the hill"]
         ] %}
-        <li><img class="ha-pix" src="/assets/playground/home-alone/{{ p[0] }}.webp" width="540" height="675" loading="lazy" decoding="async" alt="{{ p[1] }}, drawn in dithered dots"></li>
+        {% reel_card "/assets/playground/home-alone/" + p[0] + ".webp", p[2] + ", drawn in dithered dots", p[1], { pixel: true, width: 540, height: 675 } %}
         {%- endfor %}
-      </ul>
-    </section>
+      {% endreel %}
+    </div>
 
     {#- the turnarounds: each model (scenes/lights-on/turnaround.js, rendered
-        by scripts/render-turnarounds.mjs) under the ChatGPT costume sheet it
-        was built from, cropped below the chin, lettering painted out. The
-        neighbour has no sheet. -#}
-    <section class="ha-sec" aria-labelledby="turnarounds">
+        by scripts/render-turnarounds.mjs) straight after the ChatGPT costume
+        sheet it was built from, lettering painted out. The neighbour has no
+        sheet. Every slide is 320 CSS px tall: the figures' strips at a CSS px
+        a dot, the shorter strips at the same scale on the same baseline, the
+        references scaled to the height (phones too: a strip is swiped
+        through at a dot a CSS px, as before). -#}
+    <div class="ha-sec">
       <div class="ha-sec__head"><h3 id="turnarounds">Turnarounds</h3><p>Costume references made in ChatGPT, then built in three.js.</p></div>
-      <ul class="ta">
+      {% reel "Turnarounds", "cards", { dots: 320, scaleSm: 1 } %}
         {%- for t in [
           ["kevin", "Kevin", 960, 320, "Kevin modelled in three.js, front, three-quarter, side and back: a red bobble hat and scarf, an olive parka over jeans and brown boots, a white shopping bag in each hand", "kevin", 1536, 1024, "Kevin: a red bobble hat, a red scarf, an olive parka over a cream cable-knit jumper, jeans and brown boots, front, side and back, with a close-up of his face and hat, close-ups of the knit, the zip, the backpack strap, the hat pattern and a boot, and a colour palette"],
           ["neighbour", "The neighbour", 960, 268, "The neighbour modelled in three.js, front, three-quarter, side and back: a tall old man with a white beard in a long black overcoat and galoshes, his snow shovel held across him, his dustbin beside him"],
@@ -306,23 +291,14 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
           ["car", "The pizza car", 960, 194, "The pizza car modelled in three.js, front, three-quarter, side and back: a small red hatchback with a blank sign on the roof", "pizza-car", 1536, 1024, "the pizza car: a small red 1980s hatchback with a sign on the roof and a panel on the door, both left blank, from the side, the front, the back, above and three-quarter"],
           ["house", "The house", 1152, 214, "The house modelled in three.js, front, three-quarter, left end and right end: red brick with black shutters, a hipped slate roof under snow with two dormers, the portico and steps, curved brick beds of shrubs, the wings and the garage", "house", 1536, 1024, "the house: a red-brick Georgian house in the snow with black shutters, two dormers and an arched portico, from the front, three-quarter, the left side, the back and the right side, with close-ups of the door, a dormer, a window, the chimney, the steps and a planter"]
         ] %}
-        {%- set ref = "/assets/playground/home-alone/ref-" + t[5] if t[5] else null %}
-        <li>
-          <h4 class="ta__name">{{ t[1] }}</h4>
-          {%- if ref %}
-          <figure>
-            <img class="ta__ref" src="{{ ref }}.webp" srcset="{{ ref }}-sm.webp 800w, {{ ref }}.webp {{ t[6] }}w" sizes="(max-width:1400px) 92vw, 1290px" width="{{ t[6] }}" height="{{ t[7] }}" loading="lazy" decoding="async" alt="An AI-generated costume reference made in ChatGPT for {{ t[8] }}">
-            <figcaption class="ha-cap">ChatGPT reference</figcaption>
-          </figure>
-          {%- endif %}
-          <figure>
-            <div class="ta__strip"><img class="ha-pix" src="/assets/playground/home-alone/turnaround-{{ t[0] }}.webp" width="{{ t[2] }}" height="{{ t[3] }}" loading="lazy" decoding="async" alt="{{ t[4] }}, drawn in dithered dots"></div>
-            <figcaption class="ha-cap">three.js model</figcaption>
-          </figure>
-        </li>
+        {%- if t[5] %}
+        {%- set ref = "/assets/playground/home-alone/ref-" + t[5] %}
+        {% reel_card ref + ".webp", "An AI-generated costume reference made in ChatGPT for " + t[8], t[1] + " · ChatGPT reference", { width: t[6], height: t[7], srcset: ref + "-sm.webp 800w, " + ref + ".webp " + t[6] + "w", sizes: ((320 * t[6] / t[7]) | round) + "px" } %}
+        {%- endif %}
+        {% reel_card "/assets/playground/home-alone/turnaround-" + t[0] + ".webp", t[4] + ", drawn in dithered dots", t[1] + " · three.js model", { pixel: true, width: t[2], height: t[3] } %}
         {%- endfor %}
-      </ul>
-    </section>
+      {% endreel %}
+    </div>
 
     <div class="pg-exp__note">
       <h3>Notes</h3>
