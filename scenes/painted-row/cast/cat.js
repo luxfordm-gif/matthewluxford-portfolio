@@ -22,27 +22,29 @@ const TAIL_N = 8, TAIL_L = .052, PAW_R = .017;
 
 // the pose: body height and pitch, the head, per-leg angles (front: upper,
 // lower; hind: thigh, knee, hock), the tail's lift (1 up with the curl, 0
-// out behind), the body's stretch
-const STAND = { y: .18, pitch: 0, stretch: 1, headP: 0, headY: 0, legs: [[.12, -.12, 0], [.12, -.12, 0], [-.55, 1.05, -.5], [-.55, 1.05, -.5]], tail: 1, wrap: 0 };
+// out behind), the body's stretch and girth (puff)
+const STAND = { y: .18, pitch: 0, stretch: 1, puff: 1, headP: 0, headY: 0, legs: [[.12, -.12, 0], [.12, -.12, 0], [-.55, 1.05, -.5], [-.55, 1.05, -.5]], tail: 1, wrap: 0 };
 const JUMP = [
   { j: 0, ...STAND },
   // crouch: low, elbows back, hind legs bunched under, the tail low
-  { j: .28, y: .1, pitch: .06, stretch: .95, headP: .05, headY: 0, legs: [[.95, -1.75, 0], [.95, -1.75, 0], [-1.25, 2.25, -1.0], [-1.25, 2.25, -1.0]], tail: .15, wrap: 0 },
+  { j: .28, y: .1, pitch: .06, stretch: .95, puff: 1, headP: .05, headY: 0, legs: [[.95, -1.75, 0], [.95, -1.75, 0], [-1.25, 2.25, -1.0], [-1.25, 2.25, -1.0]], tail: .15, wrap: 0 },
   // spring: hind legs thrown back straight, nose up, forepaws tucked
-  { j: .42, y: .2, pitch: -.6, stretch: 1.06, headP: .35, headY: 0, legs: [[-.5, 1.3, 0], [-.35, 1.15, 0], [.55, .25, .3], [.5, .3, .3]], tail: .25, wrap: 0 },
+  { j: .42, y: .2, pitch: -.6, stretch: 1.06, puff: 1, headP: .35, headY: 0, legs: [[-.5, 1.3, 0], [-.35, 1.15, 0], [.55, .25, .3], [.5, .3, .3]], tail: .25, wrap: 0 },
   // in the air: stretched long, forelegs reaching, hind legs trailing
-  { j: .6, y: .2, pitch: -.05, stretch: 1.1, headP: .05, headY: 0, legs: [[-1.3, .15, 0], [-1.2, .1, 0], [1.0, .2, .25], [.95, .25, .25]], tail: .1, wrap: 0 },
+  { j: .6, y: .2, pitch: -.05, stretch: 1.1, puff: 1, headP: .05, headY: 0, legs: [[-1.3, .15, 0], [-1.2, .1, 0], [1.0, .2, .25], [.95, .25, .25]], tail: .1, wrap: 0 },
   // land: forepaws down first, nose down, hind legs swinging under
-  { j: .8, y: .16, pitch: .32, stretch: 1, headP: -.3, headY: 0, legs: [[-.45, -.1, 0], [-.55, -.05, 0], [-.4, 1.2, -.5], [-.35, 1.1, -.5]], tail: .45, wrap: 0 },
-  { j: .9, y: .15, pitch: .05, stretch: .98, headP: -.05, headY: 0, legs: [[.3, -.5, 0], [.3, -.5, 0], [-.8, 1.5, -.7], [-.8, 1.5, -.7]], tail: .7, wrap: 0 },
+  { j: .8, y: .16, pitch: .32, stretch: 1, puff: 1, headP: -.3, headY: 0, legs: [[-.45, -.1, 0], [-.55, -.05, 0], [-.4, 1.2, -.5], [-.35, 1.1, -.5]], tail: .45, wrap: 0 },
+  { j: .9, y: .15, pitch: .05, stretch: .98, puff: 1, headP: -.05, headY: 0, legs: [[.3, -.5, 0], [.3, -.5, 0], [-.8, 1.5, -.7], [-.8, 1.5, -.7]], tail: .7, wrap: 0 },
   { j: 1, ...STAND },
 ];
-// the loaf: belly on the ground, forepaws folded under the chest, hind legs
+// the loaf: shorter and rounder (puff), belly on the ground, forepaws
+// folded under the chest, hind legs tucked, the head up,
 // tucked, the head down a touch, the tail round the side to the front
-const LOAF = { y: .08, pitch: -.04, stretch: .86, headP: -.2, headY: .25, legs: [[1.45, -2.7, 0], [1.45, -2.7, 0], [-1.55, 2.75, -1.2], [-1.55, 2.75, -1.2]], tail: 0, wrap: 1 };
+// the tail round the side to the front
+const LOAF = { y: .095, pitch: -.04, stretch: .8, puff: 1.2, headP: -.2, headY: .25, legs: [[1.45, -2.7, 0], [1.45, -2.7, 0], [-1.55, 2.75, -1.2], [-1.55, 2.75, -1.2]], tail: 0, wrap: 1 };
 
 function lerpPose(a, b, u, out){
-  for (const k of ['y', 'pitch', 'stretch', 'headP', 'headY', 'tail', 'wrap']) out[k] = lerp(a[k], b[k], u);
+  for (const k of ['y', 'pitch', 'stretch', 'puff', 'headP', 'headY', 'tail', 'wrap']) out[k] = lerp(a[k], b[k], u);
   out.legs = a.legs.map((l, i) => l.map((v, j) => lerp(v, b.legs[i][j], u)));
   return out;
 }
@@ -150,7 +152,7 @@ export function createCat(){
   function apply(P){
     body.position.set(0, P.y, 0);
     body.rotation.set(P.pitch, 0, 0);
-    trunk.scale.set(1, 1, P.stretch);
+    trunk.scale.set(P.puff, P.puff, P.stretch);
     neck.position.z = .19 * P.stretch;
     tailRoot.position.z = -.215 * P.stretch;
     neck.rotation.set(-P.pitch * .7 + P.headP * .5, P.headY * .5, 0);
