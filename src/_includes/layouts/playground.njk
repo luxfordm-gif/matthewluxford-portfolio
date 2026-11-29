@@ -1,0 +1,283 @@
+{#- The Playground's frame: the CV's close button and theme toggle, the
+    palette, the experiment head and notes, the prev/next row and the terms
+    footer. The wall (playground.njk) and each experiment page
+    (src/playground/*.njk) extend it and fill styles, main and scripts. An
+    experiment page is tagged "experiment" with order, n, expTitle, blurb and
+    still in its front matter: that makes its tile on the wall and its place in
+    the prev/next row. -#}
+{% extends "layouts/base.njk" %}
+
+{% block pageStyles %}
+<style>
+:root{
+  /* palette: layouts/base.njk */
+  --serif:"Fraunces",ui-serif,Georgia,serif;
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --pad:clamp(1.25rem,4vw,3.5rem);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--sans);font-size:var(--fs-body);
+  line-height:1.55;color:var(--ink);overflow-x:hidden;
+  background:var(--bg);
+  text-wrap:pretty;
+}
+h1,h2,h3{text-wrap:balance}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+.page{
+  position:relative;z-index:2;
+  background-color:var(--bg);
+  background-image:radial-gradient(circle, var(--dot-soft) 1px, transparent 1.4px);
+  background-size:18px 18px;
+  background-attachment:fixed;
+}
+
+/* ============================================================== nav */
+/* the CV's close button and toggle, nothing else: the playground is a side
+   door off the site, not a page in it */
+.nav__close{
+  position:fixed;top:27px;right:var(--pad);z-index:60;
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;border-radius:8px;
+  background:var(--ink);color:var(--paper);
+  transition:background .25s var(--ease),transform .2s var(--ease),color .25s var(--ease);
+}
+.nav__close:hover{background:var(--ink-2)}
+.nav__close:active{transform:scale(.94)}
+/* @shared: nav-menu */
+/* phone menu — the burger in the bar and the full-screen list under it.
+   Only on phones (≤760px): the links sit in the bar everywhere else.
+   Also the theme toggle: a ringed sun/moon in the bar on desktop, a
+   sliding sun/moon pill in the bar on phones (after mzistudio.com); Contact
+   leaves the bar there and lives in the menu. The icon morphs: the
+   masked bite slides in to carve the disc into a crescent while the rays
+   fold away (partials/theme-icon.njk). */
+.nav__burger{
+  display:none;width:40px;height:40px;margin-right:-8px;
+  padding:0;border:0;background:none;color:inherit;cursor:pointer;
+  flex-direction:column;align-items:center;justify-content:center;gap:5px;
+}
+.nav__burger span{
+  display:block;width:20px;height:1.6px;background:currentColor;border-radius:2px;
+  transition:transform .35s cubic-bezier(.2,.7,.2,1), opacity .25s;
+}
+.nav.is-open .nav__burger span:nth-child(1){transform:translateY(6.6px) rotate(45deg)}
+.nav.is-open .nav__burger span:nth-child(2){opacity:0}
+.nav.is-open .nav__burger span:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+.nav__theme{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;padding:0;border-radius:50%;
+  border:1px solid color-mix(in srgb, currentColor 32%, transparent);
+  background:none;color:inherit;cursor:pointer;
+  transition:border-color .3s, transform .3s cubic-bezier(.2,.7,.2,1);
+}
+.nav__theme:hover{border-color:currentColor}
+.nav__theme:focus{outline:none}
+.nav__theme:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.nav__sep{flex:none;width:1px;height:20px;background:currentColor;opacity:.28}
+.nav__theme-icon{width:20px;height:20px;display:block;overflow:visible}
+.nav__theme-icon .disc{
+  transform-box:fill-box;transform-origin:center;
+  transition:transform .5s cubic-bezier(.2,.7,.2,1);
+}
+.nav__theme-icon .bite{
+  transition:transform .55s cubic-bezier(.2,.7,.2,1);
+}
+.nav__theme-icon .rays{
+  transform-box:fill-box;transform-origin:center;
+  transition:transform .45s cubic-bezier(.2,.7,.2,1), opacity .3s;
+}
+html[data-theme="dark"] .nav__theme-icon .disc{transform:scale(1.25)}
+html[data-theme="dark"] .nav__theme-icon .bite{transform:translate(-12.5px,0)}
+html[data-theme="dark"] .nav__theme-icon .rays{transform:rotate(90deg) scale(.2);opacity:0}
+@media (prefers-reduced-motion: reduce){
+  .nav__theme-icon .disc,.nav__theme-icon .bite,.nav__theme-icon .rays{transition:none}
+}
+.nav__menu{
+  position:fixed;inset:0;z-index:59;
+  display:flex;flex-direction:column;justify-content:flex-start;
+  padding:calc(88px + env(safe-area-inset-top,0px)) var(--pad) calc(2rem + env(safe-area-inset-bottom,0px));
+  background:var(--bg);color:var(--ink);
+  overflow:auto;
+}
+.nav__menu[hidden]{display:none}
+.nav__menu > a{
+  display:block;padding:1rem 0;
+  border-top:1px solid var(--line);
+  font-size:1.3rem;font-weight:500;letter-spacing:-.02em;line-height:1.2;
+  color:inherit;text-decoration:none;
+}
+.nav__theme--switch{display:none}
+.nav__glyph{
+  position:absolute;top:50%;width:13px;height:13px;margin-top:-6.5px;
+  opacity:.5;transition:opacity .3s;
+}
+.nav__glyph--sun{left:10px}
+.nav__glyph--moon{right:10px}
+/* the glyph under the thumb steps aside */
+html:not([data-theme="dark"]) .nav__glyph--sun,
+html[data-theme="dark"] .nav__glyph--moon{opacity:0}
+.nav__thumb{
+  position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb, currentColor 18%, transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, currentColor 42%, transparent);
+  transition:transform .45s cubic-bezier(.34,1.45,.64,1), width .2s;
+}
+.nav__thumb .nav__theme-icon{width:16px;height:16px}
+html[data-theme="dark"] .nav__thumb{transform:translateX(32px)}
+/* press: the thumb stretches toward where it is going */
+.nav__theme--switch:active .nav__thumb{width:34px}
+html[data-theme="dark"] .nav__theme--switch:active .nav__thumb{transform:translateX(26px)}
+@media (prefers-reduced-motion: reduce){.nav__thumb,.nav__glyph{transition:none}}
+.nav__menu-foot{
+  display:flex;flex-direction:column;gap:.5rem;
+  margin:auto 0 0;padding-top:2rem;
+  font-size:.95rem;color:var(--muted);
+}
+.nav__menu-foot a{color:inherit;text-decoration:none}
+html.is-menu-open{overflow:hidden}
+html.is-menu-open .nav{transform:none !important}
+html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
+  background:var(--bg);color:var(--ink);border-bottom-color:transparent;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+@media (max-width:760px){
+  .nav__burger{display:flex}
+  .nav__theme:not(.nav__theme--switch){display:none}
+  .nav__theme--switch{
+    display:block;position:relative;flex:none;width:66px;height:34px;margin-right:.5rem;
+    border-radius:999px;
+    background:color-mix(in srgb, currentColor 7%, transparent);
+    border:1px solid color-mix(in srgb, currentColor 30%, transparent);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .nav__theme--switch:hover{border-color:color-mix(in srgb, currentColor 30%, transparent)}
+  /* 44px-tall tap target around the pill */
+  .nav__theme--switch::before{content:"";position:absolute;inset:-6px -4px}
+  .nav__sep{display:none}
+  .nav__cta{display:none}
+}
+@media (min-width:761px){.nav__menu{display:none !important}}
+/* @end-shared */
+.nav__theme--cv{position:fixed;top:28px;right:calc(var(--pad) + 52px);z-index:60;transition:border-color .3s, color .3s, transform .3s cubic-bezier(.2,.7,.2,1)}
+@media (max-width:760px){.nav__theme--cv.nav__theme{display:inline-flex}}
+
+/* ============================================================== head */
+/* ============================================================== head */
+.pg-head{
+  max-width:var(--w-content);margin:0 auto;
+  padding:calc(120px + 4vw) var(--pad) var(--sp-xl);
+}
+.pg-eyebrow{
+  display:flex;align-items:center;gap:.75rem;
+  margin:0 0 1.25rem;
+  font-size:.8rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-strong);
+}
+.pg-eyebrow::before{content:"";width:28px;height:1px;background:currentColor;opacity:.6}
+.pg-head h1{
+  margin:0;
+  font-size:clamp(2.6rem,1.5rem + 5vw,6.5rem);font-weight:600;
+  letter-spacing:-.035em;line-height:.98;
+  max-width:14ch;
+}
+.pg-head p{
+  margin:1.75rem 0 0;max-width:var(--w-narrow);
+  font-size:var(--fs-body-lg);line-height:1.45;color:var(--ink-2);
+}
+.pg-head p em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ink)}
+
+/* ============================================================== experiment */
+.pg-exp{position:relative}
+.pg-exp__head{
+  max-width:var(--w-content);margin:0 auto;
+  padding:calc(88px + 3vw) var(--pad) var(--sp-lg);
+  display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-md);align-items:end;
+}
+.pg-exp__head h1{
+  margin:0;
+  font-size:var(--fs-h2);font-weight:600;letter-spacing:-.025em;line-height:1.05;
+}
+.pg-exp__head h1 .n{display:block;font-size:.8rem;font-weight:500;letter-spacing:.14em;color:var(--muted);margin-bottom:.9rem}
+.pg-exp__head p{margin:0;max-width:var(--w-prose);color:var(--ink-2);font-size:var(--fs-body-lg);line-height:1.45}
+.pg-exp__note{
+  max-width:var(--w-content);margin:0 auto;padding:var(--sp-lg) var(--pad) var(--sp-xl);
+  display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-md);
+}
+.pg-exp__note h3{margin:0;font-size:var(--fs-h4);font-weight:600;letter-spacing:-.015em}
+.pg-exp__note p{margin:0 0 1rem;max-width:var(--w-prose);color:var(--ink-2)}
+.pg-exp__note p:last-child{margin-bottom:0}
+.pg-exp__note em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ink)}
+.pg-exp__note strong{font-weight:600;color:var(--ink)}
+/* facts as plain type between hairlines */
+.ruled{margin:0;padding:0}
+.ruled__row{display:grid;grid-template-columns:minmax(8rem,12rem) 1fr;gap:1.25rem;padding:.9rem 0;border-top:1px solid var(--line)}
+.ruled__row:last-child{border-bottom:1px solid var(--line)}
+.ruled dt{margin:0;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.ruled dd{margin:0;color:var(--ink-2)}
+@media (max-width:760px){
+  .pg-exp__head,.pg-exp__note{grid-template-columns:1fr;gap:1.25rem}
+  .ruled__row{grid-template-columns:1fr;gap:.25rem}
+}
+
+/* the foot of an experiment: the one before, all of them, the one after */
+.pg-pager{
+  max-width:var(--w-content);margin:0 auto;padding:0 var(--pad) var(--sp-xl);
+}
+.pg-pager__in{
+  display:grid;grid-template-columns:1fr auto 1fr;gap:var(--sp-md);align-items:baseline;
+  padding:1.4rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.pg-pager a{display:flex;flex-direction:column;gap:.3rem;transition:color .25s var(--ease)}
+.pg-pager__next{text-align:right;align-items:flex-end}
+.pg-pager__all{align-self:center;color:var(--muted-strong);font-size:.95rem}
+.pg-pager__k{font-size:.8rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.pg-pager__t{font-size:var(--fs-h4);font-weight:600;letter-spacing:-.015em}
+.pg-pager__t .n{font-size:.85rem;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;margin-right:.5rem}
+.pg-pager a:hover .pg-pager__t,.pg-pager__all:hover{color:var(--muted-strong)}
+@media (max-width:760px){
+  .pg-pager__in{grid-template-columns:1fr 1fr;gap:1.25rem 1rem}
+  .pg-pager__all{grid-column:1 / -1;grid-row:2;justify-self:center;padding-top:1rem;border-top:1px solid var(--line);width:100%;text-align:center;align-items:center}
+}
+
+/* @shared: terms-footer */
+.terms-footer{padding:clamp(3rem,6vw,5rem) var(--pad) 2rem;border-top:1px solid var(--line);max-width:var(--w-content);margin:0 auto}
+.terms-footer__bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;font-size:.85rem;color:var(--muted)}
+@media (max-width:760px){.terms-footer__bottom{justify-content:center;text-align:center;gap:.25rem}}
+/* @end-shared */
+</style>
+{% block styles %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+{% include "partials/nav-cv.njk" %}
+
+<main class="page">
+{% block main %}{% endblock %}
+{%- if order %}
+{%- set exps = collections.experiment | sort(false, false, "data.order") %}
+{%- for e in exps %}{% if e.url == page.url %}
+  {%- set prev = exps[loop.index0 - 1] if not loop.first else null %}
+  {%- set next = exps[loop.index0 + 1] if not loop.last else null %}
+  <nav class="pg-pager" aria-label="More experiments">
+    <div class="pg-pager__in">
+      {%- if prev %}
+      <a class="pg-pager__prev" href="{{ prev.url }}"><span class="pg-pager__k">← Previous</span><span class="pg-pager__t"><span class="n">{{ prev.data.n }}</span>{{ prev.data.expTitle }}</span></a>
+      {%- else %}<span></span>{% endif %}
+      <a class="pg-pager__all" href="/playground.html">All experiments</a>
+      {%- if next %}
+      <a class="pg-pager__next" href="{{ next.url }}"><span class="pg-pager__k">Next →</span><span class="pg-pager__t"><span class="n">{{ next.data.n }}</span>{{ next.data.expTitle }}</span></a>
+      {%- else %}<span></span>{% endif %}
+    </div>
+  </nav>
+{%- endif %}{% endfor %}
+{%- endif %}
+</main>
+
+{% include "partials/terms-footer.njk" %}
+{% block scripts %}{% endblock %}
+{% endblock %}
