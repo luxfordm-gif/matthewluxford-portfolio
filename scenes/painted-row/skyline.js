@@ -41,7 +41,11 @@ const lampsGLSL = `float lampsOn(float N){ return max(smoothstep(.45, .7, N), 1.
 //            of U.uT (the Eye)
 //   fogCut   how much of the fog lit things cut through (0..1)
 export function skyMat({ color = [1, 1, 1], vertexColors = false, windows = false, flood = null, spin = 0, fogCut = .7, haze = 1, name = 'sky', side } = {}){
-  const m = new THREE.MeshLambertMaterial({ color: new THREE.Color(...color), vertexColors });
+  // unlit in three's terms (MeshBasic): the shader lights it itself from
+  // the hemisphere and the sun (SKY, copied from the scene's lights every
+  // frame by lightHook), which is far cheaper per dot than Lambert's loop
+  // over every light in the street, and nothing back here needs the lamps
+  const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(...color), vertexColors });
   if (side) m.side = side;
   m.name = name;
   if (windows) m.userData.attrs = { aWin: [4, [0, 0, 0, 0]] };
@@ -49,28 +53,28 @@ export function skyMat({ color = [1, 1, 1], vertexColors = false, windows = fals
   const key = `painted-row:sky:${name}:${windows ? 1 : 0}:${flood ? flood.join(',') : '-'}:${spin}:${fogCut}:${haze}`;
   m.customProgramCacheKey = () => key;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U);
+    Object.assign(s.uniforms, U, SKY);
     let vs = s.vertexShader, fs = s.fragmentShader;
     vs = `uniform float uT;\nvarying vec3 vWp, vWn;\n${windows ? 'attribute vec4 aWin;\nvarying vec4 vWin;\n' : ''}` + vs;
-    if (spin){
-      const rot = v => `{ float a = uT * ${spin.toFixed(5)}; float c = cos(a), sn = sin(a); ${v}.xy = mat2(c, sn, -sn, c) * ${v}.xy; }`;
-      vs = vs.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + rot('objectNormal'))
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + rot('transformed'));
-    }
+    const rot = v => spin ? `{ float a = uT * ${spin.toFixed(5)}; float c = cos(a), sn = sin(a); ${v}.xy = mat2(c, sn, -sn, c) * ${v}.xy; }` : '';
+    vs = vs.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + rot('transformed'));
     vs = vs.replace('#include <project_vertex>', `#include <project_vertex>
+      vec3 nn = normal; ${rot('nn')}
       vWp = (modelMatrix * vec4(transformed, 1.)).xyz;
-      vWn = normalize(mat3(modelMatrix) * objectNormal);
+      vWn = normalize(mat3(modelMatrix) * nn);
       ${windows ? 'vWin = aWin;' : ''}`);
-    fs = `uniform float uN, uT;\nvarying vec3 vWp, vWn;\n${windows ? 'varying vec4 vWin;\n' : ''}float gLit = 0.;\n${commonGLSL}\n${lampsGLSL}\n` + fs;
-    fs = fs.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    fs = `uniform float uN, uT;\nuniform vec3 uSkyC, uGndC, uSunC, uSunD;\nvarying vec3 vWp, vWn;\n${windows ? 'varying vec4 vWin;\n' : ''}float gLit = 0.;\n${commonGLSL}\n${lampsGLSL}\n` + fs;
+    fs = fs.replace('vec3 outgoingLight = reflectedLight.indirectDiffuse;', `
+      vec3 wn = normalize(vWn);
+      vec3 totalEmissiveRadiance = vec3(0.);
       {
         float lOn = lampsOn(uN);
         ${flood ? `totalEmissiveRadiance += diffuseColor.rgb * vec3(${flood.map(v => v.toFixed(3)).join(',')}) * lOn; gLit = lOn;` : ''}
         ${windows ? `
-        if (vWin.x > .5 && abs(vWn.y) < .5){
+        if (vWin.x > .5 && abs(wn.y) < .5){
           // a grid of sashes, 1.5 across and a storey (2.9) up, from the
           // facade's own base to under its eaves
-          vec2 tg = normalize(vec2(-vWn.z, vWn.x));
+          vec2 tg = normalize(vec2(-wn.z, wn.x));
           vec2 q = vec2(dot(vWp.xz, tg) / 1.5, (vWp.y - vWin.y) / 2.9);
           vec2 cell = floor(q), f = fract(q);
           float win = step(.34, f.x) * step(f.x, .66) * step(.3, f.y) * step(f.y, .78)
@@ -85,7 +89,8 @@ export function skyMat({ color = [1, 1, 1], vertexColors = false, windows = fals
           totalEmissiveRadiance += win * on * lc;
           gLit = max(gLit, win * on);
         }` : ''}
-      }`);
+      }
+      vec3 outgoingLight = diffuseColor.rgb * (mix(uGndC, uSkyC, .5 * wn.y + .5) + uSunC * max(dot(wn, uSunD), 0.)) + totalEmissiveRadiance;`);
     fs = fs.replace('#include <fog_fragment>', `#ifdef USE_FOG
       float fogFactor = (1.0 - exp(-max(vFogDepth - fogNear, 0.0) * fogFar)) * (1. - ${fogCut.toFixed(2)} * gLit) * ${haze.toFixed(2)};
       gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor);
@@ -93,6 +98,27 @@ export function skyMat({ color = [1, 1, 1], vertexColors = false, windows = fals
     s.vertexShader = vs; s.fragmentShader = fs;
   };
   return m;
+}
+
+// the light the sky materials see, copied from the scene's hemisphere and
+// sun as each frame draws (three's lights at intensity PI give a Lambert
+// surface colour × light colour, so the same here)
+const SKY = { uSkyC: { value: new THREE.Color() }, uGndC: { value: new THREE.Color() }, uSunC: { value: new THREE.Color() }, uSunD: { value: new THREE.Vector3(0, 1, 0) } };
+// an invisible object drawn first each frame whose onBeforeRender copies
+// the lights, so nothing in main.js has to call anything
+function lightHook(scene){
+  const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0], 3));
+  const hook = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false }));
+  hook.frustumCulled = false;
+  hook.renderOrder = -10;
+  let hemi = null, sun = null;
+  const d = new THREE.Vector3();
+  hook.onBeforeRender = () => {
+    if (!hemi) scene.traverse(o => { if (o.isHemisphereLight) hemi = o; if (o.isDirectionalLight) sun = o; });
+    if (hemi){ SKY.uSkyC.value.copy(hemi.color).multiplyScalar(hemi.intensity / PI); SKY.uGndC.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity / PI); }
+    if (sun){ SKY.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity / PI); SKY.uSunD.value.copy(d.subVectors(sun.position, sun.target.position).normalize()); }
+  };
+  scene.add(hook);
 }
 
 // --------------------------------------------------------------- pieces
@@ -210,6 +236,7 @@ function dome(b, mat, x, z, y0, s = 1){
 export function buildSkyline(ctx, { avoid = [] } = {}){
   const { M, bulbs } = ctx;
   const b = ctx.bf;
+  lightHook(ctx.scene);
   const mat = skyMat({ vertexColors: true, windows: true, fogCut: .5, name: 'city' });
   const r = rng(301);
   const _cnt = () => [...b.bins.values()].flat().reduce((a, g) => a + g.attributes.position.count / 3, 0); let _c0 = _cnt();
@@ -219,7 +246,7 @@ export function buildSkyline(ctx, { avoid = [] } = {}){
   // the ground: a wide sheet of snow under the main ground (which covers
   // x, z -40..40), running back and up the hill
   {
-    const g = new THREE.PlaneGeometry(760, 560, 76, 56).rotateX(-PI / 2).translate(0, 0, -200);
+    const g = new THREE.PlaneGeometry(760, 470, 38, 47).rotateX(-PI / 2).translate(0, 0, -250);
     const p = g.attributes.position, col = [];
     for (let i = 0; i < p.count; i++){
       const x = p.getX(i), z = p.getZ(i);
@@ -305,9 +332,9 @@ export function buildEye(ctx){
   group.rotation.y = ry;
   scene.add(group);
 
-  const steel = skyMat({ color: [.7, .72, .78], spin: SPIN, flood: [.7, .45, .75], fogCut: .55, haze: .6, name: 'eyeSteel' });
-  const capsM = skyMat({ color: [.62, .7, .78], spin: SPIN, flood: [1.6, 1.2, .75], fogCut: .7, haze: .6, name: 'eyeCaps' });
-  const legM = skyMat({ color: [.7, .72, .78], name: 'eyeLegs', flood: [.25, .2, .3], fogCut: .3, haze: .6 });
+  const steel = skyMat({ color: [.4, .42, .48], spin: SPIN, flood: [1.2, .75, 1.3], fogCut: .55, haze: .45, name: 'eyeSteel' });
+  const capsM = skyMat({ color: [.5, .58, .66], spin: SPIN, flood: [2, 1.5, .95], fogCut: .7, haze: .45, name: 'eyeCaps' });
+  const legM = skyMat({ color: [.4, .42, .48], name: 'eyeLegs', flood: [.4, .3, .45], fogCut: .3, haze: .45 });
 
   // the rim: two rings a little apart (it's a truss), and the spokes from
   // both rings to either end of the hub, so they read as a shallow cone
@@ -325,7 +352,7 @@ export function buildEye(ctx){
   const mesh = new THREE.Mesh(steelG, steel);
   group.add(mesh);
   tris += steelG.attributes.position.count / 3;
-  const spokeMat = new THREE.LineBasicMaterial({ color: new THREE.Color(.75, .77, .82), transparent: true, opacity: .7 });
+  const spokeMat = new THREE.LineBasicMaterial({ color: new THREE.Color(.5, .52, .58), transparent: true, opacity: .6 });
   spokeMat.customProgramCacheKey = () => 'painted-row:eyeSpokes';
   spokeMat.onBeforeCompile = s => {
     s.uniforms.uT = U.uT;

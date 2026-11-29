@@ -41,12 +41,11 @@ export function patch(m, { rim = false, wet = false, grime = false } = {}){
       {
         vec3 p = vWp;
         ${grime ? `
-        // weathering: damp darkening the foot of the wall, faint streaks
-        // running down from the ledges, a broad blotch here and there
-        float gn = vnoise(p.xy * vec2(.9, .6) + p.z * .2 + 11.);
-        float st = vnoise(vec2(p.x * 4.2 + p.z * 2.7, p.y * .45 + 3.));
+        // weathering: damp darkening the foot of the wall, and faint
+        // streaks running down it in broad blotches (one noise: cheap)
+        float gn = vnoise(vec2(p.x * 2.6 + p.z * 1.7, p.y * .5 + 11.));
         float damp = 1. - smoothstep(.2, 1.15, p.y);
-        diffuseColor.rgb *= 1. - .22 * damp - .1 * smoothstep(.62, .95, st) * smoothstep(1.2, 2.6, p.y) - .14 * (gn - .5);` : ''}
+        diffuseColor.rgb *= 1. - .22 * damp - .16 * (gn - .5) * smoothstep(.5, 1.5, p.y);` : ''}
         vec3 add = vec3(0.);
         // the windows' glow on the pavement and the near edge of the road
         if (p.y < .3) add += uSpill * smoothstep(-.2, .6, p.z) * exp(-max(p.z - .4, 0.) * .42) * smoothstep(14.5, 12., abs(p.x));

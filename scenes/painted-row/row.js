@@ -150,7 +150,7 @@ export function buildRow(ctx){
 
   // --------------------------------------------------------------- greens
   // a sprig of fir from (x, y, z) towards dir, length L
-  const sprig = (mat, x, y, z, dir, L, w = .055) => b.put(mat, SPRIG, orient(x, y, z, dir, w, L, w));
+  const sprig = (mat, x, y, z, dir, L, w = .055) => bf.put(mat, SPRIG, orient(x, y, z, dir, w, L, w));
   // a little cluster of red berries
   function berries(x, y, z, r, n = 3){
     for (let k = 0; k < n; k++){
@@ -190,10 +190,10 @@ export function buildRow(ctx){
   function bow(x, y, z, s = 1){
     for (const sx of [-1, 1]){
       const g = new THREE.TorusGeometry(.07 * s, .022 * s, 3, 6); g.scale(1.3, .8, .6);
-      b.put(M.red, g, mat4(x + sx * .08 * s, y, z));
-      b.box(M.red, x + sx * .03 * s - .02 * s, x + sx * .03 * s + .02 * s, y - .2 * s, y, z - .01, z + .02);
+      bf.put(M.red, g, mat4(x + sx * .08 * s, y, z));
+      bf.box(M.red, x + sx * .03 * s - .02 * s, x + sx * .03 * s + .02 * s, y - .2 * s, y, z - .01, z + .02);
     }
-    b.box(M.red, x - .035 * s, x + .035 * s, y - .035 * s, y + .035 * s, z - .02, z + .03);
+    bf.box(M.red, x - .035 * s, x + .035 * s, y - .035 * s, y + .035 * s, z - .02, z + .03);
   }
 
   // a garland of fir swagged along a polyline: a rope with sprigs bristling
@@ -537,7 +537,7 @@ export function buildRow(ctx){
       b.put(M.snow, slab(band, -.55, .08), mat4(xc));
       const rr0 = .12 + .05 * r(), rr1 = .12 + .05 * r();
       const a = V(xc + x0, h.H + y0 + t0 * .5, .1), c = V(xc + x1, h.H + y1 + t1 * .5, .1);
-      b.rod(M.snow, a, c, rr0, rr1, 7);
+      b.rod(M.snow, a, c, rr0, rr1, 6);
       rollAt.push([a, rr0], [c, rr1]);
       const L = Math.hypot(x1 - x0, y1 - y0);
       const nl = Math.round(L / .5 * (.5 + r()));

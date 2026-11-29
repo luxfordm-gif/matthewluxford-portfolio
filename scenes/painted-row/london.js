@@ -137,11 +137,11 @@ export function treeLights(ctx, i0, { every = 3, seed = 1, wrap = null } = {}){
 export function buildTower(ctx){
   const { M } = ctx;
   const b = createBuilder();
-  const stone = skyMat({ color: [.56, .47, .3], flood: [1.15, .78, .4], fogCut: .7, name: 'towerStone' });
-  const dk = skyMat({ color: [.33, .28, .2], flood: [.9, .6, .3], fogCut: .7, name: 'towerDark' });
-  const gilt = skyMat({ color: [.8, .58, .18], flood: [1.4, 1.05, .5], fogCut: .75, name: 'towerGilt' });
-  const slate = skyMat({ color: [.17, .19, .22], flood: [.5, .42, .35], fogCut: .6, name: 'towerSlate' });
-  const snow = skyMat({ color: SNOW, flood: [.55, .42, .3], fogCut: .6, name: 'towerSnow' });
+  const stone = skyMat({ color: [.56, .47, .3], flood: [1.15, .78, .4], fogCut: .7, haze: .7, name: 'towerStone' });
+  const dk = skyMat({ color: [.33, .28, .2], flood: [.9, .6, .3], fogCut: .7, haze: .7, name: 'towerDark' });
+  const gilt = skyMat({ color: [.8, .58, .18], flood: [1.4, 1.05, .5], fogCut: .75, haze: .7, name: 'towerGilt' });
+  const slate = skyMat({ color: [.17, .19, .22], flood: [.5, .42, .35], fogCut: .6, haze: .7, name: 'towerSlate' });
+  const snow = skyMat({ color: SNOW, flood: [.55, .42, .3], fogCut: .6, haze: .7, name: 'towerSnow' });
   const face = M.clockFace;
   const x = 0, z = 0;
   const w = 3.8, hw = w / 2;
