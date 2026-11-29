@@ -245,23 +245,27 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
       <p class="dusk__nogl">This one needs WebGL, and this browser hasn't got it switched on.</p>
     </div>
 
-    {#- the stills: frames from the scene at their native dots (540×675,
-        lossless), a CSS px a dot on desktop, half that on phones, in day
-        order; the captions tell the day -#}
+    {#- the stills: frames from the scene at their native dots, rendered
+        twice (540×675 and @2x 1080×1350 with the scene's own zoom, so the 2×
+        file has twice the dots, not bigger ones), 675 CSS px tall on desktop,
+        half that on phones: a device px a dot on 1× and 2× screens. In day
+        order; the captions tell the day. The shots are in
+        scenes/lights-on/stills.js; scripts/render-stills.mjs renders them -#}
     <div class="ha-sec">
       <div class="ha-sec__head"><h3 id="stills">Stills</h3></div>
       {% reel "Stills", "cards", { dots: 675 } %}
         {%- for p in [
-          ["still-morning-kevin", "Morning · Kevin heads out.", "Golden hour in the morning: a low sun across the snow and long blue shadows, Kevin in his red bobble hat walking down the drive past the lamp on the gate pier"],
-          ["still-midday-neighbour", "Midday · The neighbour clears the drive.", "Midday, the snow bright white: the neighbour in his long black coat shovelling by the kerb, his dustbin beside him, the porch steps behind"],
-          ["still-sunset-pizza", "Sunset · The pizza turns up.", "Sunset, the brick glowing orange: the little red pizza car waiting at the foot of the steps, the windows lit and the shrubs capped with snow"],
-          ["still-dusk-porch", "Dusk · The lights come on.", "Dusk, close on the porch: every window lit, bulbs round the arched portico, the wreath on the door, lit shrubs in the curved beds"],
-          ["still-night-van", "Night · A van parks under the lamp.", "Night under the street lamp: the pale van with ladders on its roof parked at the kerb, a burglar in a long coat standing by its back doors"],
-          ["still-night-party", "Then · A party nobody was invited to.", "Night, the front of the house: bulbs along the eaves and round the dormers, warm sash windows with party shadows on the blinds"],
-          ["still-night-wide", "Night · The whole town lit up.", "Night, wide: the house in the snow from above, the town lit up on the hill behind, bare trees and the van at the kerb"],
-          ["still-night-1bit", "1-bit · Same night, two colours.", "The same night in 1-bit, just navy and cream: the house, the lit windows and the town on the hill"]
+          ["still-morning-kevin", "Morning · Kevin heads out.", "Golden hour in the morning: a low sun across the snow and long blue shadows, Kevin in his red bobble hat walking down the drive past the lamp on the gate pier, tyre tracks curving round the drive"],
+          ["still-midday-neighbour", "Midday · The neighbour clears the drive.", "Midday, the snow bright white: the neighbour in his long black coat shovelling by the kerb, his dustbin beside him, tyre tracks round the drive and the porch steps behind"],
+          ["still-afternoon-kevin", "Afternoon · Kevin's back with the shopping.", "Afternoon, long shadows across the snow: Kevin in his red bobble hat walking back up the drive with a white shopping bag in each hand, footprints and tyre tracks in the snow, the lamp on the gate pier beside him"],
+          ["still-sunset-pizza", "Sunset · The pizza turns up.", "Sunset, the brick glowing orange: the little red pizza car waiting at the foot of the steps, the windows lit with a wreath in each and a Christmas tree in one, the shrubs capped with snow"],
+          ["still-dusk-porch", "Dusk · The lights come on.", "Dusk, close on the porch: every window lit with a wreath in it and a Christmas tree in one, bulbs along the gutter and round the arched portico, the wreath on the door, lit shrubs in the curved beds"],
+          ["still-night-van", "Night · A van parks under the lamp.", "Night under the street lamp: the pale van with ladders and pipes on its roof parked at the kerb, its back doors open, the two burglars in long coats standing behind it"],
+          ["still-night-party", "Then · A party nobody was invited to.", "Night, the front of the house: bulbs along the eaves and round the dormers, smoke from the chimney, warm sash windows with wreaths, a Christmas tree and party shadows on the blinds"],
+          ["still-night-wide", "Night · The whole town lit up.", "Night, wide: the house in the snow from above, the town lit up on the hill behind with smoke rising from its chimneys, bare trees and the van at the kerb"],
+          ["still-night-1bit", "1-bit · Same night, two colours.", "The same night in 1-bit, just navy and cream: the house, the lit windows, the chimney smoke and the town on the hill"]
         ] %}
-        {% reel_card "/assets/playground/home-alone/" + p[0] + ".webp", p[2] + ", drawn in dithered dots", p[1], { pixel: true, width: 540, height: 675 } %}
+        {% reel_card "/assets/playground/home-alone/" + p[0] + ".webp", p[2] + ", drawn in dithered dots", p[1], { pixel: true, width: 540, height: 675, hd: "/assets/playground/home-alone/" + p[0] + "@2x.webp" } %}
         {%- endfor %}
       {% endreel %}
     </div>

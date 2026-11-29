@@ -200,9 +200,18 @@ module.exports = function (eleventyConfig) {
   // Optional opts: { width, height } (the image's own size, so the card holds
   // its shape before it loads), { srcset, sizes }, and { pixel: true } for a
   // dithered frame in a dotted reel: shown at its native dots times the
-  // reel's scale with crisp pixels (needs height).
+  // reel's scale with crisp pixels (needs height). A pixel card can also take
+  // { hd: "<2× file>" }: the same frame rendered at twice the dots. It gets a
+  // srcset by width, sized to the card (width on desktop, width × scaleSm on
+  // phones, .5 unless given), so a 1× laptop and a 2× phone get the 1× file
+  // and a 2× laptop the 2× one, each a device px a dot.
   eleventyConfig.addShortcode("reel_card", function (src, alt, caption, opts) {
-    const o = opts || {};
+    const o = Object.assign({}, opts);
+    if (o.pixel && o.hd && o.width) {
+      const sm = o.scaleSm || 0.5;
+      o.srcset = `${src} ${o.width}w, ${o.hd} ${o.width * 2}w`;
+      o.sizes = `(max-width: 760px) ${o.width * sm}px, ${o.width}px`;
+    }
     const cap = caption ? `\n  <figcaption class="reel__cap">${caption}</figcaption>` : "";
     const attrs = [
       o.srcset ? ` srcset="${o.srcset}"` : "",
@@ -210,7 +219,7 @@ module.exports = function (eleventyConfig) {
       o.width && o.height ? ` width="${o.width}" height="${o.height}"` : "",
       o.pixel && o.height ? ` style="--img-dots:${o.height}"` : "",
     ].join("");
-    const cls = o.pixel ? "reel__card reel__card--pixel" : "reel__card";
+    const cls = o.pixel ? `reel__card reel__card--pixel${o.hd ? " reel__card--hd" : ""}` : "reel__card";
     return `<figure class="reel__item">
   <div class="${cls}"><img src="${src}"${attrs} alt="${alt}" loading="lazy" draggable="false" /></div>${cap}
 </figure>`;
