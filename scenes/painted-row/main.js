@@ -6,7 +6,7 @@
 // The kit (scenes/kit) does the engine: the low-res target and dither pass,
 // the sliders, look around and zoom, time of day, the sky and the fairy
 // lights. This file builds the row (row.js) and the street (street.js),
-// drives the car (cast/car.js) on the clock, and sets the lights for the
+// drives the Mini (cast/mini.js) on the clock, and sets the lights for the
 // Light value.
 import * as THREE from 'three';
 import { createStage, createLean } from '../kit/renderer.js';
@@ -21,7 +21,7 @@ import { BRICK_U, BRICK_V } from '../kit/tex.js';
 import { createMaterials, U, SNOW, patch, RENDER } from './materials.js';
 import { buildRow } from './row.js';
 import { buildStreet, LAMPS, LANE } from './street.js';
-import { createCar } from './cast/car.js';
+import { createMini } from './cast/mini.js';
 import { materials as castMaterials } from '../lights-on/cast/common.js';
 
 const PI = Math.PI;
@@ -87,9 +87,9 @@ function build(stage, st){
   scene.add(bulbs.build());
 
   // the car, a soft blob under it, and its headlamps lighting the snow
-  const car = createCar();
-  for (const m of castMaterials.values()) if (m.name.startsWith('cast:treeCar')) patch(m, { rim: true });
-  car.object.traverse(o => { if (o.isMesh && o.material.name === 'cast:treeCarFir') patch(o.material, { rim: true }); });
+  const car = createMini();
+  for (const m of castMaterials.values()) if (m.name.startsWith('cast:mini')) patch(m, { rim: true });
+  car.object.traverse(o => { if (o.isMesh && o.material.name === 'cast:miniFir') patch(o.material, { rim: true }); });
   const blobTex = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 64;
     const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
