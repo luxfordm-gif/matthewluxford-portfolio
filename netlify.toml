@@ -10,8 +10,10 @@ NODE_VERSION = "20"
 from = "/playground/lights-on"
 to = "/playground/home-alone"
 status = 301
+force = true
 
 [[redirects]]
 from = "/playground/lights-on.html"
 to = "/playground/home-alone"
 status = 301
+force = true
