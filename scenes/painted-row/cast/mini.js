@@ -531,16 +531,16 @@ export function createMini(){
       if (rad.lengthSq() < 1e-4) rad.set(r() - .5, 0, r() - .5);
       rad.normalize();
       const out = nrm.clone().multiplyScalar(.55).addScaledVector(rad, .75).add(V((r() - .5) * .5, -.12 - .22 * Math.max(0, -yy + .3) - .1 * r(), .25 + (r() - .5) * .4)).normalize();
-      const len = .19 + .11 * r(), wid = .06 + .035 * r();
+      const len = .15 + .09 * r(), wid = .075 + .035 * r();
       const g = new THREE.OctahedronGeometry(1, 0);
-      g.scale(wid, .016, len / 2);
+      g.scale(wid, .03, len / 2);
       g.translate(0, 0, len / 2 - .02);
       const xa = new THREE.Vector3().crossVectors(up, out);
       if (xa.lengthSq() < 1e-4) xa.set(1, 0, 0);
       xa.normalize();
       const ya = new THREE.Vector3().crossVectors(out, xa);
       g.applyMatrix4(m4.makeBasis(xa, ya, out));
-      const s = .82 + .14 * r();
+      const s = .8 + .12 * r();
       g.translate(d.x * TR.x * s, Math.max(d.y, -.55) * TR.y * s, d.z * TR.z * s);
       geos.push(g);
     }
@@ -561,7 +561,7 @@ export function createMini(){
       ng.deleteAttribute('uv');
       ng.computeVertexNormals();
       if (g.userData.snow) snowyColours(ng, SNOW.map(v => v * .9), SNOW, { lo: .2, hi: .6, amt: 1, rnd: r, vary: .1 });
-      else snowyColours(ng, [.035, .11, .05], SNOW, { lo: .5, hi: .85, amt: .95, rnd: r, vary: .45 });
+      else snowyColours(ng, [.035, .11, .05], SNOW, { lo: .82, hi: .97, amt: .9, rnd: r, vary: .5 });
       return ng;
     });
     const needles = new THREE.Mesh(mergeGeometries(list, false), treeM);
