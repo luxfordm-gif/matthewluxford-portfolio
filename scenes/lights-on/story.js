@@ -7,7 +7,10 @@
 //            the McCallisters' island; shovels there; .455-.53 home
 //   .34-.455 Kevin back with a white bag in each hand; .42-.48 the door
 //   .49-.67  the pizza car: in off the street, round the drive to the steps,
-//            waits, then on round the horseshoe and away
+//            waits, then on round the horseshoe and away; pulling up, its
+//            front corner clips the right-hand jockey at the foot of the
+//            steps (STATUE_HIT, ~.554) and he topples into the bed, and
+//            stays down
 //   .675-.76 the van rolls in and parks at the kerb in front of the left
 //            mouth of the drive, under the new street lamp
 //   .765-.88 the burglars get out: the cab doors open (.765, .768), Marv
@@ -20,6 +23,8 @@
 //   .76-.84  the party guests fade into five front windows (in the glass)
 import * as THREE from 'three';
 import { sst, ramp, Route, Spline, easeIn, easeOut } from '../kit/timeline.js';
+
+const PI = Math.PI;
 
 // Kevin's route, from inside the hall to off the left of the picture
 export const KEVIN_ROUTE = new Route([
@@ -35,12 +40,17 @@ export const NEIGHBOUR_FACE = -Math.PI / 2;
 export const BIN = new THREE.Vector3(4.15, 0, 11.3);
 // the pizza car: in from the street on the left, up the left arm of the
 // horseshoe, a stop at the foot of the steps nose to the right, then round
-// the right arm and away to the right
+// the right arm and away to the right. (Nudged out a little round the steps
+// on 29 Nov 2026 for the jockeys: it misses the left one and the planters,
+// clips the right one as it pulls up, and swings wide of him lying in the
+// bed as it leaves.)
 export const CAR_PATH = new Spline([
-  [-48, 12.6], [-28, 12.6], [-14, 12.5], [-9.2, 11.8], [-7.1, 9.9], [-6.4, 7.6], [-4.9, 5.9], [-2.4, 5.15], [.6, 5.05],
-  [3.4, 5.35], [5.6, 6.7], [6.6, 8.9], [7.4, 11.1], [9.6, 12.4], [14, 12.6], [28, 12.6], [48, 12.6],
+  [-48, 12.6], [-28, 12.6], [-14, 12.5], [-9.2, 11.8], [-7.1, 9.9], [-6.4, 7.6], [-4.9, 6.05], [-2.4, 5.5], [.6, 5.12],
+  [3.2, 5.8], [5.5, 7.1], [6.6, 8.9], [7.4, 11.1], [9.6, 12.4], [14, 12.6], [28, 12.6], [48, 12.6],
 ]);
-const CAR_STOP = CAR_PATH.nearest(.6, 5.05);
+// (it stops with its nose just short of the right-hand jockey, so the one it
+// has knocked over lies in the bed ahead of it, in sight)
+const CAR_STOP = CAR_PATH.nearest(.15, 5.16);
 // the van parks along the kerb in front of the drive's left mouth, nose to
 // the left, under the street lamp by the inner pier (STREET_LAMP); the
 // burglars stand by its back doors in the light
@@ -107,6 +117,38 @@ function burglar(b, N){
   return { on: true, pos, heading, walk: moving ? (d / b.stride) % 1 : null, crouch: 1 - sst(0, b.climbLen, d) };
 }
 
+// the two bronze jockeys either side of the foot of the steps, in front of
+// the planters (statues.js), each holding his ring out towards the steps;
+// fall: the way the right one goes over (along the car's way, a touch into
+// the bed), tipping about the plinth's edge on that side
+export const STATUES = [
+  { x: -2.15, z: 4.22, arm: 1 },
+  { x: 2.15, z: 4.22, arm: -1, fall: [.97, -.25] },
+];
+// the moment the car's front corner (on its left, the house side) catches
+// the right one's outstretched arm, found along the car's own path so it
+// follows any nudge
+export const STATUE_HIT = (() => {
+  const s = STATUES[1], c = new THREE.Vector3();
+  for (let n = .5; n < .56; n += .0001){
+    const { heading: h } = CAR_PATH.at(carPhase(n), c);
+    const fx = Math.sin(h), fz = Math.cos(h), x = c.x + fx * 1.84 + fz * .77, z = c.z + fz * 1.84 - fx * .77;
+    if (Math.hypot(x - s.x - s.arm * .42, z - s.z - .1) < .1 || Math.hypot(x - s.x, z - s.z) < .2) return n;
+  }
+  return .552;
+})();
+// how far over he is at N (radians): nothing before the car gets there, then
+// over as if falling (slow, then fast), a little bounce off the snow, down
+// for good; a pure function of N, so dragging back stands him up again
+const TOPPLE = .0045, TIP = PI / 2 * .96;
+export function statueTip(N){
+  const u = (N - STATUE_HIT) / TOPPLE;
+  if (u <= 0) return 0;
+  if (u < 1) return TIP * u * u;
+  const v = (u - 1) / .6;
+  return v < 1 ? TIP - .14 * Math.sin(PI * v) * (1 - .5 * v) : TIP;
+}
+
 function carPhase(n){
   if (n < .49 || n > .67) return -1;
   if (n < .56) return CAR_STOP * easeOut((n - .49) / .07);
@@ -150,6 +192,8 @@ export function story(N, t){
     const c = CAR_PATH.at(ph, new THREE.Vector3());
     s.car = { on: true, pos: c.pos, heading: c.heading, wheels: ph * CAR_PATH.length, waiting: Math.abs(ph - CAR_STOP) < 1e-4 };
   } else s.car = { on: false };
+  // the jockeys: the right one knocked over as the car pulls up
+  s.statues = [0, statueTip(N)];
 
   // the van: slides in along its own length once the pizza car's gone
   const park = sst(.675, .76, N);

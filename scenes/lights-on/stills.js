@@ -13,7 +13,9 @@ export const STILLS = [
   { name: 'still-morning-kevin', light: .05, look: { zoom: 2.2, cx: .47, cy: .7 } },
   { name: 'still-midday-neighbour', light: .2, look: { zoom: 2.4, cx: .7, cy: .74 } },
   { name: 'still-afternoon-kevin', light: .42, look: { zoom: 3, cx: .42, cy: .69 } },
-  { name: 'still-sunset-pizza', light: .59, look: { zoom: 1.8, cx: .58, cy: .6 } },
+  // the car coming up the drive, the jockey it's about to knock over standing
+  // by the steps (STATUE_HIT in story.js); the sledge against the bed wall
+  { name: 'still-sunset-pizza', light: .547, look: { zoom: 2.4, cx: .57, cy: .62 } },
   { name: 'still-dusk-porch', light: .74, look: { zoom: 2.4, cx: .555, cy: .55 } },
   { name: 'still-night-van', light: .9, look: { zoom: 2.3, cx: .43, cy: .78 } },
   { name: 'still-night-party', light: .95, t: 15.3, look: { zoom: 2.2, cx: .5, cy: .5 } },

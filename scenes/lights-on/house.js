@@ -119,16 +119,22 @@ export function buildHouse(ctx){
   }
 
   // the garage beyond the left wing: brick, hipped roof, a white panelled
-  // door half up, and at night a warm lit garage behind it
-  b.box(M.brick, -13.4, -9.6, 0, 2.8, -9.4, -4.0);
+  // door two thirds up, and a real garage behind it (garageInside), warm
+  // and lit at night
+  b.box(M.brick, -13.4, -9.6, 0, 2.8, -9.4, -9.25);
+  for (const [x0, x1] of [[-13.4, -13.25], [-9.75, -9.6]]) b.box(M.brick, x0, x1, 0, 2.8, -9.25, -4.0);
+  for (const [x0, x1] of [[-13.25, -12.6], [-10.4, -9.75]]) b.box(M.brick, x0, x1, 0, 2.8, -4.15, -4.0);
+  b.box(M.brick, -12.6, -10.4, 2.2, 2.8, -4.15, -4.0);
+  b.box(M.brick, -13.25, -9.75, 2.62, 2.8, -9.25, -4.15);
   b.box(M.trim, -13.55, -9.45, 2.66, 2.88, -9.55, -3.85);
   b.hipRoof(M.slate, -13.65, -9.35, -9.65, -3.75, 2.88);
-  const gd = new THREE.PlaneGeometry(2.2, 1.05); gd.translate(-11.5, 1.68, -3.95);
+  // the door, up in its tracks: its bottom sections showing under the header
+  const gd = new THREE.PlaneGeometry(2.2, .8); gd.translate(-11.5, 1.8, -3.95);
+  const guv = gd.attributes.uv;
+  for (let i = 0; i < guv.count; i++) guv.setY(i, guv.getY(i) * .36);
   b.put(M.garage, gd);
-  const gi = new THREE.PlaneGeometry(2.2, 1.15); gi.translate(-11.5, .575, -3.985);
-  const inside = new THREE.Mesh(gi, M.garageIn);
-  inside.material.map = garageInsideTexture();
-  ctx.scene.add(inside);
+  b.box(M.trim, -12.6, -10.4, 1.38, 1.42, -3.97, -3.93);
+  garageInside(ctx);
   b.box(M.trim, -12.72, -10.28, 2.2, 2.32, -4.0, -3.92);
   b.box(M.trim, -12.72, -12.6, 0, 2.2, -4.0, -3.92);
   b.box(M.trim, -10.4, -10.28, 0, 2.2, -4.0, -3.92);
@@ -185,19 +191,51 @@ function wreath(M){
   return g;
 }
 
-function garageInsideTexture(){
-  const c = document.createElement('canvas'); c.width = 64; c.height = 32;
-  const g = c.getContext('2d');
-  const grd = g.createLinearGradient(0, 0, 0, 32); grd.addColorStop(0, 'rgb(90,70,52)'); grd.addColorStop(1, 'rgb(150,120,90)');
-  g.fillStyle = grd; g.fillRect(0, 0, 64, 32);
-  // side walls in shadow, shelves on the back wall, a bike and some boxes
-  g.fillStyle = 'rgb(40,30,24)'; g.fillRect(0, 0, 8, 32); g.fillRect(56, 0, 8, 32);
-  g.fillStyle = 'rgb(55,42,32)'; for (const y of [8, 15]) g.fillRect(12, y, 22, 2);
-  g.fillStyle = 'rgb(70,50,36)'; g.fillRect(14, 4, 5, 4); g.fillRect(22, 11, 7, 4); g.fillRect(40, 20, 9, 9);
-  g.strokeStyle = 'rgb(30,24,20)'; g.lineWidth = 1.5;
-  g.beginPath(); g.arc(38, 26, 4, 0, 7); g.moveTo(52, 26); g.arc(48, 26, 4, 0, 7); g.moveTo(38, 26); g.lineTo(43, 20); g.lineTo(48, 26); g.stroke();
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace;
-  return t;
+// inside the garage: plain walls and a ceiling lining the brick (garageIn,
+// warm at night), a concrete floor, and what the camera can see under the
+// door from up the street, the first couple of metres in: a red bike parked
+// side on just inside, cardboard boxes stacked behind on the left, a red
+// toolbox and a paint tin on the right, a snow shovel against the boxes.
+// main.js hangs the garage's light inside, so it lights all this and spills
+// out onto the drive
+function garageInside(ctx){
+  const { b, bf, M } = ctx;
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const x0 = -13.25, x1 = -9.75, z0 = -9.25, z1 = -4.15, top = 2.62;
+  b.box(M.garageIn, x0, x1, 0, top, z0, z0 + .02);
+  b.box(M.garageIn, x0, x0 + .02, 0, top, z0, z1);
+  b.box(M.garageIn, x1 - .02, x1, 0, top, z0, z1);
+  b.box(M.garageIn, x0, x1, top - .02, top, z0, z1);
+  for (const [a, c] of [[x0, -12.6], [-10.4, x1]]) b.box(M.garageIn, a, c, 0, top, z1 - .02, z1);
+  b.box(M.garageIn, -12.6, -10.4, 2.2, top, z1 - .02, z1);
+  b.box(M.concrete, x0, x1, 0, .02, z0, -4.0);
+  // the bike: side on, its front wheel to the right, just inside the door
+  const bz = -4.95, wr = .33, rear = V(-12.05, wr + .02, bz), front = V(-11.0, wr + .02, bz);
+  for (const c of [rear, front]){
+    const t = new THREE.TorusGeometry(wr, .028, 6, 24); t.translate(c.x, c.y, c.z);
+    b.put(M.black, t);
+    const rim = new THREE.TorusGeometry(wr - .04, .01, 4, 24); rim.translate(c.x, c.y, c.z);
+    bf.put(M.iron, rim);
+    for (let k = 0; k < 8; k++){ const a = k * Math.PI / 8; bf.put(M.iron, new THREE.CylinderGeometry(.004, .004, 2 * (wr - .04), 3).rotateZ(a).translate(c.x, c.y, c.z)); }
+  }
+  const bb = V(-11.62, .32, bz), seat = V(-11.78, .86, bz), head = V(-11.13, .82, bz), headLo = V(-11.1, .68, bz);
+  for (const [a, c] of [[rear, bb], [rear, seat], [bb, seat], [bb, headLo], [seat, head], [head, headLo], [headLo, front]]) b.rod(M.red, a, c, .022, .022, 5);
+  b.rod(M.iron, seat, V(-11.81, .95, bz), .014, .014, 4);
+  b.box(M.black, -11.92, -11.7, .95, .99, bz - .06, bz + .06);
+  b.rod(M.iron, head, V(-11.16, .96, bz), .016, .016, 4);
+  b.rod(M.iron, V(-11.16, .96, bz - .24), V(-11.16, .96, bz + .24), .014, .014, 4);
+  b.rod(M.iron, bb, V(-11.52, .2, bz + .1), .012, .012, 4);
+  // cardboard boxes stacked on the left, a shovel against them
+  b.box(M.cardboard, -12.5, -11.9, 0, .45, -6.6, -6.0);
+  b.box(M.cardboard, -12.45, -11.98, .45, .8, -6.55, -6.1);
+  b.box(M.cardboardDk, -12.42, -12.0, .8, 1.06, -6.5, -6.15);
+  b.box(M.cardboardDk, -12.5, -11.9, .44, .46, -6.33, -6.27);
+  b.rod(M.wood, V(-11.85, .25, -5.95), V(-11.95, 1.15, -6.05), .015, .015, 4);
+  b.box(M.iron, -11.98, -11.72, 0, .32, -5.98, -5.92);
+  // a red toolbox and a tin of paint on the right
+  b.box(M.red, -10.95, -10.5, 0, .24, -6.2, -5.95);
+  b.box(M.iron, -10.9, -10.55, .24, .27, -6.1, -6.05);
+  b.cyl(M.trim, .1, .1, .2, -10.75, 0, -5.55, 10);
 }
 
 function porch(ctx){
@@ -305,9 +343,12 @@ function beds(ctx){
       const bc = 2.4 + 1.25 * k, zE = 3.6 * Math.sqrt(Math.max(1 - Math.pow((bc - 4) / 5.6, 2), 0));
       shrubs.push([s * bc, .95, zE - .8, .55, .46, .5]);
     }
+    // (the first on each side makes way for the jockeys, the fourth on the
+    // left for the sledge propped against the wall (grounds.js); a null
+    // keeps its place, as the shrubs' habits go by their index)
     for (let k = 0; k < 8; k++){
       const sc = 2.6 + .9 * k, zS = 3.95 * Math.sqrt(Math.max(1 - Math.pow((sc - 4) / 6.15, 2), 0));
-      shrubs.push([s * sc, .26, zS + .1, .3, .24, .25]);
+      shrubs.push(k === 0 || (k === 3 && s < 0) ? null : [s * sc, .26, zS + .1, .3, .24, .25]);
     }
     for (const x of [1.95, 3.65]) topiary(ctx, s * x, .6, .95);
   }

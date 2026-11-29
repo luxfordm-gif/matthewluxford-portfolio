@@ -1,7 +1,8 @@
 // Bare winter trees. The trunk and limbs are tapered tubes with snow lying
 // along their tops; the fine twigs are 1px lines so they always read against
-// the sky and the lit town, like the illustration's ink. The big left tree
-// holds the treehouse.
+// the sky and the lit town, like the illustration's ink. The treehouse is
+// up the big bare tree in the back garden on the right, with the zip wire
+// down to it from the house (main.js).
 import * as THREE from 'three';
 import { UP, mat4, snowyColours } from '../kit/geo.js';
 import { rng } from '../kit/tex.js';
@@ -10,7 +11,8 @@ import { SNOW } from './materials.js';
 const PI = Math.PI;
 const BARK = [.2, .17, .15];
 
-// grow a tree into the builder; returns the number of segments
+// grow a tree into the builder; returns { count, trunk } (trunk: the first
+// limb's segments, [a, c, ra, rb], for trunkAt)
 export function tree(ctx, x0, z0, seed, lean, { scale = 1, lights = true, maxDepth = 7, y0 = 0, twigs = ctx.twigs, rodMin = .03 } = {}){
   const { b, M, bulbs } = ctx;
   const rnd = rng(seed);
@@ -69,11 +71,21 @@ export function tree(ctx, x0, z0, seed, lean, { scale = 1, lights = true, maxDep
       }
     }
   }
-  return segs.length;
+  return { count: segs.length, trunk: segs.filter(q => q[4] === 0) };
+}
+// where the trunk is at height y, and how thick: { x, z, r }
+export function trunkAt(trunk, y){
+  for (const [a, c, ra, rb] of trunk) if (y <= c.y || c === trunk[trunk.length - 1][1]){
+    const t = Math.max(0, Math.min(1, (y - a.y) / (c.y - a.y)));
+    return { x: a.x + (c.x - a.x) * t, z: a.z + (c.z - a.z) * t, r: ra + (rb - ra) * t };
+  }
+  return null;
 }
 
 // a plank treehouse on a platform round the trunk, a slate roof with snow,
-// a lit window and a ladder nailed up the trunk, bulbs along the eave
+// a lit window and a ladder nailed up the trunk, bulbs along the eave; x, z
+// the hut's middle (the trunk runs up through its back), y the platform.
+// Returns where the zip wire ties on: a post at the platform's front left
 export function treehouse(ctx, x, y, z){
   const { b, M, G, bulbs } = ctx;
   b.box(M.wood, x - 1.25, x + 1.25, y - .12, y, z - 1.0, z + 1.1);
@@ -91,6 +103,32 @@ export function treehouse(ctx, x, y, z){
   for (const dx of [-.62, -.32]) b.box(M.wood, x + dx - .03, x + dx + .03, 0, y, z + 1.2, z + 1.26);
   for (let k = 1; k < y / .4; k++) b.box(M.wood, x - .62, x - .32, k * .4 - .02, k * .4 + .02, z + 1.2, z + 1.27);
   bulbs.line([new THREE.Vector3(x - 1.05, y + 1.25, z + .82), new THREE.Vector3(x, y + 2.0, z + .82), new THREE.Vector3(x + 1.05, y + 1.25, z + .82)], { sp: .18 });
+  // the zip wire's post at the front left corner, braced to the railing
+  b.box(M.wood, x - 1.25, x - 1.15, y, y + 1.35, z + .95, z + 1.05);
+  b.box(M.wood, x - 1.3, x - 1.1, y + 1.27, y + 1.33, z + .95, z + 1.05);
+  b.box(M.snow, x - 1.3, x - 1.1, y + 1.33, y + 1.36, z + .95, z + 1.05);
+  return new THREE.Vector3(x - 1.2, y + 1.22, z + 1.0);
+}
+
+// the zip wire from the house down to the treehouse: a steel cable sagging
+// between a and c (a tube for close up, and a 1px line in the twigs so it
+// reads from afar), a bracket on the wall at a, and the trolley parked up at
+// the top with its T-bar hanging under it
+export function zipWire(ctx, a, c, { sag = .28 } = {}){
+  const { b, bf, M, twigs } = ctx;
+  const pts = [];
+  for (let i = 0; i <= 12; i++){ const t = i / 12; pts.push(a.clone().lerp(c, t).add(new THREE.Vector3(0, -sag * 4 * t * (1 - t), 0))); }
+  bf.put(M.iron, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 36, .016, 4, false));
+  for (let i = 0; i < pts.length - 1; i++) twigs.push(pts[i].x, pts[i].y, pts[i].z, pts[i + 1].x, pts[i + 1].y, pts[i + 1].z);
+  // the bracket: a plate on the wall and an arm out to the cable
+  b.box(M.iron, a.x - .03, a.x, a.y - .12, a.y + .12, a.z - .08, a.z + .08);
+  b.rod(M.iron, new THREE.Vector3(a.x - .02, a.y, a.z), a, .022, .022, 4);
+  // the trolley a little way down, the bar hanging from it
+  const p = new THREE.CatmullRomCurve3(pts).getPointAt(.09), q = p.clone().add(new THREE.Vector3(0, -.5, 0));
+  const d = c.clone().sub(a).setY(0).normalize(), sd = new THREE.Vector3(-d.z, 0, d.x);
+  b.box(M.red, -.07, .07, -.04, .05, -.04, .04, new THREE.Matrix4().makeRotationY(Math.atan2(d.x, d.z) + Math.PI / 2).setPosition(p));
+  b.rod(M.iron, p, q, .01, .01, 4);
+  b.rod(M.iron, q.clone().addScaledVector(sd, -.22), q.clone().addScaledVector(sd, .22), .018, .018, 5);
 }
 
 // the shrubs collected in ctx.shrubs while the house and grounds build
@@ -126,7 +164,7 @@ export function buildShrubs(ctx, parent = ctx.scene){
   });
   const kinds = [[ball, [.03, .1, .05]], [mound, [.035, .095, .035]], [cone, [.02, .075, .06]]];
   const lists = kinds.map(() => []);
-  shrubs.forEach((s, i) => lists[s[6] ?? (i % 5 === 2 ? 1 : i % 7 === 4 ? 2 : 0)].push(s));
+  shrubs.forEach((s, i) => { if (s) lists[s[6] ?? (i % 5 === 2 ? 1 : i % 7 === 4 ? 2 : 0)].push(s); });
   const out = [];
   kinds.forEach(([g, col], kk) => {
     const list = lists[kk];

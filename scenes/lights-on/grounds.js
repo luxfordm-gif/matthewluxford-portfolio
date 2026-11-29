@@ -146,13 +146,15 @@ function drawContact(g){
   // the piers and the street walls
   for (const x of [-13.4, -4.3, 4.3, 8.9]) blob(x, 10.5, .9, .9, .6);
   blob(-3.3, 10.45, .35, .35, .6);
-  // the hedge, the picket fence, the bird table, the sledge, the snowman
+  // the hedge, the picket fence, the bird table, the sledge, the snowman,
+  // the jockeys' plinths
   strip(12.5, 18.9, 10.2, .7, .6);
   strip(-24.6, -15.7, 10.72, .35, .78);
-  blob(-16.3, 5.4, .45, .4, .7); blob(-12.6, 3.75, .45, .35, .72); blob(-18.9, 8.45, .75, .6, .72);
+  blob(-16.3, 5.4, .45, .4, .7); blob(-5.2, 3.95, .45, .3, .72); blob(-18.9, 8.45, .75, .6, .72);
+  for (const s of [-1, 1]) blob(s * 2.15, 4.24, .3, .26, .7);
   for (const s of [-1, 1]) blob(s * 2.15, 3.8, .5, .42, .62);
-  // the trees' roots
-  for (const [x, z] of [[-13.5, 3], [11.5, 6.5], [-22, 5.5], [16.5, 2.5], [-31, 1.5], [31, 4]]) blob(x, z, 2.2, 1.6, .62);
+  // the trees' roots (the treehouse tree's too, main.js TREEHOUSE)
+  for (const [x, z] of [[-13.5, 3], [11.5, 6.5], [10.4, -11.2], [-22, 5.5], [16.5, 2.5], [-31, 1.5], [31, 4]]) blob(x, z, 2.2, 1.6, .62);
   g.globalCompositeOperation = 'source-over';
 }
 
@@ -301,7 +303,7 @@ export function buildGrounds(ctx){
   pathLights(ctx);
   picketFence(ctx, -24.6, -15.7, 10.7);
   hedge(ctx, 12.5, 18.9, 9.85);
-  sledge(ctx, -12.78, 3.62);
+  sledge(ctx, -5.15, 3.53);
   birdTable(ctx, -16.3, 5.4);
   // the path lights' caps glow with the lamps
   if (ctx.onLight) ctx.onLight.push(k => M.pathGlass.emissive.setRGB(...[1, .72, .4].map(v => v * 2.2 * k.lOn)));
@@ -424,19 +426,27 @@ function hedge(ctx, x0, x1, z){
   bulbs.line(pts, { sp: .24 });
 }
 
-// a wooden sledge leaning on the treehouse trunk: two slatted runners curled
-// up at the front, five slats, a rope, snow on the top edge
+// a red sledge propped against the low curved wall of the left bed, on the
+// drive side, its slats to the drive and the curled front up over the
+// coping: two runners and five slats in red, a wooden bar, a rope, snow on
+// the top edge. x, z: the foot of the wall where it stands (the bed's
+// ellipse, house.js beds); it stands out from the wall on the wall's normal
+// and leans back onto it
 function sledge(ctx, x, z){
   const { b, M } = ctx;
-  const R = new THREE.Matrix4().makeRotationY(-.5).premultiply(new THREE.Matrix4().makeTranslation(x, 0, z));
-  const lean = new THREE.Matrix4().makeRotationX(-1.15);
+  // the wall's outward normal there, and the sledge's foot out along it
+  const n = new THREE.Vector2((x + 4) / (5.6 * 5.6), z / (3.6 * 3.6)).normalize();
+  const R = new THREE.Matrix4().makeRotationY(Math.atan2(n.x, n.y)).premultiply(new THREE.Matrix4().makeTranslation(x + n.x * .5, 0, z + n.y * .5));
+  const lean = new THREE.Matrix4().makeRotationX(-.6);
   const m = R.clone().multiply(lean);
   for (const s of [-1, 1]){
     b.box(M.red, s * .2 - .02, s * .2 + .02, 0, 1.1, -.05, .03, m);
     const curl = new THREE.TorusGeometry(.09, .018, 4, 8, PI); curl.rotateY(PI / 2); curl.translate(s * .2, 1.1, -.04);
     b.put(M.red, curl, m);
   }
-  for (let k = 0; k < 5; k++) b.box(M.wood, -.25, .25, .12 + k * .2, .27 + k * .2, .03, .06, m);
+  for (let k = 0; k < 5; k++) b.box(M.red, -.25, .25, .12 + k * .2, .27 + k * .2, .03, .06, m);
+  // the steering bar across the front, in plain wood
+  b.box(M.wood, -.27, .27, .98, 1.02, .02, .07, m);
   b.box(M.snow, -.25, .25, 1.02, 1.04, .03, .1, m);
   b.rod(M.stem, new THREE.Vector3(-.2, 1.16, -.04).applyMatrix4(m), new THREE.Vector3(.02, .45, .25).applyMatrix4(m), .01, .01, 4);
   b.rod(M.stem, new THREE.Vector3(.2, 1.16, -.04).applyMatrix4(m), new THREE.Vector3(.02, .45, .25).applyMatrix4(m), .01, .01, 4);
