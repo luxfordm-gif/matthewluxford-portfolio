@@ -1,9 +1,9 @@
 ---
-title: "Lights on · Playground — Matthew Luxford"
-description: "A house in the snow, built in three.js and drawn in dots. Drag it from morning to night."
-canonical: "https://matthewluxford.co.uk/playground/lights-on.html"
-permalink: /playground/lights-on.html
-ogImageAlt: "Lights on, an animation experiment by Matthew Luxford"
+title: "Home Alone · Playground — Matthew Luxford"
+description: "The Home Alone house in the snow, built in three.js and drawn in dots. Drag it from dawn to night."
+canonical: "https://matthewluxford.co.uk/playground/home-alone.html"
+permalink: /playground/home-alone.html
+ogImageAlt: "Home Alone, a Christmas scene in three.js by Matthew Luxford"
 fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 ogType: "website"
 ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
@@ -12,9 +12,9 @@ closeLabel: "Back to the playground"
 tags: experiment
 order: 2
 n: "02"
-expTitle: "Lights on"
-blurb: "A house in the snow, in dots. Drag it from midday to night."
-still: "/assets/playground/lights-on-still"
+expTitle: "Home Alone"
+blurb: "A Christmas scene in three.js. Drag it from dawn to night."
+still: "/assets/playground/home-alone-still"
 stillPixel: true
 stillAlt: "The red-brick house from Home Alone at night in the snow, the windows lit, bulbs along the eaves and the bare trees, the town lit up on the hill behind and a van at the kerb, drawn in dithered dots"
 prefDither: true
@@ -219,9 +219,9 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
   {#- 02 — a house in the snow, built and lit in three.js, then dithered in one
       pass. Light runs morning to night (rooms light up first, then the strings
       come on left to right); Colour runs 1-bit to full colour. -#}
-  <section class="pg-exp" id="lights-on" aria-labelledby="lights-on-title">
+  <section class="pg-exp" id="home-alone" aria-labelledby="home-alone-title">
     <div class="pg-exp__head">
-      <h1 id="lights-on-title"><span class="n">02</span>Lights on</h1>
+      <h1 id="home-alone-title"><span class="n">02</span>Home Alone</h1>
       <p>A house in the snow, drawn in dots. Drag Light down into the night and the rooms come on, then the strings. Drag Colour to go from two inks to the full set.</p>
     </div>
 
@@ -229,7 +229,7 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
       <canvas role="img" aria-label="The red-brick house from Home Alone in the snow, with bare trees in front and a plumber's van at the kerb, drawn in dithered dots. Drag to look around, pinch to zoom"></canvas>
 
       <div class="dusk__ctl dusk__ctl--light">
-        <div class="dusk__track" id="lights-on-light" role="slider" tabindex="0" aria-label="Light" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-slider="light">
+        <div class="dusk__track" id="home-alone-light" role="slider" tabindex="0" aria-label="Light" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-slider="light">
           <svg class="dusk__ico dusk__ico--top" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
           <span class="dusk__rail"><span class="dusk__fill"></span></span>
           <span class="dusk__thumb"></span>
@@ -267,7 +267,7 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
             ["night", "Night", "A van parks under the lamp.", "Ladders on the roof, nothing on the side. Right under the street light, which isn't very subtle."],
             ["then", "Then", "A party nobody was invited to.", "Shadows on the blinds, hats and a raised glass, drifting from room to room. Nobody's checked the guest list."]
           ] %}
-          <li><button type="button" class="beat" data-beat="{{ b[0] }}" aria-controls="lights-on-light" aria-labelledby="beat-{{ b[0] }}-when beat-{{ b[0] }}-what" aria-describedby="beat-{{ b[0] }}-more" disabled><span class="beat__when" id="beat-{{ b[0] }}-when">{{ b[1] }}</span><span class="beat__what"><strong id="beat-{{ b[0] }}-what">{{ b[2] }}</strong> <span id="beat-{{ b[0] }}-more">{{ b[3] }}</span></span></button></li>
+          <li><button type="button" class="beat" data-beat="{{ b[0] }}" aria-controls="home-alone-light" aria-labelledby="beat-{{ b[0] }}-when beat-{{ b[0] }}-what" aria-describedby="beat-{{ b[0] }}-more" disabled><span class="beat__when" id="beat-{{ b[0] }}-when">{{ b[1] }}</span><span class="beat__what"><strong id="beat-{{ b[0] }}-what">{{ b[2] }}</strong> <span id="beat-{{ b[0] }}-more">{{ b[3] }}</span></span></button></li>
           {%- endfor %}
         </ol>
       </div>

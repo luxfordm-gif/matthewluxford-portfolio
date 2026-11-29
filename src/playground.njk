@@ -13,9 +13,9 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 {%- set exps = collections.experiment | sort(false, false, "data.order") %}
 <script>
 /* the playground used to be one long page: an old #scroll-wall or #lights-on
-   link goes straight to that experiment's own page */
+   link goes straight to that experiment's own page (Lights on is now Home Alone) */
 (function(){
-  var to = { {%- for e in exps %}"#{{ e.fileSlug }}":"{{ e.url }}"{% if not loop.last %},{% endif %}{% endfor -%} }[location.hash];
+  var to = { "#lights-on":"/playground/home-alone.html", {%- for e in exps %}"#{{ e.fileSlug }}":"{{ e.url }}"{% if not loop.last %},{% endif %}{% endfor -%} }[location.hash];
   if (to) location.replace(to);
 })();
 </script>
