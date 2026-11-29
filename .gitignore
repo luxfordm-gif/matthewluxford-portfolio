@@ -9,3 +9,6 @@ node_modules/
 .claude/settings.local.json
 .claude/*.local.*
 _site/
+
+# built by scripts/build-scenes.mjs from scenes/
+src/assets/playground/lights-on.js
