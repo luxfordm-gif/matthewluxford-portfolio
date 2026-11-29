@@ -332,6 +332,8 @@ function build(stage, st){
     onDrag(on){ lean.sliding = on; },
     words: { light: lightWords, colour: colourWords },
   });
+  // the page opens in full colour (Matthew, 29 Nov 2026); 1-bit is a drag away
+  sliders.set('colour', 1);
   Object.assign(now, { light: S.light, colour: S.colour });
   // the one-time hint: shown until the first drag or pinch, then never again
   const hint = stage.querySelector('[data-hint]');
