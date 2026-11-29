@@ -1,16 +1,18 @@
 // Bare winter trees. The trunk and limbs are tapered tubes with snow lying
 // along their tops; the fine twigs are 1px lines so they always read against
-// the sky and the lit town, like the illustration's ink. The big left tree
-// holds the treehouse.
+// the sky and the lit town, like the illustration's ink. The treehouse is
+// up the big bare tree in the back garden on the right, with the zip wire
+// down to it from the house (main.js).
 import * as THREE from 'three';
-import { UP, mat4 } from '../kit/geo.js';
+import { UP, mat4, snowyColours } from '../kit/geo.js';
 import { rng } from '../kit/tex.js';
 import { SNOW } from './materials.js';
 
 const PI = Math.PI;
 const BARK = [.2, .17, .15];
 
-// grow a tree into the builder; returns the number of segments
+// grow a tree into the builder; returns { count, trunk } (trunk: the first
+// limb's segments, [a, c, ra, rb], for trunkAt)
 export function tree(ctx, x0, z0, seed, lean, { scale = 1, lights = true, maxDepth = 7, y0 = 0, twigs = ctx.twigs, rodMin = .03 } = {}){
   const { b, M, bulbs } = ctx;
   const rnd = rng(seed);
@@ -69,11 +71,21 @@ export function tree(ctx, x0, z0, seed, lean, { scale = 1, lights = true, maxDep
       }
     }
   }
-  return segs.length;
+  return { count: segs.length, trunk: segs.filter(q => q[4] === 0) };
+}
+// where the trunk is at height y, and how thick: { x, z, r }
+export function trunkAt(trunk, y){
+  for (const [a, c, ra, rb] of trunk) if (y <= c.y || c === trunk[trunk.length - 1][1]){
+    const t = Math.max(0, Math.min(1, (y - a.y) / (c.y - a.y)));
+    return { x: a.x + (c.x - a.x) * t, z: a.z + (c.z - a.z) * t, r: ra + (rb - ra) * t };
+  }
+  return null;
 }
 
 // a plank treehouse on a platform round the trunk, a slate roof with snow,
-// a lit window and a ladder nailed up the trunk, bulbs along the eave
+// a lit window and a ladder nailed up the trunk, bulbs along the eave; x, z
+// the hut's middle (the trunk runs up through its back), y the platform.
+// Returns where the zip wire ties on: a post at the platform's front left
 export function treehouse(ctx, x, y, z){
   const { b, M, G, bulbs } = ctx;
   b.box(M.wood, x - 1.25, x + 1.25, y - .12, y, z - 1.0, z + 1.1);
@@ -91,4 +103,123 @@ export function treehouse(ctx, x, y, z){
   for (const dx of [-.62, -.32]) b.box(M.wood, x + dx - .03, x + dx + .03, 0, y, z + 1.2, z + 1.26);
   for (let k = 1; k < y / .4; k++) b.box(M.wood, x - .62, x - .32, k * .4 - .02, k * .4 + .02, z + 1.2, z + 1.27);
   bulbs.line([new THREE.Vector3(x - 1.05, y + 1.25, z + .82), new THREE.Vector3(x, y + 2.0, z + .82), new THREE.Vector3(x + 1.05, y + 1.25, z + .82)], { sp: .18 });
+  // the zip wire's post at the front left corner, braced to the railing
+  b.box(M.wood, x - 1.25, x - 1.15, y, y + 1.35, z + .95, z + 1.05);
+  b.box(M.wood, x - 1.3, x - 1.1, y + 1.27, y + 1.33, z + .95, z + 1.05);
+  b.box(M.snow, x - 1.3, x - 1.1, y + 1.33, y + 1.36, z + .95, z + 1.05);
+  return new THREE.Vector3(x - 1.2, y + 1.22, z + 1.0);
+}
+
+// the zip wire from the house down to the treehouse: a steel cable sagging
+// between a and c (a tube for close up, and a 1px line in the twigs so it
+// reads from afar), a bracket on the wall at a, and the trolley parked up at
+// the top with its T-bar hanging under it
+export function zipWire(ctx, a, c, { sag = .28 } = {}){
+  const { b, bf, M, twigs } = ctx;
+  const pts = [];
+  for (let i = 0; i <= 12; i++){ const t = i / 12; pts.push(a.clone().lerp(c, t).add(new THREE.Vector3(0, -sag * 4 * t * (1 - t), 0))); }
+  bf.put(M.iron, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 36, .016, 4, false));
+  for (let i = 0; i < pts.length - 1; i++) twigs.push(pts[i].x, pts[i].y, pts[i].z, pts[i + 1].x, pts[i + 1].y, pts[i + 1].z);
+  // the bracket: a plate on the wall and an arm out to the cable
+  b.box(M.iron, a.x - .03, a.x, a.y - .12, a.y + .12, a.z - .08, a.z + .08);
+  b.rod(M.iron, new THREE.Vector3(a.x - .02, a.y, a.z), a, .022, .022, 4);
+  // the trolley a little way down, the bar hanging from it
+  const p = new THREE.CatmullRomCurve3(pts).getPointAt(.09), q = p.clone().add(new THREE.Vector3(0, -.5, 0));
+  const d = c.clone().sub(a).setY(0).normalize(), sd = new THREE.Vector3(-d.z, 0, d.x);
+  b.box(M.red, -.07, .07, -.04, .05, -.04, .04, new THREE.Matrix4().makeRotationY(Math.atan2(d.x, d.z) + Math.PI / 2).setPosition(p));
+  b.rod(M.iron, p, q, .01, .01, 4);
+  b.rod(M.iron, q.clone().addScaledVector(sd, -.22), q.clone().addScaledVector(sd, .22), .018, .018, 5);
+}
+
+// the shrubs collected in ctx.shrubs while the house and grounds build
+// ([x, y, z, sx, sy, sz] each): one gently bumped ball, instanced, snow on
+// the tops, a few sparkles each (ctx.sparkle, when the scene has bulbs)
+export function buildShrubs(ctx, parent = ctx.scene){
+  const { M, shrubs } = ctx;
+  // three habits, so the beds aren't all one ball: a bumped round box
+  // ball, a lumpy spreading mound (clumped lobes, flatter) and an upright
+  // cone of a juniper; each a shade of its own green
+  const bumpy = (f) => {
+    const g = new THREE.IcosahedronGeometry(1, 4);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++){
+      const v = new THREE.Vector3().fromBufferAttribute(p, i);
+      f(v);
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+    g.computeVertexNormals();
+    return g;
+  };
+  const ball = bumpy(v => { v.multiplyScalar(1 + .05 * Math.sin(v.x * 4 + 1) * Math.sin(v.y * 3.5) * Math.sin(v.z * 4.5 + 2) + .025 * Math.sin(v.x * 11 + v.z * 9)); v.y = Math.max(v.y, -.55); });
+  const mound = bumpy(v => {
+    const lobes = .14 * Math.max(0, Math.sin(v.x * 5 + 2) * Math.sin(v.z * 5.5 + 1)) + .05 * Math.sin(v.x * 13 + v.y * 7) * Math.sin(v.z * 11);
+    v.multiplyScalar(1 + lobes); v.x *= 1.18; v.z *= 1.18; v.y = Math.max(v.y * .78, -.45);
+  });
+  const cone = bumpy(v => {
+    const t = (v.y + 1) / 2;
+    const w = Math.pow(1 - t, .8) * 1.05 + .06;
+    v.x *= w; v.z *= w; v.y = v.y * 1.25 + .2;
+    v.multiplyScalar(1 + .06 * Math.sin(Math.atan2(v.z, v.x) * 9 + v.y * 6));
+    v.y = Math.max(v.y, -.6);
+  });
+  const kinds = [[ball, [.03, .1, .05]], [mound, [.035, .095, .035]], [cone, [.02, .075, .06]]];
+  const lists = kinds.map(() => []);
+  shrubs.forEach((s, i) => { if (s) lists[s[6] ?? (i % 5 === 2 ? 1 : i % 7 === 4 ? 2 : 0)].push(s); });
+  const out = [];
+  kinds.forEach(([g, col], kk) => {
+    const list = lists[kk];
+    if (!list.length) return;
+    snowyColours(g, col, SNOW, { lo: .5, hi: .8, rnd: rng(4 + kk), vary: .35 });
+    const im = new THREE.InstancedMesh(g, M.foliage, list.length);
+    list.forEach(([x, y, z, sx, sy, sz], i) => {
+      const sc = kk === 2 ? new THREE.Vector3(sx * .8, sy * 1.25, sz * .8) : new THREE.Vector3(sx, sy, sz);
+      im.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(UP, i * 1.7 + kk), sc));
+      if (ctx.sparkle) ctx.sparkle(new THREE.Vector3(x, y + (kk === 2 ? sy * .2 : 0), z), sc.clone().multiplyScalar(1.04), Math.round(10 * sx * sz / .25 + 3));
+    });
+    im.castShadow = im.receiveShadow = true;
+    parent.add(im);
+    out.push(im);
+  });
+  return out[0];
+}
+
+// a snow-dusted fir: tiers of drooping boughs on a lathe, each tier a
+// curved skirt (sagging out to its tips, then up the top to the next tier),
+// its rim cut into ragged bough tips by angle, snow lying on the tops of the
+// tiers (vertex colours), a stub of trunk. 26 sides near the house (14 past
+// 24m out), so the outline stays round and the tips read when the camera
+// zooms in; lights is how many warm sparkles to scatter through it
+// (ctx.sparkle)
+export function fir(ctx, x, z, h, { seed = 1, lights = 0, y0 = 0, b = ctx.b, segs = 0 } = {}){
+  const { M } = ctx;
+  const r = rng(seed), tiers = h > 2 ? 6 : 4, R = h * .3, yb = h * .12, dy = (h - yb) / tiers;
+  // sides by how near the house it stands: round up close, fewer further out
+  if (!segs) segs = Math.hypot(x, z) < 24 ? 26 : 14;
+  const prof = [[0, yb - .05]];
+  const rims = [];
+  for (let i = 0; i < tiers; i++){
+    const ri = R * (1 - i / tiers * .84) * (.9 + .2 * r()), y = yb + i * dy;
+    // underside back in to the trunk, the drooping tip, then the bough's
+    // upper surface arching up to the next tier
+    prof.push([ri, y - .05 * dy], [ri * .86, y + .12 * dy], [ri * .6, y + .45 * dy], [ri * .36, y + .98 * dy]);
+    rims.push([y - .05 * dy, ri]);
+  }
+  prof.push([0, h]);
+  const g = new THREE.LatheGeometry(prof.map(([a, c]) => new THREE.Vector2(a, c)), segs);
+  const p = g.attributes.position;
+  const ph = r() * 6;
+  for (let i = 0; i < p.count; i++){
+    const px = p.getX(i), pz = p.getZ(i), py = p.getY(i), a = Math.atan2(pz, px), rad = Math.hypot(px, pz);
+    // how near the rim of its tier this vertex is: the bough tips only
+    let tip = 0;
+    for (const [ry, rr] of rims) tip = Math.max(tip, Math.exp(-Math.pow((py - ry) / (dy * .22), 2)) * THREE.MathUtils.smoothstep(rad, rr * .6, rr));
+    const k = 1 + .1 * Math.sin(a * 5 + seed + py * 3) + .05 * Math.sin(a * 11 + seed * 3) + tip * (.16 * Math.abs(Math.sin(a * 9 + ph + py)) - .08);
+    p.setXYZ(i, px * k, py - tip * .06 * dy * Math.abs(Math.sin(a * 7 + ph)), pz * k);
+  }
+  g.computeVertexNormals();
+  snowyColours(g, [.02, .07, .04], SNOW, { lo: .5, hi: .9, amt: .8, rnd: r, vary: .4 });
+  g.translate(x, y0, z);
+  b.put(M.foliage, g);
+  b.cyl(M.stem, .12 * h / 4, .09 * h / 4, yb + .1, x, y0, z, 6);
+  if (lights && ctx.sparkle) ctx.sparkle(new THREE.Vector3(x, y0 + h * .45, z), new THREE.Vector3(R * .75, h * .38, R * .75), lights);
 }

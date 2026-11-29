@@ -1,0 +1,84 @@
+{#- Reels: the sideways strips from the reel shortcodes in .eleventy.js (Reps,
+    the Playground). Styles are the @shared: reel block in layouts/case.njk
+    and layouts/playground.njk; both layouts include this script, so a reel
+    behaves the same on either. -#}
+<script>
+(() => {
+  const reels = document.querySelectorAll(".reel");
+  if (!reels.length) return;
+
+  // Slides step in as the reel scrolls into view. A reel's slides sit off to
+  // the side, so their lazy images only start loading on the swipe that
+  // reveals them (a blank phone on 4G). Load the whole strip once the reel
+  // itself is on screen.
+  reels.forEach((el) => el.classList.add("reveal"));
+  const show = (el) => {
+    el.classList.add("is-in");
+    el.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = "eager"; });
+  };
+  if (!("IntersectionObserver" in window)) {
+    reels.forEach(show);
+  } else {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) { show(e.target); io.unobserve(e.target); }
+      }
+    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.08 });
+    reels.forEach((el) => io.observe(el));
+  }
+
+  // Drag with a mouse on desktop (touch scrolls natively). Snap is switched
+  // off while dragging so the strip follows the pointer, then back on so it
+  // settles on a slide. A real drag swallows the click that ends it.
+  document.querySelectorAll(".reel__track").forEach((track) => {
+    let down = false, moved = false, startX = 0, startLeft = 0, pid = null;
+    track.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      down = true; moved = false; pid = e.pointerId;
+      startX = e.clientX; startLeft = track.scrollLeft;
+    });
+    track.addEventListener("pointermove", (e) => {
+      if (!down || e.pointerId !== pid) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 4) {
+        moved = true;
+        track.classList.add("is-dragging");
+        track.setPointerCapture(pid);
+      }
+      if (moved) track.scrollLeft = startLeft - dx;
+    });
+    const end = (e) => {
+      if (!down) return;
+      down = false;
+      if (moved) {
+        const left = track.scrollLeft;
+        track.classList.remove("is-dragging");
+        track.scrollLeft = left; // re-enabling snap settles on the nearest slide
+      }
+    };
+    track.addEventListener("pointerup", end);
+    track.addEventListener("pointercancel", end);
+    track.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+    // Arrow keys step to the next or previous slide's snap point (slides can
+    // differ in width, so not a fixed stride).
+    track.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const items = [...track.querySelectorAll(".reel__item")];
+      if (!items.length) return;
+      e.preventDefault();
+      // the scroll padding equals the track's own padding (both --reel-inset)
+      const pad = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+      const centre = getComputedStyle(items[0]).scrollSnapAlign.includes("center");
+      const box = track.getBoundingClientRect().left - track.scrollLeft;
+      const max = track.scrollWidth - track.clientWidth;
+      const stops = items.map((it) => {
+        const r = it.getBoundingClientRect(), x = r.left - box;
+        return Math.min(max, Math.max(0, centre ? x + r.width / 2 - track.clientWidth / 2 : x - pad));
+      });
+      const at = track.scrollLeft;
+      const to = e.key === "ArrowRight" ? stops.find((x) => x > at + 2) : stops.reverse().find((x) => x < at - 2);
+      if (to !== undefined) track.scrollTo({ left: to, behavior: "smooth" });
+    });
+  });
+})();
+</script>

@@ -1,25 +1,35 @@
+{#- navLinkBase: where Work/About/Contact point ("" on the homepage for
+    same-page anchors). navRoot: the prefix for the other pages' links, ""
+    for pages at the site root, "/" for pages in a folder (the Playground's
+    experiments). The Playground link is marked current on the wall and the
+    experiments. -#}
+{%- set navRoot = navRoot or "" %}
+{%- set navBase = navLinkBase if navLinkBase is defined else (navRoot + "index.html") %}
+{%- set inPg = page.url and page.url.indexOf("/playground") == 0 %}
 <header class="nav">
-  <a class="nav__brand" href="{{ navBrandHref | default('index.html') }}" aria-label="matthew.">
+  <a class="nav__brand" href="{{ navBrandHref | default(navRoot + 'index.html') }}" aria-label="matthew.">
     <span class="nav__brand-letters" aria-hidden="true"><span style="--i:0">m</span><span style="--i:1">a</span><span style="--i:2">t</span><span style="--i:3">t</span><span style="--i:4">h</span><span style="--i:5">e</span><span style="--i:6">w</span><span style="--i:7">.</span></span>
   </a>
   <div class="nav__right">
     <nav class="nav__links" aria-label="Primary">
-      <a href="{{ navLinkBase | default('index.html') }}#work">Work</a>
-      <a href="{{ navLinkBase | default('index.html') }}#hello">About</a>
-      <a href="cv.html">CV</a>
+      <a href="{{ navBase }}#work">Work</a>
+      <a href="{{ navBase }}#hello">About</a>
+      <a href="{{ navRoot }}playground.html"{% if inPg %} class="is-active" aria-current="{{ 'page' if page.url == '/playground.html' else 'true' }}"{% endif %}>Playground</a>
+      <a href="{{ navRoot }}cv.html">CV</a>
     </nav>
     <span class="nav__sep" aria-hidden="true"></span>
     <button class="nav__theme" type="button" aria-label="Switch to dark theme" aria-pressed="false">{% set iconId = "theme-mask-bar" %}{% include "partials/theme-icon.njk" %}</button>
     <button class="nav__theme nav__theme--switch" type="button" aria-label="Switch to dark theme" aria-pressed="false"><svg class="nav__glyph nav__glyph--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><svg class="nav__glyph nav__glyph--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="nav__thumb">{% set iconId = "theme-mask-switch" %}{% include "partials/theme-icon.njk" %}</span></button>
-    <a class="nav__cta" href="{{ navLinkBase | default('index.html') }}#contact">Contact</a>
+    <a class="nav__cta" href="{{ navBase }}#contact">Contact</a>
     <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-menu"><span></span><span></span><span></span></button>
   </div>
 </header>
 <nav class="nav__menu" id="nav-menu" aria-label="Menu" hidden>
-  <a href="{{ navLinkBase | default('index.html') }}#work">Work</a>
-  <a href="{{ navLinkBase | default('index.html') }}#hello">About</a>
-  <a href="cv.html">CV</a>
-  <a href="{{ navLinkBase | default('index.html') }}#contact">Contact</a>
+  <a href="{{ navBase }}#work">Work</a>
+  <a href="{{ navBase }}#hello">About</a>
+  <a href="{{ navRoot }}playground.html"{% if inPg %} aria-current="{{ 'page' if page.url == '/playground.html' else 'true' }}"{% endif %}>Playground</a>
+  <a href="{{ navRoot }}cv.html">CV</a>
+  <a href="{{ navBase }}#contact">Contact</a>
   <p class="nav__menu-foot"><a href="mailto:luxfordm@gmail.com">luxfordm@gmail.com</a><a href="https://linkedin.com/in/matthewluxford/" target="_blank" rel="noopener">LinkedIn ↗</a></p>
 </nav>
 <script>

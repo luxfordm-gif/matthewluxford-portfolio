@@ -122,14 +122,24 @@ module.exports = function (eleventyConfig) {
   });
 
   // Reel — a horizontal, snap-scrolling strip with a caption under each
-  // slide (Reps). Wrap with {% reel "label" %} … {% endreel %} and use
-  // reel_phone (an iPhone frame around a screen) or reel_card (a plain
+  // slide (Reps, the Playground). Wrap with {% reel "label" %} … {% endreel %}
+  // and use reel_phone (a Pixel frame around a screen) or reel_card (a plain
   // rounded image) inside. Pass "cards" as the second arg for the card variant.
-  eleventyConfig.addPairedShortcode("reel", function (content, label, variant) {
+  // Styles: the @shared: reel block in layouts/case.njk and
+  // layouts/playground.njk; script: partials/reel-script.njk.
+  eleventyConfig.addPairedShortcode("reel", function (content, label, variant, opts) {
     // "cards": images at natural aspect and a fixed height; "shots": the same
     // with a hairline border and paper background, for website screenshots.
-    const cls = variant === "shots" ? "reel reel--cards reel--shots" : variant === "cards" ? "reel reel--cards" : "reel reel--phones";
-    return `<section class="${cls}" aria-label="${label || "Gallery"}">
+    let cls = variant === "shots" ? "reel reel--cards reel--shots" : variant === "cards" ? "reel reel--cards" : "reel reel--phones";
+    // { dots: 320, scaleSm: 1 } for dithered frames (Home Alone): every card
+    // is `dots` tall times the reel's scale (1 CSS px a dot on desktop,
+    // scaleSm on phones, .5 unless given), so pixel cards scale by whole numbers.
+    let style = "";
+    if (opts && opts.dots) {
+      cls += " reel--dots";
+      style = ` style="--reel-dots:${opts.dots}${opts.scaleSm ? `;--reel-scale-sm:${opts.scaleSm}` : ""}"`;
+    }
+    return `<section class="${cls}"${style} aria-label="${label || "Gallery"}">
   <div class="reel__track" tabindex="0">${content}</div>
 </section>`;
   });
@@ -187,10 +197,31 @@ module.exports = function (eleventyConfig) {
   });
 
   // A plain rounded image in a reel — natural aspect at a fixed height.
-  eleventyConfig.addShortcode("reel_card", function (src, alt, caption) {
+  // Optional opts: { width, height } (the image's own size, so the card holds
+  // its shape before it loads), { srcset, sizes }, and { pixel: true } for a
+  // dithered frame in a dotted reel: shown at its native dots times the
+  // reel's scale with crisp pixels (needs height). A pixel card can also take
+  // { hd: "<2× file>" }: the same frame rendered at twice the dots. It gets a
+  // srcset by width, sized to the card (width on desktop, width × scaleSm on
+  // phones, .5 unless given), so a 1× laptop and a 2× phone get the 1× file
+  // and a 2× laptop the 2× one, each a device px a dot.
+  eleventyConfig.addShortcode("reel_card", function (src, alt, caption, opts) {
+    const o = Object.assign({}, opts);
+    if (o.pixel && o.hd && o.width) {
+      const sm = o.scaleSm || 0.5;
+      o.srcset = `${src} ${o.width}w, ${o.hd} ${o.width * 2}w`;
+      o.sizes = `(max-width: 760px) ${o.width * sm}px, ${o.width}px`;
+    }
     const cap = caption ? `\n  <figcaption class="reel__cap">${caption}</figcaption>` : "";
+    const attrs = [
+      o.srcset ? ` srcset="${o.srcset}"` : "",
+      o.sizes ? ` sizes="${o.sizes}"` : "",
+      o.width && o.height ? ` width="${o.width}" height="${o.height}"` : "",
+      o.pixel && o.height ? ` style="--img-dots:${o.height}"` : "",
+    ].join("");
+    const cls = o.pixel ? `reel__card reel__card--pixel${o.hd ? " reel__card--hd" : ""}` : "reel__card";
     return `<figure class="reel__item">
-  <div class="reel__card"><img src="${src}" alt="${alt}" loading="lazy" draggable="false" /></div>${cap}
+  <div class="${cls}"><img src="${src}"${attrs} alt="${alt}" loading="lazy" draggable="false" /></div>${cap}
 </figure>`;
   });
 

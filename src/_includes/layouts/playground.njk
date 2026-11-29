@@ -1,9 +1,10 @@
-{#- The Playground's frame: the CV's close button and theme toggle, the
-    palette, the experiment head and notes, the prev/next row and the terms
-    footer. The wall (playground.njk) and each experiment page
+{#- The Playground's frame: the main nav (with Playground marked current),
+    the palette, the head (the case studies' head: "← Back to playground" over
+    the title with a full stop and its lead; the wall has no back link), the
+    experiment notes, the prev/next row and the terms footer. The wall (playground.njk) and each experiment page
     (src/playground/*.njk) extend it and fill styles, main and scripts. An
-    experiment page is tagged "experiment" with order, n, expTitle, blurb and
-    still in its front matter: that makes its tile on the wall and its place in
+    experiment page is tagged "experiment" with order, n, expTitle, lead (the
+    line under the title), blurb and still in its front matter: that makes its tile on the wall and its place in
     the prev/next row. -#}
 {% extends "layouts/base.njk" %}
 
@@ -37,17 +38,68 @@ img,svg{display:block;max-width:100%}
 }
 
 /* ============================================================== nav */
-/* the CV's close button and toggle, nothing else: the playground is a side
-   door off the site, not a page in it */
-.nav__close{
-  position:fixed;top:27px;right:var(--pad);z-index:60;
-  display:inline-flex;align-items:center;justify-content:center;
-  width:40px;height:40px;border-radius:8px;
-  background:var(--ink);color:var(--paper);
-  transition:background .25s var(--ease),transform .2s var(--ease),color .25s var(--ease);
+/* @shared: nav-bar */
+/* the main nav bar (partials/nav.njk): the case studies and the Playground.
+   The scroll states (pinned, floating, hidden) come from
+   partials/nav-scroll.njk. */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:60;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:24px var(--pad);
+  transition:transform .45s var(--ease), background .35s var(--ease), border-color .35s var(--ease), backdrop-filter .35s var(--ease), padding .35s var(--ease);
+  border-bottom:1px solid transparent;
 }
-.nav__close:hover{background:var(--ink-2)}
-.nav__close:active{transform:scale(.94)}
+.nav.is-pinned{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+.nav.is-floating{
+  background:rgba(var(--bg-rgb),.78);
+  backdrop-filter:saturate(160%) blur(14px);
+  -webkit-backdrop-filter:saturate(160%) blur(14px);
+  border-bottom-color:rgba(20,20,20,.06);
+}
+/* Over a dark section the light blurred band reads as a white slab, so invert
+   it. Driven by [data-nav-dark] elements + the scroll handler. */
+.nav.is-floating.is-on-dark{
+  background:rgba(10,10,10,.72);
+  border-bottom-color:rgba(255,255,255,.10);
+  color:#fff;
+}
+.nav.is-floating.is-on-dark .nav__brand{color:#fff}
+.nav.is-floating.is-on-dark .nav__links a{color:#fff}
+.nav.is-floating.is-on-dark .nav__cta{background:#fff;color:var(--ink)}
+.nav.is-hidden{transform:translateY(-110%)}
+.nav__brand{font-weight:700;font-size:1.15rem;letter-spacing:-.02em;color:var(--ink);display:inline-block;text-decoration:none}
+.nav__brand-letters{display:inline-flex}
+.nav__brand-letters span{display:inline-block;will-change:transform}
+@keyframes navBrandWave{0%{transform:translateY(0)}45%{transform:translateY(-.5em)}100%{transform:translateY(0)}}
+.nav__brand.is-waving .nav__brand-letters span{animation:navBrandWave .55s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i) * 45ms)}
+@media (prefers-reduced-motion: reduce){.nav__brand.is-waving .nav__brand-letters span{animation:none}}
+.nav__right{display:flex;align-items:center;gap:30px}
+.nav__links{display:flex;gap:clamp(1.25rem,2.6vw,2rem)}
+.nav__links a{font-size:1rem;color:var(--ink);font-weight:500;position:relative}
+.nav__links a::after{
+  content:"";position:absolute;left:0;right:0;bottom:-3px;height:1.5px;
+  background:currentColor;transform:scaleX(0);transform-origin:left;
+  transition:transform .35s var(--ease);
+}
+.nav__links a:hover::after,.nav__links a.is-active::after{transform:scaleX(1)}
+.nav__cta{
+  display:inline-flex;align-items:center;gap:8px;
+  height:44px;padding:0 26px;margin-left:-12px;border-radius:999px;
+  background:var(--ink);color:var(--paper);
+  font-weight:500;font-size:.95rem;
+  transition:background-color .25s var(--ease), transform .2s var(--ease);
+}
+/* hover = the same button, slightly lighter (primary stays primary). Light
+   theme: black a touch lighter. Dark theme: the cream pill a touch whiter.
+   Over a dark section the pill is white already, so it dims a hair instead. */
+@media (hover:hover){
+  .nav .nav__cta:hover{background:color-mix(in srgb,var(--ink),#fff 14%)} /* fixed */
+  html[data-theme="dark"] .nav .nav__cta:hover{background:#fff} /* fixed */
+  .nav.is-floating.is-on-dark .nav__cta:hover{background:color-mix(in srgb,#fff,#000 9%)} /* fixed */
+}
+.nav__cta:active{transform:scale(.97)}
+@media (max-width:760px){.nav__links{display:none}}
+/* @end-shared */
 /* @shared: nav-menu */
 /* phone menu — the burger in the bar and the full-screen list under it.
    Only on phones (≤760px): the links sit in the bar everywhere else.
@@ -164,46 +216,112 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 }
 @media (min-width:761px){.nav__menu{display:none !important}}
 /* @end-shared */
-.nav__theme--cv{position:fixed;top:28px;right:calc(var(--pad) + 52px);z-index:60;transition:border-color .3s, color .3s, transform .3s cubic-bezier(.2,.7,.2,1)}
-@media (max-width:760px){.nav__theme--cv.nav__theme{display:inline-flex}}
 
 /* ============================================================== head */
-/* ============================================================== head */
-.pg-head{
+/* the case studies' head, shared with layouts/case.njk: the back link,
+   the title at --fs-h1 with a full stop, the lead under it (the split
+   head, without the meta row) */
+/* @shared: case-head */
+/* the back link and the head: title, lead, meta (the case studies, and the
+   Playground's wall and experiments, which use the split head without meta) */
+.back{
+  position:relative;z-index:5;
+  padding:clamp(7rem,10vw,9rem) var(--pad) 0;
   max-width:var(--w-content);margin:0 auto;
-  padding:calc(120px + 4vw) var(--pad) var(--sp-xl);
 }
-.pg-eyebrow{
-  display:flex;align-items:center;gap:.75rem;
-  margin:0 0 1.25rem;
-  font-size:.8rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-strong);
+.back a{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.95rem;color:var(--muted);
+  transition:color .25s var(--ease);
 }
-.pg-eyebrow::before{content:"";width:28px;height:1px;background:currentColor;opacity:.6}
-.pg-head h1{
-  margin:0;
-  font-size:clamp(2.6rem,1.5rem + 5vw,6.5rem);font-weight:600;
-  letter-spacing:-.035em;line-height:.98;
-  max-width:14ch;
+.back a:hover{color:var(--ink)}
+
+/* head */
+.case__head{
+  padding:clamp(2rem,4vw,3rem) var(--pad) clamp(3rem,6vw,4rem);
+  display:grid;grid-template-columns:1fr 1.4fr;
+  gap:clamp(2rem,5vw,5rem);align-items:start;
+  max-width:var(--w-content);margin:0 auto;
 }
-.pg-head p{
-  margin:1.75rem 0 0;max-width:var(--w-narrow);
-  font-size:var(--fs-body-lg);line-height:1.45;color:var(--ink-2);
+@media (min-width:760px){
+  .case__head{margin-bottom:clamp(32px,5.8vw,72px)}
 }
-.pg-head p em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ink)}
+
+/* head variant — split:
+   title at default size on top (use <br> in caseTitle to control the wrap);
+   lead body copy at default size underneath;
+   then Role | Timeline | Scope in a 3-column row at the bottom.
+   Opt-in via headVariant: "split". */
+.case__head--split{
+  grid-template-columns:1fr;
+  gap:clamp(1.5rem,3vw,2rem);
+}
+.case__head--split .case__intro{display:contents}
+.case__head--split .case__lead{margin:0;max-width:58ch}
+.case__head--split .case__meta{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:clamp(1.5rem,3vw,3rem);
+  margin-top:clamp(1rem,2vw,1.5rem);
+}
+.case__head--split .case__meta > div:nth-child(3){grid-column:auto}
+@media (max-width:880px){
+  .case__head--split .case__meta{grid-template-columns:1fr;gap:1.25rem;margin-top:1rem}
+}
+
+.case__title{
+  font-family:var(--sans);font-weight:700;
+  font-size:var(--fs-h1);
+  letter-spacing:-.045em;line-height:.95;margin:0;
+}
+.case__title em{font-family:var(--serif);font-style:italic;font-weight:400}
+.case__intro{display:flex;flex-direction:column;gap:2rem}
+.case__lead{
+  font-size:var(--fs-body-lg);
+  color:var(--ink-2);line-height:1.45;max-width:var(--w-narrow);
+}
+.case__lead strong{color:var(--ink);font-weight:600}
+.case__meta{
+  display:grid;
+  grid-template-columns:repeat(2,auto);
+  gap:clamp(1.25rem,2.5vw,1.75rem) clamp(2rem,5vw,4rem);
+}
+.case__meta > div:nth-child(3){grid-column:1 / -1}
+.case__meta dt{
+  font-size:.75rem;color:var(--muted);
+  letter-spacing:.08em;text-transform:uppercase;
+  margin-bottom:.4rem;font-weight:500;
+}
+.case__meta dd{margin:0;font-weight:600;font-size:1.05rem}
+@media (max-width:880px){.case__head{grid-template-columns:1fr}}
+@media (max-width:760px){.case__meta{grid-template-columns:1fr;gap:1.25rem}}
+/* @end-shared */
+/* @shared: head-reveal */
+/* masked heading reveal — same motion language as the homepage. A small JS
+   wrapper wraps each target heading's contents in .head-mask > .head-slide,
+   preserving inner <em>/<br> markup. The slide is released by the heading's
+   own .is-in (the head, on load) or its section's .is-in (body h2 + next
+   title, via the scroll observer). The lead under the h1 fades up just
+   behind it. */
+.head-mask{display:block;overflow:hidden;padding:.06em 0 .12em;margin:-.06em 0 -.12em}
+.head-slide{display:block;transform:translateY(108%);transition:transform 1.15s var(--ease);will-change:transform}
+.case__head.is-in .case__title .head-slide{transform:translateY(0)}
+.case__head .case__lead{
+  opacity:0;transform:translateY(16px);
+  transition:opacity .8s var(--ease), transform .8s var(--ease);
+}
+.case__head.is-in .case__lead{opacity:1;transform:none;transition-delay:.38s}
+@media (prefers-reduced-motion: reduce){
+  .head-mask{overflow:visible}
+  .head-slide{transform:none;transition:none}
+  .case__head .case__lead{opacity:1;transform:none;transition:none}
+}
+/* @end-shared */
+/* the wall has no back link: its title sits where a case study's does */
+.case__head--top{padding-top:calc(clamp(7rem,10vw,9rem) + clamp(2rem,4vw,3rem))}
 
 /* ============================================================== experiment */
 .pg-exp{position:relative}
-.pg-exp__head{
-  max-width:var(--w-content);margin:0 auto;
-  padding:calc(88px + 3vw) var(--pad) var(--sp-lg);
-  display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-md);align-items:end;
-}
-.pg-exp__head h1{
-  margin:0;
-  font-size:var(--fs-h2);font-weight:600;letter-spacing:-.025em;line-height:1.05;
-}
-.pg-exp__head h1 .n{display:block;font-size:.8rem;font-weight:500;letter-spacing:.14em;color:var(--muted);margin-bottom:.9rem}
-.pg-exp__head p{margin:0;max-width:var(--w-prose);color:var(--ink-2);font-size:var(--fs-body-lg);line-height:1.45}
 .pg-exp__note{
   max-width:var(--w-content);margin:0 auto;padding:var(--sp-lg) var(--pad) var(--sp-xl);
   display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-md);
@@ -220,7 +338,7 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 .ruled dt{margin:0;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 .ruled dd{margin:0;color:var(--ink-2)}
 @media (max-width:760px){
-  .pg-exp__head,.pg-exp__note{grid-template-columns:1fr;gap:1.25rem}
+  .pg-exp__note{grid-template-columns:1fr;gap:1.25rem}
   .ruled__row{grid-template-columns:1fr;gap:.25rem}
 }
 
@@ -244,6 +362,110 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   .pg-pager__all{grid-column:1 / -1;grid-row:2;justify-self:center;padding-top:1rem;border-top:1px solid var(--line);width:100%;text-align:center;align-items:center}
 }
 
+/* @shared: reel */
+/* reel — horizontal snap-scrolling strip of phones or cards, a caption under
+   each, thin rules between slides (Reps, #92; the Playground uses it too).
+   Native scroll on touch, drag on desktop (partials/reel-script.njk). The
+   first slide lines up with the content's left edge. Shortcodes in
+   .eleventy.js. */
+.reel{
+  margin:clamp(4rem,7vw,6rem) 0 0;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  --reel-inset:max(var(--pad), calc((100% - var(--w-content)) / 2 + var(--pad)));
+}
+.reel__track{
+  display:flex;align-items:stretch;
+  overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+  scroll-padding-inline:var(--reel-inset);
+  padding-inline:var(--reel-inset);
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  cursor:grab;user-select:none;-webkit-user-select:none;
+  outline:none;
+}
+.reel__track::-webkit-scrollbar{display:none}
+.reel__track.is-dragging{scroll-snap-type:none;cursor:grabbing;scroll-behavior:auto}
+.reel__track:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
+.reel__item{
+  flex:0 0 auto;scroll-snap-align:start;
+  margin:0;padding:clamp(2rem,3.5vw,3.25rem) clamp(1.5rem,3vw,3rem);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  gap:clamp(1.1rem,1.6vw,1.5rem);
+  border-right:1px solid var(--line);
+}
+.reel__item:first-child{border-left:1px solid var(--line)}
+.reel__cap{
+  margin:0;text-align:center;
+  font-size:.85rem;line-height:1.45;color:var(--muted);
+  max-width:28ch;
+}
+.reel__cap strong{color:var(--ink);font-weight:600}
+
+/* card reel — natural aspect at a fixed height */
+.reel--cards .reel__card{
+  height:clamp(260px,32vw,440px);
+  border-radius:clamp(14px,1.4vw,20px);overflow:hidden;
+  background:var(--line);
+}
+.reel--cards .reel__card img{height:100%;width:auto;max-width:none;display:block;pointer-events:none}
+.reel--shots .reel__card{
+  height:clamp(240px,27vw,400px);
+  background:var(--paper);
+  border:1px solid var(--line);
+  box-shadow:0 30px 60px -40px rgba(0,0,0,.22);
+}
+
+/* slides step in as the reel scrolls into view (the script adds .reveal, so
+   without it they simply show) */
+.reel.reveal{opacity:1;transform:none;transition:none}
+.reel.reveal .reel__item > *{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease), transform .8s var(--ease)}
+.reel.is-in .reel__item > *{opacity:1;transform:none}
+.reel.is-in .reel__item:nth-child(2) > *{transition-delay:.1s}
+.reel.is-in .reel__item:nth-child(3) > *{transition-delay:.2s}
+.reel.is-in .reel__item:nth-child(4) > *{transition-delay:.3s}
+.reel.is-in .reel__item:nth-child(5) > *{transition-delay:.4s}
+.reel.is-in .reel__item:nth-child(n+6) > *{transition-delay:.5s}
+@media (prefers-reduced-motion: reduce){.reel.reveal .reel__item > *{opacity:1;transform:none;transition:none}}
+
+/* dotted reel (the reel shortcode's third argument): every card is the same
+   height, dots × --reel-scale CSS px. A pixel card ({ pixel: true }) is a
+   dithered frame at its native dots, scaled by --reel-scale with crisp
+   pixels and sat on the card's bottom edge, so a shorter strip shares the
+   row's baseline and the captions stay on one line. Keep the scale a whole
+   number of CSS px a dot on desktop (1 by default); phones take
+   --reel-scale-sm (.5 by default: a dot per device px at 2×). */
+.reel--dots{--reel-scale:1}
+.reel.reel--dots .reel__card{height:calc(var(--reel-dots) * var(--reel-scale) * 1px)}
+.reel.reel--dots .reel__card--pixel{
+  display:flex;align-items:flex-end;
+  border-radius:0;overflow:visible;background:none;
+}
+.reel.reel--dots .reel__card--pixel img{
+  height:calc(var(--img-dots) * var(--reel-scale) * 1px);
+  border-radius:clamp(14px,1.4vw,20px);
+  image-rendering:crisp-edges;image-rendering:pixelated;
+}
+/* a pixel card with a 2× file ({ hd }): a device px a dot at 1× and 2× on
+   desktop and 2× on phones. Where the browser has to shrink the 2× file
+   (125–150% laptop screens, 3× phones) nearest-neighbour drops dots into a
+   beat pattern, so there it's scaled smoothly */
+@media (min-width:761px) and (min-resolution:1.01dppx) and (max-resolution:1.99dppx),
+       (max-width:760px) and (min-resolution:2.01dppx){
+  .reel.reel--dots .reel__card--hd img{image-rendering:auto}
+}
+
+@media (max-width:760px){
+  .reel{margin-top:clamp(3rem,8vw,4.5rem)}
+  /* smaller phone, and real air between a slide and the rules either side of
+     it: at 66vw with 1.1rem gutters the slides sat shoulder to shoulder */
+  .reel__item{padding:2.25rem 2rem;gap:1.25rem;scroll-snap-align:center}
+  .reel--cards .reel__card{height:min(60vw,280px)}
+  .reel--shots .reel__card{height:min(46vw,220px)}
+  .reel--dots{--reel-scale:var(--reel-scale-sm,.5)}
+}
+/* @end-shared */
+
 /* @shared: terms-footer */
 .terms-footer{padding:clamp(3rem,6vw,5rem) var(--pad) 2rem;border-top:1px solid var(--line);max-width:var(--w-content);margin:0 auto}
 .terms-footer__bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;font-size:.85rem;color:var(--muted)}
@@ -254,9 +476,26 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 {% endblock %}
 
 {% block content %}
-{% include "partials/nav-cv.njk" %}
+{%- set navRoot = "/" %}
+{% include "partials/nav.njk" %}
 
 <main class="page">
+{#- the head: an experiment's is its expTitle with a full stop and its lead,
+    under "← Back to playground"; the wall sets headTitle and lead -#}
+{%- set headText = headTitle or ((expTitle + ".") if expTitle) %}
+{%- if headText %}
+{%- if expTitle %}
+<nav class="back" aria-label="Back navigation">
+  <a href="/playground.html">← Back to playground</a>
+</nav>
+{%- endif %}
+<header class="case__head case__head--split{% if not expTitle %} case__head--top{% endif %}">
+  <h1 class="case__title" id="{{ page.fileSlug }}-title">{{ headText }}</h1>
+  {%- if lead %}
+  <div class="case__intro"><p class="case__lead">{{ lead | safe }}</p></div>
+  {%- endif %}
+</header>
+{%- endif %}
 {% block main %}{% endblock %}
 {%- if order %}
 {%- set exps = collections.experiment | sort(false, false, "data.order") %}
@@ -279,5 +518,26 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 </main>
 
 {% include "partials/terms-footer.njk" %}
+{#- the bar stays hidden while a stage fills the strip under it -#}
+{%- set navHold = "[data-dusk], [data-wall]" %}
+{% include "partials/nav-scroll.njk" %}
+<script>
+(() => {
+  // the head's masked title reveal and the lead fading up behind it (the
+  // case studies' motion; CSS in the head-reveal block)
+  const head = document.querySelector(".case__head");
+  const title = head && head.querySelector(".case__title");
+  if (!title) return;
+  const slide = document.createElement("span");
+  slide.className = "head-slide";
+  while (title.firstChild) slide.appendChild(title.firstChild);
+  const mask = document.createElement("span");
+  mask.className = "head-mask";
+  mask.appendChild(slide);
+  title.appendChild(mask);
+  requestAnimationFrame(() => head.classList.add("is-in"));
+})();
+</script>
+{% include "partials/reel-script.njk" %}
 {% block scripts %}{% endblock %}
 {% endblock %}

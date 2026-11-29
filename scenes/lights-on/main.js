@@ -1,8 +1,7 @@
 // Lights on: the McCallister house in the snow, in three.js, dithered.
 // Entry point, bundled by scripts/build-scenes.mjs to
 // src/assets/playground/lights-on.js; the page imports it when the stage
-// nears the screen and calls mount(stage), then mountStory() for the day in
-// beats and the cast row under it.
+// nears the screen and calls mount(stage).
 //
 // The kit (scenes/kit) does the engine: the low-res target and dither pass,
 // the sliders, time of day, the sky and the fairy lights. This file builds
@@ -11,21 +10,20 @@
 import * as THREE from 'three';
 import { createStage, createLean } from '../kit/renderer.js';
 import { createLook } from '../kit/look.js';
+import { createZoomControls } from '../kit/zoom.js';
 import { createSliders, colourWords, lightWords } from '../kit/sliders.js';
-import { createBeats } from '../kit/beats.js';
-import { createCastRow } from '../kit/cast-row.js';
 import { createSky } from '../kit/sky.js';
 import { lightKeys, mix3, mul, sst } from '../kit/tod.js';
 import { createBulbMaterial, createBulbs, pointsGeometry } from '../kit/bulbs.js';
-import { createBuilder, snowyColours, UP } from '../kit/geo.js';
-import { rng, BRICK_U, BRICK_V, SLATE, CLAP } from '../kit/tex.js';
+import { createBuilder } from '../kit/geo.js';
+import { BRICK_U, BRICK_V, SLATE, CLAP } from '../kit/tex.js';
 import { createMaterials, U, SNOW, patch } from './materials.js';
 import { buildHouse } from './house.js';
 import { buildGrounds } from './grounds.js';
 import { buildTown } from './town.js';
-import { tree, treehouse } from './trees.js';
-import { story, BIN, STREET_LAMP, BEATS } from './story.js';
-import { ROSTER, ROSTER_ORIGIN } from './roster.js';
+import { tree, trunkAt, treehouse, zipWire, buildShrubs } from './trees.js';
+import { createStatue, statueMaterials, PLINTH } from './statues.js';
+import { story, BIN, STREET_LAMP, STATUES } from './story.js';
 import * as Kevin from './cast/kevin.js';
 import * as Neighbour from './cast/neighbour.js';
 import * as Burglars from './cast/burglars.js';
@@ -34,6 +32,9 @@ import * as PizzaCar from './cast/pizza-car.js';
 
 const PI = Math.PI;
 const FIGURE_SCALE = 1.1;
+// the big bare tree with the treehouse, in the back garden on the right
+// (grounds.js bakes its roots' shadow at the same spot)
+const TREEHOUSE = [10.4, -11.2];
 // the pools of lamp light on the snow: x, z, radius, strength
 const POOLS = [[-17.4, 10.0, 3.4, 1], [STREET_LAMP[0], STREET_LAMP[1] + .5, 3.6, 1.1], [18.5, 18.6, 3.2, .9], [-13.4, 10.6, 2.1, .6], [8.9, 10.6, 2.1, .6], [0, 3.6, 2.8, .7]];
 
@@ -52,9 +53,9 @@ function hasWebGL2(){
   try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e){ return false; }
 }
 
-// mount(stage) builds the scene and returns what the story list and the
-// cast row drive it by: { stage, sliders, dot } (sliders: kit/sliders.js;
-// dot(): CSS px per dot). null without WebGL 2.
+// mount(stage) builds the scene and returns what the page drives it by (the
+// sliders' one-time nudge): { stage, sliders, dot } (sliders: kit/sliders.js; dot(): CSS px per
+// dot). null without WebGL 2.
 export function mount(stage){
   if (!stage) return null;
   if (stage.__lightsOn) return stage.__lightsOn.api;
@@ -65,19 +66,6 @@ export function mount(stage){
   return build(stage, st);
 }
 
-// the day in beats ([data-beats]) and the cast row ([data-cast]) under the
-// stage, driven by mount()'s return; without it (no WebGL) both stand down
-export function mountStory({ beats, cast } = {}, api){
-  if (!api){
-    if (cast) cast.classList.add('is-nogl');
-    return null;
-  }
-  return {
-    beats: createBeats(beats, api, BEATS),
-    cast: createCastRow(cast, ROSTER, { sliders: api.sliders, dot: api.dot, origin: ROSTER_ORIGIN }),
-  };
-}
-
 function build(stage, st){
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x000000, 50, .02);
@@ -86,7 +74,9 @@ function build(stage, st){
   const bm = createBulbMaterial();
   const bulbs = createBulbs(bm.material);
   const shrubs = [], twigs = [], dyn = {};
-  const ctx = { scene, b: createBuilder(), bf: createBuilder(), M, G, bulbs, shrubs, twigs, dyn };
+  // onLight: per-frame hooks the build files leave (chimney smoke, the icicles'
+  // glint), called from setLight with (keys, N, C, t)
+  const ctx = { scene, b: createBuilder(), bf: createBuilder(), M, G, bulbs, shrubs, twigs, dyn, onLight: [] };
   let sparkSeq = 0;
   ctx.sparkle = (c, r, n) => {
     const R = typeof r === 'number' ? new THREE.Vector3(r, r, r) : r;
@@ -102,28 +92,15 @@ function build(stage, st){
   const ground = buildGrounds(ctx);
   tree(ctx, -13.5, 3.0, 5, -1);
   tree(ctx, 11.5, 6.5, 9, 1);
-  treehouse(ctx, -13.1, 4.6, 3.2);
+  // the treehouse up the big bare tree in the back garden on the right, and
+  // the zip wire down to it from under the eave of the house's right end,
+  // by the front bedroom's window, over the wing
+  const oak = tree(ctx, TREEHOUSE[0], TREEHOUSE[1], 31, 1, { lights: false, scale: 1.05 });
+  const trunk = trunkAt(oak.trunk, 4.4);
+  const tie = treehouse(ctx, trunk.x + .35, 4.4, trunk.z + .2);
+  zipWire(ctx, new THREE.Vector3(6.7, 5.95, -2.55), tie);
   const town = buildTown(ctx);
-  // shrubs: one gently bumped ball, instanced, snow on the tops
-  {
-    const g = new THREE.IcosahedronGeometry(1, 4);
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++){
-      const v = new THREE.Vector3().fromBufferAttribute(p, i);
-      const k = 1 + .05 * Math.sin(v.x * 4 + 1) * Math.sin(v.y * 3.5) * Math.sin(v.z * 4.5 + 2) + .025 * Math.sin(v.x * 11 + v.z * 9);
-      v.multiplyScalar(k); v.y = Math.max(v.y, -.55);
-      p.setXYZ(i, v.x, v.y, v.z);
-    }
-    g.computeVertexNormals();
-    snowyColours(g, [.03, .1, .05], SNOW, { lo: .5, hi: .8, rnd: rng(4), vary: .35 });
-    const im = new THREE.InstancedMesh(g, M.foliage, shrubs.length);
-    shrubs.forEach(([x, y, z, sx, sy, sz], i) => {
-      im.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(UP, i * 1.7), new THREE.Vector3(sx, sy, sz)));
-      ctx.sparkle(new THREE.Vector3(x, y, z), new THREE.Vector3(sx, sy, sz).multiplyScalar(1.04), Math.round(10 * sx * sz / .25 + 3));
-    });
-    im.castShadow = im.receiveShadow = true;
-    scene.add(im);
-  }
+  buildShrubs(ctx);
   const uv = new Map([[M.brick, [BRICK_U, BRICK_V]], [M.brickDk, [BRICK_U, BRICK_V]], [M.slate, [SLATE, SLATE]],
     [M.clapSage, [CLAP, CLAP]], [M.clapCream, [CLAP, CLAP]], [M.clapBlue, [CLAP, CLAP]], [M.clapRed, [CLAP, CLAP]]]);
   let staticTris = ctx.b.merge(scene, { uv });
@@ -197,6 +174,22 @@ function build(stage, st){
     heads.push(L);
   }
 
+  // the two bronze jockeys at the foot of the steps (statues.js); each sits
+  // in a pivot on the edge of its plinth that it tips over (story.js)
+  const sm = statueMaterials();
+  patch(sm.bronze, { rim: true }); patch(sm.stone); patch(sm.snow);
+  const statues = STATUES.map(q => {
+    const s = createStatue({ arm: q.arm });
+    s.object.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+    const d = q.fall ? new THREE.Vector2(...q.fall).normalize() : new THREE.Vector2(1, 0);
+    const pivot = new THREE.Group();
+    pivot.position.set(q.x + d.x * PLINTH, 0, q.z + d.y * PLINTH);
+    s.object.position.set(-d.x * PLINTH, 0, -d.y * PLINTH);
+    pivot.add(s.object);
+    scene.add(pivot);
+    return { pivot, axis: new THREE.Vector3(d.y, 0, -d.x) };
+  });
+
   // ---------------------------------------------------------------- sky, lights
   const sky = createSky();
   scene.add(sky.mesh);
@@ -214,7 +207,9 @@ function build(stage, st){
   const streetL = pl(STREET_LAMP[0], 3.3, STREET_LAMP[1], [1, .74, .45], 9);
   POOLS.forEach((q, i) => U.uPools.value[i].set(...q));
   const pierLs = [pl(-13.4, 1.95, 10.35, [1, .7, .42], 6), pl(8.9, 1.95, 10.35, [1, .7, .42], 6)];
-  const garageL = pl(-11.5, 1.0, -3.0, [1, .66, .36], 6);
+  // the garage's bulb, inside (house.js garageInside): it lights the bike and
+  // the boxes and spills out under the door onto the drive
+  const garageL = pl(-11.5, 2.1, -5.4, [1, .7, .42], 8);
 
   // ---------------------------------------------------------------- the light
   const S = { light: 0, colour: 0, cam: null };
@@ -253,7 +248,7 @@ function build(stage, st){
     // the rim: cool moonlight on the cast's edges after dark, a hint by day
     U.uRim.value.setRGB(...mix3([.05, .05, .06], [.05, .07, .16], K2));
     for (const l of pierLs) l.intensity = 3 * lOn;
-    garageL.intensity = 2.5 * lOn;
+    garageL.intensity = 4 * lOn;
     ground.material.specular.setRGB(...mul([.3, .3, .36], .15 + .85 * K2));
     U.uWallWarm.value.setRGB(...mul([1, .55, .25], sst(.42, .62, N) * (.3 + (.14 - .3) * K2)));
     U.uSpill.value.setRGB(...mul([1, .66, .36], lOn * (1 + (.6 - 1) * K2)));
@@ -261,6 +256,7 @@ function build(stage, st){
     bm.uniforms.uWin.value = st.pref('winlights') === 'outlined' ? 1 : 0;
     st.post.K2.value = K2; st.post.uC.value = C; st.post.uT.value = t;
     st.post.uSnowC.value.setRGB(...k.snowfall);
+    for (const f of ctx.onLight) f(k, N, C, t);
     return k;
   }
 
@@ -283,17 +279,21 @@ function build(stage, st){
     car.glow.value = s.car.on ? 1 : 0;
     for (const L of heads) L.intensity = s.car.on ? 14 : 0;
     const vl = lOn * (s.van.park < .999 ? 1 : .4);
-    place(van, s.van.on, s.van.pos, s.van.heading, { lights: vl, wheels: s.van.wheels });
+    place(van, s.van.on, s.van.pos, s.van.heading, { lights: vl, wheels: s.van.wheels, doors: s.van.doors });
     van.glow.value = vl;
-    // the burglars by the back of the van, sizing up the house
-    const vp = s.van.pos;
-    place(tall, s.burglars, new THREE.Vector3(vp.x + 3.9, 0, vp.z + .1), 2.1, { walk: null, t, night, props: {} });
-    place(short, s.burglars, new THREE.Vector3(vp.x + 3.7, 0, vp.z + 1.15), 2.5, { walk: null, t, night, props: {} });
+    // the jockey the car knocks over
+    statues.forEach((q, i) => q.pivot.quaternion.setFromAxisAngle(q.axis, s.statues[i]));
+    // the burglars out of the cab and round to the back of the van
+    for (const [c, b] of [[tall, s.marv], [short, s.harry]]) place(c, b.on, b.pos, b.heading, { walk: b.walk, speed: 1, t, night, props: { crouch: b.crouch } });
   }
 
   // ---------------------------------------------------------------- camera
   const lean = createLean(stage, st.reduce);
   const look = createLook(stage, { reduce: st.reduce, lean, onChange: () => st.invalidate() });
+  // the Zoom slider and the + / − keys; and no detail step while anything's
+  // dragged
+  const zoomUi = createZoomControls(stage, look, { onDrag(on){ lean.sliding = on; } });
+  st.busy = () => lean.sliding || look.dragging;
   let focal = 2, rl = 50, shadowBig = false;
   function setCamera(w, h){
     const asp = w / h, tall = sst(.47, .8, asp), wide = sst(.8, 1.78, asp);
@@ -350,6 +350,7 @@ function build(stage, st){
     const leaning = lean.step();
     const looking = look.step(dt);
     if (Math.abs(st.zoom - look.zoom) > 1e-3) st.setZoom(look.zoom);
+    zoomUi.sync();
     if (leaning || looking || lean.x || lean.y || look.yaw || look.pitch || look.zoom > 1) setCamera(st.w, st.h);
     const k = setLight(now.light, now.colour, t);
     setStory(now.light, t, k.K2, k.lOn);
@@ -361,6 +362,8 @@ function build(stage, st){
     onDrag(on){ lean.sliding = on; },
     words: { light: lightWords, colour: colourWords },
   });
+  // the page opens in full colour (Matthew, 29 Nov 2026); 1-bit is a drag away
+  sliders.set('colour', 1);
   Object.assign(now, { light: S.light, colour: S.colour });
   // the one-time hint: shown until the first drag or pinch, then never again
   const hint = stage.querySelector('[data-hint]');
@@ -388,6 +391,10 @@ function build(stage, st){
     cam(c){ S.cam = c; setCamera(st.w, st.h); st.invalidate(); },
     get view(){ return { yaw: look.yaw, pitch: look.pitch, zoom: look.zoom, cx: look.cx, cy: look.cy, w: st.w, h: st.h }; },
     look(o){ look.set({ yaw: 0, pitch: 0, zoom: 1, cx: .5, cy: .5, ...o }); st.setZoom(look.zoom); setCamera(st.w, st.h); st.invalidate(); },
+    // the auto detail: what it chose; adapt(false) holds it at the first
+    // level (screenshots under SwiftShader, which would step it right down)
+    detail: () => st.detail(),
+    adapt(on){ st.adapt.on = on; st.adapt.reset(); st.size(); },
     frameSync(){ const t = performance.now(); render(t, 0); const gl = st.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return performance.now() - t; },
     stop(){ st.stop(); },
   };

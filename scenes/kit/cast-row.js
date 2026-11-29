@@ -1,3 +1,6 @@
+// (Unused since 29 Nov 2026: the Home Alone page shows turnaround sheets
+// instead, kit/turnaround.js. Kept for a scene that wants a live row.)
+//
 // The cast row: each cast member alone on a patch of snow, turning slowly,
 // drawn through the same dither pass as the stage. Scene-agnostic: the page
 // writes the tiles (names, lines), the scene hands over its models.

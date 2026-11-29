@@ -7,12 +7,11 @@ ogImageAlt: "Scroll wall, an animation experiment by Matthew Luxford"
 fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 ogType: "website"
 ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
-closeHref: "/playground.html"
-closeLabel: "Back to the playground"
 tags: experiment
 order: 1
 n: "01"
 expTitle: "Scroll wall"
+lead: "A wall of Reps screens scrolls past at different speeds. A hand comes up holding the phone, keeps it still in the middle, and the phone flicks through the same screens as you go."
 blurb: "A hand holds the phone still while the screens go by."
 still: "/assets/playground/scroll-wall-still"
 stillAlt: "Columns of Reps app screens on black, with a drawn hand in the middle holding a phone on the rest timer"
@@ -22,10 +21,6 @@ prefWall: true
 
 {% block styles %}
 <style>
-/* while the wall holds the screen the chrome sits on black whatever the theme */
-html.is-wall .nav__close{background:#fff;color:#0a0a0a} /* fixed */
-html.is-wall .nav__theme--cv{color:#fff} /* fixed */
-
 /* ------------------------------------------------------- 01 scroll wall
    A tall runway (.wall) with a full-screen sticky stage (.wall__pin). While
    it holds the screen, page scroll drives everything: columns of Reps
@@ -219,11 +214,6 @@ html[data-pref-wall="fade"] .phone__stack img{transform:none;opacity:var(--a,1)}
   ] -%}
   {%- set phoneScreens = ["home", "legs", "exercise", "rest", "barbell", "performance", "deadlift", "records"] -%}
   <section class="pg-exp" id="scroll-wall" aria-labelledby="scroll-wall-title">
-    <div class="pg-exp__head">
-      <h1 id="scroll-wall-title"><span class="n">01</span>Scroll wall</h1>
-      <p>A wall of Reps screens scrolls past at different speeds. A hand comes up holding the phone, keeps it still in the middle, and the phone flicks through the same screens as you go.</p>
-    </div>
-
     <div class="wall" data-wall>
       <div class="wall__pin">
         <div class="wall__cols" aria-hidden="true">

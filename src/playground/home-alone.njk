@@ -7,12 +7,11 @@ ogImageAlt: "Home Alone, a Christmas scene in three.js by Matthew Luxford"
 fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 ogType: "website"
 ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
-closeHref: "/playground.html"
-closeLabel: "Back to the playground"
 tags: experiment
 order: 2
 n: "02"
 expTitle: "Home Alone"
+lead: "A Christmas scene in three.js, drawn in dots. Drag it from dawn to night."
 blurb: "A Christmas scene in three.js. Drag it from dawn to night."
 still: "/assets/playground/home-alone-still"
 stillPixel: true
@@ -24,9 +23,6 @@ prefDetail: true
 
 {% block styles %}
 <style>
-/* over the dither stage the toggle gets the sliders' dark pill, day or night */
-html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color:rgba(255,255,255,.25)} /* fixed */
-
 /* ------------------------------------------------------- 02 lights on
    three.js draws the scene at about a third of the screen's resolution and
    one pass dithers it (scenes/kit/renderer.js); the canvas is scaled up with
@@ -48,10 +44,25 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
   cursor:grab;
 }
 .dusk:active{cursor:grabbing}
+/* zoomed in, one finger moves about the scene both ways (look.js pans the
+   view, and hands a vertical drag that runs off the frame's edge back to the
+   page) */
+.dusk.is-zoomed{touch-action:none}
 .dusk canvas{
   position:absolute;left:0;top:0;display:block;
   image-rendering:crisp-edges;image-rendering:pixelated;
 }
+/* the poster: the opening frame (dawn, full colour, the default camera) as
+   an image, so the stage isn't an empty block while three.js downloads and
+   compiles. It sits over the canvas and fades once the scene has drawn
+   (.is-live, set by the page script after mount); without WebGL it stays.
+   Rendered from the scene at a dot per CSS px (wide, 1440x828 stage; @2x for
+   retina) and for a phone (390x726 at 2x), 256-colour lossless WebP so the
+   dots stay crisp. Re-render after a scene change (see CLAUDE.md). */
+.dusk__poster{position:absolute;inset:0;z-index:1;pointer-events:none;transition:opacity .6s ease}
+.dusk__poster img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:crisp-edges;image-rendering:pixelated}
+.dusk.is-live .dusk__poster{opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s .6s}
+@media (prefers-reduced-motion: reduce){.dusk__poster{transition:none}}
 .dusk__ctl{
   position:absolute;top:50%;z-index:2;
   transform:translateY(-50%);
@@ -133,6 +144,102 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
   margin:0;padding:var(--pad);text-align:center;color:rgba(255,255,255,.75);
 }
 .dusk.is-nogl .dusk__ctl,.dusk.is-nogl .dusk__read,.dusk.is-nogl .dusk__hint{display:none}
+/* on a laptop or bigger the sliders are easy to miss against a busy scene
+   (Matthew, 29 Nov 2026), so they grow a little and firm up: a darker
+   track with a brighter ring and a soft shadow, a stronger rail, a bigger
+   thumb and labels. Stage colours, the same in both themes. */
+@media (min-width:1024px){
+  .dusk__ctl{gap:.8rem}
+  .dusk__track{
+    width:52px;height:clamp(240px,44vh,400px);
+    background:rgba(8,9,20,.68); /* fixed */
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),0 10px 30px -8px rgba(0,0,0,.55); /* fixed */
+  }
+  .dusk__ico{width:18px;height:18px;margin-left:-9px;opacity:.9}
+  .dusk__ico--top{top:15px}
+  .dusk__ico--bot{bottom:15px}
+  .dusk__rail{top:50px;bottom:50px;width:3px;margin-left:-1.5px;background:rgba(255,255,255,.3)} /* fixed */
+  .dusk__fill{background:rgba(255,255,255,.92)} /* fixed */
+  .dusk__thumb{
+    top:calc(50px + (1 - var(--v,0)) * (100% - 100px));
+    width:30px;height:30px;margin:-15px 0 0 -15px;
+    box-shadow:0 0 0 3px rgba(8,9,20,.35),0 3px 12px rgba(0,0,0,.5); /* fixed */
+  }
+  .dusk__label{
+    padding:.4rem .75rem;font-size:.74rem;
+    background:rgba(8,9,20,.68);color:#fff; /* fixed */
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.18); /* fixed */
+  }
+}
+/* the one-time nudge as the stage comes into view: the Light thumb eases up
+   a little and back, a soft ring round it while it moves */
+.dusk__thumb::after{
+  content:"";position:absolute;inset:-7px;border-radius:50%;
+  box-shadow:0 0 0 2px rgba(255,255,255,.55); /* fixed */
+  opacity:0;transform:scale(.8);
+  transition:opacity .5s var(--ease),transform .5s var(--ease);
+}
+.dusk__track.is-nudge .dusk__thumb::after{opacity:1;transform:none}
+
+/* the call to the sliders (Matthew: "If you scroll down, you don't interact
+   with the sliders"): until the first touch on either slider, the Light
+   thumb breathes out a ring every 2.5s, a pill beside it on a hairline says
+   what it does, and the Colour thumb echoes once, softer. Set up by the page
+   script (.is-call, .is-pulse while 60% of the stage is in view); fades for
+   good on the first pointer or key on a slider (.is-called, remembered in
+   localStorage['lights-on:slid']). Reduced motion: no rings, just the pill. */
+.dusk__thumb::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  box-shadow:0 0 0 2px rgba(255,255,255,.75); /* fixed */
+  opacity:0;pointer-events:none;
+}
+.dusk.is-call.is-pulse [data-slider="light"] .dusk__thumb::before{animation:dusk-pulse 2.5s cubic-bezier(.2,.6,.3,1) .4s infinite}
+.dusk.is-call.is-pulse [data-slider="colour"] .dusk__thumb::before{animation:dusk-pulse-soft 2.5s cubic-bezier(.2,.6,.3,1) 1.1s 1}
+.dusk.is-call.is-pulse.is-pause .dusk__thumb::before{animation-play-state:paused}
+@keyframes dusk-pulse{
+  0%{opacity:1;transform:scale(1)}
+  60%,100%{opacity:0;transform:scale(2.3)}
+}
+@keyframes dusk-pulse-soft{
+  0%{opacity:.45;transform:scale(1)}
+  60%,100%{opacity:0;transform:scale(1.8)}
+}
+.dusk__call{
+  /* rides with the thumb (same top as .dusk__thumb), out to the right */
+  position:absolute;left:calc(50% + 19px);top:calc(44px + (1 - var(--v,0)) * (100% - 88px));
+  display:flex;align-items:center;
+  transform:translate(-4px,-50%);opacity:0;
+  transition:opacity .6s var(--ease),transform .6s var(--ease);
+  pointer-events:none;white-space:nowrap;
+}
+.dusk__call::before{
+  content:"";width:22px;height:1px;flex:none;
+  background:rgba(255,255,255,.7); /* fixed */
+}
+.dusk__call span{
+  padding:.4rem .8rem;border-radius:999px;
+  background:rgba(8,9,20,.55); /* fixed */
+  font-size:.68rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.9); /* fixed */
+}
+.dusk__call--touch{display:none}
+@media (pointer:coarse){
+  .dusk__call--touch{display:inline}
+  .dusk__call--mouse{display:none}
+}
+.dusk.is-call .dusk__call{opacity:1;transform:translate(0,-50%)}
+.dusk.is-called .dusk__call{opacity:0;transform:translate(-4px,-50%)}
+@media (min-width:1024px){
+  .dusk__call{left:calc(50% + 22px);top:calc(50px + (1 - var(--v,0)) * (100% - 100px))}
+  .dusk__call::before{width:28px}
+  .dusk__call span{font-size:.72rem;background:rgba(8,9,20,.68);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)} /* fixed */
+}
+@media (prefers-reduced-motion:reduce){
+  .dusk__call{transition:none}
+  .dusk__thumb::before{animation:none!important}
+}
+.dusk.is-nogl .dusk__call{display:none}
+
 @media (max-width:760px){
   .dusk{height:clamp(520px,86vh,900px);height:clamp(520px,86svh,900px)}
   /* the sky is the empty part on a phone, so the sliders sit up there */
@@ -142,75 +249,78 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
   .dusk__read{top:92px}
 }
 
-/* ------------------------------------------------------- the day, the cast
-   Under the stage, before the notes, in the notes' grid. The day: each row
-   is a button that runs the Light slider to that beat (scenes/kit/beats.js);
-   the row the slider is in carries aria-current and a dot. The buttons stay
-   disabled, reading as plain rows, until the scene is up. The cast: a tile
-   per cast member, each a small canvas drawn by one shared renderer
-   (scenes/kit/cast-row.js); three across, two on a tablet, a strip you
-   swipe on a phone. Hidden without WebGL. */
-.pg-exp__note--story{padding-bottom:0}
-/* the column holding the cast can't be widened by the phone's strip */
-.pg-exp__note--story > div{min-width:0}
-.pg-exp__note .story__lead{margin:0 0 1.25rem;color:var(--muted-strong)}
-.beats{list-style:none;margin:0;padding:0}
-.beats li{border-top:1px solid var(--line)}
-.beats li:last-child{border-bottom:1px solid var(--line)}
-.beat{
-  display:grid;grid-template-columns:minmax(8rem,12rem) 1fr;gap:1.25rem;
-  width:100%;margin:0;padding:.9rem 0;
-  border:0;border-radius:0;background:none;color:inherit;
-  font:inherit;line-height:inherit;text-align:left;
-  cursor:pointer;-webkit-tap-highlight-color:transparent;
+/* ------------------------------------------------------- zoom slider
+   A third slider, Zoom, lying along the bottom of the stage, centred: the
+   same track, rail, fill and thumb as Light and Colour, turned on its side
+   (left 1×, right 3×; scenes/kit/zoom.js). No label: the small and large
+   magnifiers at its ends say it (Matthew, 29 Nov 2026). Everything here is scoped to .dusk__zoom
+   so the vertical sliders' rules stay as they are. The one-time hint moves up
+   under the readout, out of its way. Stage colours, both themes. */
+.dusk__zoom{
+  position:absolute;left:50%;bottom:clamp(1.5rem,5vh,3rem);z-index:2;
+  transform:translateX(-50%);
+  display:flex;align-items:center;gap:.65rem;
 }
-.beat:disabled{cursor:default}
-.beat:focus{outline:none}
-.beat:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:2px}
-.beat__when{position:relative;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
-.beat__what{color:var(--ink-2)}
-.beat__what strong{font-weight:600;color:var(--ink)}
-/* the dot: filled on the beat the slider's in, a ring on hover */
-.beat__when::before{
-  content:"";position:absolute;left:-1rem;top:.5em;
-  width:7px;height:7px;border-radius:50%;
-  box-shadow:inset 0 0 0 1.5px var(--ink);
-  opacity:0;transition:opacity .25s var(--ease);
-}
-.beat:not(:disabled):hover .beat__when::before{opacity:.45}
-.beat[aria-current] .beat__when::before{opacity:1;background:var(--ink)}
-
-.cast{
-  list-style:none;margin:0;padding:0;
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-md) var(--sp-sm);
-}
-.cast__pic{
-  display:block;width:100%;height:auto;aspect-ratio:4/5;
-  border-radius:2px;
-  background:#1c1d38; /* fixed */
-  image-rendering:crisp-edges;image-rendering:pixelated;
-}
-.cast__name{margin:.85rem 0 .2rem;font-size:1rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
-.cast__line{margin:0;color:var(--ink-2);font-size:.95rem;line-height:1.45}
-.is-nogl.pg-exp__note--cast{display:none}
-/* without the scene the day is just the story: no promise of a slider */
-.pg-exp:has(.dusk.is-nogl) .story__lead--beats{display:none}
-@media (max-width:1100px){
-  .cast{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dusk__zoom .dusk__track{width:clamp(230px,22vw,300px);height:44px}
+.dusk__zoom .dusk__ico{top:50%;margin:-8px 0 0}
+.dusk__zoom .dusk__ico--l{left:13px}
+.dusk__zoom .dusk__ico--r{left:auto;right:13px}
+.dusk__zoom .dusk__rail{top:50%;bottom:auto;left:56px;right:56px;width:auto;height:2px;margin:-1px 0 0}
+.dusk__zoom .dusk__fill{top:0;bottom:0;left:0;right:auto;height:auto;width:calc(var(--v,0) * 100%)}
+.dusk__zoom .dusk__thumb{top:50%;left:calc(56px + var(--v,0) * (100% - 112px))}
+@media (min-width:1024px){
+  .dusk__zoom{gap:.8rem}
+  .dusk__zoom .dusk__track{width:clamp(280px,22vw,360px);height:52px}
+  .dusk__zoom .dusk__ico{margin:-9px 0 0}
+  .dusk__zoom .dusk__ico--l{left:15px}
+  .dusk__zoom .dusk__ico--r{right:15px}
+  .dusk__zoom .dusk__rail{left:64px;right:64px;width:auto;height:3px;margin:-1.5px 0 0}
+  .dusk__zoom .dusk__thumb{top:50%;left:calc(64px + var(--v,0) * (100% - 128px))}
 }
 @media (max-width:760px){
-  .beat{grid-template-columns:1fr;gap:.25rem}
-  .beat__when::before{left:-.85rem}
-  /* a strip you swipe, the next tile peeking in */
-  .cast{
-    display:flex;gap:1rem;
-    margin:0 calc(-1 * var(--pad));padding:0 var(--pad) .25rem;
-    overflow-x:auto;overscroll-behavior-x:contain;
-    scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);
-    scrollbar-width:none;
-  }
-  .cast::-webkit-scrollbar{display:none}
-  .cast__tile{flex:0 0 min(64vw,280px);scroll-snap-align:start}
+  /* compact: clear of the van and the burglars along the bottom */
+  .dusk__zoom{bottom:22px;gap:.5rem}
+  .dusk__zoom .dusk__track{width:min(240px,62vw);height:40px}
+  .dusk__zoom .dusk__ico--l{left:13px}
+  .dusk__zoom .dusk__ico--r{right:13px}
+  .dusk__zoom .dusk__rail{left:52px;right:52px}
+  .dusk__zoom .dusk__thumb{left:calc(52px + var(--v,0) * (100% - 104px))}
+}
+.dusk.is-nogl .dusk__zoom{display:none}
+/* the hint: top centre under the readout (in the sky, clear of the story) */
+.dusk__hint{top:calc(clamp(1.25rem,3.5vh,2.5rem) + 2.6rem);bottom:auto}
+@media (max-width:760px){
+  .dusk__hint{top:136px;text-align:center;line-height:1.6;border-radius:1rem}
+  /* two lines between the sliders, the dot dropped at the break */
+  .dusk__hint-sep{display:block;height:0;overflow:hidden}
+  /* the slider call sits in the same band on a phone: the call goes first,
+     the look-around hint waits until a slider has been touched */
+  .dusk.is-call:not(.is-called) .dusk__hint{opacity:0}
+}
+
+/* ------------------------------------------------------- under the stage
+   The stills and the turnarounds, each a reel like Reps' (the @shared: reel
+   block in layouts/playground.njk): dithered frames kept at their native
+   dots (lossless WebP), a whole number of CSS px a dot on desktop, with
+   crisp pixels; each turnaround after the ChatGPT costume reference it was
+   built from. The Stills captions carry the day (it used to be a list of
+   beats under the stage too, the same lines twice). */
+/* a section of pictures: a small heading in the page's columns, then a reel
+   that starts at the content edge and bleeds off the right */
+.ha-sec{padding:var(--sp-xl) 0 0}
+.ha-sec__head{
+  max-width:var(--w-content);margin:0 auto var(--sp-md);padding:0 var(--pad);
+  display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-md);align-items:baseline;
+}
+.ha-sec__head h3{margin:0;font-size:var(--fs-h4);font-weight:600;letter-spacing:-.015em}
+.ha-sec__head p{margin:0;color:var(--ink-2)}
+.ha-sec .reel{margin-top:0}
+
+/* the closing note: a short paragraph over the notes */
+.pg-exp__note p.ha-close{margin:0 0 var(--sp-md);font-size:var(--fs-body-lg);line-height:1.5}
+
+@media (max-width:760px){
+  .ha-sec__head{grid-template-columns:1fr;gap:.5rem}
 }
 </style>
 {% endblock %}
@@ -220,26 +330,26 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
       pass. Light runs morning to night (rooms light up first, then the strings
       come on left to right); Colour runs 1-bit to full colour. -#}
   <section class="pg-exp" id="home-alone" aria-labelledby="home-alone-title">
-    <div class="pg-exp__head">
-      <h1 id="home-alone-title"><span class="n">02</span>Home Alone</h1>
-      <p>A house in the snow, drawn in dots. Drag Light down into the night and the rooms come on, then the strings. Drag Colour to go from two inks to the full set.</p>
-    </div>
-
     <div class="dusk" data-dusk>
-      <canvas role="img" aria-label="The red-brick house from Home Alone in the snow, with bare trees in front and a plumber's van at the kerb, drawn in dithered dots. Drag to look around, pinch to zoom"></canvas>
+      <canvas role="img" aria-label="The red-brick house from Home Alone in the snow, with bare trees in front and a plumber's van at the kerb, drawn in dithered dots. Drag to look around, pinch to zoom, and drag to move about once zoomed in"></canvas>
+      <picture class="dusk__poster" aria-hidden="true">
+        <source media="(max-aspect-ratio: 4/5)" srcset="/assets/playground/home-alone/poster-tall.webp" width="390" height="726">
+        <img src="/assets/playground/home-alone/poster-wide.webp" srcset="/assets/playground/home-alone/poster-wide.webp 720w, /assets/playground/home-alone/poster-wide@2x.webp 1440w" sizes="100vw" width="720" height="414" alt="" loading="eager" fetchpriority="high" decoding="async">
+      </picture>
 
       <div class="dusk__ctl dusk__ctl--light">
         <div class="dusk__track" id="home-alone-light" role="slider" tabindex="0" aria-label="Light" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-slider="light">
           <svg class="dusk__ico dusk__ico--top" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
           <span class="dusk__rail"><span class="dusk__fill"></span></span>
           <span class="dusk__thumb"></span>
+          <span class="dusk__call" aria-hidden="true"><span class="dusk__call--mouse">Drag for night</span><span class="dusk__call--touch">Slide for night</span></span>
           <svg class="dusk__ico dusk__ico--bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
         </div>
         <span class="dusk__label" aria-hidden="true">Light</span>
       </div>
 
       <div class="dusk__ctl dusk__ctl--colour">
-        <div class="dusk__track" role="slider" tabindex="0" aria-label="Colour" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-slider="colour">
+        <div class="dusk__track" role="slider" tabindex="0" aria-label="Colour" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-slider="colour" style="--v:1">
           <svg class="dusk__ico dusk__ico--top" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="4" fill="#e8463c"/><circle cx="16" cy="9" r="4" fill="#3fbf5f"/><circle cx="12" cy="16" r="4" fill="#4a78ff"/></svg>
           <span class="dusk__rail"><span class="dusk__fill"></span></span>
           <span class="dusk__thumb"></span>
@@ -248,66 +358,83 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
         <span class="dusk__label" aria-hidden="true">Colour</span>
       </div>
 
-      <p class="dusk__read" aria-hidden="true" data-read>Dawn · 1-bit</p>
-      <p class="dusk__hint" aria-hidden="true" data-hint><span class="dusk__hint--touch">Drag to look around · pinch to zoom</span><span class="dusk__hint--mouse">Drag to look around · pinch or ctrl-scroll to zoom</span></p>
+      {#- zoom: a third slider along the bottom, 1× to 3× (scenes/kit/zoom.js) -#}
+      <div class="dusk__zoom" data-zoom-ui>
+        <div class="dusk__track" role="slider" tabindex="0" aria-label="Zoom" aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext="1×" data-zoom-slider>
+          <svg class="dusk__ico dusk__ico--l" viewBox="-5 -5 34 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+          <span class="dusk__rail"><span class="dusk__fill"></span></span>
+          <span class="dusk__thumb"></span>
+          <svg class="dusk__ico dusk__ico--r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.5 15.5 21.5 21.5M10.5 7.5v6M7.5 10.5h6"/></svg>
+        </div>
+      </div>
+
+      <p class="dusk__read" aria-hidden="true" data-read>Dawn · Full colour</p>
+      <p class="dusk__hint" aria-hidden="true" data-hint><span class="dusk__hint--touch">Drag to look around<span class="dusk__hint-sep"> · </span>pinch in, then drag to move</span><span class="dusk__hint--mouse">Drag to look around<span class="dusk__hint-sep"> · </span>zoom in, then drag to move</span></p>
       <p class="dusk__nogl">This one needs WebGL, and this browser hasn't got it switched on.</p>
     </div>
 
-    <div class="pg-exp__note pg-exp__note--story">
-      <h3 id="the-day">The day</h3>
-      <div>
-        <p class="story__lead story__lead--beats">Pick a time and the Light slider runs the scene there.</p>
-        <ol class="beats" data-beats aria-labelledby="the-day">
-          {%- for b in [
-            ["morning", "Morning", "Kevin heads out.", "Door shut behind him, off down the street on his own. Nobody seems that bothered."],
-            ["midday", "Midday", "The neighbour clears the drive.", "Slow and steady, one scrape at a time. Not his drive, mind."],
-            ["afternoon", "Afternoon", "Kevin's back with the shopping.", "A bag in each hand. I made them white so they'd still read in the dots."],
-            ["sunset", "Sunset", "The pizza turns up.", "Round the drive, a wait at the steps, then round again and off. I'm not sure anyone paid."],
-            ["dusk", "Dusk", "The lights come on.", "Rooms first, at random. Then the strings, left to right, like someone's working along the house with a plug."],
-            ["night", "Night", "A van parks under the lamp.", "Ladders on the roof, nothing on the side. Right under the street light, which isn't very subtle."],
-            ["then", "Then", "A party nobody was invited to.", "Shadows on the blinds, hats and a raised glass, drifting from room to room. Nobody's checked the guest list."]
-          ] %}
-          <li><button type="button" class="beat" data-beat="{{ b[0] }}" aria-controls="home-alone-light" aria-labelledby="beat-{{ b[0] }}-when beat-{{ b[0] }}-what" aria-describedby="beat-{{ b[0] }}-more" disabled><span class="beat__when" id="beat-{{ b[0] }}-when">{{ b[1] }}</span><span class="beat__what"><strong id="beat-{{ b[0] }}-what">{{ b[2] }}</strong> <span id="beat-{{ b[0] }}-more">{{ b[3] }}</span></span></button></li>
-          {%- endfor %}
-        </ol>
-      </div>
+    {#- the stills: frames from the scene at their native dots, rendered
+        twice (540×675 and @2x 1080×1350 with the scene's own zoom, so the 2×
+        file has twice the dots, not bigger ones), 675 CSS px tall on desktop,
+        half that on phones: a device px a dot on 1× and 2× screens. In day
+        order; the captions tell the day. The shots are in
+        scenes/lights-on/stills.js; scripts/render-stills.mjs renders them -#}
+    <div class="ha-sec">
+      <div class="ha-sec__head"><h3 id="stills">Stills</h3></div>
+      {% reel "Stills", "cards", { dots: 675 } %}
+        {%- for p in [
+          ["still-morning-kevin", "Morning · Kevin heads out.", "Golden hour in the morning: a low sun across the snow and long blue shadows, Kevin in his red bobble hat walking down the drive past the lamp on the gate pier, tyre tracks curving round the drive"],
+          ["still-midday-neighbour", "Midday · The neighbour clears the drive.", "Midday, the snow bright white: the neighbour in his long black coat shovelling by the kerb, his dustbin beside him, tyre tracks round the drive and the porch steps behind"],
+          ["still-afternoon-kevin", "Afternoon · Kevin's back with the shopping.", "Afternoon, long shadows across the snow: Kevin in his red bobble hat walking back up the drive with a white shopping bag in each hand, footprints and tyre tracks in the snow, the lamp on the gate pier beside him"],
+          ["still-sunset-pizza", "Sunset · The pizza turns up.", "Sunset, the brick glowing orange: the little red pizza car coming up the drive towards a bronze jockey statue at the foot of the steps, a red sledge propped against the bed wall, the windows lit with a wreath in each and a Christmas tree in one, the shrubs capped with snow"],
+          ["still-dusk-porch", "Dusk · The lights come on.", "Dusk, close on the porch: every window lit with a wreath in it and a Christmas tree in one, bulbs along the gutter and round the arched portico, the wreath on the door, lit shrubs in the curved beds"],
+          ["still-night-van", "Night · A van parks under the lamp.", "Night under the street lamp: the pale van with ladders and pipes on its roof parked at the kerb, its back doors open, the two burglars in long coats standing behind it"],
+          ["still-night-party", "Then · A party nobody was invited to.", "Night, the front of the house: bulbs along the eaves and round the dormers, smoke from the chimney, warm sash windows with wreaths, a Christmas tree and party shadows on the blinds"],
+          ["still-night-wide", "Night · The whole town lit up.", "Night, wide: the house in the snow from above, the town lit up on the hill behind with smoke rising from its chimneys, bare trees and the van at the kerb"],
+          ["still-night-1bit", "1-bit · Same night, two colours.", "The same night in 1-bit, just navy and cream: the house, the lit windows, the chimney smoke and the town on the hill"]
+        ] %}
+        {% reel_card "/assets/playground/home-alone/" + p[0] + ".webp", p[2] + ", drawn in dithered dots", p[1], { pixel: true, width: 540, height: 675, hd: "/assets/playground/home-alone/" + p[0] + "@2x.webp" } %}
+        {%- endfor %}
+      {% endreel %}
     </div>
 
-    <div class="pg-exp__note pg-exp__note--story pg-exp__note--cast" data-cast>
-      <h3 id="the-cast">The cast</h3>
-      <div>
-        <p class="story__lead">Everyone in it, on their own patch of snow, in whatever light the slider's in.</p>
-        <ul class="cast" aria-labelledby="the-cast">
-          {%- for c in [
-            ["kevin", "Kevin", "Small, out on his own, and back with exactly what he went for.", "Kevin, a small boy in a red bobble hat, a red scarf and an olive parka, a white shopping bag in each hand, walking on the spot"],
-            ["neighbour", "The neighbour", "Everyone's scared of him. He just wants the path clear.", "The neighbour, a tall old man with a white beard in a long dark overcoat, shovelling snow beside his dustbin"],
-            ["tall", "The tall one", "Collar up, a mop of curls. Does most of the looking.", "The tall burglar, thin, in a rust-brown coat worn open with the collar up and a mop of curls, taking a few steps and stopping to look round"],
-            ["short", "The short one", "Does most of the talking. Hasn't noticed the house is watching back.", "The short burglar, stocky, in a long grey double-breasted overcoat and a black beanie, taking a few steps and stopping to look round"],
-            ["van", "The van", "Ladders on the roof, nothing on the side. I left the lettering off on purpose.", "The plumber's van, a pale grey-blue 1980s cargo van with two ladders on a roof rack and blank sides"],
-            ["car", "The pizza car", "Red, a sign on the roof, and a driver who won't be coming up the steps.", "The pizza car, a small red hatchback with a sign on the roof"]
-          ] %}
-          <li class="cast__tile" data-cast-id="{{ c[0] }}">
-            <canvas class="cast__pic" width="160" height="200" role="img" aria-label="{{ c[3] }}, turning slowly on a patch of snow, drawn in dithered dots"></canvas>
-            <h4 class="cast__name">{{ c[1] }}</h4>
-            <p class="cast__line">{{ c[2] }}</p>
-          </li>
-          {%- endfor %}
-        </ul>
-      </div>
+    {#- the turnarounds: each model (scenes/lights-on/turnaround.js, rendered
+        by scripts/render-turnarounds.mjs) straight after the ChatGPT costume
+        sheet it was built from, lettering painted out. The neighbour has no
+        sheet. Every slide is 480 CSS px tall on desktop, 240 on phones: the
+        model sheets are all 480 dots tall (960 wide, the neighbour 1200) at
+        a CSS px a dot (a device px at 2× on phones), the references scaled
+        to the same height. -#}
+    <div class="ha-sec">
+      <div class="ha-sec__head"><h3 id="turnarounds">Turnarounds</h3><p>Costume references made in ChatGPT, then built in three.js.</p></div>
+      {% reel "Turnarounds", "cards", { dots: 480 } %}
+        {%- for t in [
+          ["kevin", "Kevin", 960, "Kevin modelled in three.js, front, three-quarter, side and back: a red bobble hat and scarf, an olive parka over jeans and brown boots, a white shopping bag in each hand", "kevin", 1536, 1310, "Kevin: a red bobble hat, a red scarf, an olive parka over a cream cable-knit jumper, jeans and brown boots, front, side and back, with a close-up of his face and hat, close-ups of the knit, the zip, the backpack strap, the hat pattern and a boot, and a colour palette"],
+          ["neighbour", "The neighbour", 1200, "The neighbour modelled in three.js, front, three-quarter, side and back: a tall old man with a white beard in a long black overcoat and galoshes, his snow shovel held across him, his dustbin beside him"],
+          ["tall", "The tall one", 960, "The tall burglar modelled in three.js, front, three-quarter, side and back: a mop of curls, a rust-brown coat worn open over a green cardigan, dark trousers and boots", "tall", 1536, 1310, "the tall burglar: a mop of brown curls, a long rust-brown wool coat with the collar up, worn open over a green cardigan, fingerless gloves, dark trousers and scuffed boots, front, three-quarter, side and back"],
+          ["short", "The short one", 960, "The short burglar modelled in three.js, front, three-quarter, side and back: a black beanie, a long grey double-breasted overcoat, dark trousers and boots", "short", 1536, 1310, "the short burglar: a black knit beanie with two white feather tufts, a long grey herringbone double-breasted overcoat over a brown waistcoat, black gloves, dark trousers and black boots, front, three-quarter, side and back"],
+          ["van", "The van", 960, "The van modelled in three.js, front and three-quarter above, side and back below: a pale 1980s cargo van with blank sides, a ladder, pipes and two big round fittings roped to the roof rack", "van", 1774, 1135, "the van: a pale grey-blue 1980s cargo van with two ladders strapped to a roof rack and plain sides, from the side, the front and the back"],
+          ["car", "The pizza car", 960, "The pizza car modelled in three.js, front and three-quarter above, side and back below: a small red hatchback with a blank sign on the roof", "pizza-car", 1536, 1310, "the pizza car: a small red 1980s hatchback with a sign on the roof and a panel on the door, both left blank, from the side, the front, the back, above and three-quarter"],
+          ["house", "The house", 960, "The house modelled in three.js, front and three-quarter above, left end and right end below: red brick with black shutters, a hipped slate roof under snow with two dormers, the portico and steps, curved brick beds of shrubs, a little bronze jockey either side of the foot of the steps, the wings and the garage with its door up on a red bike", "house", 1536, 1310, "the house: a red-brick Georgian house in the snow with black shutters, two dormers and an arched portico, from the front, three-quarter, the left side, the back and the right side, with close-ups of the door, a dormer, a window, the chimney, the steps and a planter"]
+        ] %}
+        {%- if t[4] %}
+        {%- set ref = "/assets/playground/home-alone/ref-" + t[4] %}
+        {%- set rw = (480 * t[5] / t[6]) | round %}
+        {% reel_card ref + ".webp", "An AI-generated costume reference made in ChatGPT for " + t[7], t[1] + " · ChatGPT reference", { width: t[5], height: t[6], srcset: ref + "-sm.webp 800w, " + ref + ".webp " + t[5] + "w", sizes: "(max-width: 760px) " + ((rw / 2) | round) + "px, " + rw + "px" } %}
+        {%- endif %}
+        {% reel_card "/assets/playground/home-alone/turnaround-" + t[0] + ".webp", t[3] + ", drawn in dithered dots", t[1] + " · three.js model", { pixel: true, width: t[2], height: 480 } %}
+        {%- endfor %}
+      {% endreel %}
     </div>
 
     <div class="pg-exp__note">
       <h3>Notes</h3>
       <div>
+        <p class="ha-close">Just me playing about with three.js, making a holiday scene. It started as a single WebGL shader that drew the whole street in maths. Then I wanted more detail than one shader could carry, so I rebuilt it in three.js.</p>
         <dl class="ruled">
-          <div class="ruled__row"><dt>Where it came from</dt><dd>A reel of 3D scenes sinking into dither, with a slider that took them from day to night. The house is the one from Home Alone, van and all. <em>No lettering on the van.</em></dd></div>
-          <div class="ruled__row"><dt>How it's built</dt><dd>three.js. The house, the street and the town up the hill are built from boxes, lathes and a few hundred instanced houses, lit by the sun or the moon and a handful of lamps. It draws at about a third of the screen's resolution, then one pass dithers it and it scales up with crisp pixels, so the dots stay big and it stays quick. The first version was one big shader that built everything out of maths. This one can grow more houses.</dd></div>
-          <div class="ruled__row"><dt>Look around</dt><dd>Drag sideways to swing round the house a little, and pinch to zoom in. It's the camera that moves, not the picture, so the dots stay fine and the detail draws as you get closer. <em>Wreath, curtains, the lot.</em> Double tap to go back.</dd></div>
-          <div class="ruled__row"><dt>The dither</dt><dd>An 8×8 Bayer grid. Each pixel checks its brightness against a fixed pattern of thresholds and picks ink or paper. That's the cross-hatch. The panel's Dither pattern toggle swaps it for noise, which scatters instead.</dd></div>
-          <div class="ruled__row"><dt>Light</dt><dd>The sun drops behind the trees and the moon comes up, and the story runs along with it: the day above, beat by beat. It all hangs off that one value, so it runs backwards as happily as forwards and the same spot on the slider is always the same frame.</dd></div>
-          <div class="ruled__row"><dt>The cast</dt><dd>Boxes, lathes and a little rig each, with a walk cycle and a shovel stroke. Costume and silhouette only, <em>no faces, no lettering.</em> The tiles are drawn by one renderer between them, through the same dither as the stage, and only while they're on screen.</dd></div>
-          <div class="ruled__row"><dt>Colour</dt><dd>At the bottom it's 1-bit: two inks, navy and cream. Going up, it adds saturation and more levels per channel until it's full colour. The dots never quite go, on purpose.</dd></div>
-          <div class="ruled__row"><dt>Still to do</dt><dd><strong>Try it on an older phone.</strong> It needs WebGL 2, and the shadows and the town are where it'll struggle first.</dd></div>
+          <div class="ruled__row"><dt>Dots</dt><dd>Drawn small, dithered in one pass.</dd></div>
+          <div class="ruled__row"><dt>Look around</dt><dd>Drag to turn. Zoom in, then drag to move about.</dd></div>
+          <div class="ruled__row"><dt>No lettering</dt><dd>Costume and silhouette only.</dd></div>
         </dl>
       </div>
     </div>
@@ -336,13 +463,75 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
   function start(){
     if (started) return;
     started = true;
-    var parts = { beats: document.querySelector("[data-beats]"), cast: document.querySelector("[data-cast]") };
     import("/assets/playground/lights-on.js")
-      .then(function(m){ m.mountStory(parts, m.mount(stage)); })
-      .catch(function(){
-        stage.classList.add("is-nogl");
-        if (parts.cast) parts.cast.classList.add("is-nogl");
-      });
+      .then(function(m){
+        var api = m.mount(stage);
+        // fade the poster once the scene has had a couple of frames to draw
+        if (!stage.classList.contains("is-nogl")) requestAnimationFrame(function(){ requestAnimationFrame(function(){ stage.classList.add("is-live"); }); });
+        call(api);
+      })
+      .catch(function(){ stage.classList.add("is-nogl"); });
+  }
+  // the call to the sliders: until the visitor first touches one, the Light
+  // thumb pulses (a ring every 2.5s) with "Drag for night" on a hairline
+  // beside it, and the Colour thumb echoes once. It starts when 60% of the
+  // stage is in view (the first time with the old nudge: the thumb eases up
+  // a little and back), pauses off screen, and stops for good on the first
+  // pointer or key on either slider, remembered so a return visit isn't
+  // nagged. Reduced motion: no pulse or nudge, the label just shows.
+  var KEY = "lights-on:slid";
+  function call(api){
+    if (!api) return;
+    var slid = false;
+    try { slid = localStorage.getItem(KEY) === "1"; } catch (e){}
+    if (slid) return;
+    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var s = api.sliders, light = stage.querySelector('[data-slider="light"]');
+    var tracks = stage.querySelectorAll("[data-slider]");
+    var done = false, shown = false, io2 = null;
+    var KEYS = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1 };
+    function off(){
+      if (done) return;
+      done = true;
+      try { localStorage.setItem(KEY, "1"); } catch (e){}
+      if (io2) io2.disconnect();
+      stage.classList.add("is-called");
+      stage.classList.remove("is-pulse");
+      setTimeout(function(){ stage.classList.remove("is-call", "is-called", "is-pause"); }, 700);
+      for (var i = 0; i < tracks.length; i++){
+        tracks[i].removeEventListener("pointerdown", off);
+        tracks[i].removeEventListener("keydown", onKey);
+      }
+    }
+    function onKey(e){ if (KEYS[e.key]) off(); }
+    for (var i = 0; i < tracks.length; i++){
+      tracks[i].addEventListener("pointerdown", off);
+      tracks[i].addEventListener("keydown", onKey);
+    }
+    function nudge(){
+      var from = s.target.light, up = Math.min(1, from + .07);
+      setTimeout(function(){
+        if (done || s.target.light !== from) return;
+        light.classList.add("is-nudge");
+        s.ease("light", up, 700);
+        setTimeout(function(){
+          if (!done && Math.abs(s.target.light - up) < 1e-3) s.ease("light", from, 800);
+          setTimeout(function(){ light.classList.remove("is-nudge"); }, 900);
+        }, 900);
+      }, 500);
+    }
+    function show(){
+      shown = true;
+      stage.classList.add("is-call");
+      if (!reduce){ stage.classList.add("is-pulse"); nudge(); }
+    }
+    if (!("IntersectionObserver" in window)) return show();
+    io2 = new IntersectionObserver(function(es){
+      var r = es[0].intersectionRatio;
+      if (!shown){ if (r >= .6) show(); return; }
+      stage.classList.toggle("is-pause", !es[0].isIntersecting);
+    }, { threshold: [0, .6] });
+    io2.observe(stage);
   }
   if (!("IntersectionObserver" in window)) return start();
   var io = new IntersectionObserver(function(es){

@@ -6,7 +6,8 @@
 //
 // update({ walk, speed, t, props }) walk: 0..1 stride phase, or null to
 // stand, when they shuffle: weight from foot to foot, a look round, hands
-// that won't keep still.
+// that won't keep still. props.crouch 0..1 folds them at the hips and knees
+// and ducks the head, for climbing down out of the van's cab.
 import * as THREE from 'three';
 import { Builder, mat, P, M4, makeRig, rest, walk, ground, lumpG, ball, cylG, ringG, boxG, V, ADULT, adultBody, beanie, boxX, openFront } from './common.js';
 
@@ -37,6 +38,21 @@ function idle(rig, t, seed, fidget){
   }
 }
 
+// ducking under a door frame: hips and knees fold, the back leans in, the
+// head comes up to see where the feet go, a hand out for the door
+function crouch(rig, skirt, c){
+  for (const l of rig.legs){
+    l.thigh.rotation.x -= 1.25 * c;
+    l.knee.rotation.x += 1.9 * c;
+    l.ankle.rotation.x = -(l.thigh.rotation.x + l.knee.rotation.x) * .9;
+  }
+  rig.spine.rotation.x += .6 * c;
+  rig.neck.rotation.x -= .4 * c;
+  skirt.rotation.x -= .75 * c;
+  rig.arms[0].sh.rotation.x -= .7 * c;
+  rig.arms[1].sh.rotation.x -= .3 * c;
+}
+
 function figure(o){
   const rig = makeRig({ ...ADULT, scale: o.scale, shW: ADULT.shW * (.35 + .65 * o.body.w), hipW: ADULT.hipW * (.5 + .5 * o.body.w) });
   const B = new Builder();
@@ -48,12 +64,15 @@ function figure(o){
   function update(st = {}){
     const t = st.t || 0;
     rest(rig);
+    skirt.rotation.x = 0;
     if (st.walk != null){
       walk(rig, st.walk, o.stride * Math.min(1.25, .8 + .25 * (st.speed ?? 1)), o.armSwing);
       rig.hips.rotation.z = o.waddle * Math.sin(st.walk * 2 * PI);
       skirt.rotation.x = -.06 * Math.sin(st.walk * 4 * PI);
     } else idle(rig, t, o.seed, o.fidget);
     rig.spine.rotation.x += o.stoop;
+    const c = Math.max(0, Math.min(1, st.props?.crouch || 0));
+    if (c > 0) crouch(rig, skirt, c);
     ground(rig);
   }
   update({ walk: null, t: 0 });

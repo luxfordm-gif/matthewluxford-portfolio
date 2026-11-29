@@ -53,9 +53,9 @@
 {%- endif %}
 {%- if prefDetail %}
       {id:"detail",label:"Detail",options:[
-        {value:"480",title:"480 rows",sub:"Finer dots, twice the work of 340"},
-        {value:"340",title:"340 rows",sub:"The first cut: chunky and cheap"},
-        {value:"640",title:"640 rows",sub:"Finest, for a fast machine"}
+        {value:"auto",title:"Auto",sub:"2 device px a dot, steps down on a slow machine"},
+        {value:"coarse",title:"Coarse",sub:"The old fixed 480 rows: chunky"},
+        {value:"fine",title:"Fine",sub:"A device px finer than auto, never steps down"}
       ]},
 {%- endif %}
     ]
