@@ -10,8 +10,8 @@
 // and snow on the bonnet, the arches, the sills and the bumpers. A roof rack
 // carries a round, bushy fir with snow on its top, tied down with three
 // ropes and a big red bow at the front. Plates blank, no badges (no
-// lettering anywhere on the site). ~3.08 long, 1.41 wide, 1.36 to the roof,
-// ~2.1 to the top of the tree. Faces +z, origin on the ground at its middle.
+// lettering anywhere on the site). ~3.08 long, 1.51 wide (the sheet's car is
+// wider than tall), 1.32 to the roof, ~1.9 to the top of the tree. Faces +z, origin on the ground at its middle.
 //
 // update({ lights, wheels, doors })
 //   lights: 0..1, headlamps, spotlights and tail lamps (and their halos)
@@ -511,10 +511,10 @@ export function createMini(){
   // a gently peaked ridge along the top, sprays of needles lying out over
   // it like shingles, longer bough tips poking past the outline at the
   // ends, snow along the top, a big red bow low on the front
-  const TR = { x: .43, y: .34, z: .93 }, TB = -.28;
+  const TR = { x: .39, y: .38, z: .86 }, TB = -.24;
   // the mound's surface for a unit direction (tree space)
   const mound = d => {
-    const y = d.y >= 0 ? TR.y * Math.pow(d.y, .85) * (1 - .24 * Math.abs(d.x)) : Math.max(d.y * TR.y, TB * TR.y);
+    const y = d.y >= 0 ? TR.y * Math.pow(d.y, .7) * (1 - .14 * Math.abs(d.x)) : Math.max(d.y * TR.y, TB * TR.y);
     return V(d.x * TR.x, y, d.z * TR.z);
   };
   const TC = V(0, RY + .012 - TB * TR.y, (zfG(ROOFY) + zrG(ROOFY)) / 2 - .02);
@@ -551,20 +551,20 @@ export function createMini(){
       g.translate(pos.x, pos.y, pos.z);
       geos.push(g);
     };
-    const NF = 150;
+    const NF = 140;
     for (let k = 0; k < NF; k++){
-      const yy = 1 - 1.55 * (k + .5) / NF, rr = Math.sqrt(Math.max(0, 1 - yy * yy)), a = k * 2.39996 + r() * .4;
+      const yy = 1 - 1.4 * (k + .5) / NF, rr = Math.sqrt(Math.max(0, 1 - yy * yy)), a = k * 2.39996 + r() * .4;
       const d = V(rr * Math.cos(a), yy, rr * Math.sin(a));
       const nrm = V(d.x / TR.x, d.y / TR.y, d.z / TR.z).normalize();
       const rad = V(d.x, 0, d.z);
       if (rad.lengthSq() < 1e-4) rad.set(r() - .5, 0, r() - .5);
       rad.normalize();
-      const out = nrm.clone().multiplyScalar(.55).addScaledVector(rad, .75).add(V((r() - .5) * .5, -.1 - .2 * Math.max(0, -yy + .3) - .1 * r(), (r() - .5) * .3)).normalize();
+      const out = nrm.clone().multiplyScalar(.55 - .25 * Math.max(0, yy - .5)).addScaledVector(rad, .75).add(V((r() - .5) * .4, -.1 - .2 * Math.max(0, -yy + .3) - .1 * r(), (r() - .5) * .3)).multiply(V(.7, 1, 1)).normalize();
       spray(mound(d).multiplyScalar(.8 + .12 * r()), out, .14 + .09 * r(), .07 + .035 * r());
     }
     // bough tips poking out past the outline, most at the ends
-    for (let k = 0; k < 30; k++){
-      const end = k < 18, a = end ? (k % 2 ? 1 : -1) * PI / 2 + (r() - .5) * 1.3 : r() * 2 * PI, e = -.1 + .55 * r();
+    for (let k = 0; k < 26; k++){
+      const end = k < 18, a = end ? (k % 2 ? 1 : -1) * PI / 2 + (r() - .5) * 1.2 : (k % 2 ? 1 : -1) * PI / 2 + (r() - .5) * 2.2, e = end ? -.1 + .55 * r() : .3 + .6 * r();
       const d = V(Math.cos(e) * Math.cos(a), Math.sin(e), Math.cos(e) * Math.sin(a));
       const out = V(d.x * 1.2, d.y * .5 - .05, d.z).normalize();
       spray(mound(d).multiplyScalar(.86), out, .26 + .14 * r(), .045 + .02 * r());
@@ -599,8 +599,8 @@ export function createMini(){
       const lp = new THREE.SphereGeometry(1, 8, 5); lp.scale(.14, .08, .045); lp.rotateZ(s * .3);
       lp.translate(bx + s * .13, by + .04, bz);
       B.add(tree, red, lp);
-      const tl = boxX(-.03, .03, -.17, .17, -.008, .008); tl.rotateZ(s * .22); tl.rotateX(-.18);
-      tl.translate(bx + s * .06, by - .18, bz + .05);
+      const tl = boxX(-.03, .03, -.14, .14, -.008, .008); tl.rotateZ(s * .22); tl.rotateX(-.18);
+      tl.translate(bx + s * .055, by - .15, bz + .05);
       B.add(tree, red, tl);
     }
     const knot = ball(.048, 7, 5); knot.scale(1, 1.1, .8); knot.translate(bx, by + .01, bz + .03);
@@ -615,22 +615,29 @@ export function createMini(){
     const zr = TC.z + i * .26, zg = TC.z + i * .6;
     const pts = [];
     for (const s of [-1, 1]){
+      // pulled taut: from the ridge nearly straight down the slope,
+      // pressing into the boughs, then off the base to the gutter
       const half = [];
-      const N = 6;
-      for (let k = 0; k <= N; k++){
-        const t = k / N, ph = PI / 2 * (1 - t) + -.12 * t, z = lerp(zr, zg, t * .8);
-        const q = Math.sqrt(Math.max(.05, 1 - ((z - TC.z) / TR.z) ** 2));
-        const m = mound(V(s * Math.cos(ph), Math.sin(ph), 0));
-        half.push(V(m.x * q * 1.04 + s * .02, TC.y + m.y * Math.sqrt(q) + .03, z));
+      for (const [t, fx, fy] of [[0, 0, 1.06], [.35, .5, .72], [.7, .86, .3], [.9, .98, -.1]]){
+        const z = lerp(zr, zg, t * .85), q = Math.sqrt(Math.max(.05, 1 - ((z - TC.z) / TR.z) ** 2));
+        half.push(V(s * fx * TR.x * q, TC.y + fy * TR.y * Math.sqrt(q) + .02, z));
       }
       half.push(V(s * (RHX + .012), ROOFY + .01, zg));
       if (s < 0) pts.push(...half.reverse()); else pts.push(...half.slice(1));
     }
-    B.add(ropes, rope, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, .016, 3, false));
+    B.add(ropes, rope, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, .016, 3, false));
   }
 
   const tris = B.finish() + needles.geometry.attributes.position.count / 3;
   root.traverse(o => { if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
+  // put the tree group's origin at the middle of the tree
+  {
+    const bb = new THREE.Box3(), c = V();
+    for (const o of tree.children){ o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox); }
+    bb.getCenter(c);
+    for (const o of tree.children) o.geometry.translate(-c.x, -c.y, -c.z);
+    tree.position.add(c);
+  }
 
   const lamps = {
     head: [V(HL.x, HL.y, HL.z + .05), V(-HL.x, HL.y, HL.z + .05)],
@@ -647,7 +654,7 @@ export function createMini(){
   const tb = needles.geometry.boundingBox, treeSize = { x: tb.max.x - tb.min.x, y: tb.max.y - tb.min.y, z: tb.max.z - tb.min.z };
   root.userData = {
     ...root.userData, tris, lamps, glow,
-    size: { length: (FZ + .1) * 2, width: W, height: TC.y + tb.max.y },
+    size: { length: (FZ + .1) * 2, width: W, height: tree.position.y + tb.max.y },
     doors: { driver: door }, tree, ropes, treeSize,
   };
 

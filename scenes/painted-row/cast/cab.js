@@ -17,7 +17,7 @@
 //   wheels: distance travelled; the wheels turn by it
 // object.userData.lamps: headlamp, tail lamp and sign positions, car space.
 import * as THREE from 'three';
-import { Builder, mat, lampMat, boxX, cylG, rodG, sideExtrude, arcPts, wheel, glowPoints, V, lerp } from '../../lights-on/cast/common.js';
+import { Builder, mat, lampMat, boxX, cylG, rodG, sideExtrude, arcPts, glowPoints, V, lerp } from '../../lights-on/cast/common.js';
 import { rng } from '../../kit/tex.js';
 
 const PI = Math.PI;
@@ -63,7 +63,8 @@ export function createCab(){
   root.name = 'cab';
   const B = new Builder();
   const paint = mat('cabPaint', [.026, .028, .034]);
-  const glass = mat('cabGlass', [.05, .052, .058]);
+  const glass = mat('cabGlass', [.065, .07, .08]);
+  const steel = mat('cabSteel', [.07, .07, .075]);
   const black = mat('cabBlack', [.012, .012, .013]);
   const chrome = mat('cabChrome', [.64, .65, .68]);
   const plate = mat('cabPlate', [.015, .015, .016]);
@@ -103,7 +104,7 @@ export function createCab(){
     for (let i = 0; i < p.count; i++){
       const t = (p.getX(i) + ww / 2) / ww; // 0 inner .. 1 outer
       const y = p.getY(i);
-      if (y > .55) p.setY(i, .55 + (y - .55) * (1 - .3 * t * t));
+      if (y > .55) p.setY(i, .55 + (y - .55) * (1 - .42 * t * t));
     }
     g.computeVertexNormals();
     g.translate(s * (HW - ww / 2 + .01), 0, 0);
@@ -161,7 +162,7 @@ export function createCab(){
       B.add(root, m, g);
     }
   };
-  slope(-1.62, -1.22, -1, [[-1.02, -.6, 0, 1, paint], [.6, 1.02, 0, 1, paint], [-.6, .6, 0, .3, paint], [-.6, .6, .86, 1, paint]]);
+  slope(-1.62, -1.22, -1, [[-1.02, -.5, 0, 1, paint], [.5, 1.02, 0, 1, paint], [-.5, .5, 0, .36, paint], [-.5, .5, .84, 1, paint]]);
   slope(.56, .38, 1, [[-.03, .03, 0, 1, paint], [-1.02, 1.02, 0, .06, paint]]);
   // the roof: domed across and rounding down at both ends, a touch over
   // the glass
@@ -284,14 +285,14 @@ export function createCab(){
     }
   }
   // on the bonnet, the wings' tops, the boot and the arch flares
-  for (let k = 0; k < 8; k++){
-    const g = new THREE.SphereGeometry(.12 + .05 * r0(), 6, 2, 0, 2 * PI, 0, PI / 2); g.scale(1.3, .4, 1.6);
-    g.translate((r0() - .5) * .6, .92, lerp(.7, 1.75, k / 7) + (r0() - .5) * .1);
+  for (let k = 0; k < 5; k++){
+    const g = new THREE.SphereGeometry(.1 + .04 * r0(), 6, 2, 0, 2 * PI, 0, PI / 2); g.scale(1.5, .3, 1.8);
+    g.translate((r0() - .5) * .35, .925 - .02 * k, lerp(.75, 1.65, k / 4) + (r0() - .5) * .1);
     B.add(root, snow, g);
   }
   for (const s of [1, -1]) for (let k = 0; k < 4; k++){
     const g = new THREE.SphereGeometry(.11 + .04 * r0(), 6, 2, 0, 2 * PI, 0, PI / 2); g.scale(1.1, .4, 1.6);
-    g.translate(s * (HW - .23), .95 - .03 * Math.abs(k - 1.5), lerp(.8, 1.7, k / 3));
+    g.translate(s * (HW - .24), .96 - .03 * Math.abs(k - 1.5), lerp(.8, 1.7, k / 3));
     B.add(root, snow, g);
   }
   for (let k = 0; k < 3; k++){
@@ -307,7 +308,11 @@ export function createCab(){
 
   const wheels = [];
   for (const z of [WF, WB]) for (const s of [1, -1]){
-    const g = wheel(B, black, chrome, WR, .2, s, .16);
+    const g = new THREE.Group();
+    const t = cylG(WR, WR, .2, 14); t.rotateZ(PI / 2); B.add(g, black, t);
+    const rim = cylG(.2, .2, .21, 12); rim.rotateZ(PI / 2); B.add(g, steel, rim);
+    const cap = cylG(.13, .15, .05, 10); cap.rotateZ(-s * PI / 2); cap.translate(s * .115, 0, 0); B.add(g, chrome, cap);
+    B.add(g, black, boxX(Math.min(s * .14, s * .145), Math.max(s * .14, s * .145), .04, .1, -.03, .03));
     g.position.set(s * (HW - .13), WR, z);
     root.add(g);
     wheels.push(g);

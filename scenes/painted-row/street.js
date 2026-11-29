@@ -149,10 +149,11 @@ export function buildStreet(ctx){
     treeLights(ctx, i0, { every: 2.5, seed });
   }
   // railings past each end of the row, a bench on the left, the pillar box
-  railings(ctx, ROW_X0 - 7.5, ROW_X0 - 1.9, .9);
-  railings(ctx, -ROW_X0 + 1.9, -ROW_X0 + 7.5, .9);
-  bench(ctx, ROW_X0 - 5.2, 1.95);
-  pillarBox(ctx, -9.3, 2.35);
+  railings(ctx, ROW_X0 - 7.5, ROW_X0 - 1.9, .7);
+  railings(ctx, -ROW_X0 + 1.9, -ROW_X0 + 7.5, .7);
+  bench(ctx, ROW_X0 - 5.2, 1.15);
+  // (clear of the walkers' lanes, crowd.js)
+  pillarBox(ctx, -9.3, 2.6);
   // the clock tower in the distance
   // (in a group of its own, scaled down)
   const tb = createBuilder(), tg = new THREE.Group();

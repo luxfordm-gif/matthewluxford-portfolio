@@ -24,6 +24,9 @@ import { buildStreet, LAMPS, LANE } from './street.js';
 import { createMini } from './cast/mini.js';
 import { createOwner, CARRY } from './cast/owner.js';
 import { story, PARK_X, CAR_SCALE } from './story.js';
+import { walker, SHOP_X, PAVE_Y } from './crowd.js';
+import { createShopper, SHOPPERS } from './cast/shoppers.js';
+import { createCat } from './cast/cat.js';
 import { materials as castMaterials } from '../lights-on/cast/common.js';
 
 const PI = Math.PI;
@@ -117,6 +120,50 @@ function build(stage, st){
   owner.object.add(oblob);
   scene.add(owner.object);
 
+  // the day's walkers (crowd.js): each a figure and its loop on the clock
+  const shadowed = o => { o.traverse(m => { if (m.isMesh) m.castShadow = true; }); return o; };
+  const footBlob = (o, w = .9, d = .7) => {
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-PI / 2), blob.material);
+    b.position.y = .03; b.renderOrder = 1; o.add(b);
+  };
+  const walkers = [];
+  const addWalker = (fig, w, scale = FIG) => {
+    fig.object.scale.setScalar(scale);
+    shadowed(fig.object); footBlob(fig.object);
+    fig.object.visible = false;
+    scene.add(fig.object);
+    walkers.push({ fig, w: walker(w) });
+  };
+  const [shopL, shopM, shopR] = SHOP_X;
+  const plan = [
+    { dir: 1, z: 1.6, speed: 1.05, offset: 0, stops: [{ x: shopM, dur: 5 }], seed: 1 },
+    { dir: -1, z: 2.1, speed: 1.2, offset: 14, seed: 2 },
+    { dir: 1, z: 1.65, speed: .8, offset: 31, stops: [{ x: shopR, dur: 6 }], seed: 3 },
+    { dir: -1, z: 2.05, speed: .75, offset: 7, stops: [{ x: shopL, dur: 4 }], seed: 4 },
+    { dir: -1, z: 2.15, speed: 1.1, offset: 40, seed: 5 },
+  ];
+  for (let i = 0; i < SHOPPERS; i++) addWalker(createShopper(i), plan[i]);
+
+  // the cat, late at night, and a glint in its eyes
+  const cat = createCat();
+  cat.object.scale.setScalar(1.5);
+  shadowed(cat.object);
+  cat.object.visible = false;
+  scene.add(cat.object);
+  // the roof rack's height, for the cat to land on (the tree out of the way)
+  const roofY = (() => {
+    const was = treeG ? treeG.visible : false;
+    if (treeG) treeG.visible = false;
+    car.object.updateMatrixWorld(true);
+    const ray = new THREE.Raycaster(new THREE.Vector3(PARK_X - .15, 10, LANE + .1), new THREE.Vector3(0, -1, 0));
+    const hits = ray.intersectObjects(car.object.children.filter(o => o !== treeG && !o.isPoints), true);
+    if (treeG) treeG.visible = was;
+    return hits.length ? hits[0].point.y : 1.7;
+  })();
+
+  // every cast material gets the warm spill, the pools and a faint rim
+  for (const m of castMaterials.values()) patch(m, { rim: true });
+
   // ---------------------------------------------------------------- sky, lights
   const sky = createSky();
   scene.add(sky.mesh);
@@ -170,7 +217,7 @@ function build(stage, st){
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
   const _roofM = new THREE.Matrix4(), _carryM = new THREE.Matrix4();
   function setStory(N, t, lOn){
-    const s = story(N, t), ud = car.object.userData;
+    const s = story(N, t, roofY), ud = car.object.userData;
     car.object.visible = s.car.on;
     car.object.position.x = s.car.x;
     car.update({ lights: Math.max(s.car.lights * Math.max(lOn, .6), 0), wheels: s.car.x / CAR_SCALE, doors: { driver: s.car.driver } });
@@ -206,6 +253,22 @@ function build(stage, st){
       }
     }
     if (ctx.dyn.frontDoor) ctx.dyn.frontDoor.rotation.y = 1.35 * s.front;
+    // the day's walkers
+    for (const { fig, w } of walkers){
+      const a = w.at(N, t);
+      fig.object.visible = a.on;
+      if (!a.on) continue;
+      fig.object.position.set(a.x, PAVE_Y, a.z);
+      fig.object.rotation.y = a.heading;
+      fig.update({ walk: a.walk, speed: w.speed, t, props: {} });
+    }
+    // the cat
+    cat.object.visible = s.cat.on;
+    if (s.cat.on){
+      cat.object.position.copy(s.cat.pos);
+      cat.object.rotation.y = s.cat.heading;
+      cat.update({ walk: s.cat.walk, t, night: 1, props: s.cat.props });
+    }
     M.hall.emissive.setRGB(...mul([1, .62, .3], .2 + 1.4 * s.hall));
     U.uTreeIn.value = s.treeIn;
     return s;

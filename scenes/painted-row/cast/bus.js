@@ -154,7 +154,7 @@ export function createBus(){
   }
   // the underbody, dark between the wheels
   B.add(root, black, boxX(-HW + .5, HW - .5, .36, SKIRT, PLZ + .05, 2.2));
-  B.add(root, black, boxX(-HW + .03, HW - .03, WR + AR, WR + AR + .06, ZR + .1, ZS));
+  B.add(root, black, boxX(-HW + .03, HW - .03, WR + AR, WR + AR + .06, PLZ + .02, 2.2));
   B.add(root, black, boxX(-HW + .2, PLX - .05, .36, SKIRT, ZR + .1, PLZ + .1));
   // a fine dark line along the skirt's foot
   for (const s of [1, -1]) B.add(root, redDk, boxX(Math.min(s * HW, s * (HW + .012)), Math.max(s * HW, s * (HW + .012)), SILL, SILL + .05, s > 0 ? PLZ : ZR + RB, ZS));

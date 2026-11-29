@@ -13,6 +13,9 @@
 //             house's front door, which opens .735-.745; in .745-.76, the
 //             door shuts .76-.77
 //   .78-.82   the tree goes up in the front-room window, then lights
+//   .86-.93   very late: a black cat pads along the pavement from the right,
+//             out round the Mini's nose to its road side; .935-.95 it jumps up onto
+//             the roof; .955-.975 it curls up there and stays
 import * as THREE from 'three';
 import { sst, ramp } from '../kit/timeline.js';
 import { houseX, HOUSES } from './row.js';
@@ -27,6 +30,7 @@ export const T = {
   in: [.52, .6], doorOpen: [.605, .62], out: [.62, .635], doorShut: [.635, .645],
   step: [.645, .655], untie: [.655, .68], ropes: .675, lift: [.68, .695], carry: [.695, .745],
   front: [.735, .745], inside: [.745, .76], frontShut: [.76, .77], tree: [.78, .82],
+  cat: [.86, .93], jump: [.935, .95], curl: [.955, .975],
 };
 
 const FAR = 34;
@@ -59,7 +63,14 @@ const TO_DOOR = [UNTIE, [PARK_X + 2.05, LANE + 1.1], [DOOR_X - .1, KERB - .4], [
 const IN = [[DOOR_X, .55], [DOOR_X, -.3]];
 const STRIDE = 1.35;
 
-export function story(N, t){
+// along the pavement, then out round the Mini's nose into the road so it's
+// in view on the camera side, and up from there
+const CAT_AT = [PARK_X + .1, LANE + 1.05];
+const CAT_WALK = [[15.5, 2.1], [PARK_X + 3.2, 2.3], [PARK_X + 2.6, LANE + 1.1], CAT_AT];
+const CAT_STRIDE = .32;
+
+// roofY: the height of the Mini's roof rack, measured by main.js
+export function story(N, t, roofY = 1.7){
   const s = {};
   // the Mini
   const u = ramp(T.in[0], T.in[1], N);
@@ -101,5 +112,23 @@ export function story(N, t){
   s.front = sst(T.front[0], T.front[1], N) * (1 - sst(T.frontShut[0], T.frontShut[1], N));
   s.hall = sst(T.front[0], T.front[1], N) * (1 - sst(T.frontShut[0] + .004, T.frontShut[1], N));
   s.treeIn = sst(T.tree[0], T.tree[1], N);
+  // the cat
+  const c = s.cat = { on: N >= T.cat[0], pos: new THREE.Vector3(), heading: 0, walk: null, props: {} };
+  if (c.on){
+    if (N < T.cat[1]){
+      const p = along(CAT_WALK, ramp(T.cat[0], T.cat[1], N));
+      c.pos.set(p.x, p.z < KERB ? .14 : 0, p.z); c.heading = p.heading; c.walk = p.dist / CAT_STRIDE;
+    } else if (N < T.jump[0]){
+      c.pos.set(CAT_AT[0], 0, CAT_AT[1]); c.heading = -Math.PI / 2 + Math.PI * .5 * sst(T.cat[1], T.jump[0], N);
+    } else {
+      // up and over in an arc onto the roof, landing facing the street
+      const k = ramp(T.jump[0], T.jump[1], N), e = sst(.3, .85, k);
+      const a = new THREE.Vector3(CAT_AT[0], 0, CAT_AT[1]), b = new THREE.Vector3(PARK_X - .15, roofY, LANE + .1);
+      c.pos.copy(a.lerp(b, e)).add(new THREE.Vector3(0, .55 * Math.sin(e * Math.PI), 0));
+      c.heading = 0;
+      c.props.jump = k;
+      c.props.curl = sst(T.curl[0], T.curl[1], N);
+    }
+  }
   return s;
 }
