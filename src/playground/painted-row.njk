@@ -40,6 +40,30 @@ dusk:
   <section class="pg-exp" id="painted-row" aria-labelledby="painted-row-title">
     {% include "partials/dusk-stage.njk" %}
 
+    {#- Stills: one frame per moment of the day, 540×675 and @2x 1080×1350
+        dots, from scenes/painted-row/stills.js (render-stills.mjs
+        painted-row), as on Home Alone. The captions carry the day -#}
+    <div class="ha-sec">
+      <div class="ha-sec__head"><h3 id="stills">Stills</h3></div>
+      {% reel "Stills", "cards", { dots: 675 } %}
+        {%- for p in [
+          ["still-morning-shops", "Morning · The shops open.", "A row of pastel townhouses in the snow in golden morning light, a woman in a cream coat with shopping bags stopped by a lit shop window under a blue striped awning"],
+          ["still-midday-snowballs", "Midday · Snowball fight over the road.", "Three kids in bobble hats in the snowy verge: a boy in a navy puffer throwing, a girl in a red coat with a snowball in the air, and a boy in an olive puffer rolling a big snowball, with the blue and pink houses and a red pillar box behind"],
+          ["still-midday-dog", "Midday · Out with the dog.", "A couple walking hand in hand along the snowy pavement with a golden retriever on a lead, past the yellow and sage houses, while a shopper in a dark coat passes the other way"],
+          ["still-afternoon-bus", "Afternoon · The bus goes by.", "A red double-decker bus with passengers in its windows passing in front of the yellow, sage and red-brick gabled houses in low afternoon sun"],
+          ["still-sunset-mini", "Sunset · The tree comes home.", "A dark green Mini with a fir tree roped to its roof driving along the street at sunset, headlamp glowing, past the pink and yellow houses with their lights coming on"],
+          ["still-dusk-untie", "Dusk · Untying the tree.", "A figure in a camel coat and red bobble hat, back to us, reaching up to untie the fir from the roof of the parked green Mini, with fairy-lit doorways behind"],
+          ["still-dusk-carry", "Dusk · Up the steps with it.", "The figure in the camel coat carrying the fir under one arm through the sage house's open front door into a warm hall, the Mini parked at the kerb on the left"],
+          ["still-night-window", "Night · The tree's up in the window.", "The sage house at night with a big lit Christmas tree in its front-room window, the green Mini parked outside the yellow house's lit shop"],
+          ["still-night-eye", "Night · The Eye lights up.", "The London Eye picked out in lights over the city skyline beyond the snowy gables, a black cab passing on the wet road in front of the parked Mini"],
+          ["still-late-cat", "Late · The cat takes the roof.", "A black cat with glinting eyes on the roof rack of the parked green Mini late at night, the yellow house's lit shop window and fairy-lit doorways behind"],
+          ["still-night-1bit", "1-bit · Same night, two colours.", "The whole row at night in just navy and cream, with the moon, the city and the Eye above and the Mini parked at the kerb"]
+        ] %}
+        {% reel_card "/assets/playground/painted-row/" + p[0] + ".webp", p[2] + ", drawn in dithered dots", p[1], { pixel: true, width: 540, height: 675, hd: "/assets/playground/painted-row/" + p[0] + "@2x.webp" } %}
+        {%- endfor %}
+      {% endreel %}
+    </div>
+
     {#- Turnarounds: each of Matthew's ChatGPT sheets (lettering painted out),
         then the three.js model built from it, like Home Alone's. Model
         sheets come from scenes/painted-row/turnaround.js
