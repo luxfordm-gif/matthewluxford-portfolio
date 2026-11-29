@@ -12,7 +12,8 @@
 //   s.on((key, v) => ...)             every change, from a drag, a key, set
 //                                     or ease; returns an unsubscribe
 
-export const lightWords = v => v < .07 ? 'Morning' : v < .18 ? 'Midday' : v < .38 ? 'Afternoon' : v < .6 ? 'Sunset' : v < .82 ? 'Dusk' : 'Night';
+// the Light stops (see kit/tod.js for the looks behind them)
+export const lightWords = v => v < .025 ? 'Dawn' : v < .11 ? 'Golden hour' : v < .22 ? 'Midday' : v < .38 ? 'Afternoon' : v < .6 ? 'Sunset' : v < .82 ? 'Dusk' : 'Night';
 export const colourWords = v => v < .04 ? '1-bit' : v < .5 ? 'A little colour' : v < .96 ? 'More colour' : 'Full colour';
 
 export function createSliders(stage, { onChange = () => {}, onDrag = () => {}, words = { light: lightWords, colour: colourWords } } = {}){
