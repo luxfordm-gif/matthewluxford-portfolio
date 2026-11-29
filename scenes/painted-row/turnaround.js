@@ -75,28 +75,30 @@ function row(){
 }
 
 // The groups: every sheet in a group shares a camera tilt and one scale (the
-// group's biggest subject sets it). Sheets are 960×480 dots; the wider
-// people sheets (the couple and dog, the shoppers, the kids) are marked
-// long, so they take the people's scale and only their height counts.
+// group's biggest subject sets it). Sheets are 960×480 dots; the couple and
+// dog and the kids run longer (1440) and, with the shoppers, are marked long,
+// so they take the people's scale and only their height counts. The bus sets
+// the vehicles' scale and stands two views a row in two rows; the Mini and
+// the cab are small at that scale, so they stand four in one row instead.
 export const GROUPS = {
   people: { width: 960, height: 480, fill: .6, elev: .06, layout: 'cells', floor: true },
-  animals: { width: 960, height: 480, fill: .5, elev: .1, layout: 'gaps' },
-  vehicles: { width: 960, height: 480, rows: 2, fill: .66, elev: .12, layout: 'gaps' },
-  row: { width: 960, height: 480, rows: 2, fill: .74, elev: .12, layout: 'gaps' },
+  animals: { width: 960, height: 480, fill: .7, elev: .1, layout: 'gaps' },
+  vehicles: { width: 960, height: 480, rows: 2, fill: .8, elev: .12, layout: 'gaps' },
+  row: { width: 960, height: 480, rows: 2, fill: .82, elev: .1, layout: 'gaps' },
 };
 
 export const SHEETS = {
   owner: () => ({ group: 'people', object: figure(createOwner(), { ...day }), angles: VIEWS, blob: [.75, .6] }),
   couple: () => ({ group: 'people', width: 1440, layout: 'gaps', long: true, object: figure(createCouple(), { ...day, t: 1.2 }), angles: VIEWS, blob: [1.8, 1.6] }),
   shoppers: () => ({ group: 'people', width: 960, layout: 'cells', cellFill: .9, long: true, object: shoppers(), angles: [0], blob: [5, .7] }),
-  kids: () => ({ group: 'people', width: 1440, layout: 'gaps', long: true, object: figure(createKids(), { t: 0 }), angles: [0, PI / 4], blob: [4.6, 1.6] }),
+  kids: () => ({ group: 'people', width: 1440, layout: 'gaps', long: true, object: figure(createKids(), { t: 0 }), angles: [-PI / 5, PI / 5], blob: [4.6, 1.6] }),
   cat: () => ({ group: 'animals', object: figure(createCat(), { ...day, night: 0 }), angles: VIEWS, blob: [.3, .55] }),
-  mini: () => ({ group: 'vehicles', object: figure(createMini(), { lights: 0, wheels: 0 }), angles: VIEWS, blob: [1.9, 3.9] }),
-  cab: () => ({ group: 'vehicles', object: figure(createCab(), { lights: 0, wheels: 0 }), angles: VIEWS, blob: [2.1, 5] }),
+  mini: () => ({ group: 'vehicles', rows: 1, object: figure(createMini(), { lights: 0, wheels: 0 }), angles: VIEWS, blob: [1.9, 3.9] }),
+  cab: () => ({ group: 'vehicles', rows: 1, object: figure(createCab(), { lights: 0, wheels: 0 }), angles: VIEWS, blob: [2.1, 5] }),
   bus: () => ({ group: 'vehicles', object: figure(createBus(), { lights: 0, wheels: 0 }), angles: VIEWS, blob: [2.9, 9] }),
   row: () => {
     const r = row();
-    return { group: 'row', object: r.object, angles: [0, PI / 4], blob: [r.size.x * 1.05, r.size.z * 1.1] };
+    return { group: 'row', object: r.object, angles: [0, PI / 5], blob: [r.size.x * 1.05, r.size.z * 1.1] };
   },
 };
 
