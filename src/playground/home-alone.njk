@@ -281,6 +281,9 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
   .dusk__hint{top:136px;text-align:center;line-height:1.6;border-radius:1rem}
   /* two lines between the sliders, the dot dropped at the break */
   .dusk__hint-sep{display:block;height:0;overflow:hidden}
+  /* the slider call sits in the same band on a phone: the call goes first,
+     the look-around hint waits until a slider has been touched */
+  .dusk.is-call:not(.is-called) .dusk__hint{opacity:0}
 }
 
 /* ------------------------------------------------------- under the stage
