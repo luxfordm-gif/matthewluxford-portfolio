@@ -63,6 +63,8 @@ if (build.status !== 0){ console.error(build.stdout, build.stderr, '\nnpm run bu
 // the scene bundle for the render: the dot cap and the shadow map lifted
 const LIFT = [
   [/kit[\\/]renderer\.js$/, ', 1.1e6)', ', 2e6)'],
+  // and the unzoomed row ceiling, or an unzoomed 1350-row still drops to half
+  [/kit[\\/]renderer\.js$/, 'MAX_ROWS = 1100,', 'MAX_ROWS = 1400,'],
   [new RegExp(`${scene}[\\\\/]main\\.js$`), 'const big = z > 1.6;', 'const big = true;'],
 ];
 const lifted = new Set();
@@ -120,6 +122,9 @@ for (const { suffix, w, h } of SIZES){
   await p.addStyleTag({ content: `.dusk{position:fixed!important;inset:0 auto auto 0!important;width:${w}px!important;height:${h}px!important;margin:0!important;max-width:none!important;min-height:0!important;z-index:99999!important;border-radius:0!important}.dusk__ctl,.dusk__read,.dusk__hint,.nav__close,.nav__theme,.pt{display:none!important}` });
   await p.evaluate(rows => { document.documentElement.setAttribute('data-pref-detail', String(rows)); document.documentElement.setAttribute('data-pref-dither', 'bayer'); }, h);
   await p.waitForFunction(() => document.querySelector('[data-dusk]').__lightsOn, null, { timeout: 300000 });
+  // hold the detail where the panel's row count puts it: SwiftShader is slow enough
+  // that the stage's adaptive step would otherwise coarsen the dots mid-run
+  await p.evaluate(() => { const L = document.querySelector('[data-dusk]').__lightsOn; if (L.adapt) L.adapt(false); });
   await p.evaluate(() => dispatchEvent(new Event('resize')));
   await p.waitForTimeout(800);
   await p.evaluate(() => { document.querySelector('[data-dusk]').__lightsOn.stop(); window.requestAnimationFrame = () => 0; });
