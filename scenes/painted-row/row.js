@@ -20,11 +20,14 @@ export const HOUSES = [
   { wall: 'blue', H: 7.3, g: 2.5, gable: 'bell', door: 'doorBlue', shop: 'awnBlue', up: 'boxes', top: 1, chimney: -.9 },
   { wall: 'pink', H: 6.9, g: 2.6, gable: 'step', door: 'doorRed', up: 'boxes', top: 2, chimney: 1.1 },
   { wall: 'yellow', H: 7.0, g: 2.3, gable: 'bell', door: 'doorNavy', shop: 'awnBlue', up: 'balcony', top: 2, chimney: .2 },
-  { wall: 'sage', H: 6.7, g: 2.4, gable: 'tri', door: 'doorGreen', up: 'shutters', top: 1, chimney: -.8, tree: true },
+  { wall: 'sage', H: 6.7, g: 2.4, gable: 'tri', door: 'doorGreen', up: 'shutters', top: 1, chimney: -.8, story: true },
   { wall: 'brickOr', H: 7.2, g: 2.7, gable: 'neck', door: 'doorRed', shop: 'awnRed', up: 'boxes', top: 2, chimney: .9 },
   { wall: 'lilac', H: 7.0, g: 2.4, gable: 'step', door: 'doorNavy', up: 'shutters', top: 1, chimney: -.2 },
 ];
 export const houseX = i => ROW_X0 + HOUSE_W * (i + .5);
+// a front door's offset from its house's middle, and its size
+export const doorDX = h => (h.shop ? 1.15 : -.75);
+export const DOOR = { hw: .5, h: 2.15, y0: .32 };
 
 // a gable's outline above the eave, left eave to right eave, as [x, y]
 // with x from -hw to hw and y from 0
@@ -56,9 +59,10 @@ function gableProfile(type, hw, g){
   return P;
 }
 
-// extrude an [x, y] polygon in the xy plane from z0 to z1
-function slab(pts, z0, z1){
+// extrude an [x, y] polygon in the xy plane from z0 to z1 (holes: Paths)
+function slab(pts, z0, z1, holes = []){
   const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+  sh.holes.push(...holes);
   const g = new THREE.ExtrudeGeometry(sh, { depth: z1 - z0, bevelEnabled: false, curveSegments: 1 });
   g.translate(0, 0, z0);
   return g;
@@ -78,10 +82,10 @@ export function buildRow(ctx){
 
   // a sash window centred at x, y on the front (z = 0), half sizes hw, hh:
   // white frame and sill, snow on the sill and lintel
-  function sash(x, y, hw, hh, { box = false, shutters = null } = {}){
+  function sash(x, y, hw, hh, { box = false, shutters = null, kind = 0 } = {}){
     const id = ++winSeq;
     const g = new THREE.PlaneGeometry(hw * 2, hh * 2); g.translate(x, y, .03);
-    b.put(G.sash, glass(g, G.sash, hw, hh, thFor(id)));
+    b.put(G.sash, glass(g, G.sash, hw, hh, thFor(id), kind));
     const f = .08;
     b.box(M.trim, x - hw - f, x + hw + f, y + hh, y + hh + .14, 0, .1);
     b.box(M.trim, x - hw - f, x - hw, y - hh, y + hh, 0, .1);
@@ -163,9 +167,21 @@ export function buildRow(ctx){
 
   // the front door: panels in its colour, a white surround with a round
   // fanlight over it, a step, the wreath, and a lantern beside it
-  function door(x, mat, { lantern = 1 } = {}){
-    const hw = .5, h = 2.15, y0 = .32;
-    b.box(M[mat], x - hw, x + hw, y0, y0 + h, -.12, -.05);
+  function door(x, mat, { lantern = 1, dyn = false } = {}){
+    const { hw, h, y0 } = DOOR;
+    let pivot = null;
+    if (dyn){
+      // the story door: its own mesh on a hinge at its left edge, so it can
+      // swing in; a warm hall behind it
+      const g = new THREE.BoxGeometry(2 * hw, h, .07); g.translate(hw, h / 2, .035);
+      pivot = new THREE.Group();
+      pivot.position.set(x - hw, y0, -.12);
+      const m = new THREE.Mesh(g, M[mat]);
+      m.castShadow = m.receiveShadow = true;
+      pivot.add(m);
+      ctx.scene.add(pivot);
+      b.box(M.hall, x - hw, x + hw, y0, y0 + h + hw, -.399, -.39);
+    } else b.box(M[mat], x - hw, x + hw, y0, y0 + h, -.12, -.05);
     b.box(M.trim, x - hw - .14, x - hw, y0, y0 + h, 0, .12);
     b.box(M.trim, x + hw, x + hw + .14, y0, y0 + h, 0, .12);
     b.box(M.trim, x - hw - .14, x + hw + .14, y0 + h, y0 + h + .06, 0, .12);
@@ -187,13 +203,14 @@ export function buildRow(ctx){
     // the step, with snow on it
     b.box(M.stone, x - hw - .3, x + hw + .3, 0, y0, 0, .55);
     b.box(M.snow, x - hw - .3, x + hw + .3, y0, y0 + .05, .3, .55);
-    wreath(x, y0 + h * .68, -.03);
+    if (!dyn) wreath(x, y0 + h * .68, -.03);
     if (lantern){
       const lx = x + lantern * (hw + .38);
       b.lantern({ glass: M.lantern, iron: M.iron }, lx, 2.0, 2.4, .2, .1);
       b.box(M.iron, lx - .02, lx + .02, 1.95, 2.0, 0, .2);
       bulbs.add(new THREE.Vector3(lx, 2.2, .2), 900 + lx, 2, .5, [1, .78, .5]);
     }
+    return pivot;
   }
 
   // a shop window under a striped awning, the display lit inside
@@ -254,7 +271,12 @@ export function buildRow(ctx){
     // houses read as separate
     const prof = gableProfile(h.gable, hw - .04, h.g);
     const front = [[-hw + .04, 0], ...prof.map(([x, y]) => [x, h.H + y]), [hw - .04, 0]];
-    b.put(W, slab(front, -.4, 0), mat4(xc));
+    // the doorway: the door and its fanlight sit back in the wall
+    const dx = doorDX(h), dw = DOOR.hw, top = DOOR.y0 + DOOR.h + .06;
+    const hole = new THREE.Path();
+    hole.moveTo(dx - dw, DOOR.y0); hole.lineTo(dx + dw, DOOR.y0); hole.lineTo(dx + dw, top);
+    hole.absarc(dx, top, dw, 0, PI, false); hole.lineTo(dx - dw, DOOR.y0);
+    b.put(W, slab(front, -.4, 0, [hole]), mat4(xc));
     // the body behind and the roof: a gable roof running back from just
     // behind the front's outline, under the snow
     b.box(W, xc - hw + .04, xc + hw - .04, 0, h.H, -DEPTH, -.4);
@@ -288,8 +310,13 @@ export function buildRow(ctx){
     for (const s of [-1, 1]) b.box(M.trim, xc + s * (hw - .16) - .12, xc + s * (hw - .16) + .12, .32, F1 - .1, 0, .1);
 
     // ground floor: a shop window and the door, or the door and a window
-    if (h.shop){ shop(xc - .62, .95, h.shop); door(xc + 1.15, h.door, { lantern: 0 }); }
-    else { door(xc - .75, h.door, { lantern: 1 }); sash(xc + .95, 1.65, .42, .72, { box: true }); }
+    if (h.shop){ shop(xc - .62, .95, h.shop); door(xc + doorDX(h), h.door, { lantern: 0 }); }
+    else {
+      const pv = door(xc + doorDX(h), h.door, { lantern: 1, dyn: !!h.story });
+      if (pv) ctx.dyn.frontDoor = pv;
+      // the story house's front room gets the tree in its window later
+      sash(xc + .95, 1.65, .42, .72, { box: true, kind: h.story ? 2 : 0 });
+    }
     // first floor
     const y1 = (F1 + F2) / 2 + .1;
     if (h.up === 'balcony'){

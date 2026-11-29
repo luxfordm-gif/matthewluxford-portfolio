@@ -22,6 +22,8 @@ import { createMaterials, U, SNOW, patch, RENDER } from './materials.js';
 import { buildRow } from './row.js';
 import { buildStreet, LAMPS, LANE } from './street.js';
 import { createMini } from './cast/mini.js';
+import { createOwner, CARRY } from './cast/owner.js';
+import { story, PARK_X, CAR_SCALE } from './story.js';
 import { materials as castMaterials } from '../lights-on/cast/common.js';
 
 const PI = Math.PI;
@@ -39,18 +41,6 @@ const CAMS = {
   R: { ro: [0, 11, 58], ta: [0, 6.6, 0], f: 2.0 },
   W: { ro: [0, 9.5, 58], ta: [0, 4.4, 0], f: 3.0 },
 };
-
-// the car's run on the clock: in from the left, parked at the kerb in front
-// of the sage house a while, then away to the right, a gap, round again. At
-// t = 0 (the poster, reduced motion) it's parked.
-const RUN = 30, PARK_X = 1.9, ENTER = 9, STAY = 9, LEAVE = 8, FAR = 34;
-function carAt(t){
-  const u = ((t + ENTER + STAY * .5) % RUN + RUN) % RUN;
-  if (u < ENTER){ const k = u / ENTER, e = 1 - (1 - k) * (1 - k); return { x: -FAR + (PARK_X + FAR) * e, moving: k < .995 }; }
-  if (u < ENTER + STAY) return { x: PARK_X, moving: false };
-  if (u < ENTER + STAY + LEAVE){ const k = (u - ENTER - STAY) / LEAVE; return { x: PARK_X + (FAR - PARK_X) * k * k, moving: true }; }
-  return { x: FAR + 10, moving: false, gone: true };
-}
 
 function hasWebGL2(){
   try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e){ return false; }
@@ -73,7 +63,7 @@ function build(stage, st){
   const { M, G } = createMaterials();
   const bm = createBulbMaterial();
   const bulbs = createBulbs(bm.material);
-  const ctx = { scene, b: createBuilder(), bf: createBuilder(), M, G, bulbs, twigs: [], chimneys: [], patch };
+  const ctx = { scene, b: createBuilder(), bf: createBuilder(), M, G, bulbs, twigs: [], chimneys: [], dyn: {}, patch };
 
   // ---------------------------------------------------------------- build
   buildRow(ctx);
@@ -109,10 +99,23 @@ function build(stage, st){
     heads.push(L);
   }
   // a touch over life size, like the Reel's, so it holds its own by the row
-  car.object.scale.setScalar(1.15);
+  car.object.scale.setScalar(CAR_SCALE);
   car.object.rotation.y = PI / 2;
   car.object.position.set(PARK_X, 0, LANE);
   scene.add(car.object);
+  // the tree's place on the roof, to put it back when the slider goes back
+  const treeG = car.object.userData.tree, treeHome = treeG ? { parent: treeG.parent, pos: treeG.position.clone(), quat: treeG.quaternion.clone() } : null;
+
+  // the owner, a touch over life size like Home Alone's cast, with a blob
+  const FIG = 1.1;
+  const owner = createOwner();
+  owner.object.scale.setScalar(FIG);
+  for (const m of castMaterials.values()) if (m.name.startsWith('cast:own') || m.name === 'cast:skin') patch(m, { rim: true });
+  owner.object.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  const oblob = new THREE.Mesh(new THREE.PlaneGeometry(.9, .7).rotateX(-PI / 2), blob.material);
+  oblob.position.y = .03; oblob.renderOrder = 1;
+  owner.object.add(oblob);
+  scene.add(owner.object);
 
   // ---------------------------------------------------------------- sky, lights
   const sky = createSky();
@@ -159,15 +162,49 @@ function build(stage, st){
     return k;
   }
 
-  // ---------------------------------------------------------------- the car
-  function setCar(t, lOn){
-    const c = carAt(t);
-    car.object.visible = !c.gone;
-    car.object.position.x = c.x;
-    const L = c.moving ? Math.max(lOn, .0) : lOn * .25;
-    car.update({ lights: c.moving ? Math.max(L, sst(.3, .5, S.light)) : L, wheels: c.x });
-    for (const h of heads) h.intensity = c.moving ? 12 * lOn : 0;
-    return c;
+  // ---------------------------------------------------------------- the story
+  const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
+  const _roofM = new THREE.Matrix4(), _carryM = new THREE.Matrix4();
+  function setStory(N, t, lOn){
+    const s = story(N, t), ud = car.object.userData;
+    car.object.visible = s.car.on;
+    car.object.position.x = s.car.x;
+    car.update({ lights: Math.max(s.car.lights * Math.max(lOn, .6), 0), wheels: s.car.x / CAR_SCALE, doors: { driver: s.car.driver } });
+    for (const h of heads) h.intensity = 12 * s.car.lights * Math.max(lOn, .6);
+    if (ud.ropes) ud.ropes.visible = s.ropes;
+    owner.object.visible = s.owner.on;
+    if (s.owner.on){
+      owner.object.position.copy(s.owner.pos);
+      owner.object.rotation.y = s.owner.heading;
+      owner.update({ walk: s.owner.walk, speed: 1, t, props: s.owner.props });
+    }
+    // the tree: on the roof, lifted across to the owner's shoulder, carried,
+    // then inside (and up in the window, below)
+    if (treeG){
+      if (s.tree === 'roof' || s.tree === 'gone'){
+        if (treeG.parent !== treeHome.parent) treeHome.parent.add(treeG);
+        treeG.position.copy(treeHome.pos); treeG.quaternion.copy(treeHome.quat); treeG.scale.setScalar(1);
+        treeG.visible = s.tree === 'roof';
+      } else {
+        if (treeG.parent !== scene) scene.add(treeG);
+        treeG.visible = true;
+        car.object.updateMatrixWorld();
+        _roofM.copy(treeHome.parent.matrixWorld).multiply(_m.compose(treeHome.pos, treeHome.quat, _s.set(1, 1, 1)));
+        owner.object.updateMatrixWorld();
+        _carryM.copy(owner.object.matrixWorld).multiply(_m.compose(CARRY.pos, _q.setFromAxisAngle(_p.set(1, 0, 0), CARRY.pitch), _s.set(1, 1, 1).divideScalar(FIG).multiplyScalar(CAR_SCALE)));
+        const k = s.tree === 'lift' ? s.treeLift : 1;
+        const a = new THREE.Vector3(), b = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), sa = new THREE.Vector3(), sb = new THREE.Vector3();
+        _roofM.decompose(a, qa, sa); _carryM.decompose(b, qb, sb);
+        // up and over: an arc as it comes off the roof
+        treeG.position.copy(a.lerp(b, k)).add(_p.set(0, .5 * Math.sin(k * PI), 0));
+        treeG.quaternion.copy(qa.slerp(qb, k));
+        treeG.scale.copy(sa.lerp(sb, k));
+      }
+    }
+    if (ctx.dyn.frontDoor) ctx.dyn.frontDoor.rotation.y = 1.35 * s.front;
+    M.hall.emissive.setRGB(...mul([1, .62, .3], .2 + 1.4 * s.hall));
+    U.uTreeIn.value = s.treeIn;
+    return s;
   }
 
   // ---------------------------------------------------------------- camera
@@ -225,7 +262,7 @@ function build(stage, st){
     zoomUi.sync();
     if (leaning || looking || lean.x || lean.y || look.yaw || look.pitch || look.zoom > 1) setCamera(st.w, st.h);
     const k = setLight(now.light, now.colour, t);
-    setCar(t, k.lOn);
+    setStory(now.light, t, k.lOn);
     st.render(scene, camera);
     return leaning || looking || Math.abs(S.light - now.light) + Math.abs(S.colour - now.colour) > .001;
   }

@@ -17,6 +17,8 @@ export const U = {
   // lamp pools: x, z, radius, strength (main.js POOLS), lit with uPoolCol
   uPools: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, uPoolCol: { value: new THREE.Color() },
   uRim: { value: new THREE.Color() },
+  // the tree in the story house's window (aKind 2): 0 not there, 1 up and lit
+  uTreeIn: { value: 0 },
 };
 
 const worldPosVert = `#include <project_vertex>
@@ -94,7 +96,7 @@ export function glassMat(tx, { curtains = true, warm = 1 } = {}){
     Object.assign(s.uniforms, U);
     s.vertexShader = 'attribute float aTh, aKind;\nattribute vec2 aWH;\nvarying float vTh, vKind;\nvarying vec2 vWH;\n' +
       s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvTh = aTh; vKind = aKind; vWH = aWH;');
-    s.fragmentShader = `uniform float uN, uT;\nuniform vec3 uSkyTint, uWarm;\nvarying float vTh, vKind;\nvarying vec2 vWH;\n${commonGLSL}\n` +
+    s.fragmentShader = `uniform float uN, uT, uTreeIn;\nuniform vec3 uSkyTint, uWarm;\nvarying float vTh, vKind;\nvarying vec2 vWH;\n${commonGLSL}\n` +
       s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       {
         vec2 loc = vEmissiveMapUv * 2. - 1.;
@@ -102,9 +104,32 @@ export function glassMat(tx, { curtains = true, warm = 1 } = {}){
         float on = max(smoothstep(vTh, vTh + .03, uN), step(fract(vTh * 31.3), .5) * (1. - smoothstep(off, off + .005, uN)));
         vec3 em = emissiveColor.rgb * (uSkyTint + uWarm * ${warm.toFixed(2)} * on * (1.3 + .7 * (1. - dot(loc, loc) * .5)));
         float cw = ${curtains ? '.34 - .16 * exp(-pow((loc.y + .15) * 3., 2.))' : '-1.'};
-        float cur = smoothstep(1. - cw - .04, 1. - cw + .02, abs(loc.x)) * on * step(vKind, .5);
+        float cur = smoothstep(1. - cw - .04, 1. - cw + .02, abs(loc.x)) * on * (1. - step(.5, vKind) * step(vKind, 1.5));
         em *= mix(vec3(1.), vec3(.5, .16, .12) * (.75 + .25 * sin(abs(loc.x) * 60. - loc.y * 2.)), cur);
-        if (vKind > .5){
+        if (vKind > 1.5 && uTreeIn > .001){
+          // the tree, brought in from the Mini: a dark tiered fir standing
+          // in the middle of the room behind the curtains, a red pot,
+          // coloured bulbs on their own clocks and a star on top. It grows
+          // up from the floor as uTreeIn goes 0 to 1 (set up, then lit)
+          vec2 w = loc * vWH;
+          float grow = smoothstep(0., .5, uTreeIn), lit = smoothstep(.5, 1., uTreeIn);
+          float y0 = -vWH.y + .16, y1 = mix(y0, vWH.y * .62, grow), u = clamp((w.y - y0) / max(y1 - y0, .001), 0., 1.);
+          float thw = .36 * (1. - u) * (1. - .3 * fract(u * 4.)) + .012;
+          float tr = step(abs(w.x), thw) * step(y0, w.y) * step(w.y, y1) * step(.01, grow);
+          float pot = step(abs(w.x), .09) * step(w.y, y0) * step(-vWH.y + .02, w.y);
+          float star = smoothstep(.06, .03, length(w - vec2(0., y1 + .03))) * lit;
+          vec2 gq = w / .09, cell = floor(gq);
+          float hb = hash2(cell + 7.), hc = hash2(cell + 3.1);
+          float bulb = smoothstep(.36, .16, length(fract(gq) - .5)) * step(.45, hb) * tr * lit;
+          vec3 bc = hc < .25 ? vec3(1., .12, .08) : hc < .5 ? vec3(.2, 1., .3) : hc < .75 ? vec3(.3, .45, 1.) : vec3(1., .7, .25);
+          float tw = .55 + .45 * sin(uT * (1.2 + 2.5 * hb) + hc * 40.);
+          float keep = 1. - cur;
+          em = mix(em, em * vec3(.05, .13, .07), tr * keep);
+          em = mix(em, em * vec3(.45, .1, .06), pot * keep);
+          em += (bc * bulb * tw * 2.6 + vec3(1., .8, .35) * star * 3.) * keep;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.015, .04, .025), max(tr, pot) * keep * .7);
+        }
+        if (vKind > .5 && vKind < 1.5){
           // the shop: wrapped presents stacked along the bottom of the
           // window, a few to a pane, ribbons across them; dark shapes by day,
           // lit from inside at dusk
@@ -213,10 +238,12 @@ export function createMaterials(){
     bark: new THREE.MeshLambertMaterial({ vertexColors: true }),
     // things that glow on their own
     lantern: lam([.75, .72, .6], { emissive: new THREE.Color(0, 0, 0) }),
+    // the story house's hall, seen through the open front door
+    hall: lam([.3, .2, .12], { emissive: new THREE.Color(0, 0, 0) }),
   };
   for (const [k, m] of Object.entries(M)){
     m.name = k;
-    if (k !== 'lantern') patch(m);
+    if (k !== 'lantern' && k !== 'hall') patch(m);
   }
   const G = {
     sash: glassMat(TX.glassTextures(2, 4)),
