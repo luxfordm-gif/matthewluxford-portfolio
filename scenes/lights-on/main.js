@@ -256,12 +256,10 @@ function build(stage, st){
     car.glow.value = s.car.on ? 1 : 0;
     for (const L of heads) L.intensity = s.car.on ? 14 : 0;
     const vl = lOn * (s.van.park < .999 ? 1 : .4);
-    place(van, s.van.on, s.van.pos, s.van.heading, { lights: vl, wheels: s.van.wheels });
+    place(van, s.van.on, s.van.pos, s.van.heading, { lights: vl, wheels: s.van.wheels, doors: s.van.doors });
     van.glow.value = vl;
-    // the burglars by the back of the van, sizing up the house
-    const vp = s.van.pos;
-    place(tall, s.burglars, new THREE.Vector3(vp.x + 3.9, 0, vp.z + .1), 2.1, { walk: null, t, night, props: {} });
-    place(short, s.burglars, new THREE.Vector3(vp.x + 3.7, 0, vp.z + 1.15), 2.5, { walk: null, t, night, props: {} });
+    // the burglars out of the cab and round to the back of the van
+    for (const [c, b] of [[tall, s.marv], [short, s.harry]]) place(c, b.on, b.pos, b.heading, { walk: b.walk, speed: 1, t, night, props: { crouch: b.crouch } });
   }
 
   // ---------------------------------------------------------------- camera
