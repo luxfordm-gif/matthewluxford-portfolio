@@ -51,6 +51,13 @@
         {value:"outlined",title:"Outlined in bulbs",sub:"A string round every window"}
       ]},
 {%- endif %}
+{%- if prefDetail %}
+      {id:"detail",label:"Detail",options:[
+        {value:"480",title:"480 rows",sub:"Finer dots, twice the work of 340"},
+        {value:"340",title:"340 rows",sub:"The first cut: chunky and cheap"},
+        {value:"640",title:"640 rows",sub:"Finest, for a fast machine"}
+      ]},
+{%- endif %}
     ]
   };
   // apply saved layout choices before first paint, so there's no flash

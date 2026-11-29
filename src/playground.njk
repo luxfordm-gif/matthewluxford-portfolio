@@ -8,6 +8,7 @@ ogImageAlt: "Playground — animation ideas by Matthew Luxford"
 fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 prefWall: true
 prefDither: true
+prefDetail: true
 ---
 {% extends "layouts/base.njk" %}
 
@@ -772,6 +773,15 @@ precision mediump float;
 #endif
 uniform vec2 uR;
 uniform float uT, uN, uC, uP, uF, uW;
+// camera parallax: yaw and pitch offsets in radians
+uniform vec2 uO;
+// cameras for a phone (9:19), the illustration's 4:5 and 16:9
+const vec3 CAM_P_RO = vec3(-.91, 13.15, 26.24);
+const vec3 CAM_P_TA = vec3(.33, 2.58, 2.52);
+const vec3 CAM_R_RO = vec3(-3.74, 18.27, 28.58);
+const vec3 CAM_R_TA = vec3(-1.83, 2., -7.92);
+const vec3 CAM_W_RO = vec3(-2.98, 15.5, 29.86);
+const vec3 CAM_W_TA = vec3(-1.07, -.77, -6.64);
 
 // set by map(): the nearest bulb, and what the last hit window or bauble was
 float gB, gBid, gBX, gWin;
@@ -1376,7 +1386,7 @@ float shadow(vec3 ro, vec3 rd){
 }
 
 // the film's warm, slightly pink bulbs
-vec3 bulbCol(float id){ return vec3(1., .74, .52); }
+vec3 bulbCol(float id){ return vec3(1., .76, .48); }
 // the strings come on left to right, like someone working along with a plug
 float bulbOn(float id, float x){
   float th = .5 + .2 * clamp((x + 12.) / 24., 0., 1.);
@@ -1385,7 +1395,8 @@ float bulbOn(float id, float x){
 // every bulb shimmers at its own pace, and now and then one flashes
 float twinkle(float id){
   float h = hash(id), h2 = hash(id * 1.37 + .5);
-  return .62 + .38 * sin(uT * (1.2 + 2.5 * h) + h2 * 40.) + 1.3 * step(.985, fract(uT * (.12 + .1 * h) + h2));
+  float f = fract(uT * (.1 + .08 * h) + h2);
+  return .7 + .3 * sin(uT * (1.2 + 2.5 * h) + h2 * 40.) + 1.6 * smoothstep(.975, .99, f) * (1. - smoothstep(.99, 1., f));
 }
 float glowAt(vec3 ro, vec3 rd, float tHit, vec3 c, float k){
   float tc = dot(c - ro, rd);
@@ -1393,9 +1404,14 @@ float glowAt(vec3 ro, vec3 rd, float tHit, vec3 c, float k){
   return exp(-length(ro + rd * tc - c) * k);
 }
 
+// the day in four keys: midday, golden hour, dusk, night
+vec3 tod(vec3 day, vec3 gold, vec3 dusk, vec3 night){
+  return mix(mix(mix(day, gold, smoothstep(.12, .45, uN)), dusk, smoothstep(.45, .72, uN)), night, smoothstep(.72, .97, uN));
+}
+
 vec3 skyCol(vec3 rd, vec2 uv, float hz, float asp){
-  vec3 top = mix(mix(vec3(.3, .5, .8), vec3(.15, .15, .35), K1), vec3(.004, .008, .03), K2);
-  vec3 hzc = mix(mix(vec3(.8, .86, .93), vec3(1., .5, .22), K1), vec3(.03, .045, .1), K2);
+  vec3 top = tod(vec3(.3, .5, .85), vec3(.3, .3, .55), vec3(.1, .08, .26), vec3(.006, .008, .04));
+  vec3 hzc = tod(vec3(.8, .86, .93), vec3(1., .5, .22), vec3(.85, .36, .4), vec3(.03, .035, .12));
   vec3 c = mix(top, hzc, pow(1. - clamp(rd.y * 1.8, 0., 1.), 3.));
   // the sun goes down on the left, the moon comes up on the right
   vec2 sp = vec2(-.3 * min(asp, 1.6), hz + mix(.4, .04, K1) - .25 * K2);
@@ -1411,7 +1427,7 @@ vec3 skyCol(vec3 rd, vec2 uv, float hz, float asp){
   // a ragged line of woods along the far edge
   float ax = atan(rd.x, -rd.z);
   float hgt = .006 + .016 * vnoise(vec2(ax * 18., 1.)) + .012 * vnoise(vec2(ax * 70., 5.)) + .006 * vnoise(vec2(ax * 220., 9.));
-  if (rd.y < hgt) c = mix(mix(vec3(.45, .52, .62), vec3(.22, .14, .24), K1), vec3(.006, .01, .025), K2);
+  if (rd.y < hgt) c = tod(vec3(.45, .52, .62), vec3(.22, .14, .24), vec3(.07, .05, .13), vec3(.008, .008, .03));
   return c;
 }
 
@@ -1447,33 +1463,44 @@ void main(){
   gPark = smoothstep(.3, .55, uN);
   gVan = (1. - gPark) * (1. - gPark) * 34.;
   gVanC = VAN + vec3(rot(-VANYAW) * vec2(gVan, 0.), 0.).xzy;
-  float wide = smoothstep(.6, 1.4, asp);
-  // high and in front, a little to the left, looking down at the plot
-  vec3 ro = vec3(mix(-4., -9., wide) + sin(uT * .07) * .6, mix(19., 15.5, wide), mix(34., 31., wide));
-  vec3 ta = vec3(mix(.5, 0., wide), mix(3.2, 2.6, wide), mix(3., 4., wide));
+  // high and almost square on, a touch to the left, as in the illustration:
+  // a phone crop on the porch, the full picture at 4:5, wider on a laptop.
+  // The JS sets uF from the same two blends.
+  float tall = smoothstep(.47, .8, asp), wide = smoothstep(.8, 1.78, asp);
+  vec3 ro = mix(mix(CAM_P_RO, CAM_R_RO, tall), CAM_W_RO, wide);
+  vec3 ta = mix(mix(CAM_P_TA, CAM_R_TA, tall), CAM_W_TA, wide);
+  // orbit round the target with the pointer or the phone's tilt, plus a slow drift
+  vec3 rv = ro - ta;
+  float rl = length(rv);
+  float az = atan(rv.x, rv.z) + uO.x + sin(uT * .07) * .006;
+  float el = asin(rv.y / rl) + uO.y;
+  ro = ta + rl * vec3(cos(el) * sin(az), sin(el), cos(el) * cos(az));
   vec3 fw = normalize(ta - ro), rt = normalize(cross(fw, vec3(0., 1., 0.))), up = cross(rt, fw);
   vec3 rd = normalize(uv.x * rt + uv.y * up + uF * fw);
   float hz = -uF * fw.y / up.y;
 
-  vec3 L = normalize(mix(mix(vec3(-.5, .75, .6), vec3(-.85, .18, .35), K1), vec3(.45, .6, .35), K2));
-  vec3 kc = mix(mix(vec3(1., .93, .82) * 2.3, vec3(1.6, .62, .26) * 1.7, K1), vec3(.35, .45, .8) * .6, K2);
-  vec3 ac = mix(mix(vec3(.42, .52, .68) * .8, vec3(.42, .3, .45) * .5, K1), vec3(.03, .05, .12) * .6, K2);
-  vec3 hzc = mix(mix(vec3(.8, .86, .93), vec3(1., .5, .22), K1), vec3(.03, .045, .1), K2);
+  // sun high on the left, then low and gold, then the twilight, then the moon
+  // from the front right: crisp white and blue by day, blue-violet by night
+  vec3 L = normalize(tod(vec3(-.5, .75, .6), vec3(-.85, .22, .4), vec3(-.6, .5, .4), vec3(.35, .55, .75)));
+  vec3 kc = tod(vec3(1., .95, .86) * 2.5, vec3(1.7, 1.02, .45) * 1.6, vec3(.5, .28, .5) * .5, vec3(.04, .13, 1.) * .75);
+  vec3 ac = tod(vec3(.24, .42, .9) * .7, vec3(.22, .26, .62) * .6, vec3(.08, .09, .3) * .9, vec3(.01, .02, .16));
+  vec3 hzc = tod(vec3(.78, .85, .95), vec3(.95, .68, .45), vec3(.22, .14, .38), vec3(.02, .025, .09));
 
   // march the buildings and the tree; the ground is a plane, hit directly
   float tG = rd.y < 0. ? -ro.y / rd.y : 1e4;
-  float tmax = min(tG, 70.);
-  float t = .1, m = 0., lastM = 0., minB = 1e3, minId = 0., minX = 0.;
+  float tmax = min(tG, 90.);
+  float t = .1, m = 0., lastM = 0., lastD = 1e3, minB = 1e3, minId = 0., minX = 0.;
   bool hit = false;
   for (int i = 0; i < 110; i++){
     vec2 h = map(ro + rd * t);
     if (gB < minB){ minB = gB; minId = gBid; minX = gBX; }
-    lastM = h.y;
+    lastM = h.y; lastD = h.x;
     if (h.x < .0015 * t){ hit = true; m = h.y; break; }
     t += h.x;
     if (t > tmax) break;
   }
-  if (!hit && t < tmax && lastM > 0.){ hit = true; m = lastM; }
+  // out of steps close to something: call it a hit (a ray that ran out in open air goes on to the ground)
+  if (!hit && t < tmax && lastM > 0. && lastD < .004 * t){ hit = true; m = lastM; }
   if (!hit && tG < 1e3){ hit = true; t = tG; m = 1.; }
 
   vec3 col;
@@ -1522,7 +1549,8 @@ void main(){
       float on = smoothstep(th, th + .03, uN);
       alb = mix(vec3(.05, .06, .08), vec3(.78), fr);
       spc = (1. - fr) * .9;
-      emi = (1. - fr) * vec3(1., .72, .45) * (1.5 + .4 * (1. - loc.y)) * on;
+      // warm amber, brightest in the middle of the room
+      emi = (1. - fr) * vec3(1., .48, .14) * (1.3 + .7 * (1. - dot(loc, loc) * .5)) * on;
     } else if (m == 12.){
       alb = vec3(.015); spc = .3;
     } else if (m == 13.){
@@ -1680,25 +1708,36 @@ void main(){
       // bare bark, with snow along the tops of the limbs
       alb = mix(vec3(.2, .17, .15), SNOW, smoothstep(.55, .8, n.y));
     }
+    // far off, the snow gives way to dark woods
+    if (m == 1.) alb *= 1. - .5 * smoothstep(34., 38., length(p.xz)) * smoothstep(.55, .7, vnoise(p.xz * .35));
     float dif = max(dot(n, L), 0.);
     float sh = dif > 0. ? shadow(p + n * .03, L) : 0.;
     float ao = clamp(.35 + .65 * map(p + n * .25).x / .25, 0., 1.);
     col = alb * (kc * dif * sh + ac * (.6 + .4 * n.y) * ao);
     col += spc * kc * pow(max(dot(reflect(rd, n), L), 0.), 40.) * sh;
     // windows catch the sky by day
-    if (m == 11.) col += spc * mix(mix(vec3(.5, .6, .75), vec3(.6, .4, .35), K1), vec3(.02, .03, .06), K2) * .5;
+    if (m == 11.) col += spc * tod(vec3(.5, .6, .75), vec3(.6, .4, .35), vec3(.3, .2, .35), vec3(.02, .03, .08)) * .5;
     col += emi;
+    // glitter in the snow, catching the sun or the moon
+    if (m == 1.){
+      vec2 gc = floor(p.xz * 9.);
+      float gh = hash2(gc);
+      col += step(.994, gh) * (.6 + .4 * sin(uT * 2.5 + gh * 900.)) * (kc * dif * sh * 1.2 + ac * .8);
+    }
+    // the lit rooms warm the brick and the snow just in front of the house
+    float wf = smoothstep(.42, .62, uN) * smoothstep(11., 9., abs(p.x)) * exp(-max(p.z, 0.) * .45) * step(-8.5, p.z) * step(p.y, 6.2);
+    col += alb * vec3(1., .55, .25) * wf * .3 * (1. - .7 * smoothstep(.5, .9, n.y));
     // light from the strings spilling onto whatever's next to them
     col += alb * bulbCol(lbid) * bulbOn(lbid, lbx) * exp(-lb * 7.) * 1.2;
     if (m == 1.){
-      float spill = exp(-max(p.z - 3., 0.) * .4) * smoothstep(10.5, 9., abs(p.x)) * .45;
+      float spill = exp(-max(p.z - 3., 0.) * .4) * smoothstep(10.5, 9., abs(p.x)) * smoothstep(-.5, 1., p.z) * .45;
       spill += exp(-length(vec2(abs(p.x) - 9.3, p.z - 10.2)) * 1.3) * .7;
       spill += exp(-length(vec2(p.x, p.z - 3.)) * .5) * .4;
       col += alb * vec3(1., .66, .36) * spill * lOn;
     }
     // the lamp post's pool of light on the snow
     if (m == 1.) col += alb * vec3(1., .8, .55) * exp(-length(p.xz - LAMP.xz) * .6) * .8 * lOn;
-    col = mix(col, mix(hzc, SNOW * (kc * .3 + ac), .5), 1. - exp(-max(t - 22., 0.) * .02));
+    col = mix(col, mix(hzc, SNOW * (kc * .3 + ac), .5), 1. - exp(-max(t - 45., 0.) * .02));
   } else {
     t = 1e4;
     col = skyCol(rd, uv, hz, asp);
@@ -1708,7 +1747,7 @@ void main(){
   if (m == 1.) col += townLights(ro + rd * t, rd, t);
 
   // halos round the bulbs, the lanterns and the star
-  if (minB < 1.) col += bulbCol(minId) * bulbOn(minId, minX) * twinkle(minId) * exp(-minB * 25.) * .7;
+  if (minB < 1.) col += bulbCol(minId) * bulbOn(minId, minX) * twinkle(minId) * exp(-minB * 22.) * .9;
   float lg = glowAt(ro, rd, t, vec3(9.3, 1.93, 10.2), 4.) + glowAt(ro, rd, t, vec3(-9.3, 1.93, 10.2), 4.) + glowAt(ro, rd, t, vec3(0., 2.6, .9), 4.);
   col += vec3(1., .74, .5) * lg * .7 * lOn;
   vec3 tl = VAN + vec3(rot(-VANYAW) * vec2(2.64 + gVan, .89), 0.).xzy;
@@ -1719,10 +1758,11 @@ void main(){
   col += vec3(1., .96, .88) * glowAt(ro, rd, t, CAR + vec3(rot(-CARYAW) * vec2(-.35, 0.), 0.).xzy + vec3(0., 1.55, 0.), 5.) * .6 * lOn;
 
   // falling snow
-  col = mix(col, mix(vec3(1.2), vec3(.45, .5, .7), K2), snowfall(fc) * .9);
+  col = mix(col, tod(vec3(1.2), vec3(1.1, .95, .85), vec3(.6, .5, .7), vec3(.4, .5, 1.)), snowfall(fc) * .9);
 
   // tone map, then dither
-  col = 1. - exp(-col * 1.15);
+  // exposure: the 1-bit night runs darker so the snow thins out and the lights carry it
+  col = 1. - exp(-col * 1.15 * mix(1., .45, (1. - uC) * K2));
   col = pow(col, vec3(1. / 2.2));
   float b = mix(bayer8(fc), ign(fc), uP);
   // dither the brightness only, then lay the colour back over it, so the dots
@@ -1772,7 +1812,7 @@ void main(){
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   var u = {};
-  ["uR", "uT", "uN", "uC", "uP", "uF", "uW"].forEach(function(n){ u[n] = gl.getUniformLocation(prog, n); });
+  ["uR", "uT", "uN", "uC", "uP", "uF", "uW", "uO"].forEach(function(n){ u[n] = gl.getUniformLocation(prog, n); });
 
   // light and colour: where the sliders are, and where the picture has got to
   var target = { light: 0, colour: 0 };
@@ -1780,20 +1820,55 @@ void main(){
   var t0 = performance.now(), last = 0, raf = 0, visible = false;
 
   // draw small and scale up crisp: a dot is a whole number of device pixels,
-  // ~340 rows of them whatever the screen
+  // ~480 rows of them whatever the screen (the panel's Detail group can pick
+  // 340 or 640 while we review)
+  function rows(){ var v = parseInt(html.getAttribute("data-pref-detail"), 10); return v > 0 ? v : 480; }
+  // the lens for each shape of stage: the same blends as the cameras in the shader
+  function sstep(a, b, x){ x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+  function lens(asp){
+    var tall = sstep(.47, .8, asp), wide = sstep(.8, 1.78, asp);
+    return (1.2 + (1.022 - 1.2) * tall) * (1 - wide) + 1.45 * wide;
+  }
   function size(){
     var r = stage.getBoundingClientRect();
     var dpr = Math.min(window.devicePixelRatio || 1, 3);
-    var px = Math.max(2, Math.round(r.height * dpr / 340));
-    while (Math.ceil(r.width * dpr / px) * Math.ceil(r.height * dpr / px) > 300000) px++;
+    var n = rows(), cap = 300000 * (n / 340) * (n / 340);
+    var px = Math.max(1, Math.round(r.height * dpr / n));
+    while (Math.ceil(r.width * dpr / px) * Math.ceil(r.height * dpr / px) > cap) px++;
     var w = Math.ceil(r.width * dpr / px), h = Math.ceil(r.height * dpr / px);
     canvas.width = w; canvas.height = h;
     canvas.style.width = (w * px / dpr) + "px";
     canvas.style.height = (h * px / dpr) + "px";
     gl.viewport(0, 0, w, h);
     gl.uniform2f(u.uR, w, h);
-    gl.uniform1f(u.uF, 1.55 * Math.min(1, Math.max(w / h, 0.72) / 1.55));
+    gl.uniform1f(u.uF, lens(w / h));
     schedule();
+  }
+
+  // parallax: the camera leans a few degrees after the pointer, or after the
+  // phone's tilt where that needs no permission prompt; none with reduced motion
+  var lean = { x: 0, y: 0 }, leanTo = { x: 0, y: 0 }, sliding = false;
+  var YAW = 3 * Math.PI / 180, PITCH = 2 * Math.PI / 180;
+  if (!reduce){
+    stage.addEventListener("pointermove", function(e){
+      if (sliding || e.pointerType === "touch") return;
+      var r = stage.getBoundingClientRect();
+      leanTo.x = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1));
+      leanTo.y = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1));
+    });
+    stage.addEventListener("pointerleave", function(){ if (!sliding) leanTo.x = leanTo.y = 0; });
+    var DOE = window.DeviceOrientationEvent;
+    if (DOE && typeof DOE.requestPermission !== "function"){
+      var base = null;
+      addEventListener("deviceorientation", function(e){
+        if (e.beta == null || e.gamma == null) return;
+        // how the phone's held when it starts is level; drift back towards it slowly
+        if (base === null) base = e.beta;
+        base += (e.beta - base) * .01;
+        leanTo.x = Math.max(-1, Math.min(1, e.gamma / 20));
+        leanTo.y = Math.max(-1, Math.min(1, (e.beta - base) / 15));
+      });
+    }
   }
 
   function draw(ms){
@@ -1807,6 +1882,9 @@ void main(){
     gl.uniform1f(u.uC, now.colour);
     gl.uniform1f(u.uP, html.getAttribute("data-pref-dither") === "noise" ? 1 : 0);
     gl.uniform1f(u.uW, html.getAttribute("data-pref-winlights") === "outlined" ? 1 : 0);
+    lean.x += (leanTo.x - lean.x) * .08;
+    lean.y += (leanTo.y - lean.y) * .08;
+    gl.uniform2f(u.uO, lean.x * YAW, -lean.y * PITCH);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function frame(ms){
@@ -1823,7 +1901,7 @@ void main(){
     last = 0;
     if (visible) schedule();
   }, { rootMargin: "100px" }).observe(stage);
-  new MutationObserver(schedule).observe(html, { attributes: true, attributeFilter: ["data-pref-dither", "data-pref-winlights"] });
+  new MutationObserver(function(){ size(); }).observe(html, { attributes: true, attributeFilter: ["data-pref-dither", "data-pref-winlights", "data-pref-detail"] });
   var rt;
   addEventListener("resize", function(){ clearTimeout(rt); rt = setTimeout(size, 120); });
   // while the stage sits under the fixed chrome, give the toggle a dark pill
@@ -1855,7 +1933,7 @@ void main(){
     }
     function fromY(y){ var r = rail.getBoundingClientRect(); return 1 - (y - r.top) / r.height; }
     el.addEventListener("pointerdown", function(e){
-      drag = true;
+      drag = true; sliding = true;
       el.setPointerCapture(e.pointerId);
       el.classList.add("is-drag");
       el.focus({ preventScroll: true });
@@ -1863,7 +1941,7 @@ void main(){
       e.preventDefault();
     });
     el.addEventListener("pointermove", function(e){ if (drag) set(fromY(e.clientY)); });
-    function end(){ drag = false; el.classList.remove("is-drag"); }
+    function end(){ drag = false; sliding = false; el.classList.remove("is-drag"); }
     el.addEventListener("pointerup", end);
     el.addEventListener("pointercancel", end);
     el.addEventListener("keydown", function(e){
