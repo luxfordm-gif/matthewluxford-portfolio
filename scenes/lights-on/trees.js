@@ -117,3 +117,29 @@ export function buildShrubs(ctx, parent = ctx.scene){
   parent.add(im);
   return im;
 }
+
+// a snow-dusted fir: five drooping tiers on a lathe, ragged by angle, snow
+// lying on the tops of the tiers (vertex colours), a stub of trunk; lights
+// is how many warm sparkles to scatter through it (ctx.sparkle)
+export function fir(ctx, x, z, h, { seed = 1, lights = 0, y0 = 0, b = ctx.b } = {}){
+  const { M } = ctx;
+  const r = rng(seed), tiers = 5, R = h * .3, yb = h * .12, dy = (h - yb) / tiers;
+  const prof = [[0, yb - .05]];
+  for (let i = 0; i < tiers; i++){
+    const ri = R * (1 - i / tiers * .82) * (.9 + .2 * r());
+    prof.push([ri, yb + i * dy - .04 * dy], [ri * .45, yb + (i + 1) * dy - .02]);
+  }
+  prof.push([0, h]);
+  const g = new THREE.LatheGeometry(prof.map(([a, c]) => new THREE.Vector2(a, c)), 14);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++){
+    const px = p.getX(i), pz = p.getZ(i), a = Math.atan2(pz, px), k = 1 + .14 * Math.sin(a * 5 + seed + p.getY(i) * 3) + .06 * Math.sin(a * 11 + seed * 3);
+    p.setXYZ(i, px * k, p.getY(i), pz * k);
+  }
+  g.computeVertexNormals();
+  snowyColours(g, [.02, .07, .04], SNOW, { lo: .2, hi: .6, amt: .85, rnd: r, vary: .4 });
+  g.translate(x, y0, z);
+  b.put(M.foliage, g);
+  b.cyl(M.stem, .12 * h / 4, .09 * h / 4, yb + .1, x, y0, z, 6);
+  if (lights && ctx.sparkle) ctx.sparkle(new THREE.Vector3(x, y0 + h * .45, z), new THREE.Vector3(R * .75, h * .38, R * .75), lights);
+}

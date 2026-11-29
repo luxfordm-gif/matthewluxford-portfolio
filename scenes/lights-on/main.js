@@ -78,7 +78,9 @@ function build(stage, st){
   const bm = createBulbMaterial();
   const bulbs = createBulbs(bm.material);
   const shrubs = [], twigs = [], dyn = {};
-  const ctx = { scene, b: createBuilder(), bf: createBuilder(), M, G, bulbs, shrubs, twigs, dyn };
+  // onLight: per-frame hooks the build files leave (chimney smoke, the icicles'
+  // glint), called from setLight with (keys, N, C, t)
+  const ctx = { scene, b: createBuilder(), bf: createBuilder(), M, G, bulbs, shrubs, twigs, dyn, onLight: [] };
   let sparkSeq = 0;
   ctx.sparkle = (c, r, n) => {
     const R = typeof r === 'number' ? new THREE.Vector3(r, r, r) : r;
@@ -234,6 +236,7 @@ function build(stage, st){
     bm.uniforms.uWin.value = st.pref('winlights') === 'outlined' ? 1 : 0;
     st.post.K2.value = K2; st.post.uC.value = C; st.post.uT.value = t;
     st.post.uSnowC.value.setRGB(...k.snowfall);
+    for (const f of ctx.onLight) f(k, N, C, t);
     return k;
   }
 

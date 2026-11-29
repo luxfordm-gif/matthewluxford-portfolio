@@ -148,6 +148,9 @@ export function createMaterials(){
     lantern: lam([.75, .72, .6], { emissive: new THREE.Color(0, 0, 0) }),
     hall: lam([.3, .2, .12], { emissive: new THREE.Color(0, 0, 0) }),
     garageIn: lam([.35, .3, .25], { emissive: new THREE.Color(0, 0, 0) }),
+    // icicles: pale ice in vertex colours, glinting with the strings at
+    // night (the emissive, set per frame by house.js)
+    ice: new THREE.MeshLambertMaterial({ vertexColors: true, emissive: new THREE.Color(0, 0, 0) }),
   };
   for (const [k, m] of Object.entries(M)){
     m.name = k;
@@ -233,6 +236,28 @@ export function glassMat(tx, warmScale = 1, curtains = true){
         float cw = ${curtains ? '.36 - .18 * exp(-pow((loc.y + .15) * 3., 2.))' : '-1.'};
         float cur = smoothstep(1. - cw - .04, 1. - cw + .02, abs(loc.x)) * on;
         em *= mix(vec3(1.), vec3(.42, .2, .11) * (.75 + .25 * sin(abs(loc.x) * 60. - loc.y * 2.)), cur);
+        if (vParty < -.5){
+          // the Christmas tree in the front room (aParty -1): a dark tiered
+          // fir in the middle of the window behind the curtains, a red pot,
+          // coloured bulbs twinkling on their own clocks and a star on top;
+          // a dark shape against the room by day, lit with the room
+          vec2 w = loc * vWH;
+          float y0 = -vWH.y + .2, y1 = vWH.y * .5, u = clamp((w.y - y0) / (y1 - y0), 0., 1.);
+          float thw = .44 * min(vWH.x / .52, 1.) * (1. - u) * (1. - .3 * fract(u * 4.)) + .015;
+          float tr = step(abs(w.x), thw) * step(y0, w.y) * step(w.y, y1);
+          float pot = step(abs(w.x), .1 - .3 * (w.y - y0 + .2) * .1) * step(w.y, y0) * step(-vWH.y + .02, w.y);
+          float star = smoothstep(.06, .03, length(w - vec2(0., y1 + .03)));
+          vec2 g = w / .1, cell = floor(g);
+          float hb = hash2(cell + 7.), hc = hash2(cell + 3.1);
+          float bulb = smoothstep(.36, .16, length(fract(g) - .5)) * step(.5, hb) * tr;
+          vec3 bc = hc < .25 ? vec3(1., .12, .08) : hc < .5 ? vec3(.2, 1., .3) : hc < .75 ? vec3(.3, .45, 1.) : vec3(1., .7, .25);
+          float tw = .55 + .45 * sin(uT * (1.2 + 2.5 * hb) + hc * 40.);
+          float keep = 1. - cur;
+          em = mix(em, em * vec3(.05, .13, .07), tr * keep);
+          em = mix(em, em * vec3(.45, .1, .06), pot * keep);
+          em += (bc * bulb * tw * 2.4 + vec3(1., .8, .35) * star * 3.) * on * keep;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.015, .04, .025), max(tr, pot) * keep * .7);
+        }
         if (vParty > .5){
           float sil = party(vParty, loc * vWH, vWH) * smoothstep(.76, .84, uN) * emissiveColor.r * (1. - cur);
           em *= 1. - .97 * sil;

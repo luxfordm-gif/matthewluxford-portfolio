@@ -36,11 +36,18 @@ export function buildHouse(ctx){
     if (opt.lintel !== false){
       b.box(M.brickDk, -hw - .12, hw + .12, hh + f, hh + f + .24, 0, .05, m4);
       b.box(M.stone, -.09, .09, hh + f - .02, hh + f + .28, 0, .08, m4);
+      // snow lying along the lintel and on the keystone
+      b.box(M.snow, -hw - .11, hw + .11, hh + f + .24, hh + f + .27, 0, .065, m4);
+      b.box(M.snow, -.085, .085, hh + f + .28, hh + f + .31, 0, .085, m4);
     }
     if (opt.shutters){
       b.box(M.black, -hw - .45, -hw - .1, -hh, hh, 0, .06, m4);
       b.box(M.black, hw + .1, hw + .45, -hh, hh, 0, .06, m4);
+      // a cap of snow on each shutter's top rail
+      b.box(M.snow, -hw - .45, -hw - .1, hh, hh + .025, 0, .07, m4);
+      b.box(M.snow, hw + .1, hw + .45, hh, hh + .025, 0, .07, m4);
     }
+    if (opt.wreath) windowWreath(ctx, m4, hh);
     if (opt.bulbs !== false) bulbs.rect(m4, hw + .14, hh + .14, { kind: 5 });
   }
   ctx.windowAt = windowAt;
@@ -55,8 +62,10 @@ export function buildHouse(ctx){
   // front windows: five up, four down beside the door, tall to the beds.
   // After dark the party guests glide past five of them
   const up = 5.3, dn = 2.3;
-  for (const x of [-4.75, -2.7, 0, 2.7, 4.75]) windowAt(mat4(x, up, 0), .48, .72, { shutters: true, glass: G.upper, party: x === -2.7 ? 12.7 : 0 });
-  for (const x of [-4.75, -2.7, 2.7, 4.75]) windowAt(mat4(x, dn, 0), .52, 1.2, { shutters: true, party: x === -4.75 ? 2.7 : x === 2.7 ? 5.7 : 0 });
+  // (a wreath on each upstairs window; the Christmas tree, lit, in the
+  // front room on the right: party -1, drawn in the glass, materials.js)
+  for (const x of [-4.75, -2.7, 0, 2.7, 4.75]) windowAt(mat4(x, up, 0), .48, .72, { shutters: true, glass: G.upper, party: x === -2.7 ? 12.7 : 0, wreath: true });
+  for (const x of [-4.75, -2.7, 2.7, 4.75]) windowAt(mat4(x, dn, 0), .52, 1.2, { shutters: true, party: x === -4.75 ? 2.7 : x === 2.7 ? 5.7 : x === 4.75 ? -1 : 0 });
   for (const s of [-1, 1]){
     const ry = s * PI / 2;
     for (const z of [-1.7, -6.3]) windowAt(mat4(s * 6.6, up, z, ry), .48, .72, { glass: G.upper });
@@ -70,6 +79,8 @@ export function buildHouse(ctx){
   b.box(M.stone, -7.47, -6.43, 10.15, 10.27, -4.74, -3.26);
   b.box(M.snow, -7.4, -6.5, 10.27, 10.32, -4.7, -3.3);
   for (const z of [-4.27, -3.73]) b.lathe(M.terracotta, [[0, 0], [.17, 0], [.17, .08], [.13, .12], [.12, .38], [.15, .42], [.15, .48], [.1, .48]], -6.95, 10.27, z);
+  // smoke from the left pot (town.js buildSmoke)
+  (ctx.chimneys = ctx.chimneys || []).push(new THREE.Vector3(-6.95, 10.8, -4.27));
 
   // gabled dormers with white trim and lit six-pane glass, snow on the cheeks
   for (const x of [-2.5, 2.5]){
@@ -112,6 +123,7 @@ export function buildHouse(ctx){
   b.box(M.trim, -10.4, -10.28, 0, 2.2, -4.0, -3.92);
   windowAt(mat4(-13.4, 1.5, -6.7, -PI / 2), .45, .5, { glass: G.small, lintel: false });
 
+  gutters(ctx);
   const door = porch(ctx);
   beds(ctx);
   // strings along the eaves
@@ -179,7 +191,16 @@ function porch(ctx){
     const top = .875 - .175 * k, ze = 2.05 + .3 * k;
     b.box(M.brick, -1.1, 1.1, 0, top - .04, 1.7, ze);
     b.box(M.stone, -1.15, 1.15, top - .04, top + .01, 1.7, ze + .05);
+    // snow left at the ends of each tread, outside the rails, swept between
+    for (const s of [-1, 1]){
+      const w = .16 + .05 * ((k * 7 + (s > 0 ? 3 : 0)) % 3);
+      b.box(M.snow, s < 0 ? -1.15 : 1.15 - w, s < 0 ? -1.15 + w : 1.15, top + .01, top + .045, ze - .27, ze + .05);
+    }
   }
+  // snow drifted into the porch's front corners, and a mat at the door
+  for (const s of [-1, 1]) b.box(M.snow, s < 0 ? -1.76 : 1.3, s < 0 ? -1.3 : 1.76, 1.06, 1.1, .9, 1.76);
+  b.box(M.terracotta, -.46, .46, 1.06, 1.075, .14, .66);
+  b.box(M.wood, -.4, .4, 1.075, 1.08, .2, .6);
   // columns in pairs, capitals, the arched barrel roof
   const colP = [[.2, 0], [.2, .1], [.15, .14], [.13, .25], [.11, 2.1], [.13, 2.16], [.17, 2.24], [.17, 2.3], [0, 2.3]];
   for (const s of [-1, 1]) for (const x of [1.12, 1.48]) b.lathe(M.trim, colP, s * x, 1.06, 1.45, 10);
@@ -222,6 +243,9 @@ function porch(ctx){
       .map(([x, y, z]) => new THREE.Vector3(s * x, y, z));
     const cv = new THREE.CatmullRomCurve3(pts);
     b.put(M.iron, new THREE.TubeGeometry(cv, 24, .035, 5, false));
+    // a line of snow along the top of the rail
+    const sv = new THREE.CatmullRomCurve3(pts.map(v => v.clone().add(new THREE.Vector3(0, .042, 0))));
+    ctx.bf.put(M.snow, new THREE.TubeGeometry(sv, 20, .028, 4, false));
     b.cyl(M.iron, .045, .04, .95, s * 1.18, 1.06, 1.72, 6);
     b.cyl(M.iron, .05, .04, .92, s * 1.8, 0, 4.06, 6);
     for (let k = 0; k < 7; k++){
@@ -272,4 +296,96 @@ function topiary(ctx, x, y, z){
   snowyColours(g, [.03, .1, .05], SNOW);
   b.put(M.foliage, g);
   for (const [cy, r] of balls) ctx.sparkle(new THREE.Vector3(x, y + cy, z), r, 7);
+}
+
+// white half-round gutters along every eave with a line of snow lying in
+// them, downpipes at the front corners, and icicles hanging off the front
+// eaves (the main block, the wings and the garage)
+function gutters(ctx){
+  const { b, M } = ctx;
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const run = (x0, x1, y, z0, z1) => {
+    b.box(M.trim, x0, x1, y - .04, y + .1, z0, z1);
+    b.box(M.snow, x0 - .01, x1 + .01, y + .1, y + .15, z0 - .02, z1 + .02);
+  };
+  // the main block: the front, and both ends (the left one either side of
+  // the chimney)
+  run(-7.0, 7.0, EAVE, .4, .56);
+  run(7.0, 7.16, EAVE, -8.56, .56);
+  run(-7.16, -7.0, EAVE, -8.56, -4.8);
+  run(-7.16, -7.0, EAVE, -3.2, .56);
+  for (const s of [-1, 1]){
+    run(s < 0 ? -9.75 : 6.25, s < 0 ? -6.25 : 9.75, WEAVE, -4.3, -4.16);
+    // downpipes down the front corners: a swan neck from the gutter back to
+    // the wall, straight down, a shoe at the foot
+    const x = s * 6.84;
+    b.rod(M.trim, V(x, EAVE, .48), V(x, EAVE - .4, .14), .045, .045, 6);
+    b.cyl(M.trim, .045, .045, EAVE - .4 - .5, x, .5, .14, 6);
+    b.box(M.trim, x - .07, x + .07, EAVE - 1.6, EAVE - 1.52, .06, .2);
+    b.box(M.trim, x - .07, x + .07, 2.2, 2.28, .06, .2);
+  }
+  run(-13.65, -9.35, 2.88, -3.82, -3.68);
+  // icicles: longest along the main front, short on the wings and garage
+  icicles(ctx, V(-6.95, EAVE - .04, .49), V(-6.95 + 13.9, EAVE - .04, .49), { seed: 3, max: .55, skip: [-6.84, 6.84] });
+  for (const s of [-1, 1]) icicles(ctx, V(s < 0 ? -9.7 : 6.3, WEAVE - .04, -4.22), V(s < 0 ? -6.3 : 9.7, WEAVE - .04, -4.22), { seed: 5 + s, max: .35 });
+  icicles(ctx, V(-13.6, 2.84, -3.74), V(-9.4, 2.84, -3.74), { seed: 9, max: .3 });
+  // the strings' light caught in the ice after dark, a cold glint by moon
+  if (M.ice && ctx.onLight) ctx.onLight.push(k => M.ice.emissive.setRGB(.5 * k.lOn + .02 * k.K2, .34 * k.lOn + .03 * k.K2, .2 * k.lOn + .06 * k.K2));
+}
+
+// icicles hanging from an eave, a to c along the gutter's underside: open
+// five-sided cones in pale ice (vertex colours, clearer at the tip), in
+// clumps and gaps along the run; a few catch the strings and glint at night
+// (sparkle bulbs, kind 1). Not shadowed (the bf builder): too fine to read
+export function icicles(ctx, a, c, { sp = .1, max = .5, seed = 1, glints = .1, skip = [] } = {}){
+  const { bf, M, bulbs } = ctx;
+  const ice = M.ice || M.foliage;
+  const r = rng(seed * 17 + 3), L = a.distanceTo(c), n = Math.floor(L / sp);
+  const top = [.42, .52, .68], tip = [.86, .92, 1];
+  for (let i = 0; i <= n; i++){
+    const t = Math.min(1, Math.max(0, (i + (r() - .5) * .6) / n));
+    const p = a.clone().lerp(c, t);
+    if (skip.some(x => Math.abs(p.x - x) < .12)) continue;
+    const clump = .5 + .5 * Math.sin(t * L * 1.3 + seed) * Math.sin(t * L * .41 + seed * 2.3);
+    if (r() > .35 + .6 * clump) continue;
+    const len = (.05 + Math.pow(r(), 2) * max) * (.35 + .65 * clump);
+    const g = new THREE.ConeGeometry(.02 + len * .085, len, 5, 1, true);
+    g.rotateX(PI);
+    g.translate(p.x + (r() - .5) * .02, p.y - len / 2, p.z);
+    const pos = g.attributes.position, col = new Float32Array(pos.count * 3);
+    for (let k = 0; k < pos.count; k++){
+      const h = (p.y - pos.getY(k)) / len;
+      for (let j = 0; j < 3; j++) col[k * 3 + j] = top[j] + (tip[j] - top[j]) * h;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    bf.put(ice, g);
+    if (len > .18 && r() < glints * 3) bulbs.add(new THREE.Vector3(p.x, p.y - len * .75, p.z + .03), 640 + seed * 13 + i * 1.7, 1, .09, [.8, .9, 1]);
+  }
+}
+
+// a small wreath with a red bow on an upstairs window, hung on the upper
+// sash (local frame of the window: x along, y up, z out)
+function windowWreath(ctx, m4, hh){
+  const { bf, M } = ctx;
+  const ring = new THREE.TorusGeometry(.17, .055, 6, 16);
+  const p = ring.attributes.position, n = ring.attributes.normal, col = new Float32Array(p.count * 3);
+  const r = rng(53 + Math.round(m4.elements[12] * 10));
+  for (let i = 0; i < p.count; i++){
+    const k = 1 + .3 * (r() - .5);
+    p.setXYZ(i, p.getX(i) + n.getX(i) * .015 * k, p.getY(i) + n.getY(i) * .015 * k, p.getZ(i) + n.getZ(i) * .02 * k);
+    const berry = r() < .07 && n.getZ(i) > .3, v = .7 + .5 * r();
+    col.set(berry ? [.5, .02, .02] : [.025 * v, .1 * v, .045 * v], i * 3);
+  }
+  ring.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  ring.computeVertexNormals();
+  const y = hh * .42;
+  ring.translate(0, y, .12);
+  bf.put(M.foliage, ring, m4);
+  // the bow: two loops and two tails at the bottom of the ring
+  for (const sx of [-1, 1]){
+    const loop = new THREE.BoxGeometry(.08, .05, .03); loop.rotateZ(sx * .35); loop.translate(sx * .05, y - .17, .19);
+    bf.put(M.red, loop, m4);
+    const tail = new THREE.BoxGeometry(.03, .14, .01); tail.translate(0, -.07, 0); tail.rotateZ(sx * .3); tail.translate(sx * .015, y - .18, .19);
+    bf.put(M.red, tail, m4);
+  }
 }

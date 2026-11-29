@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { rng, vnoise, sstep, canvas, rgb, tex } from '../kit/tex.js';
 import { SNOW, patch } from './materials.js';
+import { KEVIN_ROUTE, NEIGHBOUR_ROUTE, CAR_PATH } from './story.js';
 
 const PI = Math.PI;
 // the ground plan: x -48..48, z -20..24; the street from z 10.9 to 17
@@ -36,6 +37,85 @@ function drawPaving(g, fill){
   g.fillRect(-27.2, -1, 1.6, 11.9);
   g.fillRect(19.4, 0, 1.6, 10.9);
   g.fillRect(25.5, -6, 3.2, 16.9);
+  // the sage house's drive, where its car stands (town.js)
+  g.fillRect(-31.4, -1, 3, 11.9);
+}
+
+// what the day has left in the snow, pressed in blue-grey (multiplied, so
+// they show on snow and all but vanish on the swept paving): Kevin's prints
+// out and back, the neighbour's down his path and along the gutter, a kid's
+// tramp round the snowman, and tyre tracks round the horseshoe and up the
+// garage drive
+function drawTracks(g){
+  g.globalCompositeOperation = 'multiply';
+  const r = rng(41);
+  // prints along a list of [x, z] points: stride, half the gap between the
+  // feet, the print's size, a sideways offset for the second set of prints
+  const prints = (pts, { stride = .34, gap = .08, len = .13, wid = .07, off = 0, k = .6, skipRoad = false } = {}) => {
+    let side = 1, carry = 0;
+    for (let i = 0; i < pts.length - 1; i++){
+      const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], L = Math.hypot(x1 - x0, z1 - z0);
+      if (L < 1e-3) continue;
+      const dx = (x1 - x0) / L, dz = (z1 - z0) / L, a = Math.atan2(dz, dx);
+      for (let d = carry; d < L; d += stride){
+        const o = side * gap + off + (r() - .5) * .03;
+        const x = x0 + dx * d - dz * o, z = z0 + dz * d + dx * o;
+        side = -side;
+        if (skipRoad && z > KERB + .7) continue;
+        const kk = k + (r() - .5) * .06;
+        g.save(); g.translate(x, z); g.rotate(a + (r() - .5) * .2);
+        g.fillStyle = rgb(kk, kk + .05, kk + .2);
+        g.beginPath(); g.ellipse(0, 0, len, wid, 0, 0, 2 * PI); g.fill();
+        g.restore();
+      }
+      carry = (carry + Math.ceil((L - carry) / stride) * stride) - L;
+    }
+  };
+  const flat = route => route.p.filter(v => v.y < .1).map(v => [v.x, v.z]);
+  const kev = flat(KEVIN_ROUTE);
+  prints(kev, { off: -.16, skipRoad: true });
+  prints(kev, { off: .16, skipRoad: true, k: .66 });
+  const nb = flat(NEIGHBOUR_ROUTE);
+  prints(nb, { stride: .4, gap: .1, len: .15, wid: .08, off: -.12 });
+  prints(nb, { stride: .4, gap: .1, len: .15, wid: .08, off: .14, k: .66 });
+  // a kid's wander round the snowman and back to the garage drive
+  const loop = [];
+  for (let i = 0; i <= 14; i++){ const a = i / 14 * 2 * PI * 1.1 + .4; loop.push([-18.9 + Math.cos(a) * (1.25 + .15 * Math.sin(a * 3)), 8.4 + Math.sin(a) * 1.1]); }
+  prints([[-12.6, 6.4], [-14.5, 7.2], [-16.6, 7.6], ...loop, [-16.2, 9.2], [-14.2, 8.6], [-12.7, 8.2]], { stride: .3, k: .62 });
+  // where the snowman's balls were rolled: broad flattened tracks
+  g.lineCap = 'round';
+  g.strokeStyle = rgb(.8, .83, .92); g.lineWidth = .55;
+  g.beginPath(); g.moveTo(-22.6, 5.2); g.quadraticCurveTo(-21.4, 8.6, -19.6, 8.2); g.stroke();
+  g.beginPath(); g.moveTo(-21.8, 10.2); g.quadraticCurveTo(-20.4, 9.4, -19.4, 8.7); g.stroke();
+  // tyre tracks: two lines a track apart either side of a centreline
+  const tyres = (pts, k = .66, w = .2, track = .76) => {
+    for (const s of [-1, 1]){
+      g.strokeStyle = rgb(k, k + .03, k + .1); g.lineWidth = w;
+      g.beginPath();
+      pts.forEach(([x, z], i) => {
+        const [xa, za] = pts[Math.max(0, i - 1)], [xb, zb] = pts[Math.min(pts.length - 1, i + 1)];
+        const L = Math.hypot(xb - xa, zb - za) || 1, nx = -(zb - za) / L, nz = (xb - xa) / L;
+        const px = x + nx * s * track, pz = z + nz * s * track;
+        if (i) g.lineTo(px, pz); else g.moveTo(px, pz);
+      });
+      g.stroke();
+    }
+  };
+  const P = new THREE.Vector3(), hs = [];
+  for (let i = 0; i <= 200; i++){ CAR_PATH.curve.getPointAt(i / 200, P); if (Math.abs(P.x) < 10.5) hs.push([P.x, Math.min(P.z, 12.6)]); }
+  tyres(hs);
+  tyres(hs.map(([x, z]) => [x * 1.02, z + .12]), .74, .16);
+  tyres([[-11.3, -3.6], [-11.2, 2], [-10.6, 6.6], [-9.8, 9.4], [-9.4, 12.2]], .7);
+  tyres([[27.1, -1], [27.1, 6], [27.2, 12.4]], .72);
+  tyres([[-29.9, -1], [-29.9, 6], [-29.6, 12.4]], .72);
+  g.globalCompositeOperation = 'source-over';
+  // the patch the neighbour has cleared at the gutter: scraped back to the
+  // wet road, ragged at the edges
+  for (let i = 0; i < 40; i++){
+    const x = 1.4 + r() * 2.8, z = 11.0 + r() * .9, rr = .18 + r() * .25;
+    g.fillStyle = 'rgba(70,72,84,.35)';
+    g.beginPath(); g.ellipse(x, z, rr * 1.4, rr * .7, 0, 0, 2 * PI); g.fill();
+  }
 }
 
 // soft dark blobs where things meet the snow: multiplied over the ground
@@ -117,6 +197,7 @@ function groundTextures(){
   }
   g.putImageData(id, 0, 0);
   toWorld(g, PX);
+  drawTracks(g);
   drawContact(g);
   const map = tex(c, false);
   map.anisotropy = 8;
@@ -125,6 +206,7 @@ function groundTextures(){
   sg.fillStyle = '#000'; sg.fillRect(0, 0, sc.width, sc.height);
   toWorld(sg, SP);
   drawPaving(sg, rgb(.9, .9, .9));
+  sg.fillStyle = rgb(.7, .7, .7); sg.fillRect(1.4, 11.0, 2.8, .9);
   for (const zr of [12.3, 13.9, 14.4, 16.0]){ sg.fillStyle = rgb(.6, .6, .6); sg.fillRect(-60, zr - .3, 120, .6); }
   const spec = tex(sc, false);
   return { map, spec };
@@ -160,6 +242,7 @@ export function buildGrounds(ctx){
     if (lamp){
       b.box(M.iron, x - .14, x + .14, 1.72, 1.78, z - .14, z + .14);
       b.lantern({ glass: M.lantern, iron: M.iron }, x, 1.8, 2.12, z, .12);
+      capSnow(b, M, x, 2.12, z, .12, .32);
       bulbs.add(new THREE.Vector3(x, 1.95, z), 900 + x, 2, 1.6, [1, .74, .5]);
     } else {
       const sg = new THREE.SphereGeometry(.24, 10, 6); sg.translate(x, 1.96, z);
@@ -167,6 +250,16 @@ export function buildGrounds(ctx){
     }
   };
   pier(-13.4, true); pier(-4.3, false); pier(4.3, false); pier(8.9, true);
+  // snow drifted against the piers, the garage and wings, the lamp posts
+  const drift = (x, z, sx, sy, sz, ry = 0) => {
+    const g = new THREE.SphereGeometry(1, 10, 4, 0, 2 * PI, 0, PI / 2);
+    g.scale(sx, sy, sz); g.rotateY(ry); g.translate(x, 0, z);
+    b.put(M.snow, g);
+  };
+  for (const x of [-13.4, -4.3, 4.3, 8.9]){ drift(x - .15, 9.85, .75, .3, .38, .2); drift(x + .2, 10.82, .55, .18, .16); }
+  for (const x of [-13.25, -9.75]) drift(x, -3.75, .65, .4, .45);
+  for (const s of [-1, 1]) drift(s * 8.6, -4.4, 1.0, .32, .35);
+  for (const [x, z] of [[-17.4, 10.0], [-3.3, 10.45], [18.5, FAR_KERB + 1.4]]) drift(x - .1, z - .05, .42, .2, .36);
   // low curved walls along the street edge from each outer pier, curving
   // back round a raised bed of lit shrubs (never across a mouth)
   for (const s of [-1, 1]){
@@ -197,6 +290,11 @@ export function buildGrounds(ctx){
   lampPost(ctx, -3.3, 10.45);
   lampPost(ctx, 18.5, FAR_KERB + 1.4);
   snowman(ctx, -18.9, 8.4);
+  mailbox(ctx, -14.9, 10.66);
+  hydrant(ctx, 15.2, 10.5);
+  // the neighbour's heap from the gutter, banked against the kerb
+  drift(.9, 10.95, .75, .3, .3, .1);
+  drift(1.6, 10.98, .45, .2, .22);
   return gm;
 }
 
@@ -219,6 +317,7 @@ function lampPost(ctx, x, z){
   b.box(M.iron, x - .2, x + .2, 3.04, 3.09, z - .2, z + .2);
   for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) b.rod(M.iron, new THREE.Vector3(x, 2.8, z), new THREE.Vector3(x + dx * .17, 3.05, z + dz * .17), .018, .018, 4);
   b.lantern({ glass: M.lantern, iron: M.iron }, x, 3.09, 3.55, z, .17);
+  capSnow(b, M, x, 3.55, z, .17, .46);
   bulbs.add(new THREE.Vector3(x, 3.32, z), 950 + x, 2, 2.4, [1, .8, .55]);
 }
 function snowman(ctx, x, z){
@@ -233,4 +332,36 @@ function snowman(ctx, x, z){
   for (const [dx, y, dz] of [[-.1, 2.0, .27], [.1, 2.0, .27], [0, 1.45, .4], [0, 1.25, .42], [0, .85, .55]]){
     const e = new THREE.SphereGeometry(.035, 5, 4); e.translate(x + dx, y, z + dz); b.put(M.black, e);
   }
+}
+
+// snow on a lantern's hipped cap (kit/geo.js lantern: y1 its top, hw its
+// half width, h its height): a second, slightly larger pyramid on the slopes
+function capSnow(b, M, x, y1, z, hw, h){
+  const base = y1 + hw * .16, R = hw * 1.75, H = h * .42;
+  const g = new THREE.ConeGeometry(R * .98, H * .98, 4); g.rotateY(PI / 4); g.translate(x, base + H * .06 + H * .49, z);
+  b.put(M.snow, g);
+}
+// the McCallisters' mailbox at the kerb: a post, a round-topped box with a
+// red flag up, a cushion of snow on top (no lettering)
+function mailbox(ctx, x, z){
+  const { b, M } = ctx;
+  b.box(M.wood, x - .05, x + .05, 0, 1.0, z - .05, z + .05);
+  b.box(M.wood, x - .1, x + .1, .95, 1.0, z - .28, z + .2);
+  b.box(M.iron, x - .11, x + .11, 1.0, 1.13, z - .27, z + .22);
+  const top = new THREE.CylinderGeometry(.11, .11, .49, 10, 1, false, 0, PI);
+  top.rotateX(PI / 2); top.rotateZ(PI / 2); top.translate(x, 1.13, z - .025);
+  b.put(M.iron, top);
+  const sn = new THREE.CylinderGeometry(.125, .125, .47, 10, 1, false, 0, PI);
+  sn.rotateX(PI / 2); sn.rotateZ(PI / 2); sn.scale(1, .55, 1); sn.translate(x, 1.19, z - .025);
+  b.put(M.snow, sn);
+  b.box(M.red, x + .11, x + .125, 1.05, 1.32, z - .2, z - .16);
+  b.box(M.red, x + .11, x + .125, 1.24, 1.32, z - .2, z - .06);
+}
+// a red fire hydrant on the verge, snow on its bonnet
+function hydrant(ctx, x, z){
+  const { b, M } = ctx;
+  b.lathe(M.red, [[0, 0], [.17, 0], [.17, .06], [.13, .08], [.12, .55], [.15, .58], [.15, .62], [.12, .66], [.06, .74], [.03, .78], [0, .78]], x, 0, z, 10);
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1]]) b.rod(M.red, new THREE.Vector3(x, .42, z), new THREE.Vector3(x + dx * .21, .42, z + dz * .21), .055, .055, 6);
+  const sn = new THREE.SphereGeometry(.14, 10, 4, 0, 2 * PI, 0, PI / 2); sn.scale(1, .45, 1); sn.translate(x, .66, z);
+  b.put(M.snow, sn);
 }
