@@ -159,14 +159,14 @@ function pavementTexture(){
       let path = 0;
       for (const dx of doors) path = Math.max(path, 1 - Math.max(0, Math.abs(x - dx) - .4) / .25);
       const n = vnoise(x * 2.2, z * 2.2) * .6 + vnoise(x * 7, z * 7) * .4;
-      const lane = Math.exp(-Math.pow((z - 1.85) / .5, 2)) * (.7 + .3 * vnoise(x * .5, 3));
-      const snow = Math.max(0, Math.min(1, (across + .55 - lane * 1.15 - path * .8 - n * .55) * 3.2));
+      const lane = Math.exp(-Math.pow((z - 1.85) / .62, 2)) * (.75 + .25 * vnoise(x * .5, 3));
+      const snow = Math.max(0, Math.min(1, (across + .5 - lane * 1.5 - path * .9 - n * .6) * 2.6));
       // stone: grey York flags, darker and a touch blue where wet
       const wet = .7 + .2 * n;
       let sr = .34 * shade * wet, sg = .34 * shade * wet, sb = .37 * shade * wet;
       if (joint){ sr *= .45; sg *= .45; sb *= .5; }
       // trodden slush in the joints and patchily over the stone
-      const slush = Math.max(0, Math.min(1, (n - .45) * 2.5)) * .5;
+      const slush = Math.max(0, Math.min(1, (n - .55) * 2.5)) * .4;
       sr += (.62 - sr) * slush; sg += (.65 - sg) * slush; sb += (.72 - sb) * slush;
       const v = .94 + .06 * n;
       const i = (py * W + px) * 4;
