@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { createStage, createLean } from '../kit/renderer.js';
 import { createLook } from '../kit/look.js';
+import { createZoomControls } from '../kit/zoom.js';
 import { createSliders, colourWords, lightWords } from '../kit/sliders.js';
 import { createSky } from '../kit/sky.js';
 import { lightKeys, mix3, mul, sst } from '../kit/tod.js';
@@ -259,6 +260,10 @@ function build(stage, st){
   // ---------------------------------------------------------------- camera
   const lean = createLean(stage, st.reduce);
   const look = createLook(stage, { reduce: st.reduce, lean, onChange: () => st.invalidate() });
+  // the Zoom slider and the + / − keys; and no detail step while anything's
+  // dragged
+  const zoomUi = createZoomControls(stage, look, { onDrag(on){ lean.sliding = on; } });
+  st.busy = () => lean.sliding || look.dragging;
   let focal = 2, rl = 50, shadowBig = false;
   function setCamera(w, h){
     const asp = w / h, tall = sst(.47, .8, asp), wide = sst(.8, 1.78, asp);
@@ -315,6 +320,7 @@ function build(stage, st){
     const leaning = lean.step();
     const looking = look.step(dt);
     if (Math.abs(st.zoom - look.zoom) > 1e-3) st.setZoom(look.zoom);
+    zoomUi.sync();
     if (leaning || looking || lean.x || lean.y || look.yaw || look.pitch || look.zoom > 1) setCamera(st.w, st.h);
     const k = setLight(now.light, now.colour, t);
     setStory(now.light, t, k.K2, k.lOn);
@@ -355,6 +361,10 @@ function build(stage, st){
     cam(c){ S.cam = c; setCamera(st.w, st.h); st.invalidate(); },
     get view(){ return { yaw: look.yaw, pitch: look.pitch, zoom: look.zoom, cx: look.cx, cy: look.cy, w: st.w, h: st.h }; },
     look(o){ look.set({ yaw: 0, pitch: 0, zoom: 1, cx: .5, cy: .5, ...o }); st.setZoom(look.zoom); setCamera(st.w, st.h); st.invalidate(); },
+    // the auto detail: what it chose; adapt(false) holds it at the first
+    // level (screenshots under SwiftShader, which would step it right down)
+    detail: () => st.detail(),
+    adapt(on){ st.adapt.on = on; st.adapt.reset(); st.size(); },
     frameSync(){ const t = performance.now(); render(t, 0); const gl = st.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return performance.now() - t; },
     stop(){ st.stop(); },
   };

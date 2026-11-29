@@ -179,6 +179,50 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
   .dusk__read{top:92px}
 }
 
+/* ------------------------------------------------------- zoom slider
+   A third slider, Zoom, lying along the bottom of the stage: the same track,
+   rail, fill, thumb and label as Light and Colour, turned on its side (left
+   1×, right 3×; scenes/kit/zoom.js). Everything here is scoped to .dusk__zoom
+   so the vertical sliders' rules stay as they are. The one-time hint moves up
+   under the readout, out of its way. Stage colours, both themes. */
+.dusk__zoom{
+  position:absolute;left:50%;bottom:clamp(1rem,3.5vh,2.25rem);z-index:2;
+  transform:translateX(-50%);
+  display:flex;align-items:center;gap:.65rem;
+}
+.dusk__zoom .dusk__track{width:clamp(200px,20vw,280px);height:44px}
+.dusk__zoom .dusk__ico{top:50%;margin:-8px 0 0}
+.dusk__zoom .dusk__ico--l{left:13px}
+.dusk__zoom .dusk__ico--r{left:auto;right:13px}
+.dusk__zoom .dusk__rail{top:50%;bottom:auto;left:44px;right:44px;width:auto;height:2px;margin:-1px 0 0}
+.dusk__zoom .dusk__fill{top:0;bottom:0;left:0;right:auto;height:auto;width:calc(var(--v,0) * 100%)}
+.dusk__zoom .dusk__thumb{top:50%;left:calc(44px + var(--v,0) * (100% - 88px))}
+@media (min-width:1024px){
+  .dusk__zoom{gap:.8rem}
+  .dusk__zoom .dusk__track{width:clamp(240px,20vw,340px);height:52px}
+  .dusk__zoom .dusk__ico{margin:-9px 0 0}
+  .dusk__zoom .dusk__ico--l{left:15px}
+  .dusk__zoom .dusk__ico--r{right:15px}
+  .dusk__zoom .dusk__rail{left:50px;right:50px;width:auto;height:3px;margin:-1.5px 0 0}
+  .dusk__zoom .dusk__thumb{top:50%;left:calc(50px + var(--v,0) * (100% - 100px))}
+}
+@media (max-width:760px){
+  /* compact: clear of the van and the burglars along the bottom */
+  .dusk__zoom{bottom:12px;gap:.5rem}
+  .dusk__zoom .dusk__track{width:min(200px,52vw);height:40px}
+  .dusk__zoom .dusk__ico--l{left:11px}
+  .dusk__zoom .dusk__ico--r{right:11px}
+  .dusk__zoom .dusk__rail{left:38px;right:38px}
+  .dusk__zoom .dusk__thumb{left:calc(38px + var(--v,0) * (100% - 76px))}
+}
+.dusk.is-nogl .dusk__zoom{display:none}
+/* the hint: top centre under the readout (in the sky, clear of the story) */
+.dusk__hint{top:calc(clamp(1.25rem,3.5vh,2.5rem) + 2.6rem);bottom:auto}
+@media (max-width:760px){
+  .dusk__hint{top:136px;text-align:center;line-height:1.6;border-radius:1rem}
+  /* two lines between the sliders, the dot dropped at the break */
+  .dusk__hint-sep{display:block;height:0;overflow:hidden}
+}
 
 /* ------------------------------------------------------- under the stage
    The stills and the turnarounds, each a reel like Reps' (the @shared: reel
@@ -240,8 +284,19 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
         <span class="dusk__label" aria-hidden="true">Colour</span>
       </div>
 
+      {#- zoom: a third slider along the bottom, 1× to 3× (scenes/kit/zoom.js) -#}
+      <div class="dusk__zoom" data-zoom-ui>
+        <span class="dusk__label" aria-hidden="true">Zoom</span>
+        <div class="dusk__track" role="slider" tabindex="0" aria-label="Zoom" aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext="1×" data-zoom-slider>
+          <svg class="dusk__ico dusk__ico--l" viewBox="-5 -5 34 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+          <span class="dusk__rail"><span class="dusk__fill"></span></span>
+          <span class="dusk__thumb"></span>
+          <svg class="dusk__ico dusk__ico--r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.5 15.5 21.5 21.5M10.5 7.5v6M7.5 10.5h6"/></svg>
+        </div>
+      </div>
+
       <p class="dusk__read" aria-hidden="true" data-read>Dawn · Full colour</p>
-      <p class="dusk__hint" aria-hidden="true" data-hint><span class="dusk__hint--touch">Drag to look around · pinch to zoom</span><span class="dusk__hint--mouse">Drag to look around · pinch or ctrl-scroll to zoom</span></p>
+      <p class="dusk__hint" aria-hidden="true" data-hint><span class="dusk__hint--touch">Drag to look around<span class="dusk__hint-sep"> · </span>pinch to zoom</span><span class="dusk__hint--mouse">Drag to look around<span class="dusk__hint-sep"> · </span>ctrl-scroll zooms too</span></p>
       <p class="dusk__nogl">This one needs WebGL, and this browser hasn't got it switched on.</p>
     </div>
 

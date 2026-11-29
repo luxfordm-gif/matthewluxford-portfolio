@@ -8,6 +8,8 @@
 //   look.step(dt)       eases towards the targets; true while still moving
 //   look.reset()        back to the start, smoothly (double tap / click)
 //   look.set({ yaw, pitch, zoom, cx, cy })   jump (the review scripts)
+//   look.zoomTo(z)      zoom about the view's middle (the Zoom slider)
+//   look.zoomStep(±1)   the next step of 1, 1.5, 2, 3 (the + / − keys)
 //
 // Touch: the stage is touch-action: pan-y, so a vertical swipe still
 // scrolls the page and only a sideways drag orbits; two fingers zoom and
@@ -72,8 +74,22 @@ export function createLook(stage, { reduce = false, onChange = () => {}, lean = 
     t.zoom = z; t.cx = px - (sx - .5) / z; t.cy = py - (sy - .5) / z;
     fitCentre(t);
   };
+  // the Zoom slider and keys (kit/zoom.js): a zoom towards the middle of
+  // what's on screen now, eased (straight there with reduced motion)
+  look.zoomTo = z => {
+    zoomAbout(z, .5, .5);
+    if (reduce) Object.assign(look, { zoom: look.to.zoom, cx: look.to.cx, cy: look.to.cy });
+    use(); kick();
+  };
+  // the next step in or out (the + / − keys)
+  look.steps = [1, 1.5, 2, 3].filter(v => v <= zoomMax);
+  look.zoomStep = dir => {
+    const z = look.to.zoom, s = look.steps;
+    const next = dir > 0 ? s.find(v => v > z + .01) : s.slice().reverse().find(v => v < z - .01);
+    if (next != null) look.zoomTo(next);
+  };
   const frac = (x, y) => { const r = stage.getBoundingClientRect(); return [(x - r.left) / r.width, (y - r.top) / r.height, r]; };
-  const skip = e => e.target.closest && e.target.closest('.dusk__ctl, a, button');
+  const skip = e => e.target.closest && e.target.closest('.dusk__ctl, [data-zoom-ui], a, button');
 
   // ---- pointers: one drags (orbits), two pinch
   const pts = new Map();
