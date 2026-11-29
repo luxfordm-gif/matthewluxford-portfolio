@@ -159,6 +159,10 @@ export function createMaterials(){
     lantern: lam([.75, .72, .6], { emissive: new THREE.Color(0, 0, 0) }),
     hall: lam([.3, .2, .12], { emissive: new THREE.Color(0, 0, 0) }),
     garageIn: lam([.35, .3, .25], { emissive: new THREE.Color(0, 0, 0) }),
+    // the garage's floor and the boxes in it
+    concrete: lam([.3, .29, .28]),
+    cardboard: lam([.42, .28, .14]),
+    cardboardDk: lam([.33, .21, .1]),
     // icicles: pale ice in vertex colours, the sky in them by day and the
     // strings' glint at night (the emissive, set per frame by house.js)
     ice: new THREE.MeshLambertMaterial({ vertexColors: true, emissive: new THREE.Color(0, 0, 0) }),

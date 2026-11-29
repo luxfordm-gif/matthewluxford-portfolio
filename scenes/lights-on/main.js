@@ -21,8 +21,9 @@ import { createMaterials, U, SNOW, patch } from './materials.js';
 import { buildHouse } from './house.js';
 import { buildGrounds } from './grounds.js';
 import { buildTown } from './town.js';
-import { tree, treehouse, buildShrubs } from './trees.js';
-import { story, BIN, STREET_LAMP } from './story.js';
+import { tree, trunkAt, treehouse, zipWire, buildShrubs } from './trees.js';
+import { createStatue, statueMaterials, PLINTH } from './statues.js';
+import { story, BIN, STREET_LAMP, STATUES } from './story.js';
 import * as Kevin from './cast/kevin.js';
 import * as Neighbour from './cast/neighbour.js';
 import * as Burglars from './cast/burglars.js';
@@ -31,6 +32,9 @@ import * as PizzaCar from './cast/pizza-car.js';
 
 const PI = Math.PI;
 const FIGURE_SCALE = 1.1;
+// the big bare tree with the treehouse, in the back garden on the right
+// (grounds.js bakes its roots' shadow at the same spot)
+const TREEHOUSE = [10.4, -11.2];
 // the pools of lamp light on the snow: x, z, radius, strength
 const POOLS = [[-17.4, 10.0, 3.4, 1], [STREET_LAMP[0], STREET_LAMP[1] + .5, 3.6, 1.1], [18.5, 18.6, 3.2, .9], [-13.4, 10.6, 2.1, .6], [8.9, 10.6, 2.1, .6], [0, 3.6, 2.8, .7]];
 
@@ -88,7 +92,13 @@ function build(stage, st){
   const ground = buildGrounds(ctx);
   tree(ctx, -13.5, 3.0, 5, -1);
   tree(ctx, 11.5, 6.5, 9, 1);
-  treehouse(ctx, -13.1, 4.6, 3.2);
+  // the treehouse up the big bare tree in the back garden on the right, and
+  // the zip wire down to it from under the eave of the house's right end,
+  // by the front bedroom's window, over the wing
+  const oak = tree(ctx, TREEHOUSE[0], TREEHOUSE[1], 31, 1, { lights: false, scale: 1.05 });
+  const trunk = trunkAt(oak.trunk, 4.4);
+  const tie = treehouse(ctx, trunk.x + .35, 4.4, trunk.z + .2);
+  zipWire(ctx, new THREE.Vector3(6.7, 5.95, -2.55), tie);
   const town = buildTown(ctx);
   buildShrubs(ctx);
   const uv = new Map([[M.brick, [BRICK_U, BRICK_V]], [M.brickDk, [BRICK_U, BRICK_V]], [M.slate, [SLATE, SLATE]],
@@ -164,6 +174,22 @@ function build(stage, st){
     heads.push(L);
   }
 
+  // the two bronze jockeys at the foot of the steps (statues.js); each sits
+  // in a pivot on the edge of its plinth that it tips over (story.js)
+  const sm = statueMaterials();
+  patch(sm.bronze, { rim: true }); patch(sm.stone); patch(sm.snow);
+  const statues = STATUES.map(q => {
+    const s = createStatue({ arm: q.arm });
+    s.object.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+    const d = q.fall ? new THREE.Vector2(...q.fall).normalize() : new THREE.Vector2(1, 0);
+    const pivot = new THREE.Group();
+    pivot.position.set(q.x + d.x * PLINTH, 0, q.z + d.y * PLINTH);
+    s.object.position.set(-d.x * PLINTH, 0, -d.y * PLINTH);
+    pivot.add(s.object);
+    scene.add(pivot);
+    return { pivot, axis: new THREE.Vector3(d.y, 0, -d.x) };
+  });
+
   // ---------------------------------------------------------------- sky, lights
   const sky = createSky();
   scene.add(sky.mesh);
@@ -181,7 +207,9 @@ function build(stage, st){
   const streetL = pl(STREET_LAMP[0], 3.3, STREET_LAMP[1], [1, .74, .45], 9);
   POOLS.forEach((q, i) => U.uPools.value[i].set(...q));
   const pierLs = [pl(-13.4, 1.95, 10.35, [1, .7, .42], 6), pl(8.9, 1.95, 10.35, [1, .7, .42], 6)];
-  const garageL = pl(-11.5, 1.0, -3.0, [1, .66, .36], 6);
+  // the garage's bulb, inside (house.js garageInside): it lights the bike and
+  // the boxes and spills out under the door onto the drive
+  const garageL = pl(-11.5, 2.1, -5.4, [1, .7, .42], 8);
 
   // ---------------------------------------------------------------- the light
   const S = { light: 0, colour: 0, cam: null };
@@ -220,7 +248,7 @@ function build(stage, st){
     // the rim: cool moonlight on the cast's edges after dark, a hint by day
     U.uRim.value.setRGB(...mix3([.05, .05, .06], [.05, .07, .16], K2));
     for (const l of pierLs) l.intensity = 3 * lOn;
-    garageL.intensity = 2.5 * lOn;
+    garageL.intensity = 4 * lOn;
     ground.material.specular.setRGB(...mul([.3, .3, .36], .15 + .85 * K2));
     U.uWallWarm.value.setRGB(...mul([1, .55, .25], sst(.42, .62, N) * (.3 + (.14 - .3) * K2)));
     U.uSpill.value.setRGB(...mul([1, .66, .36], lOn * (1 + (.6 - 1) * K2)));
@@ -253,6 +281,8 @@ function build(stage, st){
     const vl = lOn * (s.van.park < .999 ? 1 : .4);
     place(van, s.van.on, s.van.pos, s.van.heading, { lights: vl, wheels: s.van.wheels, doors: s.van.doors });
     van.glow.value = vl;
+    // the jockey the car knocks over
+    statues.forEach((q, i) => q.pivot.quaternion.setFromAxisAngle(q.axis, s.statues[i]));
     // the burglars out of the cab and round to the back of the van
     for (const [c, b] of [[tall, s.marv], [short, s.harry]]) place(c, b.on, b.pos, b.heading, { walk: b.walk, speed: 1, t, night, props: { crouch: b.crouch } });
   }

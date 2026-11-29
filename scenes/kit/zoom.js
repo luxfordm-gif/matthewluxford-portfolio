@@ -1,7 +1,8 @@
 // The Zoom slider: a third slider, lying along the bottom of the stage, in
 // the same pill as Light and Colour. Left is 1×, right 3× (look.zoomMax).
-// It drives the camera's zoom through kit/look.js (eased, towards the middle
-// of the view, so the detail re-renders rather than the dots growing) and
+// It drives the camera's zoom through kit/look.js (eased, about the middle
+// of the current view, wherever a drag has panned it, so the detail
+// re-renders rather than the dots growing) and
 // follows the zoom however it changes: a pinch, ctrl + wheel, the keys, or a
 // double click / tap putting the view back. Drag it, click the track to jump,
 // or use the arrow keys, Page Up / Down, Home and End on it. Anywhere on the
@@ -9,7 +10,8 @@
 //
 // Markup: a [data-zoom-ui] box holding a horizontal role="slider" track
 // [data-zoom-slider] with a .dusk__rail (and .dusk__fill, .dusk__thumb, as
-// the other sliders). The track's --v is 0..1.
+// the other sliders), no label: the magnifiers at its ends say it. The
+// track's --v is 0..1.
 //
 //   const zoom = createZoomControls(stage, look, { onDrag });
 //   zoom.sync()    call each frame: cheap, it only touches the DOM on change

@@ -16,6 +16,8 @@ import { BRICK_U, BRICK_V, SLATE, CLAP } from '../kit/tex.js';
 import { createMaterials, U } from './materials.js';
 import { buildHouse } from './house.js';
 import { buildShrubs } from './trees.js';
+import { createStatue } from './statues.js';
+import { STATUES } from './story.js';
 import * as Kevin from './cast/kevin.js';
 import * as Neighbour from './cast/neighbour.js';
 import * as Burglars from './cast/burglars.js';
@@ -35,7 +37,8 @@ function figure(c, state){
 }
 
 // the house alone: the builder, the materials and their daytime uniforms,
-// the beds and shrubs, no fairy lights (they're off by day)
+// the beds and shrubs, the two jockeys standing at the foot of the steps, no
+// fairy lights (they're off by day)
 function house(){
   const g = new THREE.Group();
   const { M, G } = createMaterials();
@@ -43,6 +46,12 @@ function house(){
   const ctx = { scene: g, b: createBuilder(), bf: createBuilder(), M, G, bulbs, shrubs: [], twigs: [], dyn: {}, sparkle(){} };
   buildHouse(ctx);
   buildShrubs(ctx, g);
+  for (const q of STATUES){
+    const st = createStatue({ arm: q.arm });
+    st.object.position.set(q.x, 0, q.z);
+    st.object.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+    g.add(st.object);
+  }
   const uv = new Map([[M.brick, [BRICK_U, BRICK_V]], [M.brickDk, [BRICK_U, BRICK_V]], [M.slate, [SLATE, SLATE]],
     [M.clapSage, [CLAP, CLAP]], [M.clapCream, [CLAP, CLAP]], [M.clapBlue, [CLAP, CLAP]], [M.clapRed, [CLAP, CLAP]]]);
   ctx.b.merge(g, { uv });

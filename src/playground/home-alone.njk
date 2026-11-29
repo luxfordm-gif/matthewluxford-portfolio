@@ -48,6 +48,10 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
   cursor:grab;
 }
 .dusk:active{cursor:grabbing}
+/* zoomed in, one finger moves about the scene both ways (look.js pans the
+   view, and hands a vertical drag that runs off the frame's edge back to the
+   page) */
+.dusk.is-zoomed{touch-action:none}
 .dusk canvas{
   position:absolute;left:0;top:0;display:block;
   image-rendering:crisp-edges;image-rendering:pixelated;
@@ -239,9 +243,10 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
 }
 
 /* ------------------------------------------------------- zoom slider
-   A third slider, Zoom, lying along the bottom of the stage: the same track,
-   rail, fill, thumb and label as Light and Colour, turned on its side (left
-   1×, right 3×; scenes/kit/zoom.js). Everything here is scoped to .dusk__zoom
+   A third slider, Zoom, lying along the bottom of the stage, centred: the
+   same track, rail, fill and thumb as Light and Colour, turned on its side
+   (left 1×, right 3×; scenes/kit/zoom.js). No label: the small and large
+   magnifiers at its ends say it (Matthew, 29 Nov 2026). Everything here is scoped to .dusk__zoom
    so the vertical sliders' rules stay as they are. The one-time hint moves up
    under the readout, out of its way. Stage colours, both themes. */
 .dusk__zoom{
@@ -324,7 +329,7 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
     </div>
 
     <div class="dusk" data-dusk>
-      <canvas role="img" aria-label="The red-brick house from Home Alone in the snow, with bare trees in front and a plumber's van at the kerb, drawn in dithered dots. Drag to look around, pinch to zoom"></canvas>
+      <canvas role="img" aria-label="The red-brick house from Home Alone in the snow, with bare trees in front and a plumber's van at the kerb, drawn in dithered dots. Drag to look around, pinch to zoom, and drag to move about once zoomed in"></canvas>
 
       <div class="dusk__ctl dusk__ctl--light">
         <div class="dusk__track" id="home-alone-light" role="slider" tabindex="0" aria-label="Light" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-slider="light">
@@ -349,7 +354,6 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
 
       {#- zoom: a third slider along the bottom, 1× to 3× (scenes/kit/zoom.js) -#}
       <div class="dusk__zoom" data-zoom-ui>
-        <span class="dusk__label" aria-hidden="true">Zoom</span>
         <div class="dusk__track" role="slider" tabindex="0" aria-label="Zoom" aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext="1×" data-zoom-slider>
           <svg class="dusk__ico dusk__ico--l" viewBox="-5 -5 34 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
           <span class="dusk__rail"><span class="dusk__fill"></span></span>
@@ -359,7 +363,7 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
       </div>
 
       <p class="dusk__read" aria-hidden="true" data-read>Dawn · Full colour</p>
-      <p class="dusk__hint" aria-hidden="true" data-hint><span class="dusk__hint--touch">Drag to look around<span class="dusk__hint-sep"> · </span>pinch to zoom</span><span class="dusk__hint--mouse">Drag to look around<span class="dusk__hint-sep"> · </span>ctrl-scroll zooms too</span></p>
+      <p class="dusk__hint" aria-hidden="true" data-hint><span class="dusk__hint--touch">Drag to look around<span class="dusk__hint-sep"> · </span>pinch in, then drag to move</span><span class="dusk__hint--mouse">Drag to look around<span class="dusk__hint-sep"> · </span>zoom in, then drag to move</span></p>
       <p class="dusk__nogl">This one needs WebGL, and this browser hasn't got it switched on.</p>
     </div>
 
@@ -376,7 +380,7 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
           ["still-morning-kevin", "Morning · Kevin heads out.", "Golden hour in the morning: a low sun across the snow and long blue shadows, Kevin in his red bobble hat walking down the drive past the lamp on the gate pier, tyre tracks curving round the drive"],
           ["still-midday-neighbour", "Midday · The neighbour clears the drive.", "Midday, the snow bright white: the neighbour in his long black coat shovelling by the kerb, his dustbin beside him, tyre tracks round the drive and the porch steps behind"],
           ["still-afternoon-kevin", "Afternoon · Kevin's back with the shopping.", "Afternoon, long shadows across the snow: Kevin in his red bobble hat walking back up the drive with a white shopping bag in each hand, footprints and tyre tracks in the snow, the lamp on the gate pier beside him"],
-          ["still-sunset-pizza", "Sunset · The pizza turns up.", "Sunset, the brick glowing orange: the little red pizza car waiting at the foot of the steps, the windows lit with a wreath in each and a Christmas tree in one, the shrubs capped with snow"],
+          ["still-sunset-pizza", "Sunset · The pizza turns up.", "Sunset, the brick glowing orange: the little red pizza car coming up the drive towards a bronze jockey statue at the foot of the steps, a red sledge propped against the bed wall, the windows lit with a wreath in each and a Christmas tree in one, the shrubs capped with snow"],
           ["still-dusk-porch", "Dusk · The lights come on.", "Dusk, close on the porch: every window lit with a wreath in it and a Christmas tree in one, bulbs along the gutter and round the arched portico, the wreath on the door, lit shrubs in the curved beds"],
           ["still-night-van", "Night · A van parks under the lamp.", "Night under the street lamp: the pale van with ladders and pipes on its roof parked at the kerb, its back doors open, the two burglars in long coats standing behind it"],
           ["still-night-party", "Then · A party nobody was invited to.", "Night, the front of the house: bulbs along the eaves and round the dormers, smoke from the chimney, warm sash windows with wreaths, a Christmas tree and party shadows on the blinds"],
@@ -405,7 +409,7 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
           ["short", "The short one", 960, "The short burglar modelled in three.js, front, three-quarter, side and back: a black beanie, a long grey double-breasted overcoat, dark trousers and boots", "short", 1536, 1310, "the short burglar: a black knit beanie with two white feather tufts, a long grey herringbone double-breasted overcoat over a brown waistcoat, black gloves, dark trousers and black boots, front, three-quarter, side and back"],
           ["van", "The van", 960, "The van modelled in three.js, front and three-quarter above, side and back below: a pale 1980s cargo van with blank sides, a ladder, pipes and two big round fittings roped to the roof rack", "van", 1774, 1135, "the van: a pale grey-blue 1980s cargo van with two ladders strapped to a roof rack and plain sides, from the side, the front and the back"],
           ["car", "The pizza car", 960, "The pizza car modelled in three.js, front and three-quarter above, side and back below: a small red hatchback with a blank sign on the roof", "pizza-car", 1536, 1310, "the pizza car: a small red 1980s hatchback with a sign on the roof and a panel on the door, both left blank, from the side, the front, the back, above and three-quarter"],
-          ["house", "The house", 960, "The house modelled in three.js, front and three-quarter above, left end and right end below: red brick with black shutters, a hipped slate roof under snow with two dormers, the portico and steps, curved brick beds of shrubs, the wings and the garage", "house", 1536, 1310, "the house: a red-brick Georgian house in the snow with black shutters, two dormers and an arched portico, from the front, three-quarter, the left side, the back and the right side, with close-ups of the door, a dormer, a window, the chimney, the steps and a planter"]
+          ["house", "The house", 960, "The house modelled in three.js, front and three-quarter above, left end and right end below: red brick with black shutters, a hipped slate roof under snow with two dormers, the portico and steps, curved brick beds of shrubs, a little bronze jockey either side of the foot of the steps, the wings and the garage with its door up on a red bike", "house", 1536, 1310, "the house: a red-brick Georgian house in the snow with black shutters, two dormers and an arched portico, from the front, three-quarter, the left side, the back and the right side, with close-ups of the door, a dormer, a window, the chimney, the steps and a planter"]
         ] %}
         {%- if t[4] %}
         {%- set ref = "/assets/playground/home-alone/ref-" + t[4] %}
@@ -423,7 +427,7 @@ html.is-dusk .nav__theme--cv{color:#fff;background:rgba(8,9,20,.55);border-color
         <p class="ha-close">Just me playing about with three.js, making a holiday scene. It started as a single WebGL shader that drew the whole street in maths. Then I wanted more detail than one shader could carry, so I rebuilt it in three.js.</p>
         <dl class="ruled">
           <div class="ruled__row"><dt>Dots</dt><dd>Drawn small, dithered in one pass.</dd></div>
-          <div class="ruled__row"><dt>Look around</dt><dd>Drag to turn, pinch to zoom.</dd></div>
+          <div class="ruled__row"><dt>Look around</dt><dd>Drag to turn. Zoom in, then drag to move about.</dd></div>
           <div class="ruled__row"><dt>No lettering</dt><dd>Costume and silhouette only.</dd></div>
         </dl>
       </div>
