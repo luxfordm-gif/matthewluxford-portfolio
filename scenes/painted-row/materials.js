@@ -1,8 +1,12 @@
 // Painted row: the scene's materials and the small shader patches on them.
 //   warm   the lit windows warm the snow on the pavement in front of the row,
 //          and the lamps lay pools of light on the snow (an emissive add)
+//   grime  the painted walls (patch(m, { grime: true })): damp along the
+//          foot of the wall, faint rain streaks and a broad blotch, by
+//          world position, so each house weathers a little differently
 //   glass  sash and arched glass that lights room by room, curtains tied
-//          back; shop windows (aKind 1) with a display of wrapped presents
+//          back; shop windows (aKind 1) with shelves of stock, a lit tree
+//          and a display of wrapped presents
 import * as THREE from 'three';
 import * as TX from '../kit/tex.js';
 import { commonGLSL } from '../kit/shaders.js';
@@ -24,18 +28,25 @@ export const U = {
 const worldPosVert = `#include <project_vertex>
   vWp = (modelMatrix * vec4(transformed, 1.)).xyz;`;
 
-export function patch(m, { rim = false, wet = false } = {}){
+export function patch(m, { rim = false, wet = false, grime = false } = {}){
   if (m.userData.patched) return m;
   m.userData.patched = true;
-  const key = `painted-row:warm${rim ? 1 : 0}${wet ? 1 : 0}`;
+  const key = `painted-row:warm${rim ? 1 : 0}${wet ? 1 : 0}${grime ? 1 : 0}`;
   m.customProgramCacheKey = () => key;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
     s.vertexShader = 'varying vec3 vWp;\n' + s.vertexShader.replace('#include <project_vertex>', worldPosVert);
-    s.fragmentShader = `varying vec3 vWp;\nuniform vec3 uSpill, uPoolCol, uRim;\nuniform vec4 uPools[4];\n` +
+    s.fragmentShader = `varying vec3 vWp;\nuniform vec3 uSpill, uPoolCol, uRim;\nuniform vec4 uPools[4];\n${grime ? commonGLSL : ''}` +
       s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       {
         vec3 p = vWp;
+        ${grime ? `
+        // weathering: damp darkening the foot of the wall, faint streaks
+        // running down from the ledges, a broad blotch here and there
+        float gn = vnoise(p.xy * vec2(.9, .6) + p.z * .2 + 11.);
+        float st = vnoise(vec2(p.x * 4.2 + p.z * 2.7, p.y * .45 + 3.));
+        float damp = 1. - smoothstep(.2, 1.15, p.y);
+        diffuseColor.rgb *= 1. - .22 * damp - .1 * smoothstep(.62, .95, st) * smoothstep(1.2, 2.6, p.y) - .14 * (gn - .5);` : ''}
         vec3 add = vec3(0.);
         // the windows' glow on the pavement and the near edge of the road
         if (p.y < .3) add += uSpill * smoothstep(-.2, .6, p.z) * exp(-max(p.z - .4, 0.) * .42) * smoothstep(14.5, 12., abs(p.x));
@@ -69,20 +80,52 @@ export function patch(m, { rim = false, wet = false } = {}){
 
 export const lam = (c, o = {}) => new THREE.MeshLambertMaterial({ color: new THREE.Color(...c), ...o });
 
-// painted render: a soft mottle and a few hairline cracks, white for the
-// material to tint; 2 by 2 world units
+// painted render: a soft mottle, a stucco grain and a few patched and
+// chipped spots, white for the material to tint; 2 by 2 world units. Each
+// house gets its own seed (and a rougher or smoother coat)
 export const RENDER = 2;
-function renderTexture(){
+function renderTexture(seed = 23, rough = 1){
   const W = 256, c = TX.canvas(W, W), g = c.getContext('2d');
-  const r = TX.rng(23);
+  const r = TX.rng(seed), o = seed * 3.1;
   const id = g.createImageData(W, W), d = id.data;
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++){
-    const n = TX.vnoise(x / 22, y / 22) * .5 + TX.vnoise(x / 7, y / 7) * .3 + r() * .2;
-    const v = TX.c255(.86 + .14 * n), i = (y * W + x) * 4;
+    const n = TX.vnoise(x / 22 + o, y / 22) * .5 + TX.vnoise(x / 7 + o, y / 7) * .3 + r() * .2;
+    // stucco: little pits and bumps, a touch of lean down the wall
+    const grain = (TX.vnoise(x / 2.3 + o, y / 2.6) - .5) * .16 * rough;
+    const patchy = TX.sstep(.62, .7, TX.vnoise(x / 40 + o + 5, y / 34)) * -.05;
+    const v = TX.c255(.84 + .14 * n + grain + patchy), i = (y * W + x) * 4;
     d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
   }
   g.putImageData(id, 0, 0);
+  // a few chips where the paint's come off and a hairline crack or two
+  for (let k = 0; k < 5; k++){
+    g.fillStyle = `rgba(0,0,0,${.05 + .05 * r()})`;
+    g.beginPath(); g.ellipse(r() * W, r() * W, 2 + 5 * r(), 1.5 + 3 * r(), r() * 3, 0, 2 * Math.PI); g.fill();
+  }
+  g.strokeStyle = 'rgba(0,0,0,.09)'; g.lineWidth = 1;
+  for (let k = 0; k < 2; k++){
+    let x = r() * W, y = r() * W;
+    g.beginPath(); g.moveTo(x, y);
+    for (let j = 0; j < 6; j++){ x += (r() - .5) * 14; y += 6 + 8 * r(); g.lineTo(x, y); }
+    g.stroke();
+  }
   return TX.tex(c);
+}
+
+// louvred shutter slats, white for the material to tint: a frame, two
+// panels of slats each lit along its top edge; mapped 0..1 on the face
+function slatTexture(){
+  const W = 64, H = 256, c = TX.canvas(W, H), g = c.getContext('2d');
+  g.fillStyle = TX.rgb(.85, .85, .85); g.fillRect(0, 0, W, H);
+  const panel = (y0, y1) => {
+    g.fillStyle = TX.rgb(.35, .35, .35); g.fillRect(8, y0, W - 16, y1 - y0);
+    for (let y = y0 + 2; y < y1 - 4; y += 8){
+      g.fillStyle = TX.rgb(1, 1, 1); g.fillRect(9, y, W - 18, 3);
+      g.fillStyle = TX.rgb(.7, .7, .7); g.fillRect(9, y + 3, W - 18, 3);
+    }
+  };
+  panel(10, 122); panel(134, 246);
+  return TX.tex(c, false);
 }
 
 // an awning's stripes: white and a colour, a scalloped edge drawn on the
@@ -160,10 +203,43 @@ export function glassMat(tx, { curtains = true, warm = 1 } = {}){
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.015, .04, .025), max(tr, pot) * keep * .7);
         }
         if (vKind > .5 && vKind < 1.5){
-          // the shop: wrapped presents stacked along the bottom of the
-          // window, a few to a pane, ribbons across them; dark shapes by day,
+          // the shop, after the key art: shelves of stock along the back on
+          // the right, a lit tree on the left, and wrapped presents stacked
+          // along the bottom of the window in front; dark shapes by day,
           // lit from inside at dusk
           vec2 w = (loc * .5 + .5) * vWH * 2.;
+          float WW = vWH.x * 2., HH = vWH.y * 2., mask = emissiveColor.r;
+          // the back wall: a warmer glow towards the top, darker low down
+          em *= .75 + .35 * smoothstep(0., HH, w.y);
+          float side = step(WW * .44, w.x);
+          for (int k = 0; k < 3; k++){
+            float sy = HH * (.34 + .21 * float(k));
+            float board = side * step(sy - .035, w.y) * step(w.y, sy);
+            em = mix(em, em * .25, board);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.08, .05, .03), board);
+            // stock standing on the board: books, jars and little boxes
+            float u = w.x / .075, c = floor(u), hk = hash(c * 1.7 + float(k) * 9.1 + vTh * 13.);
+            float ih = .06 + .11 * hk;
+            float it = side * step(sy, w.y) * step(w.y, sy + ih) * step(.14, fract(u)) * step(.22, hash(c * 3.3 + float(k) * 5.)) * step(w.x, WW - .05);
+            float hc = hash(c * 5.1 + float(k));
+            vec3 ic = hc < .3 ? vec3(.6, .08, .05) : hc < .5 ? vec3(.08, .3, .14) : hc < .7 ? vec3(.7, .55, .2) : hc < .85 ? vec3(.15, .2, .55) : vec3(.8, .78, .7);
+            em = mix(em, ic * mask * (.06 + on * 1.4), it);
+            diffuseColor.rgb = mix(diffuseColor.rgb, ic * .4, it);
+          }
+          {
+            // the tree, standing on the left behind the presents
+            float tx = WW * .22, y0 = .05, y1 = HH * .82, u = clamp((w.y - y0) / (y1 - y0), 0., 1.);
+            float thw = min(.32, WW * .2) * (1. - u) * (1. - .3 * fract(u * 4.)) + .012;
+            float tr = step(abs(w.x - tx), thw) * step(y0, w.y) * step(w.y, y1);
+            vec2 gq = (w - vec2(tx, 0.)) / .08, cell = floor(gq);
+            float hb = hash2(cell + vTh * 7.), hc = hash2(cell + 5.3);
+            float bulb = smoothstep(.36, .14, length(fract(gq) - .5)) * step(.45, hb) * tr * on;
+            vec3 bc = hc < .4 ? vec3(1., .75, .35) : hc < .7 ? vec3(1., .15, .1) : vec3(.3, .9, .4);
+            float star = smoothstep(.06, .03, length(w - vec2(tx, y1 + .03))) * on;
+            em = mix(em, em * vec3(.05, .13, .07), tr);
+            em += (bc * bulb * 2.4 * (.6 + .4 * sin(uT * (1.4 + 2. * hb) + hc * 30.)) + vec3(1., .8, .35) * star * 3.) * mask;
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.015, .04, .025), tr * .7);
+          }
           float cell = floor(w.x / .32);
           float h = hash(cell * 7.3 + vTh * 40.), hgt = .16 + .26 * h, x0 = cell * .32 + .03 + .05 * hash(cell * 2.1);
           float box = step(x0, w.x) * step(w.x, x0 + .22) * step(.06, w.y) * step(w.y, .06 + hgt);
@@ -208,8 +284,8 @@ function archTextures(cols = 2, rows = 3){
   return { map: TX.tex(make(TX.rgb(.82, .82, .8), TX.rgb(.025, .03, .04), TX.rgb(.82, .82, .8)), false), em: TX.tex(make('#000', '#fff', '#000'), false) };
 }
 
-// a front door's panels: four raised fields and a brass knob and letter
-// plate, white for the material to tint
+// a front door's panels: four raised fields, white for the material to
+// tint (the knob, letterbox and knocker are geometry, in row.js)
 function doorTexture(){
   const W = 128, H = 256, c = TX.canvas(W, H), g = c.getContext('2d');
   g.fillStyle = TX.rgb(.8, .8, .8); g.fillRect(0, 0, W, H);
@@ -222,33 +298,37 @@ function doorTexture(){
     g.fillStyle = TX.rgb(.85, .85, .85); g.fillRect(x + b, y + b, w - 2 * b, h - 2 * b);
   };
   for (const [x, y, w, h] of [[14, 16, 44, 100], [70, 16, 44, 100], [14, 140, 44, 100], [70, 140, 44, 100]]) panel(x, y, w, h);
-  const brass = (x, y, rr) => {
-    const gr = g.createRadialGradient(x - rr * .3, y - rr * .3, 0, x, y, rr);
-    gr.addColorStop(0, '#ffe08a'); gr.addColorStop(1, '#5a3a0c');
-    g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, 2 * Math.PI); g.fill();
-  };
-  brass(106, 132, 6);
-  g.fillStyle = '#b08030'; g.fillRect(44, 124, 40, 8);
   return TX.tex(c, false);
 }
 
 export function createMaterials(){
-  const T = { render: renderTexture(), brick: TX.brickTexture(), door: doorTexture() };
+  const T = { render: renderTexture(), brick: TX.brickTexture(), door: doorTexture(), slats: slatTexture() };
   // the six houses, after the Reel: sky blue, pink, butter yellow, sage,
-  // orange-red brick and periwinkle (linear values)
-  const paint = c => lam(c, { map: T.render });
+  // orange-red brick and periwinkle (linear values); each coat of render
+  // its own, some rougher than others
+  const paint = (c, seed, rough) => lam(c, { map: renderTexture(seed, rough) });
   const M = {
-    blue: paint([.2, .38, .66]),
-    pink: paint([.78, .32, .36]),
-    yellow: paint([.86, .6, .22]),
-    sage: paint([.22, .38, .28]),
+    blue: paint([.2, .38, .66], 23, 1),
+    pink: paint([.78, .32, .36], 41, 1.3),
+    yellow: paint([.86, .6, .22], 57, .8),
+    sage: paint([.22, .38, .28], 71, 1.2),
     brickOr: lam([1.9, 1.45, 1.25], { map: T.brick }),
-    lilac: paint([.3, .36, .72]),
+    lilac: paint([.3, .36, .72], 89, 1),
     trim: lam([.8, .8, .78]),
     cream: lam([.78, .72, .6]),
     snow: lam(SNOW),
     roof: lam([.72, .75, .82]),
     chimney: lam([1.5, 1.3, 1.2], { map: T.brick }),
+    // the stack's top courses, blackened by the smoke (row.js gives it its
+    // own world uvs, as main.js only maps the materials it knows)
+    chimneyTop: lam([.55, .45, .42], { map: T.brick }),
+    // icicles: pale, a little blue
+    ice: lam([.7, .82, .95]),
+    // a second, fresher green for the fir sprigs, and the window boxes'
+    // painted planters
+    fir: lam([.05, .17, .07]),
+    planter: lam([.03, .07, .05]),
+    shutter: lam([.05, .2, .12], { map: T.slats }),
     terracotta: lam([.5, .17, .07]),
     iron: lam([.018, .018, .02]),
     stone: lam([.5, .48, .45]),
@@ -276,9 +356,10 @@ export function createMaterials(){
     // the story house's hall, seen through the open front door
     hall: lam([.3, .2, .12], { emissive: new THREE.Color(0, 0, 0) }),
   };
+  const walls = ['blue', 'pink', 'yellow', 'sage', 'brickOr', 'lilac'];
   for (const [k, m] of Object.entries(M)){
     m.name = k;
-    if (!['lantern', 'hall', 'clockFace'].includes(k)) patch(m);
+    if (!['lantern', 'hall', 'clockFace'].includes(k)) patch(m, { grime: walls.includes(k) });
   }
   const G = {
     sash: glassMat(TX.glassTextures(2, 4)),
