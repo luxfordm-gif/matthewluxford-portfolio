@@ -250,30 +250,30 @@ prefDetail: true
   transform:translateX(-50%);
   display:flex;align-items:center;gap:.65rem;
 }
-.dusk__zoom .dusk__track{width:clamp(200px,20vw,280px);height:44px}
+.dusk__zoom .dusk__track{width:clamp(230px,22vw,300px);height:44px}
 .dusk__zoom .dusk__ico{top:50%;margin:-8px 0 0}
 .dusk__zoom .dusk__ico--l{left:13px}
 .dusk__zoom .dusk__ico--r{left:auto;right:13px}
-.dusk__zoom .dusk__rail{top:50%;bottom:auto;left:44px;right:44px;width:auto;height:2px;margin:-1px 0 0}
+.dusk__zoom .dusk__rail{top:50%;bottom:auto;left:56px;right:56px;width:auto;height:2px;margin:-1px 0 0}
 .dusk__zoom .dusk__fill{top:0;bottom:0;left:0;right:auto;height:auto;width:calc(var(--v,0) * 100%)}
-.dusk__zoom .dusk__thumb{top:50%;left:calc(44px + var(--v,0) * (100% - 88px))}
+.dusk__zoom .dusk__thumb{top:50%;left:calc(56px + var(--v,0) * (100% - 112px))}
 @media (min-width:1024px){
   .dusk__zoom{gap:.8rem}
-  .dusk__zoom .dusk__track{width:clamp(240px,20vw,340px);height:52px}
+  .dusk__zoom .dusk__track{width:clamp(280px,22vw,360px);height:52px}
   .dusk__zoom .dusk__ico{margin:-9px 0 0}
   .dusk__zoom .dusk__ico--l{left:15px}
   .dusk__zoom .dusk__ico--r{right:15px}
-  .dusk__zoom .dusk__rail{left:50px;right:50px;width:auto;height:3px;margin:-1.5px 0 0}
-  .dusk__zoom .dusk__thumb{top:50%;left:calc(50px + var(--v,0) * (100% - 100px))}
+  .dusk__zoom .dusk__rail{left:64px;right:64px;width:auto;height:3px;margin:-1.5px 0 0}
+  .dusk__zoom .dusk__thumb{top:50%;left:calc(64px + var(--v,0) * (100% - 128px))}
 }
 @media (max-width:760px){
   /* compact: clear of the van and the burglars along the bottom */
   .dusk__zoom{bottom:12px;gap:.5rem}
-  .dusk__zoom .dusk__track{width:min(200px,52vw);height:40px}
-  .dusk__zoom .dusk__ico--l{left:11px}
-  .dusk__zoom .dusk__ico--r{right:11px}
-  .dusk__zoom .dusk__rail{left:38px;right:38px}
-  .dusk__zoom .dusk__thumb{left:calc(38px + var(--v,0) * (100% - 76px))}
+  .dusk__zoom .dusk__track{width:min(240px,62vw);height:40px}
+  .dusk__zoom .dusk__ico--l{left:13px}
+  .dusk__zoom .dusk__ico--r{right:13px}
+  .dusk__zoom .dusk__rail{left:52px;right:52px}
+  .dusk__zoom .dusk__thumb{left:calc(52px + var(--v,0) * (100% - 104px))}
 }
 .dusk.is-nogl .dusk__zoom{display:none}
 /* the hint: top centre under the readout (in the sky, clear of the story) */
