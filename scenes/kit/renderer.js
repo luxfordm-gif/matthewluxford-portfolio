@@ -171,6 +171,18 @@ export function createStage(stage, { rows: defaultRows = 480, shadows = true, wa
       Object.assign(st.stats, { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, points: renderer.info.render.points, w: st.w, h: st.h });
     },
     invalidate(){},
+    // compile every visible material's shaders before the first frame, in
+    // parallel off the main thread where the browser can
+    // (KHR_parallel_shader_compile), so the page doesn't freeze while the
+    // GPU driver builds them; the poster stays up meanwhile. Resolves anyway
+    // after 4s, and at once without compileAsync
+    warm(scene, camera){
+      if (!renderer.compileAsync) return Promise.resolve();
+      renderer.setRenderTarget(rt);
+      const p = Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(postScene, postCam)]).catch(() => {});
+      renderer.setRenderTarget(null);
+      return Promise.race([p, new Promise(r => setTimeout(r, 4000))]);
+    },
     adapt,
     // for the review scripts: what the auto detail chose and why
     detail(){ return { mode: st.mode(), px: st.px, w: st.w, h: st.h, dots: st.w * st.h, budget: adapt.budget, steps: adapt.steps, done: adapt.done, median: adapt.median }; },

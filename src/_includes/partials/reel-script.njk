@@ -12,8 +12,32 @@
   // reveals them (a blank phone on 4G). Load the whole strip once the reel
   // itself is on screen.
   reels.forEach((el) => el.classList.add("reveal"));
+  // Dotted reels hold their images back (data-src) so they don't compete
+  // with the three.js scene above them: they're let go once the scene is
+  // live ("dusk:live"), when the reel comes within 400px of the screen, or after
+  // 8s, whichever is first. Then the browser's own lazy loading takes over.
+  const release = (el) => {
+    el.querySelectorAll("img[data-src]").forEach((img) => {
+      if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+      img.src = img.dataset.src;
+      img.removeAttribute("data-src"); img.removeAttribute("data-srcset");
+    });
+  };
+  const held = [...reels].filter((el) => el.querySelector("img[data-src]"));
+  if (held.length) {
+    const all = () => held.forEach(release);
+    document.addEventListener("dusk:live", all, { once: true });
+    setTimeout(all, 8000);
+    if ("IntersectionObserver" in window) {
+      const near = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) { release(e.target); near.unobserve(e.target); }
+      }, { rootMargin: "0px 0px 400px 0px" });
+      held.forEach((el) => near.observe(el));
+    } else all();
+  }
   const show = (el) => {
     el.classList.add("is-in");
+    release(el);
     el.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = "eager"; });
   };
   if (!("IntersectionObserver" in window)) {

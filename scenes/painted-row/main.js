@@ -241,7 +241,7 @@ function build(stage, st){
     U.uSkyTint.value.setRGB(...k.glassTint);
     M.lantern.emissive.setRGB(...mul([1, .75, .4], 3 * lOn));
     // the clock tower: its faces lit and the stone floodlit after dark
-    M.clockFace.emissive.setRGB(...mul([1, .86, .55], 2.6 * lOn));
+    M.clockFace.emissive.setRGB(...mul([1, .86, .55], 1.25 * lOn));
     for (const l of lampLs) l.intensity = 7 * lOn * (1 - .55 * (1 - C) * K2);
     U.uPoolCol.value.setRGB(...mul([1, .6, .28], lOn * (.55 + .35 * K2) * (1 - .85 * (1 - C) * K2)));
     U.uRim.value.setRGB(...mix3([.05, .05, .06], [.05, .07, .16], K2));
@@ -393,9 +393,10 @@ function build(stage, st){
     try { localStorage.setItem(KEY + ':looked', '1'); } catch (e){}
   };
   st.size();
-  st.loop(render);
+  // the shaders compile first (the page script holds the poster until then)
+  const ready = st.warm(scene, camera).then(() => st.loop(render));
 
-  const api = { stage, sliders, dot: () => st.px / Math.min(devicePixelRatio || 1, 3) };
+  const api = { ready, stage, sliders, dot: () => st.px / Math.min(devicePixelRatio || 1, 3) };
   // for the review scripts (the same hooks as Home Alone's __lightsOn)
   stage.__scene = stage.__lightsOn = {
     api,

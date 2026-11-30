@@ -13,7 +13,7 @@ const PI = Math.PI;
 // the tower: far behind the lilac house, so it rises over the roofs on
 // 16:9 and 4:5 (x, z of its middle, and its scale: built at full size,
 // ~64 to the finial, then shrunk so it reads as distant, not looming)
-export const TOWER = [29.5, -72], TOWER_SCALE = .31;
+export const TOWER = [14.5, -72], TOWER_SCALE = .31;
 
 // railings: spear-topped bars between two rails, snow along the top rail,
 // from x0 to x1 at z
@@ -137,11 +137,12 @@ export function treeLights(ctx, i0, { every = 3, seed = 1, wrap = null } = {}){
 export function buildTower(ctx){
   const { M } = ctx;
   const b = createBuilder();
-  const stone = skyMat({ color: [.56, .47, .3], flood: [1.15, .78, .4], fogCut: .7, haze: .7, name: 'towerStone' });
-  const dk = skyMat({ color: [.33, .28, .2], flood: [.9, .6, .3], fogCut: .7, haze: .7, name: 'towerDark' });
-  const gilt = skyMat({ color: [.8, .58, .18], flood: [1.4, 1.05, .5], fogCut: .75, haze: .7, name: 'towerGilt' });
-  const slate = skyMat({ color: [.17, .19, .22], flood: [.5, .42, .35], fogCut: .6, haze: .7, name: 'towerSlate' });
-  const snow = skyMat({ color: SNOW, flood: [.55, .42, .3], fogCut: .6, haze: .7, name: 'towerSnow' });
+  // far off, so the haze takes most of it, the floodlights too
+  const stone = skyMat({ color: [.56, .47, .3], flood: [.62, .42, .22], fogCut: .3, haze: .92, name: 'towerStone' });
+  const dk = skyMat({ color: [.33, .28, .2], flood: [.48, .32, .16], fogCut: .3, haze: .92, name: 'towerDark' });
+  const gilt = skyMat({ color: [.8, .58, .18], flood: [.75, .56, .27], fogCut: .35, haze: .92, name: 'towerGilt' });
+  const slate = skyMat({ color: [.17, .19, .22], flood: [.27, .22, .19], fogCut: .25, haze: .92, name: 'towerSlate' });
+  const snow = skyMat({ color: SNOW, flood: [.3, .22, .16], fogCut: .25, haze: .92, name: 'towerSnow' });
   const face = M.clockFace;
   const x = 0, z = 0;
   const w = 3.8, hw = w / 2;

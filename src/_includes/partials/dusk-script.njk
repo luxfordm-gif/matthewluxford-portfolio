@@ -15,6 +15,7 @@
   }
   addEventListener("scroll", chrome, { passive: true });
   chrome();
+  function live(){ document.dispatchEvent(new Event("dusk:live")); }
   var started = false;
   function start(){
     if (started) return;
@@ -22,11 +23,16 @@
     import("{{ dusk.scene }}")
       .then(function(m){
         var api = m.mount(stage);
-        // fade the poster once the scene has had a couple of frames to draw
-        if (!stage.classList.contains("is-nogl")) requestAnimationFrame(function(){ requestAnimationFrame(function(){ stage.classList.add("is-live"); }); });
+        // fade the poster once the scene's shaders are compiled (api.ready,
+        // off the main thread where the browser can) and it has had a couple
+        // of frames to draw; then the reels below may load ("dusk:live")
+        Promise.resolve(api && api.ready).then(function(){
+          if (!stage.classList.contains("is-nogl")) requestAnimationFrame(function(){ requestAnimationFrame(function(){ stage.classList.add("is-live"); live(); }); });
+          else live();
+        });
         call(api);
       })
-      .catch(function(){ stage.classList.add("is-nogl"); });
+      .catch(function(){ stage.classList.add("is-nogl"); live(); });
   }
   // the call to the sliders: until the visitor first touches one, the Light
   // thumb pulses (a ring every 2.5s) with "Drag for night" on a hairline

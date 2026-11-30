@@ -138,6 +138,10 @@ module.exports = function (eleventyConfig) {
     if (opts && opts.dots) {
       cls += " reel--dots";
       style = ` style="--reel-dots:${opts.dots}${opts.scaleSm ? `;--reel-scale-sm:${opts.scaleSm}` : ""}"`;
+      // a dotted reel sits under a three.js stage: its images wait (data-src)
+      // until the scene is up or the reel nears the screen, so they don't
+      // take the bandwidth the scene needs to load (reel-script.njk)
+      content = content.replace(/<img src="/g, '<img data-src="').replace(/ srcset="/g, ' data-srcset="');
     }
     return `<section class="${cls}"${style} aria-label="${label || "Gallery"}">
   <div class="reel__track" tabindex="0">${content}</div>

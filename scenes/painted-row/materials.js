@@ -351,7 +351,7 @@ export function createMaterials(){
     // faces (lit at night, so no warm patch on them)
     towerStone: lam([.5, .42, .28]),
     towerDark: lam([.3, .26, .19]),
-    clockFace: lam([.82, .8, .7], { emissive: new THREE.Color(0, 0, 0), fog: false }),
+    clockFace: lam([.6, .59, .53], { emissive: new THREE.Color(0, 0, 0), fog: false }),
     // the story house's hall, seen through the open front door
     hall: lam([.3, .2, .12], { emissive: new THREE.Color(0, 0, 0) }),
   };
