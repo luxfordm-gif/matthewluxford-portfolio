@@ -12,3 +12,4 @@ _site/
 
 # built by scripts/build-scenes.mjs from scenes/
 src/assets/playground/lights-on.js
+src/assets/playground/painted-row.js

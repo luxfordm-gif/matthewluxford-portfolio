@@ -1,0 +1,112 @@
+---
+title: "Painted row · Playground — Matthew Luxford"
+description: "A row of painted London houses in the snow, shoppers by day and a Mini bringing the tree home at dusk, built in three.js and drawn in dots. Drag it from dawn to night."
+canonical: "https://matthewluxford.co.uk/playground/painted-row.html"
+permalink: /playground/painted-row.html
+ogImageAlt: "Painted row, a Christmas scene in three.js by Matthew Luxford"
+fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
+ogType: "website"
+ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
+tags: experiment
+order: 3
+n: "03"
+expTitle: "Painted row"
+lead: "Six painted houses in the London snow. Shoppers by day, a Mini bringing the tree home at dusk. Drag it from dawn to night."
+blurb: "Six painted houses in the London snow, and a Mini bringing the tree home."
+still: "/assets/playground/painted-row-still"
+stillPixel: true
+stillAlt: "A row of six narrow townhouses painted blue, pink, yellow, sage, orange brick and lilac, deep in snow at dusk with their windows lit, a clock tower beyond, and a green Mini at the kerb with its owner untying the Christmas tree from the roof, drawn in dithered dots"
+prefDither: true
+prefDetail: true
+dusk:
+  label: "A row of six painted townhouses in the London snow, with shoppers, a couple walking their dog, children throwing snowballs, a red bus and a black cab, and a green Mini bringing a Christmas tree home, drawn in dithered dots"
+  dir: "/assets/playground/painted-row"
+  poster: true
+  scene: "/assets/playground/painted-row.js"
+  key: "painted-row"
+---
+{% extends "layouts/playground.njk" %}
+
+{% block styles %}
+<style>
+{% include "partials/dusk-css.njk" %}
+</style>
+{% endblock %}
+
+{% block main %}
+  {#- 03 — a row of painted townhouses in the London snow, built and lit in
+      three.js (scenes/painted-row), dithered in one pass by the same kit as
+      Home Alone. The street's day runs on the Light slider; see CLAUDE.md. -#}
+  <section class="pg-exp" id="painted-row" aria-labelledby="painted-row-title">
+    {% include "partials/dusk-stage.njk" %}
+
+    {#- Stills: one frame per moment of the day, 540×675 and @2x 1080×1350
+        dots, from scenes/painted-row/stills.js (render-stills.mjs
+        painted-row), as on Home Alone. The captions carry the day -#}
+    <div class="ha-sec">
+      <div class="ha-sec__head"><h3 id="stills">Stills</h3></div>
+      {% reel "Stills", "cards", { dots: 675 } %}
+        {%- for p in [
+          ["still-morning-shops", "Morning · The shops open.", "A row of pastel townhouses in the snow in golden morning light, a woman in a cream coat with shopping bags stopped by a lit shop window under a blue striped awning"],
+          ["still-midday-snowballs", "Midday · Snowball fight over the road.", "Three kids in bobble hats in the snowy verge: a boy in a navy puffer throwing, a girl in a red coat with a snowball in the air, and a boy in an olive puffer rolling a big snowball, with the blue and pink houses and a red pillar box behind"],
+          ["still-midday-dog", "Midday · Out with the dog.", "A couple walking hand in hand along the snowy pavement with a golden retriever on a lead, past the yellow and sage houses, while a shopper in a dark coat passes the other way"],
+          ["still-afternoon-bus", "Afternoon · The bus goes by.", "A red double-decker bus with passengers in its windows passing in front of the yellow, sage and red-brick gabled houses in low afternoon sun"],
+          ["still-sunset-mini", "Sunset · The tree comes home.", "A dark green Mini with a fir tree roped to its roof driving along the street at sunset, headlamp glowing, past the pink and yellow houses with their lights coming on"],
+          ["still-dusk-untie", "Dusk · Untying the tree.", "A figure in a camel coat and red bobble hat, back to us, reaching up to untie the fir from the roof of the parked green Mini, with fairy-lit doorways behind"],
+          ["still-dusk-carry", "Dusk · Up the steps with it.", "The figure in the camel coat carrying the fir under one arm through the sage house's open front door into a warm hall, the Mini parked at the kerb on the left"],
+          ["still-night-window", "Night · The tree's up in the window.", "The sage house at night with a big lit Christmas tree in its front-room window, the green Mini parked outside the yellow house's lit shop"],
+          ["still-night-eye", "Night · The Eye lights up.", "The London Eye picked out in lights over the city skyline beyond the snowy gables, a black cab passing on the wet road in front of the parked Mini"],
+          ["still-late-cat", "Late · The cat takes the roof.", "A black cat with glinting eyes on the roof rack of the parked green Mini late at night, the yellow house's lit shop window and fairy-lit doorways behind"],
+          ["still-night-1bit", "1-bit · Same night, two colours.", "The whole row at night in just navy and cream, with the moon, the city and the Eye above and the Mini parked at the kerb"]
+        ] %}
+        {% reel_card "/assets/playground/painted-row/" + p[0] + ".webp", p[2] + ", drawn in dithered dots", p[1], { pixel: true, width: 540, height: 675, hd: "/assets/playground/painted-row/" + p[0] + "@2x.webp" } %}
+        {%- endfor %}
+      {% endreel %}
+    </div>
+
+    {#- Turnarounds: each of Matthew's ChatGPT sheets (lettering painted out),
+        then the three.js model built from it, like Home Alone's. Model
+        sheets come from scenes/painted-row/turnaround.js
+        (render-turnarounds.mjs painted-row), 960 or 1440 by 480 dots;
+        references are q82 WebP with an 800px -sm, shown 480 tall -#}
+    <div class="ha-sec">
+      <div class="ha-sec__head"><h3 id="turnarounds">Turnarounds</h3><p>Costume references made in ChatGPT, then built in three.js.</p></div>
+      {% reel "Turnarounds", "cards", { dots: 480 } %}
+        {%- for t in [
+          ["mini", "The Mini", 960, "The Mini modelled in three.js, front and three-quarter above, side and back below: dark green with a cream roof, chrome bumpers and a snowy fir tied to the roof rack with a red bow", "mini", 1536, 1024, "the Mini: a dark green classic Mini with a cream roof and a Christmas tree roped to its roof rack with a red bow, from the front three-quarter, front, back, side and above in the snow, with close-ups of the dashboard, a snowy wheel arch, a headlamp, the bow, the roof rack and a rear lamp"],
+          ["cab", "The cab", 960, "The black cab modelled in three.js, front and three-quarter above, side and back below: a tall, rounded black taxi with a blank amber roof sign, snow on the roof, a holly wreath on the chrome grille and a blank yellow rear plate", "cab", 1536, 1024, "the black cab: a snow-dusted London taxi with a wreath and red bow on its grille and a plain lit amber roof sign, from the front three-quarter, front, back, above, side and rear three-quarter, with close-ups of the interior, the sign, the wreath, a headlamp, a wheel and a rear lamp"],
+          ["bus", "The bus", 960, "The double-decker modelled in three.js, front, three-quarter, side and back: a red open-platform bus with a cream band between the decks, snow on the domed roof, a blank destination blind and the open platform at the back", "bus", 310, 291, "the bus: a red double-decker dusted with snow, its windows lit warm, with a blank destination blind and plate"],
+          ["couple", "The couple", 1440, "The couple and their dog modelled in three.js, front, three-quarter, side and back: him in a charcoal overcoat, navy bobble hat, red and cream scarf and turned-up jeans; her in a cream coat, cream bobble hat and chunky red scarf, holding hands, with a golden retriever on a red lead", "couple", 1510, 464, "the couple: a bearded man in a navy bobble hat, tartan scarf and grey wool coat walking arm in arm with a woman in a cream hat, red scarf and cream coat, their golden retriever on a red lead, with turnarounds of each of them and the dog, and four expressions for each face"],
+          ["kids", "The kids", 1440, "The three kids modelled in three.js, two angles on their snowball fight: a boy in a navy puffer winding up a throw with a snowball in the air, a girl in a red coat with cream trim dodging, and a boy in an olive puffer crouched rolling a big snowball", "kids", 1450, 277, "the kids: three children in a snowball fight, a boy in a navy puffer throwing, a girl in a red coat running and a boy in a green puffer rolling a snowball, then a turnaround and three expressions for each child"],
+          ["shoppers", "The shoppers", 960, "The five Christmas shoppers modelled in three.js, side by side from the front: a woman in a cream coat with red and green bags, a man in a charcoal coat carrying wrapped boxes, a grandmother in a long red coat with a handbag and bags, a grandfather in a tweed coat and flat cap holding a present, and a woman in a charcoal coat carrying a holly wreath with a red bow", "shoppers", 1530, 328, "the shoppers: five Christmas shoppers walking with red and green gift bags, wrapped presents and a wreath, then a front, side and back turnaround of each"],
+          ["owner", "The owner", 960, "The Mini's owner modelled in three.js, front, three-quarter, side and back: a camel coat to the knee, a red bobble hat, a long cream scarf, red gloves, dark trousers and brown boots"],
+          ["cat", "The cat", 960, "The black cat modelled in three.js, front, three-quarter, side and back: sleek and black, pointed ears, green-amber eyes, its long tail held up with a curl at the tip"],
+          ["row", "The street", 960, "The row of six houses modelled in three.js, front and three-quarter: blue, pink, yellow, sage, orange-brick and lilac fronts with bell, stepped, plain and neck gables edged in snow, window boxes and shutters, wreaths on the doors and three shops under striped awnings", "street", 1536, 1024, "the street: a row of six painted gabled townhouses in the snow at dusk with lamp posts, wreaths, striped shop awnings, a black cab and the clock tower behind, with an overview and top view of the street, camera angles, the façades, close-ups of a window, a shopfront, a door and a chimney, colour and material swatches, key props and architectural details"]
+        ] %}
+        {%- if t[4] %}
+        {%- set ref = "/assets/playground/painted-row/ref-" + t[4] %}
+        {%- set rw = (480 * t[5] / t[6]) | round %}
+        {% reel_card ref + ".webp", "An AI-generated reference made in ChatGPT for " + t[7], t[1] + " · ChatGPT reference", { width: t[5], height: t[6], srcset: ref + "-sm.webp " + (800 if t[5] > 800 else t[5]) + "w, " + ref + ".webp " + t[5] + "w", sizes: "(max-width: 760px) " + ((rw / 2) | round) + "px, " + rw + "px" } %}
+        {%- endif %}
+        {% reel_card "/assets/playground/painted-row/turnaround-" + t[0] + ".webp", t[3] + ", drawn in dithered dots", t[1] + " · three.js model", { pixel: true, width: t[2], height: 480 } %}
+        {%- endfor %}
+      {% endreel %}
+    </div>
+
+    <div class="pg-exp__note">
+      <h3>Notes</h3>
+      <div>
+        <p class="ha-close">A Reel of a snowy row of painted houses turned up on my feed and I wanted to walk round it. Same engine as Home Alone, a new street on top.</p>
+        <dl class="ruled">
+          <div class="ruled__row"><dt>Dots</dt><dd>Drawn small, dithered in one pass.</dd></div>
+          <div class="ruled__row"><dt>Look around</dt><dd>Drag to turn. Zoom in, then drag to move about.</dd></div>
+          <div class="ruled__row"><dt>The day</dt><dd>Shoppers and a snowball fight by day. At dusk the Mini brings the tree home. Late on, the cat.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+{% include "partials/dusk-script.njk" %}
+{% endblock %}

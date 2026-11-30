@@ -1,0 +1,300 @@
+{#- The stage every three.js scene on the Playground shares (Home Alone,
+    Painted row): three.js draws the scene at about a third of the screen's
+    resolution and one pass dithers it (scenes/kit/renderer.js); the canvas is
+    scaled up with crisp pixels so the dots stay chunky. Two sliders on the
+    stage feed it: Light (day to night) and Colour (1-bit up to full colour),
+    and Zoom along the bottom. The stage keeps its own colours in both themes.
+    Included inside a page's <style>. -#}
+.dusk{
+  position:relative;
+  height:clamp(540px,92vh,1100px);height:clamp(540px,92svh,1100px);
+  overflow:hidden;
+  background:#1c1d38; /* fixed */
+  color:#fff; /* fixed */
+  -webkit-user-select:none;user-select:none;
+  /* a sideways drag looks around, two fingers zoom the camera (scenes/kit/
+     look.js); a vertical swipe still scrolls the page, and the browser's own
+     pinch zoom stays off the stage */
+  touch-action:pan-y;
+  -webkit-tap-highlight-color:transparent;
+  cursor:grab;
+}
+.dusk:active{cursor:grabbing}
+/* zoomed in, one finger moves about the scene both ways (look.js pans the
+   view, and hands a vertical drag that runs off the frame's edge back to the
+   page) */
+.dusk.is-zoomed{touch-action:none}
+.dusk canvas{
+  position:absolute;left:0;top:0;display:block;
+  image-rendering:crisp-edges;image-rendering:pixelated;
+}
+/* the poster: the opening frame (dawn, full colour, the default camera) as
+   an image, so the stage isn't an empty block while three.js downloads and
+   compiles. It sits over the canvas and fades once the scene has drawn
+   (.is-live, set by the page script after mount); without WebGL it stays.
+   Rendered from the scene at a dot per CSS px (wide, 1440x828 stage; @2x for
+   retina) and for a phone (390x726 at 2x), 256-colour lossless WebP so the
+   dots stay crisp. Re-render after a scene change (see CLAUDE.md). */
+.dusk__poster{position:absolute;inset:0;z-index:1;pointer-events:none;transition:opacity .6s ease}
+.dusk__poster img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:crisp-edges;image-rendering:pixelated}
+.dusk.is-live .dusk__poster{opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s .6s}
+@media (prefers-reduced-motion: reduce){.dusk__poster{transition:none}}
+.dusk__ctl{
+  position:absolute;top:50%;z-index:2;
+  transform:translateY(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.65rem;
+}
+.dusk__ctl--light{left:clamp(16px,3vw,48px)}
+.dusk__ctl--colour{right:clamp(16px,3vw,48px)}
+.dusk__track{
+  position:relative;display:block;
+  width:44px;height:clamp(190px,38vh,320px);
+  border-radius:999px;
+  background:rgba(8,9,20,.55); /* fixed */
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);
+  cursor:grab;touch-action:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.dusk__track.is-drag{cursor:grabbing}
+.dusk__track:focus{outline:none}
+.dusk__track:focus-visible{outline:2px solid #fff;outline-offset:3px} /* fixed */
+.dusk__ico{position:absolute;left:50%;width:16px;height:16px;margin-left:-8px;opacity:.8;pointer-events:none}
+.dusk__ico--top{top:13px}
+.dusk__ico--bot{bottom:13px}
+.dusk__rail{
+  position:absolute;left:50%;top:44px;bottom:44px;width:2px;margin-left:-1px;
+  border-radius:2px;background:rgba(255,255,255,.2);
+}
+.dusk__fill{
+  position:absolute;left:0;right:0;bottom:0;height:calc(var(--v,0) * 100%);
+  border-radius:2px;background:rgba(255,255,255,.75);
+}
+.dusk__thumb{
+  position:absolute;left:50%;top:calc(44px + (1 - var(--v,0)) * (100% - 88px));
+  width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+  background:#fff; /* fixed */
+  box-shadow:0 2px 10px rgba(0,0,0,.45);
+  transition:transform .2s var(--ease);
+  pointer-events:none;
+}
+.dusk__track:active .dusk__thumb,.dusk__track.is-drag .dusk__thumb{transform:scale(1.12)}
+.dusk__label{
+  padding:.3rem .6rem;border-radius:999px;
+  background:rgba(8,9,20,.55); /* fixed */
+  font-size:.68rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.85);
+}
+.dusk__read{
+  /* top centre, clear of the van and the figures along the bottom */
+  position:absolute;left:50%;top:clamp(1.25rem,3.5vh,2.5rem);z-index:2;
+  margin:0;transform:translateX(-50%);
+  padding:.4rem .8rem;border-radius:999px;
+  background:rgba(8,9,20,.55); /* fixed */
+  font-size:.72rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.85);
+  white-space:nowrap;pointer-events:none;
+}
+.dusk__hint{
+  /* a one-time hint, bottom centre, gone after the first drag or pinch */
+  position:absolute;left:50%;bottom:clamp(1.25rem,4vh,2.5rem);z-index:2;
+  margin:0;transform:translate(-50%,6px);
+  padding:.4rem .8rem;border-radius:999px;
+  background:rgba(8,9,20,.55); /* fixed */
+  font-size:.68rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.85);
+  white-space:nowrap;pointer-events:none;
+  opacity:0;transition:opacity .6s var(--ease),transform .6s var(--ease);
+}
+.dusk__hint.is-on{opacity:1;transform:translate(-50%,0)}
+.dusk__hint--touch{display:none}
+@media (pointer:coarse){
+  .dusk__hint--touch{display:inline}
+  .dusk__hint--mouse{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .dusk__hint{transition:none;transform:translate(-50%,0)}
+}
+.dusk__nogl{display:none}
+.dusk.is-nogl .dusk__nogl{
+  display:flex;position:absolute;inset:0;align-items:center;justify-content:center;
+  margin:0;padding:var(--pad);text-align:center;color:rgba(255,255,255,.75);
+}
+.dusk.is-nogl .dusk__ctl,.dusk.is-nogl .dusk__read,.dusk.is-nogl .dusk__hint{display:none}
+/* on a laptop or bigger the sliders are easy to miss against a busy scene
+   (Matthew, 29 Nov 2026), so they grow a little and firm up: a darker
+   track with a brighter ring and a soft shadow, a stronger rail, a bigger
+   thumb and labels. Stage colours, the same in both themes. */
+@media (min-width:1024px){
+  .dusk__ctl{gap:.8rem}
+  .dusk__track{
+    width:52px;height:clamp(240px,44vh,400px);
+    background:rgba(8,9,20,.68); /* fixed */
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),0 10px 30px -8px rgba(0,0,0,.55); /* fixed */
+  }
+  .dusk__ico{width:18px;height:18px;margin-left:-9px;opacity:.9}
+  .dusk__ico--top{top:15px}
+  .dusk__ico--bot{bottom:15px}
+  .dusk__rail{top:50px;bottom:50px;width:3px;margin-left:-1.5px;background:rgba(255,255,255,.3)} /* fixed */
+  .dusk__fill{background:rgba(255,255,255,.92)} /* fixed */
+  .dusk__thumb{
+    top:calc(50px + (1 - var(--v,0)) * (100% - 100px));
+    width:30px;height:30px;margin:-15px 0 0 -15px;
+    box-shadow:0 0 0 3px rgba(8,9,20,.35),0 3px 12px rgba(0,0,0,.5); /* fixed */
+  }
+  .dusk__label{
+    padding:.4rem .75rem;font-size:.74rem;
+    background:rgba(8,9,20,.68);color:#fff; /* fixed */
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.18); /* fixed */
+  }
+}
+/* the one-time nudge as the stage comes into view: the Light thumb eases up
+   a little and back, a soft ring round it while it moves */
+.dusk__thumb::after{
+  content:"";position:absolute;inset:-7px;border-radius:50%;
+  box-shadow:0 0 0 2px rgba(255,255,255,.55); /* fixed */
+  opacity:0;transform:scale(.8);
+  transition:opacity .5s var(--ease),transform .5s var(--ease);
+}
+.dusk__track.is-nudge .dusk__thumb::after{opacity:1;transform:none}
+
+/* the call to the sliders (Matthew: "If you scroll down, you don't interact
+   with the sliders"): until the first touch on either slider, the Light
+   thumb breathes out a ring every 2.5s, a pill beside it on a hairline says
+   what it does, and the Colour thumb echoes once, softer. Set up by the page
+   script (.is-call, .is-pulse while 60% of the stage is in view); fades for
+   good on the first pointer or key on a slider (.is-called, remembered in
+   localStorage['lights-on:slid']). Reduced motion: no rings, just the pill. */
+.dusk__thumb::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  box-shadow:0 0 0 2px rgba(255,255,255,.75); /* fixed */
+  opacity:0;pointer-events:none;
+}
+.dusk.is-call.is-pulse [data-slider="light"] .dusk__thumb::before{animation:dusk-pulse 2.5s cubic-bezier(.2,.6,.3,1) .4s infinite}
+.dusk.is-call.is-pulse [data-slider="colour"] .dusk__thumb::before{animation:dusk-pulse-soft 2.5s cubic-bezier(.2,.6,.3,1) 1.1s 1}
+.dusk.is-call.is-pulse.is-pause .dusk__thumb::before{animation-play-state:paused}
+@keyframes dusk-pulse{
+  0%{opacity:1;transform:scale(1)}
+  60%,100%{opacity:0;transform:scale(2.3)}
+}
+@keyframes dusk-pulse-soft{
+  0%{opacity:.45;transform:scale(1)}
+  60%,100%{opacity:0;transform:scale(1.8)}
+}
+.dusk__call{
+  /* rides with the thumb (same top as .dusk__thumb), out to the right */
+  position:absolute;left:calc(50% + 19px);top:calc(44px + (1 - var(--v,0)) * (100% - 88px));
+  display:flex;align-items:center;
+  transform:translate(-4px,-50%);opacity:0;
+  transition:opacity .6s var(--ease),transform .6s var(--ease);
+  pointer-events:none;white-space:nowrap;
+}
+.dusk__call::before{
+  content:"";width:22px;height:1px;flex:none;
+  background:rgba(255,255,255,.7); /* fixed */
+}
+.dusk__call span{
+  padding:.4rem .8rem;border-radius:999px;
+  background:rgba(8,9,20,.55); /* fixed */
+  font-size:.68rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.9); /* fixed */
+}
+.dusk__call--touch{display:none}
+@media (pointer:coarse){
+  .dusk__call--touch{display:inline}
+  .dusk__call--mouse{display:none}
+}
+.dusk.is-call .dusk__call{opacity:1;transform:translate(0,-50%)}
+.dusk.is-called .dusk__call{opacity:0;transform:translate(-4px,-50%)}
+@media (min-width:1024px){
+  .dusk__call{left:calc(50% + 22px);top:calc(50px + (1 - var(--v,0)) * (100% - 100px))}
+  .dusk__call::before{width:28px}
+  .dusk__call span{font-size:.72rem;background:rgba(8,9,20,.68);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)} /* fixed */
+}
+@media (prefers-reduced-motion:reduce){
+  .dusk__call{transition:none}
+  .dusk__thumb::before{animation:none!important}
+}
+.dusk.is-nogl .dusk__call{display:none}
+
+@media (max-width:760px){
+  .dusk{height:clamp(520px,86vh,900px);height:clamp(520px,86svh,900px)}
+  /* the sky is the empty part on a phone, so the sliders sit up there */
+  .dusk__ctl{top:88px;transform:none}
+  .dusk__track{height:clamp(160px,26vh,210px)}
+  /* between the sliders, below the close button and theme toggle */
+  .dusk__read{top:92px}
+}
+
+/* ------------------------------------------------------- zoom slider
+   A third slider, Zoom, lying along the bottom of the stage, centred: the
+   same track, rail, fill and thumb as Light and Colour, turned on its side
+   (left 1×, right 3×; scenes/kit/zoom.js). No label: the small and large
+   magnifiers at its ends say it (Matthew, 29 Nov 2026). Everything here is scoped to .dusk__zoom
+   so the vertical sliders' rules stay as they are. The one-time hint moves up
+   under the readout, out of its way. Stage colours, both themes. */
+.dusk__zoom{
+  position:absolute;left:50%;bottom:clamp(1.5rem,5vh,3rem);z-index:2;
+  transform:translateX(-50%);
+  display:flex;align-items:center;gap:.65rem;
+}
+.dusk__zoom .dusk__track{width:clamp(230px,22vw,300px);height:44px}
+.dusk__zoom .dusk__ico{top:50%;margin:-8px 0 0}
+.dusk__zoom .dusk__ico--l{left:13px}
+.dusk__zoom .dusk__ico--r{left:auto;right:13px}
+.dusk__zoom .dusk__rail{top:50%;bottom:auto;left:56px;right:56px;width:auto;height:2px;margin:-1px 0 0}
+.dusk__zoom .dusk__fill{top:0;bottom:0;left:0;right:auto;height:auto;width:calc(var(--v,0) * 100%)}
+.dusk__zoom .dusk__thumb{top:50%;left:calc(56px + var(--v,0) * (100% - 112px))}
+@media (min-width:1024px){
+  .dusk__zoom{gap:.8rem}
+  .dusk__zoom .dusk__track{width:clamp(280px,22vw,360px);height:52px}
+  .dusk__zoom .dusk__ico{margin:-9px 0 0}
+  .dusk__zoom .dusk__ico--l{left:15px}
+  .dusk__zoom .dusk__ico--r{right:15px}
+  .dusk__zoom .dusk__rail{left:64px;right:64px;width:auto;height:3px;margin:-1.5px 0 0}
+  .dusk__zoom .dusk__thumb{top:50%;left:calc(64px + var(--v,0) * (100% - 128px))}
+}
+@media (max-width:760px){
+  /* compact: clear of the van and the burglars along the bottom */
+  .dusk__zoom{bottom:22px;gap:.5rem}
+  .dusk__zoom .dusk__track{width:min(240px,62vw);height:40px}
+  .dusk__zoom .dusk__ico--l{left:13px}
+  .dusk__zoom .dusk__ico--r{right:13px}
+  .dusk__zoom .dusk__rail{left:52px;right:52px}
+  .dusk__zoom .dusk__thumb{left:calc(52px + var(--v,0) * (100% - 104px))}
+}
+.dusk.is-nogl .dusk__zoom{display:none}
+/* the hint: top centre under the readout (in the sky, clear of the story) */
+.dusk__hint{top:calc(clamp(1.25rem,3.5vh,2.5rem) + 2.6rem);bottom:auto}
+@media (max-width:760px){
+  .dusk__hint{top:136px;text-align:center;line-height:1.6;border-radius:1rem}
+  /* two lines between the sliders, the dot dropped at the break */
+  .dusk__hint-sep{display:block;height:0;overflow:hidden}
+  /* the slider call sits in the same band on a phone: the call goes first,
+     the look-around hint waits until a slider has been touched */
+  .dusk.is-call:not(.is-called) .dusk__hint{opacity:0}
+}
+
+/* ------------------------------------------------------- under the stage
+   The stills and the turnarounds, each a reel like Reps' (the @shared: reel
+   block in layouts/playground.njk): dithered frames kept at their native
+   dots (lossless WebP), a whole number of CSS px a dot on desktop, with
+   crisp pixels; each turnaround after the ChatGPT costume reference it was
+   built from. The Stills captions carry the day (it used to be a list of
+   beats under the stage too, the same lines twice). */
+/* a section of pictures: a small heading in the page's columns, then a reel
+   that starts at the content edge and bleeds off the right */
+.ha-sec{padding:var(--sp-xl) 0 0}
+.ha-sec__head{
+  max-width:var(--w-content);margin:0 auto var(--sp-md);padding:0 var(--pad);
+  display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-md);align-items:baseline;
+}
+.ha-sec__head h3{margin:0;font-size:var(--fs-h4);font-weight:600;letter-spacing:-.015em}
+.ha-sec__head p{margin:0;color:var(--ink-2)}
+.ha-sec .reel{margin-top:0}
+
+/* the closing note: a short paragraph over the notes */
+.pg-exp__note p.ha-close{margin:0 0 var(--sp-md);font-size:var(--fs-body-lg);line-height:1.5}
+
+@media (max-width:760px){
+  .ha-sec__head{grid-template-columns:1fr;gap:.5rem}
+}
