@@ -44,6 +44,26 @@ npm run check       # run the shared-CSS drift check (also runs in CI)
 
 Case studies are still raw HTML — they get migrated to use layouts/partials in a follow-up PR.
 
+## Making a Playground scene (playbook)
+
+Written after 02 Home Alone and 03 Painted row (29 Nov 2026) so the next location is quick. Home Alone took most of two days because it invented everything as it went: a raymarched shader first (a dead end on detail and speed), the camera moved several times, the page layout went through four versions, and the stills and turnarounds were re-rendered after every detail pass. Painted row reused the kit, the shared stage partials and the page pattern and went from first merge to finished reels in an evening. Start from Painted row (the newest), not Home Alone.
+
+**Already decided (don't re-ask):** three.js, never a single SDF shader. Dots, not the "soft miniature" full-resolution look (tried on Painted row, reverted). Opens in full colour at dawn. Light and Colour sliders left and right, Zoom slider along the bottom with no label, the slider call (pulse and "Drag for night") until first touch. Look around at 1×, drag pans when zoomed. Auto detail sized to the screen. A poster of the opening frame while three.js loads. Page: case-study head with "← Back to playground", *Stills* (captions carry the day: "Morning · …"), *Turnarounds* (ChatGPT sheet then our model, every slide one height, even padding, one scale per group), a short first-person note, the pager. No separate list of beats. No lettering anywhere in a scene; figures costume and silhouette; reference sheets keep faces but lose every word, plate and logo.
+
+**1. Brief (before any code).** One line on the place. Six to nine beats across the Light slider, dawn to night, each a thing a person or vehicle does (a pure function of Light, so it scrubs backwards). One hero vehicle, at most six characters, one landmark. References: one mood illustration for colour and camera; a ChatGPT turnaround sheet for each character, vehicle and the main building (ask for at least 1536 px wide on a plain backdrop with no text: small sheets come out soft on desktop); film or street photos for props.
+
+**2. Scaffold.** Copy `scenes/painted-row/` and `src/playground/painted-row.njk` (the shared stage partials do the stage, loader and slider call: set `dusk: { label, dir, poster, scene, key }`), add the page's front matter (`n`, `expTitle`, `lead`, `blurb`). Delete what the new place doesn't need rather than starting blank.
+
+**3. Camera first.** Block out the ground and main building, then lock the 16:9, 4:5 and phone cameras with the landmark and every beat's spot in frame on all three (Painted row's clock tower sat out of every 4:5 still). Get Matthew's yes on a screenshot before any detail. Changing the camera later re-does framing, stills, poster and Instagram crops.
+
+**4. Passes, in order:** story and stand-in cast (beats in shot on all three shapes) → cast (one subagent per hero object, built against its sheet, then a cold review against the sheet; keep real-world scale even when the sheet draws it stubbier) → detail (budget about +15% on the SwiftShader night frame per pass, measured interleaved with the old build) → page copy → **assets last**: stills (`render-stills.mjs <scene>`), turnarounds (`render-turnarounds.mjs <scene>`), poster and tile, then any Instagram crops. Rendering assets before the last detail pass means rendering them again.
+
+**5. Subagents.** One owner per file; say in each brief which files the others are touching. Merge as each lands (CLAUDE.md conflicts are the usual ones: keep the newer side per bullet). Timings are noisy while other agents render; compare interleaved runs only.
+
+**6. Review.** Screenshots on SwiftShader with `adapt(false)` (it always steps down there) at 1280×800, 1920 and a 390×844 phone, plus 1-bit. Frame rate can only be judged on Matthew's own phone and laptop: ask him early, not at the end.
+
+**7. Social (optional).** Reel: frame-by-frame from the page (still camera, the real sliders moving, URL card on 1-bit at the end, 1080×1920). Carousel: 4:5 crops rendered zoomed in through `look()` (not upscales) at 540×675 dots scaled ×2 or ×4 nearest; for a framed-print mock-up, hand the 2400×3000 artwork to ChatGPT.
+
 ## Shared partials & layout
 
 - `src/_includes/layouts/base.njk` — doctype, `<head>`, `<body id="top">`, content slot. Used by index.njk and cv.njk.
