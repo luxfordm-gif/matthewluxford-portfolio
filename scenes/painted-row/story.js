@@ -15,7 +15,7 @@
 //   .78-.82   the tree goes up in the front-room window, then lights
 //   .86-.93   very late: a black cat pads along the pavement from the right,
 //             out round the Mini's nose to its road side; .935-.95 it jumps up onto
-//             the roof; .955-.975 it curls up there and stays
+//             the roof; .955-.985 it lies down, then curls up asleep
 import * as THREE from 'three';
 import { sst, ramp } from '../kit/timeline.js';
 import { houseX, HOUSES, DOOR } from './row.js';
@@ -30,7 +30,7 @@ export const T = {
   in: [.52, .6], doorOpen: [.605, .62], out: [.62, .635], doorShut: [.635, .645],
   step: [.645, .655], untie: [.655, .68], ropes: .675, lift: [.68, .695], carry: [.695, .745],
   front: [.735, .745], inside: [.745, .76], frontShut: [.76, .77], tree: [.78, .82],
-  cat: [.86, .93], jump: [.935, .95], curl: [.955, .975],
+  cat: [.86, .93], jump: [.935, .95], curl: [.955, .985],
 };
 
 const FAR = 34;
