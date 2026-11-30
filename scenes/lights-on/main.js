@@ -375,9 +375,10 @@ function build(stage, st){
     try { localStorage.setItem('lights-on:looked', '1'); } catch (e){}
   };
   st.size();
-  st.loop(render);
+  // the shaders compile first (the page script holds the poster until then)
+  const ready = st.warm(scene, camera).then(() => st.loop(render));
 
-  const api = { stage, sliders, dot: () => st.px / Math.min(devicePixelRatio || 1, 3) };
+  const api = { ready, stage, sliders, dot: () => st.px / Math.min(devicePixelRatio || 1, 3) };
   // for the review scripts: set a beat straight away, time one frame
   stage.__lightsOn = {
     api,
