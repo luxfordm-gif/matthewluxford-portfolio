@@ -30,7 +30,7 @@ export function createMaterials(){
     park: lam([.8, .84, .86]), lawn: lam([.88, .9, .93]), pond: lam([.55, .66, .78]),
     wall: lam([.5, .47, .42]), stone: lam([.6, .56, .5]),
     plaza: lam([.82, .76, .64]), mansard: lam([.33, .48, .44]), canopy: lam([.55, .08, .07]),
-    toy: lam([.62, .2, .16]), toyTrim: lam([.85, .8, .7]),
+    toyTrim: lam([.85, .8, .7]),
     brown: lam([.38, .22, .15]), nbr: lam([.46, .3, .22]), stoop: lam([.34, .2, .14]),
     low: lam([.62, .58, .52]), block: lam([.56, .54, .52]), far: lam([.5, .54, .6]),
     trunk: lam([.24, .2, .17]), crown: lam([.42, .38, .34]), fir: lam([.17, .26, .2]),
@@ -41,7 +41,6 @@ export function createMaterials(){
   // the windows: dark glass by day; lit ones in four lots that come on one
   // after another through the evening (and the last few off at dawn)
   M.lit = [0, 1, 2, 3].map(() => lam([.06, .07, .1], { emissive: new THREE.Color(0, 0, 0) }));
-  M.shop = lam([.1, .09, .08], { emissive: new THREE.Color(0, 0, 0) });
   // our brownstone's windows, one each, so the rooms light one by one
   M.ours = Array.from({ length: 12 }, () => lam([.06, .07, .1], { emissive: new THREE.Color(0, 0, 0) }));
   M.scaf = lam([.62, .62, .64]); M.plank = lam([.5, .38, .24]);
@@ -126,11 +125,7 @@ export function buildBlock(ctx){
   // the low buildings between the avenue and the back street, so the toy
   // shop and the brownstones show over them past the Plaza's left corner
   bldg(-135, 24, -66, 76, 6, M.low, { rows: 1, lit: .3 });
-  // the toy shop on the back street: big lit windows under a cream fascia
-  bldg(-132, 96.5, -100, 124, 16, M.toy, { rows: 2, lit: .2, from: 9 });
-  b.box(M.toyTrim, -132, -100, 6.2, 7.2, -96.7, -96.3);
-  for (const x of [-125.5, -115.5, -105.5]) b.box(M.shop, x - 3.5, x + 3.5, .6, 5.2, -96.6, -96.4);
-  b.box(M.iron, -117.2, -114.8, 0, 3.6, -96.62, -96.5);  // the door, between
+  // the toy shop on the back street: toyshop.js (built from Matthew's sheets)
   // the brownstone terrace: five houses with stoops; ours (the third) a
   // little taller, its windows dark until the traps are set
   for (let i = 0; i < 5; i++){
