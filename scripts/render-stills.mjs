@@ -37,6 +37,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PAGES = { 'lights-on': 'home-alone' };
+// pages whose URL isn't their assets folder (renamed after the assets were made)
+const URLS = { 'painted-row': 'london-christmas' };
 const argv = process.argv.slice(2);
 const portAt = argv.indexOf('--port');
 const PORT = portAt >= 0 ? +argv.splice(portAt, 2)[1] : 8089;
@@ -117,7 +119,7 @@ for (const { suffix, w, h } of SIZES){
   p.on('pageerror', e => console.log('page error:', e.message));
   p.on('console', m => { if (m.type() === 'error' && !IGNORE.test(m.text())) console.log('page:', m.text()); });
   await p.route(`**/assets/playground/${scene}.js`, r => r.fulfill({ body: bundle, contentType: 'text/javascript' }));
-  await p.goto(`http://127.0.0.1:${PORT}/playground/${page}.html?panel=off`, { waitUntil: 'load' });
+  await p.goto(`http://127.0.0.1:${PORT}/playground/${URLS[scene] || page}.html?panel=off`, { waitUntil: 'load' });
   // the stage alone, full frame, no sliders, readout, hint or chrome
   await p.addStyleTag({ content: `.dusk{position:fixed!important;inset:0 auto auto 0!important;width:${w}px!important;height:${h}px!important;margin:0!important;max-width:none!important;min-height:0!important;z-index:99999!important;border-radius:0!important}.dusk__ctl,.dusk__read,.dusk__hint,.nav__close,.nav__theme,.pt{display:none!important}` });
   await p.evaluate(rows => { document.documentElement.setAttribute('data-pref-detail', String(rows)); document.documentElement.setAttribute('data-pref-dither', 'bayer'); }, h);

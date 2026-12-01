@@ -1,16 +1,16 @@
 ---
-title: "Painted row · Playground — Matthew Luxford"
+title: "A London Christmas · Playground — Matthew Luxford"
 description: "A row of painted London houses in the snow, shoppers by day and a Mini bringing the tree home at dusk, built in three.js and drawn in dots. Drag it from dawn to night."
-canonical: "https://matthewluxford.co.uk/playground/painted-row.html"
-permalink: /playground/painted-row.html
-ogImageAlt: "Painted row, a Christmas scene in three.js by Matthew Luxford"
+canonical: "https://matthewluxford.co.uk/playground/london-christmas.html"
+permalink: /playground/london-christmas.html
+ogImageAlt: "A London Christmas, a Christmas scene in three.js by Matthew Luxford"
 fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 ogType: "website"
 ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
 tags: experiment
 order: 3
 n: "03"
-expTitle: "Painted row"
+expTitle: "A London Christmas"
 lead: "Six painted houses in the London snow. Shoppers by day, a Mini bringing the tree home at dusk. Drag it from dawn to night."
 blurb: "Six painted houses in the London snow, and a Mini bringing the tree home."
 still: "/assets/playground/painted-row-still"
@@ -23,7 +23,7 @@ dusk:
   dir: "/assets/playground/painted-row"
   poster: true
   scene: "/assets/playground/painted-row.js"
-  key: "painted-row"
+  key: "painted-row"  # kept from its first name, so return visits keep their flags
 ---
 {% extends "layouts/playground.njk" %}
 
@@ -34,10 +34,10 @@ dusk:
 {% endblock %}
 
 {% block main %}
-  {#- 03 — a row of painted townhouses in the London snow, built and lit in
+  {#- 03 A London Christmas (called Painted row until 1 Dec 2026) — a row of painted townhouses in the London snow, built and lit in
       three.js (scenes/painted-row), dithered in one pass by the same kit as
       Home Alone. The street's day runs on the Light slider; see CLAUDE.md. -#}
-  <section class="pg-exp" id="painted-row" aria-labelledby="painted-row-title">
+  <section class="pg-exp" id="london-christmas" aria-labelledby="london-christmas-title">
     {% include "partials/dusk-stage.njk" %}
 
     {#- Stills: one frame per moment of the day, 540×675 and @2x 1080×1350
