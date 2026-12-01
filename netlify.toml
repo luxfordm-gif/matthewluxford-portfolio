@@ -17,3 +17,16 @@ from = "/playground/lights-on.html"
 to = "/playground/home-alone"
 status = 301
 force = true
+
+# 03 was called "Painted row" before it was renamed A London Christmas
+[[redirects]]
+from = "/playground/painted-row"
+to = "/playground/london-christmas"
+status = 301
+force = true
+
+[[redirects]]
+from = "/playground/painted-row.html"
+to = "/playground/london-christmas"
+status = 301
+force = true
