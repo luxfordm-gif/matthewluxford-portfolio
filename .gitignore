@@ -13,3 +13,6 @@ _site/
 # built by scripts/build-scenes.mjs from scenes/
 src/assets/playground/lights-on.js
 src/assets/playground/painted-row.js
+docs/playground/home-alone-2/rough-cut/bundle.js
+docs/playground/home-alone-2/rough-cut/frames-*/
+docs/playground/home-alone-2/map.svg
