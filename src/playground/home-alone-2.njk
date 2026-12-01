@@ -1,0 +1,46 @@
+---
+title: "Home Alone 2 · Playground — Matthew Luxford"
+description: "One New York block at Christmas, from a cab at dawn to fireworks in the park, built in three.js and drawn in dots. Drag it from dawn to night."
+canonical: "https://matthewluxford.co.uk/playground/home-alone-2.html"
+permalink: /playground/home-alone-2.html
+ogImageAlt: "Home Alone 2, a Christmas scene in three.js by Matthew Luxford"
+fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
+ogType: "website"
+ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
+# Not on the wall yet: it's being blocked out. Add `tags: experiment` and
+# `order: 4` (and a still) once it's built, for its tile and the pager.
+n: "04"
+expTitle: "Home Alone 2"
+lead: "One New York block at Christmas. A cab at dawn, a toy shop, a chase and fireworks in the park. Drag it from dawn to night."
+blurb: "One New York block at Christmas, from a cab at dawn to fireworks in the park."
+prefDither: true
+prefDetail: true
+dusk:
+  label: "One New York block at Christmas: a grand hotel on the avenue, a toy shop and a row of brownstones on the back street, and the park across the road with a stone bridge and a frozen pond, drawn in dithered dots"
+  dir: "/assets/playground/home-alone-2"
+  poster: false
+  scene: "/assets/playground/home-alone-2.js"
+  key: "home-alone-2"
+---
+{% extends "layouts/playground.njk" %}
+
+{% block styles %}
+<style>
+{% include "partials/dusk-css.njk" %}
+</style>
+{% endblock %}
+
+{% block main %}
+  {#- 04 Home Alone 2 — one New York block at Christmas, built and lit in
+      three.js (scenes/home-alone-2), dithered by the same kit as Home Alone
+      and London. The Light slider runs the story and the camera follows it;
+      the plan is docs/playground/home-alone-2/README.md. Stills,
+      turnarounds and notes come last (playbook step 4). -#}
+  <section class="pg-exp" id="home-alone-2" aria-labelledby="home-alone-2-title">
+    {% include "partials/dusk-stage.njk" %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+{% include "partials/dusk-script.njk" %}
+{% endblock %}
