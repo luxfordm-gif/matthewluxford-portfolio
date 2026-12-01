@@ -52,7 +52,7 @@ function build(stage, st){
 
   // ---------------------------------------------------------------- build
   const block = buildBlock(ctx);
-  const plaza = buildPlaza(ctx);
+  const plaza = buildPlaza(ctx, { turrets: true });   // the round corner turrets (Matthew, 1 Dec)
   const toy = buildToyShop(ctx);
   const staticTris = ctx.b.merge(scene);
   const story = createStory(scene);

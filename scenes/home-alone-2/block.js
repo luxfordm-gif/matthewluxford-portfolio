@@ -11,8 +11,8 @@ export const lam = (c, o = {}) => new THREE.MeshLambertMaterial({ color: new THR
 // the houses on the back street: five brownstones, ours is the third
 export const HOUSE = [-98, -88.6, -79.2, -69.8, -60.4, -51];
 export const BROWN_X = (HOUSE[2] + HOUSE[3]) / 2;   // -74.5
-export const SHOP = [-116, 96.6];                   // the toy shop's door
-export const WIN = [-115.5, 96.5];                  // the window the brick goes through
+export const SHOP = [-124, 96.6];                   // the toy shop's door (the middle of its 48 m front)
+export const WIN = [-123.5, 96.5];                  // where the brick goes through, on the doors
 export const ROOF_Y = 17;                           // our brownstone's roof
 // our brownstone's front: the window grid (4 floors by 3), the rope down
 // the front from the roof, the scaffold under it, the builders' chute
@@ -55,12 +55,12 @@ export function buildBlock(ctx){
   const ground = (x0, x1, y0, y1, m, h = 0) => b.box(m, x0, x1, h - .1, h, -y1, -y0);
   ground(-700, 700, -500, 700, M.snow, -.04);
   ground(-135, 125, 0, 20, M.road);                    // the avenue
-  ground(-140, 130, 80, 95, M.road);                   // the back street
+  ground(-190, 130, 80, 95, M.road);                   // the back street
   ground(40, 55, 20, 95, M.road);                      // the side street right
   ground(-62, -47, 20, 80, M.road);                    // the side street left
   ground(-135, 125, 20, 24, M.pave, .02);              // the Plaza's pavement
-  ground(-140, 130, 93, 96.5, M.pave, .02);            // the back street's pavement
-  ground(-140, 130, 76, 80, M.pave, .02);
+  ground(-190, 130, 93, 96.5, M.pave, .02);            // the back street's pavement
+  ground(-190, 130, 76, 80, M.pave, .02);
   ground(-135, 125, -75, -3, M.park, .01);             // the park
   ground(-135, 125, -3, 0, M.pave, .02);               // the park-side pavement
   // the lawn where the fireworks go up, and the frozen pond
@@ -162,7 +162,7 @@ export function buildBlock(ctx){
   bldg(59, 60, 125, 78, 28, M.block, { rows: 6 });
   const xs = [59, 69, 79, 89, 99, 109, 119];
   for (let i = 0; i < 6; i++) bldg(xs[i], 24, xs[i + 1] - .6, 56, 15 + (i % 2), M.nbr, { rows: 4, cols: 2 });
-  bldg(-160, 96.5, -136, 124, 22, M.block, { rows: 5 });
+  bldg(-176, 96.5, -150, 124, 22, M.block, { rows: 5 });
   // the city beyond, far back
   for (let i = 0; i < 30; i++){
     const x = -360 + i * 25, h = 40 + ((i * 37) % 70), z = 180 + (i % 3) * 30;

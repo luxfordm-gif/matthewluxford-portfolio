@@ -53,10 +53,10 @@ function along(pts, u){
 const drift = (x0, x1, y0, y1, a, b) => { const p = []; for (let k = 0; k <= 60; k++){ const x = lerp(x0, x1, k / 60); p.push([x, lerp(y0, y1, sst(a, b, x))]); } return p; };
 const CAB_IN = drift(150, 4, 13, 18, 38, 4), CAB_OUT = drift(4, -150, 18, 13, 4, -26);
 const LIMO_IN = drift(150, 2, 13, 18, 36, 2);
-const LIMO_GO = [...drift(2, -40, 18, 13, 2, -26), [-47, 16], [-51, 23], [-51, 84], [-56, 88], [-64, 88], ...drift(-66, -112, 88, 91.5, -84, -112)];
-const BURG_IN = [[-145, 94], [-122, 94.2], SHOP];
-const CHASE = [[-104, 91.5], [-90, 92.8], [-78, 94], [BROWN_X, 96.6]];
-const CHASE_B = [WIN, [-112, 93.5], [-90, 93.2], [-80, 93]];
+const LIMO_GO = [...drift(2, -40, 18, 13, 2, -26), [-47, 16], [-51, 23], [-51, 84], [-56, 88], [-64, 88], ...drift(-66, -120, 88, 91.5, -84, -120)];
+const BURG_IN = [[-165, 94], [-126.5, 93.6], SHOP];   // in between the nutcrackers
+const CHASE = [[-112, 91.5], [-90, 92.8], [-78, 94], [BROWN_X, 96.6]];
+const CHASE_B = [WIN, [-118, 93.5], [-90, 93.2], [-80, 93]];
 const PARK_AT = [[-112, 4, 1], [-97, 4, 1], [-82, 4, 1], [-20, 4, -1], [-6, 4, -1], [8, 4, -1]];
 
 // the night, after Matthew's notes on the blocking (1 Dec 2026): the
@@ -155,7 +155,7 @@ export function createStory(scene){
   const _m4 = new THREE.Matrix4();
   const torch = new THREE.Mesh(new THREE.CircleGeometry(.7, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .95, .7), fog: false }));
   scene.add(torch);
-  const alarm = new THREE.PointLight(new THREE.Color(1, .1, .1), 0, 40, 1); alarm.position.set(-115.5, 6, -93); scene.add(alarm);
+  const alarm = new THREE.PointLight(new THREE.Color(1, .1, .1), 0, 40, 1); alarm.position.set(WIN[0], 6, -93); scene.add(alarm);
   // the police: six cars to the park's edge, light bars flashing; ten officers
   const red = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .1, .1) }), blue = new THREE.MeshBasicMaterial({ color: new THREE.Color(.15, .3, 1) });
   const police = PARK_AT.map(() => { const c = car([.08, .12, .22], 5); const r = box(.7, .22, .4, red, -.4, 1.75, 0), bl = box(.7, .22, .4, blue, .4, 1.75, 0); c.add(r, bl); c.userData.bar = [r, bl]; return c; });
@@ -210,11 +210,11 @@ export function createStory(scene){
     else if (sec < 16.8) kp = { x: 4.6, y: 21.2, head: PI / 2 };
     else if (sec < 17.5) kp = along([[4.6, 21.2], [1.6, 20.1], [1.1, 19.2]], sst(16.8, 17.5, sec)); // into the limo
     else if (sec < 24.3) kp = null;                                                        // in the limo
-    else if (sec < 25.6) kp = along([[-112, 93.2], [-116, 94.5], SHOP], sst(24.3, 25.6, sec));
+    else if (sec < 25.6) kp = along([[-120, 93.2], [-124, 94.5], SHOP], sst(24.3, 25.6, sec));
     else if (sec < 29.5) kp = null;                                                        // in the shop
-    else if (sec < 32.4) kp = along([SHOP, [-114, 94.6], [-84, 94.6]], sst(29.5, 32.4, sec));
+    else if (sec < 32.4) kp = along([SHOP, [-122, 94.6], [-84, 94.6]], sst(29.5, 32.4, sec));
     else if (sec < 34.8) kp = null;                                                        // off screen
-    else if (sec < 37.7){ kp = along([[-84, 92], [-104, 91.5]], sst(34.8, 36.3, sec)); if (sec > 36.3) kp.head = 0; }
+    else if (sec < 37.7){ kp = along([[-84, 92], [-112, 91.5]], sst(34.8, 36.3, sec)); if (sec > 36.3) kp.head = 0; }
     else if (sec < 40.8) kp = along(CHASE, sst(37.7, 40.8, sec));
     else if (sec < T.roof) kp = null;                                                      // up through the house
     else if (sec < T.rig[0]){ kp = { x: BROWN_X, y: 97.4, head: 0 }; lift = ROOF_Y; }      // on the roof: the bricks
@@ -242,7 +242,7 @@ export function createStory(scene){
       : sec < 19.5 ? along(LIMO_IN, 1)
       : sec < 24.2 ? along(LIMO_GO, sst(19.5, 24.2, sec))
       : sec < 27 ? along(LIMO_GO, 1)
-      : sec > 29 ? null : along([[-112, 91.5], [-130, 89], [-160, 88]], sst(27, 29, sec));
+      : sec > 29 ? null : along([[-120, 91.5], [-140, 89], [-180, 88]], sst(27, 29, sec));
     place(limo, lp);
     if (lp) limoCar.update({
       lights: lOn, wheels: (sec < 19.5 ? 0 : sec < 27 ? 160 : 400) + lp.dist,
@@ -333,9 +333,9 @@ export function createStory(scene){
     marv.object.rotation.z = sst(T.marvHit, T.marvHit + .6, sec) * (1 - sst(T.marvUp - 1, T.marvUp, sec)) * PI / 2;
     // torches in the dark shop
     torch.visible = sec > 33.9 && sec < 37.4;
-    if (torch.visible) torch.position.set(-115.5 + Math.sin(sec * 2.3) * 2.6, 2.4, -96.3);
+    if (torch.visible) torch.position.set(WIN[0] + Math.sin(sec * 2.3) * 2.6, 2.4, -96.3);
     // the brick through the middle window; the alarm
-    if (sec > 36.4 && sec < 37.3){ const k = sst(36.4, 37.2, sec); brick.visible = true; brick.position.set(lerp(-104, WIN[0], k), 1.8 + Math.sin(k * PI) * 3, lerp(-91.5, -WIN[1], k)); }
+    if (sec > 36.4 && sec < 37.3){ const k = sst(36.4, 37.2, sec); brick.visible = true; brick.position.set(lerp(-112, WIN[0], k), 1.8 + Math.sin(k * PI) * 3, lerp(-91.5, -WIN[1], k)); }
     else brick.visible = false;
     const alarmOn = sec > 37.2 && sec < 46 && Math.sin(t * 14) > 0;
     alarm.intensity = alarmOn ? 22 : 0;
