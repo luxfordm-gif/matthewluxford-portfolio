@@ -62,7 +62,7 @@ Written after 02 Home Alone and 03 Painted row (29 Nov 2026) so the next locatio
 
 **6. Review.** Screenshots on SwiftShader with `adapt(false)` (it always steps down there) at 1280×800, 1920 and a 390×844 phone, plus 1-bit. Frame rate can only be judged on Matthew's own phone and laptop: ask him early, not at the end.
 
-**7. Social (optional).** Reel: frame-by-frame from the page (still camera, the real sliders moving, URL card on 1-bit at the end, 1080×1920). Carousel: 4:5 crops rendered zoomed in through `look()` (not upscales) at 540×675 dots scaled ×2 or ×4 nearest; for a framed-print mock-up, hand the 2400×3000 artwork to ChatGPT. The scripts are in `scripts/social/` (`render-reel.cjs` with its shot plan `reel-plan.cjs`, `encode-reel.sh`, `render-crops.mjs` with a shots list like `crops-home-alone.json`, `print-mockup.py`); usage at the top of each. Finished files go in Google Drive (*Playground / <scene> social*), never the repo.
+**7. Social (optional).** Reel: frame-by-frame from the page (still camera, the real sliders moving, URL card on 1-bit at the end, 1080×1920). Carousel: 4:5 crops rendered zoomed in through `look()` (not upscales) at 540×675 dots scaled ×2 or ×4 nearest; for a framed-print mock-up, hand the 2400×3000 artwork to ChatGPT. The scripts are in `scripts/social/` (`render-reel.cjs` with its shot plan `reel-plan.cjs`, `encode-reel.sh`, `render-crops.mjs` with a shots list like `crops-home-alone.json`, `print-mockup.py`); usage at the top of each. Finished files go in Google Drive (*Work / Personal work / Playground / <scene>*, next to Reps and Skate Farm), never the repo.
 
 ## Shared partials & layout
 

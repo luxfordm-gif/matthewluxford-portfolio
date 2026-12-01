@@ -39,4 +39,4 @@ From 02 Home Alone and 03 Painted row (29 Nov 2026). The working detail and the 
 - **Carousel:** a framed print first (hand the 2400×3000 artwork to ChatGPT for a photo-style mock-up), then 4:5 close-ups rendered zoomed in, not upscaled.
 - **Captions:** point to the bio link; the direct link is `matthewluxford.co.uk/playground/<scene>`.
 - **The tools are in `scripts/social/`:** `render-reel.cjs` + `reel-plan.cjs` + `encode-reel.sh` (the Reel), `render-crops.mjs` + `crops-home-alone.json` (the 4:5 close-ups and the print artwork), `print-mockup.py` (the framed print). Usage is at the top of each. For a new scene, copy the plan and the crops list and move the keys to its story.
-- **The finished files** (Reels, covers, crops, framed print) are in Google Drive under *Playground / Home Alone social*, not in the repo: video bloats git for good.
+- **The finished files** (Reels, covers, crops, framed print) are in Google Drive under *Work / Personal work / Playground / Home Alone*, not in the repo: video bloats git for good.
