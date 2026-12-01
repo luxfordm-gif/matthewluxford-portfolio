@@ -14,6 +14,15 @@ export const BROWN_X = (HOUSE[2] + HOUSE[3]) / 2;   // -74.5
 export const SHOP = [-116, 96.6];                   // the toy shop's door
 export const WIN = [-115.5, 96.5];                  // the window the brick goes through
 export const ROOF_Y = 17;                           // our brownstone's roof
+// our brownstone's front: the window grid (4 floors by 3), the rope down
+// the front from the roof, the scaffold under it, the builders' chute
+export const OURS = { x0: HOUSE[2], x1: HOUSE[3] - .5, rows: 4, cols: 3, from: 3, top: 3, ww: 1.4, wh: 2.2 };
+export const winAt = (r, c) => {
+  const w = OURS.x1 - OURS.x0, step = (ROOF_Y - OURS.from - OURS.top) / (OURS.rows - 1);
+  return { x: OURS.x0 + (c + .5) * w / OURS.cols, y: OURS.from + r * step };
+};
+export const ROPE = { x: -71.2, y: 95.1 };            // map x, y: just clear of the scaffold's deck
+export const SCAF = { x0: -73, x1: -69.6, y0: 95.3, y1: 96.5, deck: 3.2 };
 
 export function createMaterials(){
   const M = {
@@ -33,7 +42,10 @@ export function createMaterials(){
   // after another through the evening (and the last few off at dawn)
   M.lit = [0, 1, 2, 3].map(() => lam([.06, .07, .1], { emissive: new THREE.Color(0, 0, 0) }));
   M.shop = lam([.1, .09, .08], { emissive: new THREE.Color(0, 0, 0) });
-  M.ours = lam([.06, .07, .1], { emissive: new THREE.Color(0, 0, 0) });
+  // our brownstone's windows, one each, so the rooms light one by one
+  M.ours = Array.from({ length: 12 }, () => lam([.06, .07, .1], { emissive: new THREE.Color(0, 0, 0) }));
+  M.scaf = lam([.62, .62, .64]); M.plank = lam([.5, .38, .24]);
+  M.chute = lam([.36, .3, .22]); M.skip = lam([.55, .38, .1]);
   M.lamp = new THREE.MeshBasicMaterial({ color: new THREE.Color(.3, .3, .3) });
   return M;
 }
@@ -90,7 +102,8 @@ export function buildBlock(ctx){
     b.cyl(M.iron, .12, .08, 4.6, x, 0, 4.6, 5);
     globes.push([x, 4.8, 4.6]);
   }
-  for (let x = -130; x <= 120; x += 20) if (x < -62 || x > -47){ b.cyl(M.iron, .1, .07, 4.2, x, 0, -24.4, 5); globes.push([x, 4.4, -24.4]); }
+  // and along the Plaza's kerb, clear of the awning
+  for (let x = -130; x <= 120; x += 20) if ((x < -62 || x > -47) && Math.abs(x) > 8){ b.cyl(M.iron, .1, .07, 4.2, x, 0, -20.6, 5); globes.push([x, 4.4, -20.6]); }
   const gGeo = new THREE.SphereGeometry(.35, 6, 4), lamps = new THREE.InstancedMesh(gGeo, M.lamp, globes.length);
   globes.forEach(([x, y, z], i) => lamps.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, y, z)));
   ctx.scene.add(lamps);
@@ -99,28 +112,17 @@ export function buildBlock(ctx){
   // windows go on the front face (map y0), in rows and columns; each window
   // picks dark glass or one of the four lit lots
   let ws = 3; const wr = () => (ws = (ws * 9301 + 49297) % 233280) / 233280;
-  const windows = (x0, x1, y0, rows, h, { lit = .6, from = 3, top = 3, ww = 1.4, wh = 2.2, cols, mat } = {}) => {
+  const windows = (x0, x1, y0, rows, h, { lit = .6, from = 3, top = 3, ww = 1.4, wh = 2.2, cols, mat, mats } = {}) => {
     const w = x1 - x0, n = cols || Math.max(2, Math.floor(w / 4)), step = rows > 1 ? (h - from - top) / (rows - 1) : 0;
     for (let i = 0; i < rows; i++) for (let j = 0; j < n; j++){
       const cx = x0 + (j + .5) * w / n, cy = from + i * step;
-      const m = mat || (wr() < lit ? M.lit[Math.floor(wr() * 4)] : M.win);
+      const m = mats ? mats(i, j) : mat || (wr() < lit ? M.lit[Math.floor(wr() * 4)] : M.win);
       b.box(m, cx - ww / 2, cx + ww / 2, cy, cy + wh, -y0 - .02, -y0 + .08);
     }
   };
   const bldg = (x0, y0, x1, y1, h, m, o) => { b.box(m, x0, x1, 0, h, -y1, -y0); if (o) windows(x0, x1, y0, o.rows, h, o); };
 
-  // the Plaza: a tall cream block on the avenue with a green mansard and
-  // two corner towers, the red canopy over the door, flags over it
-  bldg(-44, 24, 38, 79, 66, M.plaza, { rows: 15, lit: .55, cols: 20 });
-  b.box(M.mansard, -43, 37, 66, 72, -78, -25.5);
-  b.box(M.mansard, -40, 34, 72, 76, -76, -28);
-  for (const x of [-44, 26]){ b.box(M.plaza, x, x + 12, 66, 70, -36, -24); b.box(M.mansard, x + .5, x + 11.5, 70, 78, -35.5, -24.5); }
-  b.box(M.canopy, -6, 6, 4.6, 5.2, -24, -18.6);
-  for (const x of [-5.6, 5.6]) b.cyl(M.iron, .08, .08, 4.6, x, 0, -18.8, 5);
-  for (const x of [-14, -10, 10, 14]){
-    b.cyl(M.iron, .07, .07, 3.5, x, 6, -24.4, 4);
-    b.box(x < 0 ? M.flagB : M.flagR, x, x + 1.8, 8.3, 9.4, -24.45, -24.35);
-  }
+  // the Plaza: plaza.js (built from Matthew's sheets)
   // the low buildings between the avenue and the back street, so the toy
   // shop and the brownstones show over them past the Plaza's left corner
   bldg(-135, 24, -66, 76, 6, M.low, { rows: 1, lit: .3 });
@@ -133,11 +135,30 @@ export function buildBlock(ctx){
   // little taller, its windows dark until the traps are set
   for (let i = 0; i < 5; i++){
     const ours = i === 2, x0 = HOUSE[i], x1 = HOUSE[i + 1] - .5, h = ours ? ROOF_Y : 15 + (i % 2);
-    bldg(x0, 96.5, x1, 118, h, ours ? M.brown : M.nbr, { rows: 4, lit: ours ? 0 : .6, cols: 3, mat: ours ? M.ours : null });
+    bldg(x0, 96.5, x1, 118, h, ours ? M.brown : M.nbr, { rows: 4, lit: .3, cols: 3, mats: ours ? (r, c) => M.ours[r * 3 + c] : null });
     b.box(M.stone, x0, x1, h, h + .5, -118, -96.2);  // cornice
     const sx = (x0 + x1) / 2;
     b.box(M.stoop, sx - 1.6, sx + 1.6, 0, 1.6, -96.5, -94.2);
     for (const e of [-1.6, 1.6]) b.box(M.iron, sx + e - .05, sx + e + .05, 1.6, 2.5, -96.5, -94.2);
+  }
+  // the escape: a scaffold tower under the rope, two lifts, planks on the
+  // top deck and paint tins on it; the builders' chute, a fabric tube from
+  // the second-floor window left of the door, curving down into a skip
+  {
+    const { x0, x1, y0, y1, deck } = SCAF;
+    for (const x of [x0, x1]) for (const y of [y0, y1]) b.cyl(M.scaf, .05, .05, deck + 1.1, x, 0, -y, 4);
+    for (const h of [1.6, deck]) for (const y of [y0, y1]) b.box(M.scaf, x0, x1, h - .04, h + .04, -y - .04, -y + .04);
+    for (const h of [1.6, deck + 1]) b.box(M.scaf, x0 - .04, x0 + .04, h - .04, h + .04, -y1, -y0);
+    b.box(M.plank, x0, x1, deck, deck + .08, -y1, -y0);
+    b.box(M.scaf, x0, x1, deck + 1 - .04, deck + 1 + .04, -y0 - .04, -y0 + .04);   // guard rail
+    for (const [x, c] of [[x0 + .5, M.flagR], [x0 + .9, M.toyTrim], [x1 - .6, M.flagB]]) b.cyl(c, .14, .14, .3, x, deck + .08, -(y0 + y1) / 2, 6);
+  }
+  {
+    const w = winAt(2, 0), top = new THREE.Vector3(w.x, w.y + .9, -96.3);
+    const curve = new THREE.CatmullRomCurve3([top, new THREE.Vector3(w.x - .3, w.y + .4, -95.2), new THREE.Vector3(w.x - .7, w.y - 4, -94.3), new THREE.Vector3(w.x - 1, 2.2, -93.9), new THREE.Vector3(w.x - 1.1, 1.3, -93.9)]);
+    b.put(M.chute, new THREE.TubeGeometry(curve, 16, .42, 7, false));
+    const sx = w.x - 1.1;
+    b.box(M.skip, sx - 1.6, sx + 1.6, 0, 1.2, -94.9, -92.9);
   }
   // the rest of the back street and the side street's blocks
   bldg(-48, 96.5, 30, 124, 34, M.block, { rows: 7 });

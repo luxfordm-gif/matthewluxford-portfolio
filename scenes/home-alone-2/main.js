@@ -20,6 +20,7 @@ import { createSky } from '../kit/sky.js';
 import { lightKeys, mix3, mul, sst } from '../kit/tod.js';
 import { createBuilder } from '../kit/geo.js';
 import { createMaterials, buildBlock } from './block.js';
+import { buildPlaza } from './plaza.js';
 import { createStory, END, lightAt } from './story.js';
 import { shotAt, F, DIR } from './shots.js';
 
@@ -50,6 +51,7 @@ function build(stage, st){
 
   // ---------------------------------------------------------------- build
   const block = buildBlock(ctx);
+  const plaza = buildPlaza(ctx);
   const staticTris = ctx.b.merge(scene);
   const story = createStory(scene);
 
@@ -86,8 +88,11 @@ function build(stage, st){
       m.emissive.setRGB(...mul(WARM, 1.1 * Math.max(eve, dawn)));
     });
     M.shop.emissive.setRGB(...(s.shopLit ? mul(WARM, 1.4) : s.alarm ? [1.2, .08, .06] : [0, 0, 0]));
-    M.ours.emissive.setRGB(...mul(WARM, s.oursLit ? 1.2 : 0));
+    // our brownstone: room by room as the burglars go through, the torch
+    // window flaring orange
+    M.ours.forEach((mt, i) => mt.emissive.setRGB(...mix3(mul(WARM, 1.2 * s.ours[i]), [2.4, .9, .2], i === 7 ? s.torch : 0)));
     M.lamp.color.setRGB(...mix3([.3, .3, .3], [1.6, 1.2, .75], lOn));
+    plaza.update(lOn);
     st.post.K2.value = K2; st.post.uC.value = C; st.post.uT.value = t;
     st.post.uSnowC.value.setRGB(...k.snowfall);
     return k;
@@ -132,7 +137,7 @@ function build(stage, st){
     now.colour += (S.colour - now.colour) * e;
     const t = tFixed !== null ? tFixed : st.reduce ? 0 : (ms - t0) / 1000;
     const sec = now.light * END, N = lightAt(sec);
-    const s = story.update(sec, t);
+    const s = story.update(sec, t, lightKeys(N).lOn);
     Object.assign(shot, shotAt(sec, st.w / st.h, s.kevinAt));
     const leaning = lean.step();
     const looking = look.step(dt);

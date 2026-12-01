@@ -31,11 +31,15 @@ export const SHOTS = [
   [37.6, 38.4, 'K', 44],                  // follow the chase, three doors down
   [41, 42.2, [BROWN_X, 96, 9], 50],       // the brownstone, roof and stoop
   [44.6, 45.4, [BROWN_X, 95, 10], 42],    // close: bricks from the roof, Marv down
-  [49, 49.8, [-68, 91, 8], 46],           // the rope
-  [51.3, 52.1, 'K', 48],                  // follow Kevin to the park
-  [57.6, 58.4, [-40, -25, 1.5], 34],      // close: the bridge, the pigeons on the burglars
-  [59.3, 60.1, [-80, -40, 17], 84],       // Kevin at the lawn: fireworks
-  [61.3, 63.3, [-52, -12, 8], 160],       // wide: the police arrive, fireworks
+  [50, 50.8, [BROWN_X, 95, 6], 36],      // they go up the stoop and in
+  [53, 54, [BROWN_X, 96.5, 9.5], 24],     // close: the rooms light up, the blowtorch in the window
+  [57.4, 58.4, [-72.5, 95, 9], 34],       // the rope down the front, the scaffold under it
+  [64.4, 65.2, 'K', 48],                  // follow Kevin to the park
+  [70.4, 71.2, [-39, -3, 1.5], 30],       // close: the slip on the ice; they catch him
+  [74.6, 75.4, 'K', 40],                  // marched into the park, under the bridge
+  [77.8, 78.6, [-44, -29, 2], 30],        // close: the bird lady's pigeons; Kevin breaks free
+  [81.6, 82.4, [-80, -40, 17], 84],       // Kevin at the lawn: fireworks
+  [83.6, 85.6, [-52, -12, 8], 160],       // wide: the police arrive, fireworks
 ];
 
 const sst = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
