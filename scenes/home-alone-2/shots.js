@@ -25,9 +25,9 @@ export const SHOTS = [
   [7.5, 9.5, [-2, 18, 4], 95],            // the pavement fills
   [10.5, 12, [3, 18, 1.5], 34],           // close: the limo, the driver with the pizza
   [18.8, 20.3, 'K', 60],                  // follow the limo round to the back street
-  [23.5, 25, [-114, 93, 2.5], 38],        // close: Kevin into the toy shop
-  [28.6, 29.8, [-112, 94, 3], 52],        // Kevin out and away; lights off; Harry and Marv slip in
-  [34.8, 35.6, [-109, 93, 2], 34],        // close: Kevin back, the brick
+  [23.5, 25, [-122, 93, 3], 44, { w: 30 }],        // close: Kevin into the toy shop
+  [28.6, 29.8, [-120, 94, 3.5], 56, { w: 34 }],        // Kevin out and away; lights off; Harry and Marv slip in
+  [34.8, 35.6, [-116, 93, 2.5], 38, { w: 28 }],        // close: Kevin back, the brick
   [37.6, 38.4, 'K', 44],                  // follow the chase, three doors down
   [41, 42.2, [BROWN_X, 96, 9], 50],       // the brownstone, roof and stoop
   [44.6, 45.4, [BROWN_X, 95, 10], 42],    // close: bricks from the roof, Marv down

@@ -13,6 +13,10 @@ import { BROWN_X, SHOP, WIN, ROOF_Y, ROPE, SCAF, winAt, lam } from './block.js';
 import { createKevin } from '../lights-on/cast/kevin.js';
 import { createTall, createShort } from '../lights-on/cast/burglars.js';
 import { createCab } from './cast/cab.js';
+import { createLimo } from './cast/limo.js';
+import { createDriver } from './cast/driver.js';
+import { createPizzaMan } from './cast/pizza-man.js';
+import { createPizzaBox } from './cast/pizza-box.js';
 
 const PI = Math.PI;
 export const END = 91;           // the story's length in seconds, end to end of the slider
@@ -49,10 +53,10 @@ function along(pts, u){
 const drift = (x0, x1, y0, y1, a, b) => { const p = []; for (let k = 0; k <= 60; k++){ const x = lerp(x0, x1, k / 60); p.push([x, lerp(y0, y1, sst(a, b, x))]); } return p; };
 const CAB_IN = drift(150, 4, 13, 18, 38, 4), CAB_OUT = drift(4, -150, 18, 13, 4, -26);
 const LIMO_IN = drift(150, 2, 13, 18, 36, 2);
-const LIMO_GO = [...drift(2, -40, 18, 13, 2, -26), [-47, 16], [-51, 23], [-51, 84], [-56, 88], [-64, 88], ...drift(-66, -112, 88, 91.5, -84, -112)];
-const BURG_IN = [[-145, 94], [-122, 94.2], SHOP];
-const CHASE = [[-104, 91.5], [-90, 92.8], [-78, 94], [BROWN_X, 96.6]];
-const CHASE_B = [WIN, [-112, 93.5], [-90, 93.2], [-80, 93]];
+const LIMO_GO = [...drift(2, -40, 18, 13, 2, -26), [-47, 16], [-51, 23], [-51, 84], [-56, 88], [-64, 88], ...drift(-66, -120, 88, 91.5, -84, -120)];
+const BURG_IN = [[-165, 94], [-126.5, 93.6], SHOP];   // in between the nutcrackers
+const CHASE = [[-112, 91.5], [-90, 92.8], [-78, 94], [BROWN_X, 96.6]];
+const CHASE_B = [WIN, [-118, 93.5], [-90, 93.2], [-80, 93]];
 const PARK_AT = [[-112, 4, 1], [-97, 4, 1], [-82, 4, 1], [-20, 4, -1], [-6, 4, -1], [8, 4, -1]];
 
 // the night, after Matthew's notes on the blocking (1 Dec 2026): the
@@ -106,16 +110,23 @@ export function createStory(scene){
   // ---- the cast
   const kevin = createKevin(), harry = createShort(), marv = createTall();
   for (const f of [kevin, harry, marv]){ f.object.scale.setScalar(FIG); add(f.object); }
-  const driver = person([.06, .06, .08]);
-  const pizzaMan = person([.05, .05, .06], 1.72);
+  // the chauffeur and the waiter with the pizza, after Matthew's sheets
+  const driverFig = createDriver(), pizzaFig = createPizzaMan();
+  for (const f of [driverFig, pizzaFig]){ f.object.scale.setScalar(FIG); add(f.object); }
   const bellboy = person([.55, .1, .09]);
   const birdLady = person([.32, .26, .2]);
   // the yellow cab, after Matthew's taxi sheet (cast/cab.js); Kevin gets
   // out of its kerb-side rear door, the side away from the camera
   const cabCar = createCab();
   const cab = add(cabCar.object);
-  const limo = car([.88, .88, .86], 8.5);
-  const pizza = add(box(.5, .08, .5, lam([.9, .88, .84]))); pizza.scale.setScalar(FIG);
+  // the white stretch limo, after Matthew's sheet (cast/limo.js): the
+  // driver's door on the road side, the rear door on the kerb side
+  const limoCar = createLimo();
+  const limo = add(limoCar.object);
+  // Kevin's pizza once it's handed over, carried flat in front of him
+  const pizza = createPizzaBox();
+  pizza.position.set(0, .72, .3); pizza.visible = false;
+  shadowed(pizza);
   const brick = add(box(.4, .2, .2, lam([.5, .16, .1])));
   const bricks = Array.from({ length: 6 }, () => add(box(.5, .25, .25, lam([.5, .16, .1]))));
   // the rope straight down the front, its burning length, and Kevin's
@@ -144,7 +155,7 @@ export function createStory(scene){
   const _m4 = new THREE.Matrix4();
   const torch = new THREE.Mesh(new THREE.CircleGeometry(.7, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .95, .7), fog: false }));
   scene.add(torch);
-  const alarm = new THREE.PointLight(new THREE.Color(1, .1, .1), 0, 40, 1); alarm.position.set(-115.5, 6, -93); scene.add(alarm);
+  const alarm = new THREE.PointLight(new THREE.Color(1, .1, .1), 0, 40, 1); alarm.position.set(WIN[0], 6, -93); scene.add(alarm);
   // the police: six cars to the park's edge, light bars flashing; ten officers
   const red = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .1, .1) }), blue = new THREE.MeshBasicMaterial({ color: new THREE.Color(.15, .3, 1) });
   const police = PARK_AT.map(() => { const c = car([.08, .12, .22], 5); const r = box(.7, .22, .4, red, -.4, 1.75, 0), bl = box(.7, .22, .4, blue, .4, 1.75, 0); c.add(r, bl); c.userData.bar = [r, bl]; return c; });
@@ -197,13 +208,13 @@ export function createStory(scene){
     else if (sec < 15) kp = null;
     else if (sec < 16.4) kp = along([[0, 24], [1, 22], [4.6, 21.2]], sst(15, 16.4, sec));     // out to the pizza
     else if (sec < 16.8) kp = { x: 4.6, y: 21.2, head: PI / 2 };
-    else if (sec < 17.5) kp = along([[4.6, 21.2], [3.6, 19.6], [3.4, 18.6]], sst(16.8, 17.5, sec)); // into the limo
+    else if (sec < 17.5) kp = along([[4.6, 21.2], [1.6, 20.1], [1.1, 19.2]], sst(16.8, 17.5, sec)); // into the limo
     else if (sec < 24.3) kp = null;                                                        // in the limo
-    else if (sec < 25.6) kp = along([[-112, 93.2], [-116, 94.5], SHOP], sst(24.3, 25.6, sec));
+    else if (sec < 25.6) kp = along([[-120, 93.2], [-124, 94.5], SHOP], sst(24.3, 25.6, sec));
     else if (sec < 29.5) kp = null;                                                        // in the shop
-    else if (sec < 32.4) kp = along([SHOP, [-114, 94.6], [-84, 94.6]], sst(29.5, 32.4, sec));
+    else if (sec < 32.4) kp = along([SHOP, [-122, 94.6], [-84, 94.6]], sst(29.5, 32.4, sec));
     else if (sec < 34.8) kp = null;                                                        // off screen
-    else if (sec < 37.7){ kp = along([[-84, 92], [-104, 91.5]], sst(34.8, 36.3, sec)); if (sec > 36.3) kp.head = 0; }
+    else if (sec < 37.7){ kp = along([[-84, 92], [-112, 91.5]], sst(34.8, 36.3, sec)); if (sec > 36.3) kp.head = 0; }
     else if (sec < 40.8) kp = along(CHASE, sst(37.7, 40.8, sec));
     else if (sec < T.roof) kp = null;                                                      // up through the house
     else if (sec < T.rig[0]){ kp = { x: BROWN_X, y: 97.4, head: 0 }; lift = ROOF_Y; }      // on the roof: the bricks
@@ -227,25 +238,38 @@ export function createStory(scene){
     lighter.visible = sec > T.lighter[0] && sec < T.lighter[1];
     if (lighter.visible) lighter.position.set(ROPE.x, .7, -ROPE.y + .1);
     // the limo drifts in (8.5-12), waits, takes Kevin round to the toy shop
-    if (sec < 12) place(limo, sec < 8.5 ? null : along(LIMO_IN, sst(8.5, 12, sec)));
-    else if (sec < 19.5) place(limo, along(LIMO_IN, 1));
-    else if (sec < 24.2) place(limo, along(LIMO_GO, sst(19.5, 24.2, sec)));
-    else if (sec < 27) place(limo, along(LIMO_GO, 1));
-    else place(limo, sec > 29 ? null : along([[-112, 91.5], [-130, 89], [-160, 88]], sst(27, 29, sec)));
+    const lp = sec < 12 ? (sec < 8.5 ? null : along(LIMO_IN, sst(8.5, 12, sec)))
+      : sec < 19.5 ? along(LIMO_IN, 1)
+      : sec < 24.2 ? along(LIMO_GO, sst(19.5, 24.2, sec))
+      : sec < 27 ? along(LIMO_GO, 1)
+      : sec > 29 ? null : along([[-120, 91.5], [-140, 89], [-180, 88]], sst(27, 29, sec));
+    place(limo, lp);
+    if (lp) limoCar.update({
+      lights: lOn, wheels: (sec < 19.5 ? 0 : sec < 27 ? 160 : 400) + lp.dist,
+      // the driver out and in; the rear door held for Kevin at the Plaza,
+      // and opened for him again at the toy shop
+      doors: {
+        driver: sst(12, 12.5, sec) * (1 - sst(12.9, 13.3, sec)) + sst(19.1, 19.4, sec) * (1 - sst(19.4, 19.6, sec)),
+        rear: sst(14.2, 14.8, sec) * (1 - sst(17.6, 18, sec)) + sst(24, 24.4, sec) * (1 - sst(25.5, 25.9, sec)),
+      },
+    });
     // the driver gets out on the road side, walks round the front and opens
     // the kerb-side rear door for Kevin, holds it, closes it and goes back;
     // the pizza man waits on the pavement with the pizza, hands it to Kevin
     // and walks off
-    const ROUND = [[0, 16.8], [-3.4, 16.8], [-3.4, 19.4], [2.4, 19.6]];
-    if (sec > 12.2 && sec < 14.6) place(driver, along(ROUND, sst(12.2, 14.6, sec)));
-    else if (sec >= 14.6 && sec < 17.8) place(driver, { x: 2.4, y: 19.6, head: PI / 2 });
-    else if (sec >= 17.8 && sec < 19.4) place(driver, along([...ROUND].reverse(), sst(17.8, 19.4, sec)));
-    else driver.visible = false;
-    if (sec > 9 && sec < 16.8) place(pizzaMan, { x: 5.6, y: 21.2, head: -PI / 2 });
-    else if (sec >= 16.8 && sec < 20) place(pizzaMan, along([[5.6, 21.2], [14, 22], [40, 22]], sst(16.8, 20, sec)));
-    else pizzaMan.visible = false;
-    const pz = sec > 9 && sec < 16.4 ? pizzaMan : sec >= 16.4 && sec < 17.5 ? kevin.object : null;
-    if (pz){ pizza.visible = true; pizza.position.copy(pz.position).add(new THREE.Vector3(0, 1.05 * FIG, .35)); } else pizza.visible = false;
+    // (the open rear door's back edge is at about map x 1.45, y 20.3: he
+    // stands just past it facing the road, his right hand on its top)
+    const ROUND = [[.2, 16.7], [-3.4, 16.7], [-3.4, 20.6], [2, 20.7]];
+    const dp = sec > 12.2 && sec < 14.6 ? along(ROUND, sst(12.2, 14.6, sec))
+      : sec >= 14.6 && sec < 17.8 ? { x: 2, y: 20.7, head: 0 }
+      : sec >= 17.8 && sec < 19.4 ? along([...ROUND].reverse(), sst(17.8, 19.4, sec)) : null;
+    fig(driverFig, dp, t, 0, { hold: sst(14.3, 14.8, sec) * (1 - sst(17.6, 18, sec)) });
+    const pp = sec > 9 && sec < 16.8 ? { x: 5.6, y: 21.2, head: -PI / 2 }
+      : sec >= 16.8 && sec < 20 ? along([[5.6, 21.2], [14, 22], [40, 22]], sst(16.8, 20, sec)) : null;
+    fig(pizzaFig, pp, t, 0, { box: sec < 16.4 ? 1 : 0 });
+    // the hand-over: from the waiter's hands to Kevin's
+    if (pizza.parent !== kevin.object) kevin.object.add(pizza);
+    pizza.visible = sec >= 16.4 && sec < 17.5;
     // the bellboy by the door
     place(bellboy, { x: sec < 7.6 ? 6 : 9, y: 22.2, head: sec < 7.6 ? 0 : PI / 2 });
     // the crowd: out after dawn, gone by sunset
@@ -309,12 +333,12 @@ export function createStory(scene){
     marv.object.rotation.z = sst(T.marvHit, T.marvHit + .6, sec) * (1 - sst(T.marvUp - 1, T.marvUp, sec)) * PI / 2;
     // torches in the dark shop
     torch.visible = sec > 33.9 && sec < 37.4;
-    if (torch.visible) torch.position.set(-115.5 + Math.sin(sec * 2.3) * 2.6, 2.4, -96.3);
+    if (torch.visible) torch.position.set(WIN[0] + Math.sin(sec * 2.3) * 2.6, 2.4, -96.3);
     // the brick through the middle window; the alarm
-    if (sec > 36.4 && sec < 37.3){ const k = sst(36.4, 37.2, sec); brick.visible = true; brick.position.set(lerp(-104, WIN[0], k), 1.8 + Math.sin(k * PI) * 3, lerp(-91.5, -WIN[1], k)); }
+    if (sec > 36.4 && sec < 37.3){ const k = sst(36.4, 37.2, sec); brick.visible = true; brick.position.set(lerp(-112, WIN[0], k), 1.8 + Math.sin(k * PI) * 3, lerp(-91.5, -WIN[1], k)); }
     else brick.visible = false;
     const alarmOn = sec > 37.2 && sec < 46 && Math.sin(t * 14) > 0;
-    alarm.intensity = alarmOn ? 60 : 0;
+    alarm.intensity = alarmOn ? 22 : 0;
     // bricks from the roof onto the stoop
     bricks.forEach((b, i) => {
       const t0 = 45 + i * .5, k = (sec - t0) / .9;
@@ -395,7 +419,7 @@ export function createStory(scene){
     });
     if (kevin.object.visible) kevinAt.copy(kevin.object.position).setY(0);
     else if (sec > 17.5 && sec < 24.3) kevinAt.copy(limo.position).setY(0);
-    return { kevinAt, fireworks: sec > T.fireworks, alarm: alarmOn, shopLit: sec < 31.5, ours, torch: flare };
+    return { kevinAt, fireworks: sec > T.fireworks, alarm: alarmOn, shopOpen: 1 - sst(31, 31.8, sec), ours, torch: flare };
   }
-  return { update, vehicles: [limo, ...police] };
+  return { update, vehicles: police };
 }

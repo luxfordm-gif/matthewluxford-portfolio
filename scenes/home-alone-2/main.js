@@ -21,6 +21,7 @@ import { lightKeys, mix3, mul, sst } from '../kit/tod.js';
 import { createBuilder } from '../kit/geo.js';
 import { createMaterials, buildBlock } from './block.js';
 import { buildPlaza } from './plaza.js';
+import { buildToyShop } from './toyshop.js';
 import { createStory, END, lightAt } from './story.js';
 import { shotAt, F, DIR } from './shots.js';
 
@@ -51,7 +52,8 @@ function build(stage, st){
 
   // ---------------------------------------------------------------- build
   const block = buildBlock(ctx);
-  const plaza = buildPlaza(ctx);
+  const plaza = buildPlaza(ctx, { turrets: true });   // the round corner turrets (Matthew, 1 Dec)
+  const toy = buildToyShop(ctx);
   const staticTris = ctx.b.merge(scene);
   const story = createStory(scene);
 
@@ -87,7 +89,8 @@ function build(stage, st){
       const eve = sst(.46 + .05 * i, .5 + .05 * i, N), dawn = i < 2 ? 1 - sst(.008 + .012 * i, .02 + .012 * i, N) : 0;
       m.emissive.setRGB(...mul(WARM, 1.1 * Math.max(eve, dawn)));
     });
-    M.shop.emissive.setRGB(...(s.shopLit ? mul(WARM, 1.4) : s.alarm ? [1.2, .08, .06] : [0, 0, 0]));
+    // the toy shop: open and lit by day, shut at sunset, the alarm flashing red
+    toy.update({ open: s.shopOpen, alarm: s.alarm ? 1 : 0, lOn });
     // our brownstone: room by room as the burglars go through, the torch
     // window flaring orange
     M.ours.forEach((mt, i) => mt.emissive.setRGB(...mix3(mul(WARM, 1.2 * s.ours[i]), [2.4, .9, .2], i === 7 ? s.torch : 0)));
