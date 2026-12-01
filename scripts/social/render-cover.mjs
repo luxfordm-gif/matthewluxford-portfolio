@@ -1,7 +1,8 @@
 // The Reel cover: one frame of a scene in the phone's 9:16 at 360x640 dots, scaled
 // x3 nearest to 1080x1920, with the title laid over it by cover-title.py.
 //   NODE_PATH=$(npm root -g) node scripts/social/render-cover.mjs scripts/social/cover-home-alone.json <out.jpg> [--page home-alone] [--fonts <dir with Inter>] [--nobuild]
-// cover-home-alone.json: { light, colour, t, look: { zoom, cx, cy, yaw, pitch }, title, sub, x, y }.
+// cover-home-alone.json: { light, colour, t, cam: { ro, ta, f } (optional; else the page's own),
+// look: { zoom, cx, cy, yaw, pitch }, title (a string, or a list of lines), sub, x, y }.
 // For a new scene copy it, find the shot with stage.__lightsOn.look() on the page,
 // and change the words. Writes <out>-frame.png (no text) and <out>-grid.png (the
 // profile grid's 3:4 crop) beside the cover. Needs Pillow and the Inter font.
@@ -47,7 +48,7 @@ await p.waitForTimeout(800);
 const r = await p.evaluate(c => {
   const L = document.querySelector('[data-dusk]').__lightsOn;
   L.stop(); window.requestAnimationFrame = () => 0;
-  L.look(c.look || {}); L.set(c.light ?? 1, c.colour ?? 1); L.time(c.t ?? 12);
+  L.cam(c.cam || null); L.look(c.look || {}); L.set(c.light ?? 1, c.colour ?? 1); L.time(c.t ?? 12);
   L.frameSync(); L.frameSync(); L.frameSync();
   const cv = document.querySelector('[data-dusk] canvas');
   return { w: cv.width, h: cv.height, url: cv.toDataURL('image/png') };

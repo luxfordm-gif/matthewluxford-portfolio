@@ -1,0 +1,10 @@
+{
+  "light": 1,
+  "colour": 1,
+  "t": 31.5,
+  "look": { "zoom": 1.7, "cx": 0.45, "cy": 0.57 },
+  "title": ["A London", "Christmas"],
+  "sub": "A scene in three.js",
+  "x": 96,
+  "y": 450
+}
