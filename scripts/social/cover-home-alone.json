@@ -1,0 +1,10 @@
+{
+  "light": 1,
+  "colour": 1,
+  "t": 31.5,
+  "look": { "zoom": 1.4, "cx": 0.57, "cy": 0.5 },
+  "title": "Home Alone",
+  "sub": "A Christmas scene in three.js",
+  "x": 96,
+  "y": 450
+}
