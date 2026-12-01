@@ -1,0 +1,11 @@
+{
+  "light": 1,
+  "colour": 1,
+  "t": 31.5,
+  "cam": { "ta": [-1, 6.8, 0], "ro": [-27.894, 15.873, 50.58], "f": 1.5 },
+  "look": { "zoom": 1.45, "cx": 0.5, "cy": 0.54 },
+  "title": ["A London", "Christmas"],
+  "sub": "A scene in three.js",
+  "x": 96,
+  "y": 450
+}

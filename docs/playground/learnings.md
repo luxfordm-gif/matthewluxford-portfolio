@@ -36,7 +36,21 @@ From 02 Home Alone and 03 Painted row (29 Nov 2026). The working detail and the 
 
 ## Social
 - **Reel:** rendered frame by frame from the page with a still camera, the real sliders moving, ending on two colours with the URL. 1080×1920, no music (add it in Instagram).
-- **Carousel:** a framed print first (hand the 2400×3000 artwork to ChatGPT for a photo-style mock-up), then 4:5 close-ups rendered zoomed in, not upscaled.
+  - **Camera:** the page's own default for the phone, held still from start to finish. A London Christmas tried opening on Home Alone's three-quarter angle and swinging round to front-on; Matthew preferred front-on only.
+  - **End card:** the scene dims to 60% black as the URL fades in. Without it the URL was hard to read over the 1-bit roofs (Home Alone's first Reel had this problem).
+  - **Length:** about 23–25 s. Slow the Light slider down where the story happens; the clock-driven extras (walkers, traffic) can go by quickly.
+- **Cover:** a night frame zoomed in a little, a navy fade from the top, the title in Inter Display Bold 122px and a warm line under it. The title always starts at y 450 so it lines up with the other covers on the profile grid; a title too wide for one line goes onto two lines, downwards from there. Keep the warm line from repeating the title ("A London Christmas" got "A scene in three.js", not "A Christmas scene…").
+- **Scene angles:** a scene built as a stage set (London Christmas: a row of fronts and a flat skyline) only holds up from near the front. From Home Alone's 30° height the back of the set shows; about 9° up is the most it allows.
+- **Carousel:** a framed print first (hand the 2400×3000 artwork to ChatGPT for a photo-style mock-up), then 4:5 close-ups rendered zoomed in, not upscaled. When the page's Stills are current, they're the carousel already: `stills-carousel.py` scales them ×2 to 1080×1350 (Instagram's 4:5, so it doesn't resample them), opens on a night shot, runs through the day and ends on the 1-bit URL slide, like the Reel.
 - **Captions:** point to the bio link; the direct link is `matthewluxford.co.uk/playground/<scene>`.
-- **The tools are in `scripts/social/`:** `render-reel.cjs` + `reel-plan.cjs` + `encode-reel.sh` (the Reel), `render-crops.mjs` + `crops-home-alone.json` (the 4:5 close-ups and the print artwork), `print-mockup.py` (the framed print), `render-cover.mjs` + `cover-home-alone.json` + `cover-title.py` (the Reel cover: same angle, navy fade, title and warm line). Usage is at the top of each. For a new scene, copy the plan, the crops list and the cover settings, and move the keys and words to its story.
-- **The finished files** (Reels, covers, crops, framed print) are in Google Drive under *Work / Personal work / Playground / Home Alone*, not in the repo: video bloats git for good.
+- **The tools are in `scripts/social/`:** `render-reel.cjs` + a plan per scene (`reel-plan.cjs` for Home Alone, `reel-plan-london-christmas.cjs`; pick one with `--plan`) + `encode-reel.sh` (the Reel), `stills-carousel.py` (a carousel from the page's Stills), `render-crops.mjs` + `crops-home-alone.json` (the 4:5 close-ups and the print artwork), `print-mockup.py` (the framed print), `render-cover.mjs` + `cover-<scene>.json` + `cover-title.py` (the Reel cover: navy fade, title and warm line; `cam` in the JSON for another angle, as in `cover-london-christmas-angle.json`). Usage is at the top of each. For a new scene, copy the plan, the crops list and the cover settings, and move the keys and words to its story.
+- **The finished files** (Reels, covers, crops, framed print) are in Google Drive under *Work / Personal work / Playground / <scene>*, not in the repo: video bloats git for good.
+- **Posted so far:** Home Alone (29 Nov 2026) and A London Christmas (1 Dec 2026), each a Reel with its cover and a carousel. London Christmas's caption, as a pattern for the next one:
+
+  > A London Christmas 🎄
+  >
+  > Six painted houses in the snow, built in three.js and drawn in dots. Shoppers by day, a Mini bringing the tree home at dusk, and a cat who's claimed the roof by midnight.
+  >
+  > Drag it from dawn to night yourself. Link in bio.
+  >
+  > #threejs #webgl #creativecoding #dithering #pixelart #christmas #london

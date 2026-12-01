@@ -7,24 +7,24 @@
 // A soft touch dot sits on a thumb while it moves.
 //
 // Serve the built site first (npm run build, then python3 -m http.server 8097 -d _site), then:
-//   NODE_PATH=$(npm root -g) node scripts/social/render-reel.cjs --out /tmp/reel-frames [--page home-alone] [--fps 30] [--from 0] [--to <last>] [--port 8097]
+//   NODE_PATH=$(npm root -g) node scripts/social/render-reel.cjs --out /tmp/reel-frames [--page home-alone] [--plan reel-plan-london-christmas.cjs] [--fps 30] [--from 0] [--to <last>] [--port 8097]
 //   ... --probe 0,1.5,3,17.5   (seconds; writes probe-<sec>.png to check a few frames first)
 // Then scripts/social/encode-reel.sh -f /tmp/reel-frames -o <name> to make the MP4s.
 // ~690 frames at 23 s; a few seconds a frame on SwiftShader, so split it with --from/--to
 // across several runs if needed.
 //
-// Shot plan: reel-plan.cjs (the still camera, LOCKED, and the day's keys). Its beats
-// are Home Alone's; a new scene copies it and moves the keys to its own story.
+// Shot plan: reel-plan.cjs (the still camera, LOCKED, and the day's keys) for Home
+// Alone, reel-plan-london-christmas.cjs for A London Christmas (--plan, beside this
+// file); a new scene copies the newest and moves the keys to its own story.
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const plan = require('./reel-plan.cjs');
-
-const A = { out: 'reel-frames', page: 'home-alone', fps: 30, from: 0, to: null, port: 8097, probe: null };
+const A = { out: 'reel-frames', plan: 'reel-plan.cjs', page: 'home-alone', fps: 30, from: 0, to: null, port: 8097, probe: null };
 for (let i = 2; i < process.argv.length; i += 2){
   const k = process.argv[i].replace(/^--/, ''), v = process.argv[i + 1];
-  A[k] = ['out', 'probe', 'page'].includes(k) ? v : +v;
+  A[k] = ['out', 'probe', 'page', 'plan'].includes(k) ? v : +v;
 }
+const plan = require(path.resolve(__dirname, A.plan));
 const W = 360, H = 640, ROWS = 640;
 const OUT = path.resolve(process.cwd(), A.out);
 fs.mkdirSync(OUT, { recursive: true });
@@ -50,6 +50,8 @@ function touch(f, sec, lo, hi){
     .dusk{position:fixed!important;left:0!important;top:0!important;width:${W}px!important;height:${H}px!important;margin:0!important;max-width:none!important;min-height:0!important;z-index:99999!important;border-radius:0!important}
     .dusk__hint,.dusk__zoom,.dusk__call,.dusk__poster,.nav,.nav__close,.nav__theme,.pt{display:none!important}
     .dusk *{transition:none!important}
+    /* the slider call's pulse rings and nudge (the page's "Drag for night") */
+    .dusk__thumb::before,.dusk__thumb::after{animation:none!important;opacity:0!important}
     /* the readout between the two sliders: a touch smaller so the longest
        words (Golden hour · Full colour) clear both tracks at 360 wide */
     .dusk__read{font-size:.61rem!important;letter-spacing:.1em!important;padding:.42rem .7rem!important}

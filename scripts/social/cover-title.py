@@ -2,7 +2,10 @@
 # Bold 122px, a warm line under it in Inter Medium 42px, both with a soft shadow.
 #   python3 cover-title.py frame.png cover.json out.jpg [fontdir]
 # frame.png is 1080x1920 (render-cover.mjs makes it). x/y in cover.json place the
-# title's top left; the fade covers the top 900px, so keep the text in it.
+# title's top left; the fade covers the top 900px, so keep the text in it. Keep y
+# at 450 so every cover's title starts at the same height on the profile grid; a
+# title too wide for one line (over ~900px at 122px) takes a list of lines, each
+# 132px under the last, and the warm line sits 14px under the last one.
 import json, os, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -23,9 +26,11 @@ im = Image.composite(Image.new('RGB', (W, H), (8, 10, 38)), im, fade)
 
 txt = Image.new('RGBA', (W, H), (0, 0, 0, 0)); t = ImageDraw.Draw(txt)
 x, y = cfg.get('x', 96), cfg.get('y', 450)
-t.text((x, y), cfg['title'], font=font(['InterDisplay-Bold.otf', 'Inter Display Bold.otf', 'Inter-Bold.otf'], 122), fill=(255, 255, 255, 255))
+fb = font(['InterDisplay-Bold.otf', 'Inter Display Bold.otf', 'Inter-Bold.otf'], 122)
+for line in ([cfg['title']] if isinstance(cfg['title'], str) else cfg['title']):
+    t.text((x, y), line, font=fb, fill=(255, 255, 255, 255)); y += 132
 if cfg.get('sub'):
-    t.text((x, y + 146), cfg['sub'], font=font(['Inter-Medium.otf', 'Inter Medium.otf'], 42), fill=(255, 214, 150, 255))
+    t.text((x, y + 14), cfg['sub'], font=font(['Inter-Medium.otf', 'Inter Medium.otf'], 42), fill=(255, 214, 150, 255))
 shadow = txt.split()[3].filter(ImageFilter.GaussianBlur(10)).point(lambda a: int(a * .6))
 im.paste((0, 0, 20), (0, 0), shadow); im.paste(txt, (0, 0), txt)
 im.save(out, quality=94)
