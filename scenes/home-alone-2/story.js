@@ -55,7 +55,7 @@ const CAB_IN = drift(150, 4, 13, 18, 38, 4), CAB_OUT = drift(4, -150, 18, 13, 4,
 const LIMO_IN = drift(150, 2, 13, 18, 36, 2);
 const LIMO_GO = [...drift(2, -40, 18, 13, 2, -26), [-47, 16], [-51, 23], [-51, 84], [-56, 88], [-64, 88], ...drift(-66, -120, 88, 91.5, -84, -120)];
 const BURG_IN = [[-165, 94], [-126.5, 93.6], SHOP];   // in between the nutcrackers
-const CHASE = [[-112, 91.5], [-90, 92.8], [-78, 94], [BROWN_X, 96.6]];
+const CHASE = [[-112, 91.5], [-90, 92.8], [-78, 93.4], [BROWN_X, 93.9], [BROWN_X, 96.6]];   // up our stoop's steps
 const CHASE_B = [WIN, [-118, 93.5], [-90, 93.2], [-80, 93]];
 const PARK_AT = [[-112, 4, 1], [-97, 4, 1], [-82, 4, 1], [-20, 4, -1], [-6, 4, -1], [8, 4, -1]];
 
@@ -215,7 +215,7 @@ export function createStory(scene){
     else if (sec < 32.4) kp = along([SHOP, [-122, 94.6], [-84, 94.6]], sst(29.5, 32.4, sec));
     else if (sec < 34.8) kp = null;                                                        // off screen
     else if (sec < 37.7){ kp = along([[-84, 92], [-112, 91.5]], sst(34.8, 36.3, sec)); if (sec > 36.3) kp.head = 0; }
-    else if (sec < 40.8) kp = along(CHASE, sst(37.7, 40.8, sec));
+    else if (sec < 40.8){ kp = along(CHASE, sst(37.7, 40.8, sec)); lift = 1.6 * sst(94.2, 95.9, kp.y); }   // the stoop rises 1.6 from 94.2 to the landing
     else if (sec < T.roof) kp = null;                                                      // up through the house
     else if (sec < T.rig[0]){ kp = { x: BROWN_X, y: 97.4, head: 0 }; lift = ROOF_Y; }      // on the roof: the bricks
     else if (sec < T.slide[0]){ kp = along([[BROWN_X, 97.4], [ROPE.x, 97]], sst(...T.rig, sec)); lift = ROOF_Y; }

@@ -22,6 +22,7 @@ import { createBuilder } from '../kit/geo.js';
 import { createMaterials, buildBlock } from './block.js';
 import { buildPlaza } from './plaza.js';
 import { buildToyShop } from './toyshop.js';
+import { buildBrownstones } from './brownstones.js';
 import { createStory, END, lightAt } from './story.js';
 import { shotAt, F, DIR } from './shots.js';
 
@@ -54,6 +55,7 @@ function build(stage, st){
   const block = buildBlock(ctx);
   const plaza = buildPlaza(ctx, { turrets: true });   // the round corner turrets (Matthew, 1 Dec)
   const toy = buildToyShop(ctx);
+  const brown = buildBrownstones(ctx);
   const staticTris = ctx.b.merge(scene);
   const story = createStory(scene);
 
@@ -91,6 +93,8 @@ function build(stage, st){
     });
     // the toy shop: open and lit by day, shut at sunset, the alarm flashing red
     toy.update({ open: s.shopOpen, alarm: s.alarm ? 1 : 0, lOn });
+    // the brownstones: fairy lights, the work light, the barriers' lamps
+    brown.update({ lOn, N, t });
     // our brownstone: room by room as the burglars go through, the torch
     // window flaring orange
     M.ours.forEach((mt, i) => mt.emissive.setRGB(...mix3(mul(WARM, 1.2 * s.ours[i]), [2.4, .9, .2], i === 7 ? s.torch : 0)));
