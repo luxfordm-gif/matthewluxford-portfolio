@@ -1,0 +1,19 @@
+{#- Insta Drop: the playable boss fight. Just the game box; the heading and copy around it live on the page.
+    The arcade look inside it (HUD, CRT card, buttons) is one stylesheet in scenes/insta-drop/boss.js, shared
+    with the finale over the 3D stage; this only sizes the box. game.js (bundled to /assets/playground/insta-drop-game.js)
+    mounts itself on [data-ship-game] once the box nears the screen. Needs "Press Start 2P" and "VT323" in the page's fonts. -#}
+<style>
+  .ship-game { position: relative; width: 100%; max-width: 1100px; margin-inline: auto; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px;
+    background: #070814; /* fixed */
+    touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+  .ship-game.is-playing { touch-action: none; cursor: default; }
+  .ship-game:focus, .ship-game:focus-within { outline: 3px solid #5ee7ff; /* fixed */ outline-offset: 3px; }
+  .ship-game__fallback { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center;
+    font: 14px/1.6 "Press Start 2P", monospace; color: #f4f1ea; /* fixed */ }
+  @media (max-width: 760px) { .ship-game { aspect-ratio: 4 / 5; border-radius: 10px; } }
+</style>
+<div class="ship-game" data-ship-game tabindex="0" role="application"
+  aria-label="Insta Drop, a playable arcade game. Click or tap to play. On a keyboard, left and right arrows move and space shoots; Escape lets go of the keys. On a touch screen, drag to steer; it shoots while your finger is down.">
+  <p class="ship-game__fallback" data-ship-game-fallback>INSTA DROP<br>NEEDS JAVASCRIPT</p>
+</div>
+<script type="module" src="/assets/playground/insta-drop-game.js"></script>
