@@ -269,10 +269,10 @@ function build(stage){
     stop(){ visible = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
     cam(c){ stage.__scene.cam(c && (typeof c === 'string' || Array.isArray(c)) ? c : 'A'); },
     look(o){ stage.__scene.look(o); },
-    set(light, colour){ stage.__scene.set(light == null ? null : Math.min(light, .999), colour); },
+    set(light, colour){ stage.__scene.set(light == null ? null : Math.min(light, .999), colour); ship.setPanels(light >= .999 ? TOTAL : ship.k, false); },
     time(t){ tFixed = t; },
     adapt(){},
-    frameSync(){ prev = 0; for (const f of ship.flushers || []) f(); return stage.__scene.frameSync(); },
+    frameSync(){ prev = 0; return stage.__scene.frameSync(); },
   };
   return api;
 }

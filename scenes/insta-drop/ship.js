@@ -420,7 +420,9 @@ export function buildShip({ scene, renderer, phone = false, sfx = {} }){
     hot.material.color.setHSL(0.52, 1, 0.62 + Math.sin(T * 3) * 0.08);
 
     // gantry to the build line
-    const target = launchT ? 9 : K === 0 ? 4.6 : frontPanel(frontK - 1).z;
+    // the gantry rides the build line, and rolls back off the nose once the
+    // hull is sealed
+    const target = launchT || K >= TOTAL ? 9 : K === 0 ? 4.6 : frontPanel(frontK - 1).z;
     gantryZ += (target - gantryZ) * Math.min(1, dt * 2.5); gantry.position.z = gantryZ;
     if (Math.abs(target - gantryZ) > 0.01) busy = true;
     beam.position.y = 2.2 + Math.sin(T * 4) * 0.08;
