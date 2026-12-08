@@ -137,12 +137,18 @@ function build(stage){
   const S = { light: 0, colour: 0 };
   let finale = null, fightT0 = 0;
   const finaleBox = stage.querySelector('[data-finale]');
+  const launchBtn = document.createElement('button');
+  launchBtn.type = 'button'; launchBtn.className = 'ship__launch'; launchBtn.hidden = true;
+  launchBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 2.5 5 6 5 10l2 3v3l-3-1h-8l-3 1v-3l2-3c0-4 2-7.5 5-10z" fill="currentColor"/></svg>Launch';
+  launchBtn.addEventListener('click', e => { e.stopPropagation(); launchBtn.hidden = true; ship.launch(performance.now()); });
+  stage.appendChild(launchBtn);
   function timeWords(v){ const a = at(v); return v >= 1 ? 'Launch · ' + fmt(dateOf(DAYS)) : fmt(dateOf(a.day)) + ' · ' + nf(a.k) + ' of ' + nf(TOTAL); }
   function setTime(v, animate){
     const a = at(v);
     ship.setPanels(a.k, animate && !reduce, performance.now());
-    if (a.k >= TOTAL){ if (!ship.launched) ship.launch(performance.now()); }
-    else if (ship.launched){ ship.land(); endFight(); }
+    // at the top of the timeline the ship waits for the visitor: a Launch button, not an automatic launch
+    if (a.k < TOTAL && ship.launched){ ship.land(); endFight(); }
+    launchBtn.hidden = !(a.k >= TOTAL && !ship.launched);
     card(-1);
   }
   // the fight (boss.js) is loaded with the scene, mounted over the stage
