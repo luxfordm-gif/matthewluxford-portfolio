@@ -14,24 +14,40 @@
   {%- endif %}
 
   <div class="dusk__ctl dusk__ctl--light">
-    <div class="dusk__track" id="{{ page.fileSlug }}-light" role="slider" tabindex="0" aria-label="Light" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-slider="light">
+    <div class="dusk__track" id="{{ page.fileSlug }}-light" role="slider" tabindex="0" aria-label="{{ 'Time' if dusk.ship else 'Light' }}" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-slider="light">
+      {%- if dusk.ship %}
+      <svg class="dusk__ico dusk__ico--top" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c3 2.4 4.5 5.6 4.5 9.6V16l2.5 2.6V21l-4-1.6h-6L5 21v-2.4L7.5 16v-4.4C7.5 7.6 9 4.4 12 2zm0 6.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg>
+      {%- else %}
       <svg class="dusk__ico dusk__ico--top" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
+      {%- endif %}
       <span class="dusk__rail"><span class="dusk__fill"></span></span>
       <span class="dusk__thumb"></span>
-      <span class="dusk__call" aria-hidden="true"><span class="dusk__call--mouse">Drag for night</span><span class="dusk__call--touch">Slide for night</span></span>
+      <span class="dusk__call" aria-hidden="true"><span class="dusk__call--mouse">{{ 'Drag to build' if dusk.ship else 'Drag for night' }}</span><span class="dusk__call--touch">{{ 'Slide to build' if dusk.ship else 'Slide for night' }}</span></span>
+      {%- if dusk.ship %}
+      <svg class="dusk__ico dusk__ico--bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4" stroke-linecap="round"/></svg>
+      {%- else %}
       <svg class="dusk__ico dusk__ico--bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+      {%- endif %}
     </div>
-    <span class="dusk__label" aria-hidden="true">Light</span>
+    <span class="dusk__label" aria-hidden="true">{{ 'Time' if dusk.ship else 'Light' }}</span>
   </div>
 
   <div class="dusk__ctl dusk__ctl--colour">
-    <div class="dusk__track" role="slider" tabindex="0" aria-label="Colour" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-slider="colour" style="--v:1">
+    <div class="dusk__track" role="slider" tabindex="0" aria-label="{{ 'Pixel' if dusk.ship else 'Colour' }}" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ 0 if dusk.ship else 100 }}" data-slider="colour" style="--v:{{ 0 if dusk.ship else 1 }}">
+      {%- if dusk.ship %}
+      <svg class="dusk__ico dusk__ico--top" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+      {%- else %}
       <svg class="dusk__ico dusk__ico--top" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="4" fill="#e8463c"/><circle cx="16" cy="9" r="4" fill="#3fbf5f"/><circle cx="12" cy="16" r="4" fill="#4a78ff"/></svg>
+      {%- endif %}
       <span class="dusk__rail"><span class="dusk__fill"></span></span>
       <span class="dusk__thumb"></span>
+      {%- if dusk.ship %}
+      <svg class="dusk__ico dusk__ico--bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>
+      {%- else %}
       <svg class="dusk__ico dusk__ico--bot" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      {%- endif %}
     </div>
-    <span class="dusk__label" aria-hidden="true">Colour</span>
+    <span class="dusk__label" aria-hidden="true">{{ 'Pixel' if dusk.ship else 'Colour' }}</span>
   </div>
 
   {#- zoom: a third slider along the bottom, 1× to 3× (scenes/kit/zoom.js) -#}
@@ -44,7 +60,11 @@
     </div>
   </div>
 
-  <p class="dusk__read" aria-hidden="true" data-read>Dawn · Full colour</p>
+  <p class="dusk__read" aria-hidden="true" data-read>{{ '29 Nov · 0 of 1,523 · 3D' if dusk.ship else 'Dawn · Full colour' }}</p>
+{%- if dusk.ship %}
+  {#- the boss fight at launch (scenes/insta-drop/boss.js) draws in here -#}
+  <div class="ship__finale" data-finale></div>
+{%- endif %}
   <p class="dusk__hint" aria-hidden="true" data-hint><span class="dusk__hint--touch">Drag to look around<span class="dusk__hint-sep"> · </span>pinch in, then drag to move</span><span class="dusk__hint--mouse">Drag to look around<span class="dusk__hint-sep"> · </span>zoom in, then drag to move</span></p>
   <p class="dusk__nogl">This one needs WebGL, and this browser hasn't got it switched on.</p>
 </div>

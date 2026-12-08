@@ -1,0 +1,59 @@
+---
+title: "Insta Drop · Playground — Matthew Luxford"
+description: "A starship built one hull panel for every Instagram account I unfollowed, 1,523 of them, in three.js. Drag time to launch day, then beat the boss."
+canonical: "https://matthewluxford.co.uk/playground/insta-drop.html"
+permalink: /playground/insta-drop.html
+ogImageAlt: "Insta Drop, a starship in a dry dock built in three.js by Matthew Luxford"
+fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700&family=Press+Start+2P&family=VT323"
+ogType: "website"
+ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
+# Not on the wall yet: add `tags: experiment` and `order: 5` (and a still)
+# once the camera is signed off, for its tile and the pager.
+n: "05"
+expTitle: "Insta Drop"
+lead: "1,523 Instagram accounts unfollowed, one hull panel each. Drag time from the empty dock to launch day."
+blurb: "A starship built one panel per unfollow, and a boss to beat at the end."
+dusk:
+  label: "A starship in an orbital dry dock, its purple-to-orange hull going on one panel per unfollowed account, with cranes, welding robots, drones and a small crew in hi-vis"
+  dir: "/assets/playground/insta-drop"
+  poster: false
+  scene: "/assets/playground/insta-drop.js"
+  key: "insta-drop"
+  ship: true
+---
+{% extends "layouts/playground.njk" %}
+
+{% block styles %}
+<style>
+{% include "partials/dusk-css.njk" %}
+/* Insta Drop: the ship draws at the screen's own resolution (its own
+   renderer, not the kit's dots), so the canvas just fills the stage */
+#insta-drop .dusk{background:#04060a}  /* fixed */
+#insta-drop .dusk canvas{width:100%;height:100%;image-rendering:auto}
+/* the panel card and the boss fight over the stage */
+.ship__card{position:absolute;z-index:3;display:grid;gap:2px;padding:.55rem .75rem .6rem;border-radius:4px;
+  background:rgba(7,8,20,.88);color:#eef0ff;font:500 .85rem/1.3 Inter,system-ui,sans-serif;pointer-events:none;  /* fixed */
+  box-shadow:0 0 0 1px rgba(94,231,255,.35);white-space:nowrap}  /* fixed */
+.ship__card b{font-weight:700}
+.ship__card span{color:#a3a8c8}  /* fixed */
+.ship__card .ship__handle{color:#feda75}  /* fixed */
+.ship__finale{position:absolute;inset:0;z-index:1}
+.ship__finale:empty{display:none}
+.dusk.is-fight .dusk__zoom,.dusk.is-fight .dusk__hint{opacity:0;pointer-events:none}
+</style>
+{% endblock %}
+
+{% block main %}
+  {#- 05 Insta Drop — the Follow Cull starship (instagram-unfollow/rocket),
+      ported to three.js modules in scenes/insta-drop. Time on the left
+      slider builds it panel by panel; Pixel on the right runs from the ship
+      page's 3D look to its dither. At launch the pixel boss fight plays
+      over the stage (boss.js). Anonymised: counts per day only (data.js). -#}
+  <section class="pg-exp" id="insta-drop" aria-labelledby="insta-drop-title">
+    {% include "partials/dusk-stage.njk" %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+{% include "partials/dusk-script.njk" %}
+{% endblock %}
