@@ -83,12 +83,27 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
 .ship-wide{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad)}
 .ship-filmbox{position:relative;border-radius:12px;overflow:hidden;background:#04060a}  /* fixed */
 .ship-filmbox .ship-film{border-radius:0}
-.ship-bar{display:flex;align-items:center;gap:.75rem;padding:.35rem 1rem;background:#04060a;color:#fff;font:500 .8rem/1 Inter,system-ui,sans-serif}  /* fixed */
-.ship-bar button{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-6px;padding:0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer}  /* fixed */
+.ship-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:.75rem;padding:2.4rem 1rem .6rem;
+  background:linear-gradient(to top,rgba(4,6,10,.88),rgba(4,6,10,0));color:#fff;font:500 .8rem/1 Inter,system-ui,sans-serif;  /* fixed */
+  opacity:0;transform:translateY(6px);transition:opacity .3s ease,transform .3s ease;pointer-events:none}
+.ship-filmbox:hover .ship-bar,.ship-filmbox:focus-within .ship-bar,.ship-filmbox.is-paused .ship-bar,.ship-filmbox.is-tapped .ship-bar{opacity:1;transform:none;pointer-events:auto}
+.ship-bar button,.ship-sound{display:grid;place-items:center;border:0;color:#fff;cursor:pointer}  /* fixed */
+.ship-bar button{flex:none;width:44px;height:44px;margin:-6px;padding:0;border-radius:50%;background:none}
 .ship-bar button:hover{background:rgba(255,255,255,.16)}  /* fixed */
-.ship-bar button:focus-visible{outline:2px solid #5ee7ff;outline-offset:1px}  /* fixed */
-.ship-bar svg{width:22px;height:22px;fill:currentColor}
-.ship-bar .is-off,.ship-bar [hidden]{display:none}
+.ship-bar button:focus-visible,.ship-sound:focus-visible{outline:2px solid #5ee7ff;outline-offset:2px}  /* fixed */
+.ship-bar svg,.ship-sound svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ship-bar .i-play,.ship-bar .i-pause{fill:currentColor}
+.ship-bar .is-off,.ship-sound .is-off{display:none}
+/* the sound button: top right, always there, named, and pulsing until it's first used */
+.ship-sound{position:absolute;top:.9rem;right:.9rem;z-index:2;grid-auto-flow:column;gap:.55rem;height:48px;padding:0 1rem 0 .85rem;border-radius:999px;
+  background:rgba(255,255,255,.95);color:#0b0d1c;box-shadow:0 2px 12px rgba(0,0,0,.4);font:700 .8rem/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;  /* fixed */
+  transition:background .25s ease}
+.ship-sound:hover{background:#fff}  /* fixed */
+.ship-sound.is-new{animation:ship-sound 1.8s ease-out infinite}
+@keyframes ship-sound{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 18px rgba(255,255,255,0)}}  /* fixed */
+.ship-sound.is-on{background:#feda75;color:#14101f;box-shadow:none}  /* fixed */
+@media (prefers-reduced-motion:reduce){.ship-sound.is-new{animation:none}}
+@media (max-width:760px){.ship-sound{top:.6rem;right:.6rem;height:40px;padding:0 .8rem 0 .7rem}}
 .ship-bar input[type=range]{flex:1;min-width:0;height:44px;margin:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;--p:0%}
 .ship-bar input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,#feda75 var(--p),rgba(255,255,255,.3) var(--p))}  /* fixed */
 .ship-bar input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.3)}  /* fixed */
@@ -129,11 +144,11 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
         <video class="ship-film" data-ship-film muted playsinline loop preload="none" width="1280" height="720"
           poster="/assets/playground/insta-drop/film-poster.webp" data-src="/assets/playground/insta-drop/film.mp4"
           aria-label="A forty-second film: a phone feed full of noise, an arcade title card, the starship built panel by panel in the dock, the launch, and a pixel fight against the Instagram logo ending on Game complete"></video>
+        <button type="button" class="ship-sound is-new" data-film-sound aria-label="Turn sound on" aria-pressed="false"><svg class="i-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg><svg class="i-vol is-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg><span data-film-sound-label>Sound off</span></button>
         <div class="ship-bar" role="group" aria-label="Film controls">
-          <button type="button" data-film-play aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="i-play is-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>
+          <button type="button" data-film-play aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg><svg class="i-play is-off" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg></button>
           <input type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub the film" data-film-seek>
           <time data-film-time>0:00 / 0:40</time>
-          <button type="button" data-film-sound aria-label="Turn sound on" aria-pressed="false"><svg class="i-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9zm13.6 3 2.4-2.4-1.4-1.4-2.4 2.4-2.4-2.4-1.4 1.4 2.4 2.4-2.4 2.4 1.4 1.4 2.4-2.4 2.4 2.4 1.4-1.4z"/></svg><svg class="i-vol is-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9zm11.5 3A4.5 4.5 0 0 0 12 8v8a4.5 4.5 0 0 0 2.5-4zM12 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
         </div>
       </div>
       </div>
@@ -183,7 +198,7 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
   if (!v) return;
   const box = document.querySelector('[data-ship-filmbox]');
   const $ = q => box.querySelector(q);
-  const playB = $('[data-film-play]'), seek = $('[data-film-seek]'), tm = $('[data-film-time]'), snd = $('[data-film-sound]');
+  const playB = $('[data-film-play]'), seek = $('[data-film-seek]'), tm = $('[data-film-time]'), snd = $('[data-film-sound]'), sndL = $('[data-film-sound-label]');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fmt = t => { t = Math.max(0, t | 0); return (t / 60 | 0) + ':' + String(t % 60).padStart(2, '0'); };
   let userPaused = false, seeking = false;
@@ -197,6 +212,8 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
     snd.setAttribute('aria-label', v.muted ? 'Turn sound on' : 'Turn sound off'); snd.setAttribute('aria-pressed', String(!v.muted));
     snd.querySelector('.i-mute').classList.toggle('is-off', !v.muted);
     snd.querySelector('.i-vol').classList.toggle('is-off', v.muted);
+    snd.classList.toggle('is-on', !v.muted); sndL.textContent = v.muted ? 'Sound off' : 'Sound on';
+    box.classList.toggle('is-paused', v.paused);
   }
   function tick() {
     const d = v.duration || 39.6;
@@ -204,10 +221,15 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
     tm.textContent = fmt(v.currentTime) + ' / ' + fmt(d);
   }
   playB.addEventListener('click', () => { load(); if (v.paused) { userPaused = false; v.play().catch(() => {}); } else { userPaused = true; v.pause(); } });
-  snd.addEventListener('click', () => { load(); v.muted = !v.muted; if (!v.muted && v.paused && !userPaused) v.play().catch(() => {}); ui(); });
+  snd.addEventListener('click', () => { snd.classList.remove('is-new'); load(); v.muted = !v.muted; if (!v.muted && v.paused && !userPaused) v.play().catch(() => {}); ui(); });
   seek.addEventListener('input', () => { load(); seeking = true; const d = v.duration || 39.6; v.currentTime = seek.value / 1000 * d; seek.style.setProperty('--p', seek.value / 10 + '%'); tm.textContent = fmt(v.currentTime) + ' / ' + fmt(d); });
   seek.addEventListener('change', () => { seeking = false; });
-  v.addEventListener('click', () => playB.click());
+  // a mouse click on the picture plays or pauses; a tap just brings the controls up for a few seconds
+  let tapT = 0;
+  v.addEventListener('pointerup', e => {
+    if (e.pointerType === 'mouse') return playB.click();
+    box.classList.add('is-tapped'); clearTimeout(tapT); tapT = setTimeout(() => box.classList.remove('is-tapped'), 3500);
+  });
   ['play', 'pause', 'volumechange'].forEach(e => v.addEventListener(e, ui));
   ['timeupdate', 'loadedmetadata', 'seeked'].forEach(e => v.addEventListener(e, tick));
   ui(); tick();
