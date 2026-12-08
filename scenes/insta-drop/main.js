@@ -87,8 +87,20 @@ function build(stage){
   const lean = createLean(stage, reduce);
   let dirty = true;
   const invalidate = () => { dirty = true; wake(); };
-  const look = createLook(stage, { reduce, lean, onChange: invalidate, yawMax: 30 * D2R, pitchMax: 8 * D2R });
+  // the ship turns all the way round (Matthew, 8 Dec 2026), starting on
+  // camera A; a drag across the stage swings it a bit over half a turn
+  const look = createLook(stage, { reduce, lean, onChange: invalidate, yawMax: Infinity, yawSpan: 200 * D2R, pitchMax: 16 * D2R });
   const zoomUi = createZoomControls(stage, look, { onDrag(on){ lean.sliding = on; } });
+  // Spin: off to start; on, the camera turns slowly round the ship (the ship
+  // page's "Spin: slow"), held while you drag. None with reduced motion.
+  let spin = false;
+  const spinBtn = document.createElement('button');
+  spinBtn.type = 'button'; spinBtn.className = 'ship__spin'; spinBtn.setAttribute('aria-pressed', 'false');
+  spinBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4.5h-4.5"/></svg><span>Spin</span>';
+  if (!reduce) stage.appendChild(spinBtn);
+  spinBtn.addEventListener('click', e => { e.stopPropagation(); spin = !spin; spinBtn.setAttribute('aria-pressed', String(spin)); invalidate(); });
+  spinBtn.addEventListener('pointerdown', e => e.stopPropagation());
+  const SPIN = .22 * 2 * Math.PI / 60;   // OrbitControls' autoRotateSpeed .22 (per second at 60fps), four times over below: a turn in about 70s
   const TARGET = new THREE.Vector3(0, 0.3, 0.4);
   let cam = CAMS.A, W = 1, H = 1;
   function setCamera(){
@@ -192,6 +204,9 @@ function build(stage){
     raf = 0;
     const dt = prev ? Math.min(0.05, (now - prev) / 1000) : 0; prev = now;
     const T = tFixed !== null ? tFixed : reduce ? 0 : (now - t0) / 1000;
+    if (spin && !look.dragging && dt){ look.to.yaw += SPIN * dt * 4; look.yaw += SPIN * dt * 4; }
+    // keep the yaw within a turn, so a double tap eases back the short way
+    if (Math.abs(look.to.yaw) > Math.PI){ const w = Math.round(look.to.yaw / (2 * Math.PI)) * 2 * Math.PI; look.to.yaw -= w; look.yaw -= w; }
     const leaning = lean.step(), looking = look.step(dt);
     zoomUi.sync();
     setCamera();
@@ -203,7 +218,7 @@ function build(stage){
     else { renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam); }
     dirty = false;
     // reduced motion draws on change only; otherwise it's always at work
-    if (visible && (!reduce || leaning || looking || s.busy || dirty)) raf = requestAnimationFrame(frame);
+    if (visible && (!reduce || spin || leaning || looking || s.busy || dirty)) raf = requestAnimationFrame(frame);
     else prev = 0;
   }
   function wake(){ if (visible && !raf) raf = requestAnimationFrame(frame); }
@@ -245,6 +260,19 @@ function build(stage){
     card(k){ const v = new THREE.Vector3().copy(ship.P[k].pos); ship.ship.localToWorld(v); v.project(camera); card(k, (v.x + 1) / 2 * W, (1 - v.y) / 2 * H); },
     frameSync(){ const t = performance.now(); frame(t); return performance.now() - t; },
     get finale(){ return finale; },
+  };
+  // the same hooks the dot scenes give the social scripts (render-cover.mjs,
+  // the stills): light is Time (held short of launch, so the ship stays in
+  // the dock), colour is Pixel, cam null is camera A
+  stage.__lightsOn = {
+    api,
+    stop(){ visible = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
+    cam(c){ stage.__scene.cam(c && (typeof c === 'string' || Array.isArray(c)) ? c : 'A'); },
+    look(o){ stage.__scene.look(o); },
+    set(light, colour){ stage.__scene.set(light == null ? null : Math.min(light, .999), colour); },
+    time(t){ tFixed = t; },
+    adapt(){},
+    frameSync(){ prev = 0; for (const f of ship.flushers || []) f(); return stage.__scene.frameSync(); },
   };
   return api;
 }

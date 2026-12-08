@@ -37,6 +37,20 @@ dusk:
 .ship__card b{font-weight:700}
 .ship__card span{color:#a3a8c8}  /* fixed */
 .ship__card .ship__handle{color:#feda75}  /* fixed */
+/* Spin: bottom right, level with Zoom; on, the camera turns round the ship */
+.ship__spin{position:absolute;right:clamp(1rem,3vw,2.5rem);bottom:clamp(1.5rem,5vh,3rem);z-index:2;
+  display:flex;align-items:center;gap:.45rem;height:44px;padding:0 1rem 0 .8rem;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.22);background:rgba(8,9,20,.55);color:rgba(255,255,255,.85);  /* fixed */
+  font:500 .72rem/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;
+  transition:background .3s ease,color .3s ease,border-color .3s ease}
+.ship__spin svg{width:18px;height:18px;flex:none}
+.ship__spin[aria-pressed="true"]{background:rgba(255,255,255,.92);color:#0b0d1c;border-color:transparent}  /* fixed */
+.ship__spin[aria-pressed="true"] svg{animation:ship-spin 2.4s linear infinite}
+@keyframes ship-spin{to{transform:rotate(360deg)}}
+.ship__spin:focus-visible{outline:2px solid #5ee7ff;outline-offset:3px}  /* fixed */
+@media (min-width:1024px){.ship__spin{height:52px}}
+@media (max-width:760px){.ship__spin{bottom:22px;right:1rem;width:44px;padding:0;justify-content:center}.ship__spin span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+.dusk.is-fight .ship__spin{opacity:0;pointer-events:none}
 .ship__finale{position:absolute;inset:0;z-index:1}
 .ship__finale:empty{display:none}
 .dusk.is-fight .dusk__zoom,.dusk.is-fight .dusk__hint{opacity:0;pointer-events:none}

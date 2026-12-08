@@ -27,7 +27,7 @@
 export const PAN = 1.05;
 const D = Math.PI / 180;
 
-export function createLook(stage, { reduce = false, onChange = () => {}, lean = null, yawMax = 12 * D, pitchMax = 4 * D, zoomMax = 3 } = {}){
+export function createLook(stage, { reduce = false, onChange = () => {}, lean = null, yawMax = 12 * D, pitchMax = 4 * D, zoomMax = 3, yawSpan = 2 * yawMax } = {}){
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const look = {
     yaw: 0, pitch: 0, zoom: 1, cx: .5, cy: .5,
@@ -125,10 +125,11 @@ export function createLook(stage, { reduce = false, onChange = () => {}, lean = 
   const pts = new Map();
   let pinch = null, last = null, tap = null;
   const perPx = () => {
-    // a drag across the stage's width swings the whole range; less when
+    // a drag across the stage's width swings the whole range (or yawSpan,
+    // for a scene that turns all the way round: yawMax Infinity); less when
     // zoomed in, so it still feels like holding the scene
     const r = stage.getBoundingClientRect();
-    return 2 * yawMax / Math.max(320, r.width) / look.zoom;
+    return yawSpan / Math.max(320, r.width) / look.zoom;
   };
   const startPinch = () => {
     const [a, b] = [...pts.values()];
