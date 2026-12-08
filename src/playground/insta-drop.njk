@@ -23,6 +23,7 @@ dusk:
   scene: "/assets/playground/insta-drop.js"
   key: "insta-drop"
   ship: true
+  nudge: 0.4
 ---
 {% extends "layouts/playground.njk" %}
 
@@ -70,11 +71,11 @@ dusk:
 @media (prefers-reduced-motion:reduce){.ship__launch{animation:none}}
 @media (max-width:760px){.ship__launch{height:52px;bottom:96px}}
 /* the intro above the stage: two short paragraphs in the content column */
-.ship-intro{max-width:var(--w-content);margin:0 auto var(--sp-lg);padding:0 var(--pad);display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-md)}
-.ship-intro p{margin:0;font-size:var(--fs-body-lg);line-height:1.5;color:var(--ink-2)}
-.ship-intro p:first-child{grid-column:2}
-.ship-intro p:last-child{grid-column:2;font-size:var(--fs-body);color:var(--muted-strong)}
-@media (max-width:760px){.ship-intro{grid-template-columns:1fr;gap:.9rem}.ship-intro p:first-child,.ship-intro p:last-child{grid-column:1}}
+.ship-intro{max-width:var(--w-content);margin:0 auto var(--sp-lg);padding:0 var(--pad);display:grid;gap:var(--sp-sm)}
+.ship-intro p{margin:0;max-width:var(--w-prose);font-size:var(--fs-body-lg);line-height:1.5;color:var(--ink-2)}
+.ship-intro p:last-child{font-size:var(--fs-body);color:var(--muted-strong)}
+/* everything on this page hangs off the left edge: no 1fr/2fr indent */
+#insta-drop .ha-sec__head,#insta-drop .pg-exp__note{grid-template-columns:1fr;gap:.5rem}
 .dusk.is-fight .dusk__zoom,.dusk.is-fight .dusk__hint{opacity:0;pointer-events:none}
 /* the game and the film sit in the content column, not bleeding like the reel */
 .ship-wide{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad)}

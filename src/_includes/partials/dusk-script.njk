@@ -70,16 +70,19 @@
       tracks[i].addEventListener("pointerdown", off);
       tracks[i].addEventListener("keydown", onKey);
     }
+    // how far the Light thumb rides up before coming back (front matter dusk.nudge, else a small .07);
+    // a big one (Insta Drop: more of the ship going on) takes longer each way
+    var AMT = {{ dusk.nudge or 0.07 }}, BIG = AMT > .15, UP = BIG ? 1800 : 700, DOWN = BIG ? 2200 : 800;
     function nudge(){
-      var from = s.target.light, up = Math.min(1, from + .07);
+      var from = s.target.light, up = Math.min(1, from + AMT);
       setTimeout(function(){
         if (done || s.target.light !== from) return;
         light.classList.add("is-nudge");
-        s.ease("light", up, 700);
+        s.ease("light", up, UP);
         setTimeout(function(){
-          if (!done && Math.abs(s.target.light - up) < 1e-3) s.ease("light", from, 800);
-          setTimeout(function(){ light.classList.remove("is-nudge"); }, 900);
-        }, 900);
+          if (!done && Math.abs(s.target.light - up) < 1e-3) s.ease("light", from, DOWN);
+          setTimeout(function(){ light.classList.remove("is-nudge"); }, DOWN + 100);
+        }, UP + 200);
       }, 500);
     }
     function show(){
