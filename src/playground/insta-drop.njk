@@ -59,6 +59,14 @@ dusk:
 .ship__finale:empty{display:none}
 /* the fight's canvases are dots: the stage's smooth-canvas rule above must not blur them */
 #insta-drop .ship__finale canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+/* the look-around hint: the page's one fully 3D scene, so the prompt sits dead centre and is big */
+#insta-drop .dusk__hint{top:50%;bottom:auto;left:50%;transform:translate(-50%,calc(-50% + 6px));padding:.5rem 1rem;border-radius:999px;
+  font-size:clamp(.72rem,.85vw,.8rem);line-height:1.6;letter-spacing:.14em;text-align:center;background:rgba(8,9,20,.55);color:rgba(255,255,255,.9)}  /* fixed */
+@media (max-width:760px){ #insta-drop .dusk__hint{border-radius:1rem;white-space:normal;max-width:92%;font-size:.66rem;letter-spacing:.1em;padding:.5rem .9rem}}
+#insta-drop .dusk__hint.is-on{transform:translate(-50%,-50%)}
+#insta-drop .dusk__hint-sep{display:block;height:0;overflow:hidden}
+#insta-drop .dusk.is-call:not(.is-called) .dusk__hint.is-on{opacity:1}
+@media (prefers-reduced-motion:reduce){ #insta-drop .dusk__hint{transform:translate(-50%,-50%)}}
 /* Launch: appears bottom centre once Time is at the top */
 .ship__launch{position:absolute;left:50%;bottom:clamp(5.5rem,15vh,8rem);transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:.6rem;
   height:56px;padding:0 1.8rem 0 1.4rem;border:0;border-radius:999px;cursor:pointer;background:#feda75;color:#14101f;  /* fixed */
@@ -81,6 +89,36 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
 .dusk.is-fight .dusk__zoom,.dusk.is-fight .dusk__hint{opacity:0;pointer-events:none}
 /* the game and the film sit in the content column, not bleeding like the reel */
 .ship-wide{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad)}
+.ship-filmbox{position:relative;border-radius:12px;overflow:hidden;background:#04060a}  /* fixed */
+.ship-filmbox .ship-film{border-radius:0}
+.ship-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:.75rem;padding:2.4rem 1rem .6rem;
+  background:linear-gradient(to top,rgba(4,6,10,.88),rgba(4,6,10,0));color:#fff;font:500 .8rem/1 Inter,system-ui,sans-serif;  /* fixed */
+  opacity:0;transform:translateY(6px);transition:opacity .3s ease,transform .3s ease;pointer-events:none}
+.ship-filmbox:hover .ship-bar,.ship-filmbox:focus-within .ship-bar,.ship-filmbox.is-paused .ship-bar,.ship-filmbox.is-tapped .ship-bar{opacity:1;transform:none;pointer-events:auto}
+.ship-bar button,.ship-sound{display:grid;place-items:center;border:0;color:#fff;cursor:pointer}  /* fixed */
+.ship-bar button{flex:none;width:44px;height:44px;margin:-6px;padding:0;border-radius:50%;background:none}
+.ship-bar button:hover{background:rgba(255,255,255,.16)}  /* fixed */
+.ship-bar button:focus-visible,.ship-sound:focus-visible{outline:2px solid #5ee7ff;outline-offset:2px}  /* fixed */
+.ship-bar svg,.ship-sound svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ship-bar .i-play,.ship-bar .i-pause{fill:currentColor}
+.ship-bar .is-off,.ship-sound .is-off{display:none}
+/* the sound button: top right, always there, named, and pulsing until it's first used */
+.ship-sound{position:absolute;top:clamp(1.4rem,3vw,2.2rem);right:clamp(1.2rem,2.4vw,1.8rem);z-index:2;grid-auto-flow:column;gap:.55rem;height:48px;padding:0 1rem 0 .85rem;border-radius:999px;
+  background:rgba(255,255,255,.95);color:#0b0d1c;box-shadow:0 2px 12px rgba(0,0,0,.4);font:700 .8rem/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;  /* fixed */
+  transition:background .25s ease}
+.ship-sound:hover{background:#fff}  /* fixed */
+.ship-sound.is-new{animation:ship-sound 1.8s ease-out infinite}
+@keyframes ship-sound{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 18px rgba(255,255,255,0)}}  /* fixed */
+.ship-sound.is-on{background:#feda75;color:#14101f;box-shadow:none}  /* fixed */
+@media (prefers-reduced-motion:reduce){.ship-sound.is-new{animation:none}}
+@media (max-width:760px){.ship-sound{top:1rem;right:.85rem;height:40px;padding:0 .8rem 0 .7rem}}
+.ship-bar input[type=range]{flex:1;min-width:0;height:44px;margin:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;--p:0%}
+.ship-bar input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,#feda75 var(--p),rgba(255,255,255,.3) var(--p))}  /* fixed */
+.ship-bar input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.3)}  /* fixed */
+.ship-bar input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:#feda75}  /* fixed */
+.ship-bar input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:#fff;border:0}  /* fixed */
+.ship-bar input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0}  /* fixed */
+.ship-bar time{flex:none;min-width:5.6em;text-align:right;font-variant-numeric:tabular-nums;opacity:.85}
 .ship-film{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:#04060a}  /* fixed */
 </style>
 {% endblock %}
@@ -110,9 +148,17 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
     <div class="ha-sec">
       <div class="ha-sec__head"><h3 id="film">The film</h3><p>The whole thing in forty seconds.</p></div>
       <div class="ship-wide">
+        <div class="ship-filmbox" data-ship-filmbox>
         <video class="ship-film" data-ship-film muted playsinline loop preload="none" width="1280" height="720"
           poster="/assets/playground/insta-drop/film-poster.webp" data-src="/assets/playground/insta-drop/film.mp4"
           aria-label="A forty-second film: a phone feed full of noise, an arcade title card, the starship built panel by panel in the dock, the launch, and a pixel fight against the Instagram logo ending on Game complete"></video>
+        <button type="button" class="ship-sound is-new" data-film-sound aria-label="Turn sound on" aria-pressed="false"><svg class="i-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg><svg class="i-vol is-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg><span data-film-sound-label>Sound off</span></button>
+        <div class="ship-bar" role="group" aria-label="Film controls">
+          <button type="button" data-film-play aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg><svg class="i-play is-off" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg></button>
+          <input type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub the film" data-film-seek>
+          <time data-film-time>0:00 / 0:40</time>
+        </div>
+      </div>
       </div>
     </div>
 
@@ -157,17 +203,52 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
 // is on screen; with reduced motion it waits for the visitor's own play
 (() => {
   const v = document.querySelector('[data-ship-film]');
-  if (!v || !('IntersectionObserver' in window)) { if (v) { v.src = v.dataset.src; v.controls = true; } return; }
+  if (!v) return;
+  const box = document.querySelector('[data-ship-filmbox]');
+  const $ = q => box.querySelector(q);
+  const playB = $('[data-film-play]'), seek = $('[data-film-seek]'), tm = $('[data-film-time]'), snd = $('[data-film-sound]'), sndL = $('[data-film-sound-label]');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (still) { v.controls = true; v.preload = 'metadata'; v.src = v.dataset.src; return; }
-  // two watchers: the margin one fetches early, the plain one plays at half in view
-  const load = new IntersectionObserver(es => {
-    if (es.some(e => e.isIntersecting)){ v.src = v.dataset.src; load.disconnect(); }
-  }, { rootMargin: '400px 0px' });
-  load.observe(v);
+  const fmt = t => { t = Math.max(0, t | 0); return (t / 60 | 0) + ':' + String(t % 60).padStart(2, '0'); };
+  let userPaused = false, seeking = false;
+  v.muted = true; v.removeAttribute('controls');
+  const load = () => { if (!v.src) v.src = v.dataset.src; };
+  function ui() {
+    const playing = !v.paused;
+    playB.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    playB.querySelector('.i-pause').classList.toggle('is-off', !playing);
+    playB.querySelector('.i-play').classList.toggle('is-off', playing);
+    snd.setAttribute('aria-label', v.muted ? 'Turn sound on' : 'Turn sound off'); snd.setAttribute('aria-pressed', String(!v.muted));
+    snd.querySelector('.i-mute').classList.toggle('is-off', !v.muted);
+    snd.querySelector('.i-vol').classList.toggle('is-off', v.muted);
+    snd.classList.toggle('is-on', !v.muted); sndL.textContent = v.muted ? 'Sound off' : 'Sound on';
+    box.classList.toggle('is-paused', v.paused);
+  }
+  function tick() {
+    const d = v.duration || 39.6;
+    if (!seeking) { seek.value = Math.round(v.currentTime / d * 1000); seek.style.setProperty('--p', (v.currentTime / d * 100) + '%'); }
+    tm.textContent = fmt(v.currentTime) + ' / ' + fmt(d);
+  }
+  playB.addEventListener('click', () => { load(); if (v.paused) { userPaused = false; v.play().catch(() => {}); } else { userPaused = true; v.pause(); } });
+  snd.addEventListener('click', () => { snd.classList.remove('is-new'); load(); v.muted = !v.muted; if (!v.muted && v.paused && !userPaused) v.play().catch(() => {}); ui(); });
+  seek.addEventListener('input', () => { load(); seeking = true; const d = v.duration || 39.6; v.currentTime = seek.value / 1000 * d; seek.style.setProperty('--p', seek.value / 10 + '%'); tm.textContent = fmt(v.currentTime) + ' / ' + fmt(d); });
+  seek.addEventListener('change', () => { seeking = false; });
+  // a mouse click on the picture plays or pauses; a tap just brings the controls up for a few seconds
+  let tapT = 0;
+  v.addEventListener('pointerup', e => {
+    if (e.pointerType === 'mouse') return playB.click();
+    box.classList.add('is-tapped'); clearTimeout(tapT); tapT = setTimeout(() => box.classList.remove('is-tapped'), 3500);
+  });
+  ['play', 'pause', 'volumechange'].forEach(e => v.addEventListener(e, ui));
+  ['timeupdate', 'loadedmetadata', 'seeked'].forEach(e => v.addEventListener(e, tick));
+  ui(); tick();
+  if (still || !('IntersectionObserver' in window)) { if (still) { v.preload = 'metadata'; } load(); return; }
+  // the margin watcher fetches early; at half in view it plays (muted) unless the visitor paused it,
+  // and it pauses again (and mutes) once it's off screen
+  const pre = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { load(); pre.disconnect(); } }, { rootMargin: '400px 0px' });
+  pre.observe(v);
   new IntersectionObserver(es => {
-    for (const e of es){
-      if (e.intersectionRatio >= .5){ if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); }
+    for (const e of es) {
+      if (e.intersectionRatio >= .5) { load(); if (!userPaused) v.play().catch(() => {}); }
       else v.pause();
     }
   }, { threshold: [0, .5] }).observe(v);

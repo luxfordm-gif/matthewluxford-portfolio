@@ -208,7 +208,7 @@ function mount(box) {
   const root = document.createElement('div'); root.className = 'idf idf--game';
   root.innerHTML = `
     <canvas class="idf__cv idf__main" aria-hidden="true"></canvas><div class="idf__flash"></div>
-    <div class="idf__msg"><p class="idf__h idf__blink">${fine}CLICK TO PLAY${end}${coarse}TAP TO PLAY${end}</p><p class="idf__s">${fine}ARROWS MOVE · SPACE SHOOTS${end}${coarse}DRAG TO STEER · HOLD TO SHOOT${end}</p></div>
+    <div class="idf__msg"><p class="idf__h idf__ttl"></p><button type="button" class="idf__btn idf__play idf__blink">${fine}CLICK HERE TO PLAY${end}${coarse}TAP HERE TO PLAY${end}</button><p class="idf__s idf__how">${fine}ARROWS MOVE · SPACE SHOOTS${end}${coarse}DRAG TO STEER · HOLD TO SHOOT${end}</p></div>
     <div class="idf__crt"><canvas class="idf__cv" aria-hidden="true"></canvas><div class="idf__roll"></div>
       <div class="idf__text"><p class="idf__h"></p><p class="idf__p"></p><p class="idf__s idf__blink"></p></div>
       <div class="idf__scan"></div><div class="idf__vig"></div></div>
@@ -218,7 +218,7 @@ function mount(box) {
     <p class="idf__sr" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0"></p>`;
   box.appendChild(root);
   const $ = q => root.querySelector(q);
-  const cv = $('.idf__main'), g = cv.getContext('2d'), flashEl = $('.idf__flash'), msg = $('.idf__msg'), msgH = $('.idf__msg .idf__h');
+  const cv = $('.idf__main'), g = cv.getContext('2d'), flashEl = $('.idf__flash'), msg = $('.idf__msg'), msgH = $('.idf__ttl'), playBtn = $('.idf__play');
   const crt = $('.idf__crt'), nc = $('.idf__crt canvas'), n2 = nc.getContext('2d'), roll = $('.idf__roll'), ctext = $('.idf__text');
   const scEl = $('.sc'), lifeEls = [...root.querySelectorAll('.idf__lives svg')], mute = $('.idf__mute'), sr = $('.idf__sr');
   // the glyph lives on its own 48x48 canvas, redrawn only when cells come off
@@ -233,7 +233,7 @@ function mount(box) {
   setMute();
   const busy = () => ['enter', 'play', 'boom', 'exit', 'dying'].includes(s.mode);
   function start() {
-    sfx.unlock(); s = newGame(F.cw, F.ch); paused = false; disp = 0; sfx.play('start'); say('Game started. Three lives.'); ui(); kick();
+    try { sfx.unlock(); } catch (_) {} s = newGame(F.cw, F.ch); paused = false; disp = 0; sfx.play('start'); say('Game started. Three lives.'); ui(); kick();
   }
   function pause(why) { if (!busy() || paused) return; paused = true; inp.left = inp.right = inp.fire = inp.keyFire = false; inp.x = null; ui(); draw(); }
   function resume() { sfx.unlock(); paused = false; last = 0; ui(); kick(); }
@@ -247,9 +247,9 @@ function mount(box) {
     if (state === shown) return; shown = state;
     box.classList.toggle('is-playing', busy() && !paused);
     msg.style.display = state === 'idle' || state === 'paused' ? '' : 'none';
-    if (state === 'paused') { msgH.textContent = 'PAUSED'; msg.querySelector('.idf__s').innerHTML = `${fine}CLICK TO PLAY${end}${coarse}TAP TO PLAY${end}`; }
-    if (state === 'idle') { msgH.innerHTML = `${fine}CLICK TO PLAY${end}${coarse}TAP TO PLAY${end}`; msg.querySelector('.idf__s').innerHTML = `${fine}ARROWS MOVE · SPACE SHOOTS${end}${coarse}DRAG TO STEER · HOLD TO SHOOT${end}`; }
-    msgH.classList.toggle('idf__blink', state === 'idle');
+    msgH.textContent = state === 'paused' ? 'PAUSED' : ''; msgH.style.display = state === 'paused' ? '' : 'none';
+    playBtn.innerHTML = state === 'paused' ? `${fine}CLICK HERE TO RESUME${end}${coarse}TAP HERE TO RESUME${end}` : `${fine}CLICK HERE TO PLAY${end}${coarse}TAP HERE TO PLAY${end}`;
+    playBtn.classList.toggle('idf__blink', state === 'idle');
     const card = state === 'win' || state === 'over';
     crt.classList.toggle('is-on', card);
     if (card) {
@@ -326,7 +326,7 @@ function mount(box) {
   // ---- input ----
   const toX = e => { const r = cv.getBoundingClientRect(); return (e.clientX - r.left) / r.width * s.cw; };
   box.addEventListener('pointerdown', e => {
-    if (e.target.closest('.idf__mute')) return;
+    if (e.target.closest('.idf__mute, .idf__play')) return;      // the buttons handle their own click
     if (e.button > 0) return;
     if (document.activeElement !== box) box.focus({ preventScroll: true });
     if (!busy() || paused) { act(); if (!(busy() && !paused)) return; }
@@ -356,6 +356,7 @@ function mount(box) {
     if (k === ' ' || k === 'Spacebar' || k === 'ArrowUp' || k === 'w' || k === 'W') inp.keyFire = false;
   });
   box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) pause(); });
+  playBtn.addEventListener('click', e => { e.stopPropagation(); box.focus({ preventScroll: true }); if (!busy() || paused) act(); });
   mute.addEventListener('click', e => { e.stopPropagation(); sfx.unlock(); sfx.setMuted(!sfx.muted); setMute(); box.focus({ preventScroll: true }); });
 
   // ---- pause when off screen or the tab is hidden; re-fit on resize ----
