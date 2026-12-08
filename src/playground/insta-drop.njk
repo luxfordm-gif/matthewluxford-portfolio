@@ -1,0 +1,174 @@
+---
+title: "Insta Drop · Playground — Matthew Luxford"
+description: "A starship built one hull panel for every Instagram account I unfollowed, 1,523 of them, in three.js. Drag time to launch day, then beat the boss."
+canonical: "https://matthewluxford.co.uk/playground/insta-drop.html"
+permalink: /playground/insta-drop.html
+ogImageAlt: "Insta Drop, a starship in a dry dock built in three.js by Matthew Luxford"
+fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700&family=Press+Start+2P&family=VT323"
+ogType: "website"
+ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
+tags: experiment
+order: 5
+n: "05"
+expTitle: "Insta Drop"
+lead: "A data visualisation of 1,523 Instagram accounts unfollowed, one hull panel each."
+blurb: "A starship built one panel per unfollow, and a boss to beat at the end."
+still: "/assets/playground/insta-drop-still"
+stillPixel: true
+stillAlt: "A finished starship in an orbital dry dock, its hull a purple-to-orange checkerboard of panels, with the gantry, a control tower and a crew member beside it, drawn in dithered dots"
+dusk:
+  label: "A starship in an orbital dry dock, its purple-to-orange hull going on one panel per unfollowed account, with cranes, welding robots, drones and a small crew in hi-vis"
+  dir: "/assets/playground/insta-drop"
+  poster: false
+  scene: "/assets/playground/insta-drop.js"
+  key: "insta-drop"
+  ship: true
+---
+{% extends "layouts/playground.njk" %}
+
+{% block styles %}
+<style>
+{% include "partials/dusk-css.njk" %}
+/* Insta Drop: the ship draws at the screen's own resolution (its own
+   renderer, not the kit's dots), so the canvas just fills the stage */
+#insta-drop .dusk{background:#04060a}  /* fixed */
+#insta-drop .dusk canvas{width:100%;height:100%;image-rendering:auto}
+/* the panel card and the boss fight over the stage */
+.ship__card{position:absolute;z-index:3;display:grid;gap:2px;padding:.55rem .75rem .6rem;border-radius:4px;
+  background:rgba(7,8,20,.88);color:#eef0ff;font:500 .85rem/1.3 Inter,system-ui,sans-serif;pointer-events:none;  /* fixed */
+  box-shadow:0 0 0 1px rgba(94,231,255,.35);white-space:nowrap}  /* fixed */
+.ship__card b{font-weight:700}
+.ship__card span{color:#a3a8c8}  /* fixed */
+.ship__card .ship__handle{color:#feda75}  /* fixed */
+/* Spin: bottom right, level with Zoom; on, the camera turns round the ship */
+.ship__spin{position:absolute;right:clamp(1rem,3vw,2.5rem);bottom:clamp(1.5rem,5vh,3rem);z-index:2;
+  display:flex;align-items:center;gap:.45rem;height:44px;padding:0 1rem 0 .8rem;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.22);background:rgba(8,9,20,.55);color:rgba(255,255,255,.85);  /* fixed */
+  font:500 .72rem/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;
+  transition:background .3s ease,color .3s ease,border-color .3s ease}
+.ship__spin svg{width:18px;height:18px;flex:none}
+.ship__spin[aria-pressed="true"]{background:rgba(255,255,255,.92);color:#0b0d1c;border-color:transparent}  /* fixed */
+.ship__spin[aria-pressed="true"] svg{animation:ship-spin 2.4s linear infinite}
+@keyframes ship-spin{to{transform:rotate(360deg)}}
+.ship__spin:focus-visible{outline:2px solid #5ee7ff;outline-offset:3px}  /* fixed */
+@media (min-width:1024px){.ship__spin{height:52px}}
+@media (max-width:760px){.ship__spin{bottom:22px;right:1rem;width:44px;padding:0;justify-content:center}.ship__spin span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+.dusk.is-fight .ship__spin{opacity:0;pointer-events:none}
+.ship__finale{position:absolute;inset:0;z-index:1}
+.ship__finale:empty{display:none}
+/* the fight's canvases are dots: the stage's smooth-canvas rule above must not blur them */
+#insta-drop .ship__finale canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+/* Launch: appears bottom centre once Time is at the top */
+.ship__launch{position:absolute;left:50%;bottom:clamp(5.5rem,15vh,8rem);transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:.6rem;
+  height:56px;padding:0 1.8rem 0 1.4rem;border:0;border-radius:999px;cursor:pointer;background:#feda75;color:#14101f;  /* fixed */
+  font:700 .85rem/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 0 0 0 rgba(254,218,117,.6);
+  animation:ship-launch 1.8s ease-out infinite}
+.ship__launch[hidden]{display:none}
+.ship__launch svg{width:22px;height:22px}
+.ship__launch:focus-visible{outline:2px solid #5ee7ff;outline-offset:3px}  /* fixed */
+@keyframes ship-launch{0%{box-shadow:0 0 0 0 rgba(254,218,117,.55)}100%{box-shadow:0 0 0 22px rgba(254,218,117,0)}}  /* fixed */
+@media (prefers-reduced-motion:reduce){.ship__launch{animation:none}}
+@media (max-width:760px){.ship__launch{height:52px;bottom:96px}}
+/* the intro above the stage: two short paragraphs in the content column */
+.ship-intro{max-width:var(--w-content);margin:0 auto var(--sp-lg);padding:0 var(--pad);display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-md)}
+.ship-intro p{margin:0;font-size:var(--fs-body-lg);line-height:1.5;color:var(--ink-2)}
+.ship-intro p:first-child{grid-column:2}
+.ship-intro p:last-child{grid-column:2;font-size:var(--fs-body);color:var(--muted-strong)}
+@media (max-width:760px){.ship-intro{grid-template-columns:1fr;gap:.9rem}.ship-intro p:first-child,.ship-intro p:last-child{grid-column:1}}
+.dusk.is-fight .dusk__zoom,.dusk.is-fight .dusk__hint{opacity:0;pointer-events:none}
+/* the game and the film sit in the content column, not bleeding like the reel */
+.ship-wide{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad)}
+.ship-film{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:#04060a}  /* fixed */
+</style>
+{% endblock %}
+
+{% block main %}
+  {#- 05 Insta Drop — the Follow Cull starship (instagram-unfollow/rocket),
+      ported to three.js modules in scenes/insta-drop. Time on the left
+      slider builds it panel by panel; Pixel on the right runs from the ship
+      page's 3D look to its dither. At launch the pixel boss fight plays
+      over the stage (boss.js). Anonymised: counts per day only (data.js). -#}
+  <section class="pg-exp" id="insta-drop" aria-labelledby="insta-drop-title">
+    <div class="ship-intro">
+      <p>I'm unfollowing 1,523 Instagram accounts, 25 a day. A progress bar felt like a waste, so this is a data visualisation instead: every account gone is one hull panel on a starship.</p>
+      <p><strong>Time</strong>, on the left, walks from the empty dock on 29 Nov to launch day on 1 Feb. <strong>Pixel</strong>, on the right, turns the 3D into dots. Tap a panel for its number and the day it went on. At the top, hit Launch.</p>
+    </div>
+
+    {% include "partials/dusk-stage.njk" %}
+
+    {#- the boss fight, playable: the box and its game are partials/ship-game.njk
+        and scenes/insta-drop/game.js; the finale's "Play it yourself" scrolls here -#}
+    <div class="ha-sec" id="play">
+      <div class="ha-sec__head"><h3>Play it yourself</h3><p>(← → to move, space to fire. On a phone, drag to steer.)</p></div>
+      <div class="ship-wide">{% include "partials/ship-game.njk" %}</div>
+    </div>
+
+    {#- the 16:9 film from instagram-unfollow/work/film, muted, 1280px h264;
+        it plays only while it's on screen (none with reduced motion) -#}
+    <div class="ha-sec">
+      <div class="ha-sec__head"><h3 id="film">The film</h3><p>The whole thing in forty seconds.</p></div>
+      <div class="ship-wide">
+        <video class="ship-film" data-ship-film muted playsinline loop preload="none" width="1280" height="720"
+          poster="/assets/playground/insta-drop/film-poster.webp" data-src="/assets/playground/insta-drop/film.mp4"
+          aria-label="A forty-second film: a phone feed full of noise, an arcade title card, the starship built panel by panel in the dock, the launch, and a pixel fight against the Instagram logo ending on Game complete"></video>
+      </div>
+    </div>
+
+    {#- Stills: 1080×1350 frames from the page's own scene (frame.mjs through
+        __lightsOn, the 4:5 camera), q82 WebP with a 540px -sm. The captions
+        carry the date -#}
+    <div class="ha-sec">
+      <div class="ha-sec__head"><h3 id="stills">Stills</h3></div>
+      {% reel "Stills", "cards", { dots: 675 } %}
+        {%- for p in [
+          ["still-29nov", "29 Nov · An empty dock.", "The starship's outline in glowing blue wireframe on an empty dry dock, the gantry and control tower behind and two crew in hi-vis"],
+          ["still-03dec", "3 Dec · The engines go on first.", "Close on the back of the wireframe ship, three gold engine rings welded in place, a robot arm on the gantry above"],
+          ["still-25dec", "25 Dec · 575 panels. No day off.", "The gantry over the ship's tail, sparks flying where the crew weld purple and orange panels onto the wireframe"],
+          ["still-15jan", "15 Jan · Up close on the build line.", "Close on the gantry, robot arms placing pink panels with bright white edges onto the hull, the rest of the ship still wireframe"],
+          ["still-01feb", "1 Feb · 1,523. Hull sealed.", "The finished ship, a purple-to-orange checkerboard of panels with a dark canopy, the gantry rolled back behind it"],
+          ["still-01feb-rear", "1 Feb · Round the back.", "The finished ship from behind, its three engine pods in orange and pink panels, a crane tower beside it"],
+          ["still-pixel", "Pixel · Same ship, in dots.", "The finished ship and the dock drawn in a dithered palette of chunky dots"]
+        ] %}
+        {% reel_card "/assets/playground/insta-drop/" + p[0] + ".webp", p[2], p[1], { width: 1080, height: 1350, srcset: "/assets/playground/insta-drop/" + p[0] + "-sm.webp 540w, /assets/playground/insta-drop/" + p[0] + ".webp 1080w", sizes: "(max-width: 760px) 270px, 540px" } %}
+        {%- endfor %}
+      {% endreel %}
+    </div>
+
+    <div class="pg-exp__note">
+      <h3>Notes</h3>
+      <div>
+        <p class="ha-close">Built with Claude Code in three.js. The ship, the crew, the boss fight and the film are all drawn in code.</p>
+        <dl class="ruled">
+          <div class="ruled__row"><dt>The data</dt><dd>Counts per day, nothing else. A panel knows its number and the day it went on.</dd></div>
+          <div class="ruled__row"><dt>Pixel</dt><dd>One slider from smooth 3D down to dithered dots.</dd></div>
+          <div class="ruled__row"><dt>Launch day</dt><dd>1 Feb 2027. Drag Time to the top, then hit Launch.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+{% include "partials/dusk-script.njk" %}
+<script>
+// the film: fetched when it nears the screen, playing only while half of it
+// is on screen; with reduced motion it waits for the visitor's own play
+(() => {
+  const v = document.querySelector('[data-ship-film]');
+  if (!v || !('IntersectionObserver' in window)) { if (v) { v.src = v.dataset.src; v.controls = true; } return; }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still) { v.controls = true; v.preload = 'metadata'; v.src = v.dataset.src; return; }
+  // two watchers: the margin one fetches early, the plain one plays at half in view
+  const load = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting)){ v.src = v.dataset.src; load.disconnect(); }
+  }, { rootMargin: '400px 0px' });
+  load.observe(v);
+  new IntersectionObserver(es => {
+    for (const e of es){
+      if (e.intersectionRatio >= .5){ if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); }
+      else v.pause();
+    }
+  }, { threshold: [0, .5] }).observe(v);
+})();
+</script>
+{% endblock %}

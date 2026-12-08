@@ -21,6 +21,10 @@ for (const d of readdirSync(SCENES, { withFileTypes: true })){
   if (!d.isDirectory() || d.name === 'kit') continue;
   const main = join(SCENES, d.name, 'main.js');
   if (existsSync(main)) entryPoints[d.name] = main;
+  // a scene with a page-level game (Insta Drop) bundles it on its own, so
+  // the game loads without three.js: scenes/<name>/game.js -> <name>-game.js
+  const game = join(SCENES, d.name, 'game.js');
+  if (existsSync(game)) entryPoints[d.name + '-game'] = game;
 }
 
 const options = {
