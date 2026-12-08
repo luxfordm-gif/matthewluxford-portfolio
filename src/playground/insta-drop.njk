@@ -81,6 +81,21 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
 .dusk.is-fight .dusk__zoom,.dusk.is-fight .dusk__hint{opacity:0;pointer-events:none}
 /* the game and the film sit in the content column, not bleeding like the reel */
 .ship-wide{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad)}
+.ship-filmbox{position:relative;border-radius:12px;overflow:hidden;background:#04060a}  /* fixed */
+.ship-filmbox .ship-film{border-radius:0}
+.ship-bar{display:flex;align-items:center;gap:.75rem;padding:.35rem 1rem;background:#04060a;color:#fff;font:500 .8rem/1 Inter,system-ui,sans-serif}  /* fixed */
+.ship-bar button{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-6px;padding:0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer}  /* fixed */
+.ship-bar button:hover{background:rgba(255,255,255,.16)}  /* fixed */
+.ship-bar button:focus-visible{outline:2px solid #5ee7ff;outline-offset:1px}  /* fixed */
+.ship-bar svg{width:22px;height:22px;fill:currentColor}
+.ship-bar .is-off,.ship-bar [hidden]{display:none}
+.ship-bar input[type=range]{flex:1;min-width:0;height:44px;margin:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;--p:0%}
+.ship-bar input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,#feda75 var(--p),rgba(255,255,255,.3) var(--p))}  /* fixed */
+.ship-bar input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.3)}  /* fixed */
+.ship-bar input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:#feda75}  /* fixed */
+.ship-bar input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:#fff;border:0}  /* fixed */
+.ship-bar input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0}  /* fixed */
+.ship-bar time{flex:none;min-width:5.6em;text-align:right;font-variant-numeric:tabular-nums;opacity:.85}
 .ship-film{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:#04060a}  /* fixed */
 </style>
 {% endblock %}
@@ -110,9 +125,17 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
     <div class="ha-sec">
       <div class="ha-sec__head"><h3 id="film">The film</h3><p>The whole thing in forty seconds.</p></div>
       <div class="ship-wide">
+        <div class="ship-filmbox" data-ship-filmbox>
         <video class="ship-film" data-ship-film muted playsinline loop preload="none" width="1280" height="720"
           poster="/assets/playground/insta-drop/film-poster.webp" data-src="/assets/playground/insta-drop/film.mp4"
           aria-label="A forty-second film: a phone feed full of noise, an arcade title card, the starship built panel by panel in the dock, the launch, and a pixel fight against the Instagram logo ending on Game complete"></video>
+        <div class="ship-bar" role="group" aria-label="Film controls">
+          <button type="button" data-film-play aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="i-play is-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>
+          <input type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub the film" data-film-seek>
+          <time data-film-time>0:00 / 0:40</time>
+          <button type="button" data-film-sound aria-label="Turn sound on" aria-pressed="false"><svg class="i-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9zm13.6 3 2.4-2.4-1.4-1.4-2.4 2.4-2.4-2.4-1.4 1.4 2.4 2.4-2.4 2.4 1.4 1.4 2.4-2.4 2.4 2.4 1.4-1.4z"/></svg><svg class="i-vol is-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9zm11.5 3A4.5 4.5 0 0 0 12 8v8a4.5 4.5 0 0 0 2.5-4zM12 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
+        </div>
+      </div>
       </div>
     </div>
 
@@ -157,17 +180,45 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
 // is on screen; with reduced motion it waits for the visitor's own play
 (() => {
   const v = document.querySelector('[data-ship-film]');
-  if (!v || !('IntersectionObserver' in window)) { if (v) { v.src = v.dataset.src; v.controls = true; } return; }
+  if (!v) return;
+  const box = document.querySelector('[data-ship-filmbox]');
+  const $ = q => box.querySelector(q);
+  const playB = $('[data-film-play]'), seek = $('[data-film-seek]'), tm = $('[data-film-time]'), snd = $('[data-film-sound]');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (still) { v.controls = true; v.preload = 'metadata'; v.src = v.dataset.src; return; }
-  // two watchers: the margin one fetches early, the plain one plays at half in view
-  const load = new IntersectionObserver(es => {
-    if (es.some(e => e.isIntersecting)){ v.src = v.dataset.src; load.disconnect(); }
-  }, { rootMargin: '400px 0px' });
-  load.observe(v);
+  const fmt = t => { t = Math.max(0, t | 0); return (t / 60 | 0) + ':' + String(t % 60).padStart(2, '0'); };
+  let userPaused = false, seeking = false;
+  v.muted = true; v.removeAttribute('controls');
+  const load = () => { if (!v.src) v.src = v.dataset.src; };
+  function ui() {
+    const playing = !v.paused;
+    playB.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    playB.querySelector('.i-pause').classList.toggle('is-off', !playing);
+    playB.querySelector('.i-play').classList.toggle('is-off', playing);
+    snd.setAttribute('aria-label', v.muted ? 'Turn sound on' : 'Turn sound off'); snd.setAttribute('aria-pressed', String(!v.muted));
+    snd.querySelector('.i-mute').classList.toggle('is-off', !v.muted);
+    snd.querySelector('.i-vol').classList.toggle('is-off', v.muted);
+  }
+  function tick() {
+    const d = v.duration || 39.6;
+    if (!seeking) { seek.value = Math.round(v.currentTime / d * 1000); seek.style.setProperty('--p', (v.currentTime / d * 100) + '%'); }
+    tm.textContent = fmt(v.currentTime) + ' / ' + fmt(d);
+  }
+  playB.addEventListener('click', () => { load(); if (v.paused) { userPaused = false; v.play().catch(() => {}); } else { userPaused = true; v.pause(); } });
+  snd.addEventListener('click', () => { load(); v.muted = !v.muted; if (!v.muted && v.paused && !userPaused) v.play().catch(() => {}); ui(); });
+  seek.addEventListener('input', () => { load(); seeking = true; const d = v.duration || 39.6; v.currentTime = seek.value / 1000 * d; seek.style.setProperty('--p', seek.value / 10 + '%'); tm.textContent = fmt(v.currentTime) + ' / ' + fmt(d); });
+  seek.addEventListener('change', () => { seeking = false; });
+  v.addEventListener('click', () => playB.click());
+  ['play', 'pause', 'volumechange'].forEach(e => v.addEventListener(e, ui));
+  ['timeupdate', 'loadedmetadata', 'seeked'].forEach(e => v.addEventListener(e, tick));
+  ui(); tick();
+  if (still || !('IntersectionObserver' in window)) { if (still) { v.preload = 'metadata'; } load(); return; }
+  // the margin watcher fetches early; at half in view it plays (muted) unless the visitor paused it,
+  // and it pauses again (and mutes) once it's off screen
+  const pre = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { load(); pre.disconnect(); } }, { rootMargin: '400px 0px' });
+  pre.observe(v);
   new IntersectionObserver(es => {
-    for (const e of es){
-      if (e.intersectionRatio >= .5){ if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); }
+    for (const e of es) {
+      if (e.intersectionRatio >= .5) { load(); if (!userPaused) v.play().catch(() => {}); }
       else v.pause();
     }
   }, { threshold: [0, .5] }).observe(v);
