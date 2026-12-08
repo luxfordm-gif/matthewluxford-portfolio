@@ -57,6 +57,9 @@ dusk:
 .ship__finale{position:absolute;inset:0;z-index:1}
 .ship__finale:empty{display:none}
 .dusk.is-fight .dusk__zoom,.dusk.is-fight .dusk__hint{opacity:0;pointer-events:none}
+/* the game and the film sit in the content column, not bleeding like the reel */
+.ship-wide{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad)}
+.ship-film{display:block;width:100%;height:auto;max-width:1100px;margin-inline:auto;aspect-ratio:16/9;border-radius:12px;background:#04060a}  /* fixed */
 </style>
 {% endblock %}
 
@@ -68,9 +71,80 @@ dusk:
       over the stage (boss.js). Anonymised: counts per day only (data.js). -#}
   <section class="pg-exp" id="insta-drop" aria-labelledby="insta-drop-title">
     {% include "partials/dusk-stage.njk" %}
+
+    {#- the boss fight, playable: the box and its game are partials/ship-game.njk
+        and scenes/insta-drop/game.js; the finale's "Play it yourself" scrolls here -#}
+    <div class="ha-sec" id="play">
+      <div class="ha-sec__head"><h3>Play it yourself</h3><p>(← → to move, space to fire. On a phone, drag to steer.)</p></div>
+      <div class="ship-wide">{% include "partials/ship-game.njk" %}</div>
+    </div>
+
+    {#- the 16:9 film from instagram-unfollow/work/film, muted, 1280px h264;
+        it plays only while it's on screen (none with reduced motion) -#}
+    <div class="ha-sec">
+      <div class="ha-sec__head"><h3 id="film">The film</h3><p>The whole thing in forty seconds.</p></div>
+      <div class="ship-wide">
+        <video class="ship-film" data-ship-film muted playsinline loop preload="none" width="1280" height="720"
+          poster="/assets/playground/insta-drop/film-poster.webp" data-src="/assets/playground/insta-drop/film.mp4"
+          aria-label="A forty-second film: a phone feed full of noise, an arcade title card, the starship built panel by panel in the dock, the launch, and a pixel fight against the Instagram logo ending on Game complete"></video>
+      </div>
+    </div>
+
+    {#- Stills: 1080×1350 frames from the page's own scene (frame.mjs through
+        __lightsOn, the 4:5 camera), q82 WebP with a 540px -sm. The captions
+        carry the date -#}
+    <div class="ha-sec">
+      <div class="ha-sec__head"><h3 id="stills">Stills</h3></div>
+      {% reel "Stills", "cards", { dots: 675 } %}
+        {%- for p in [
+          ["still-29nov", "29 Nov · An empty dock.", "The starship's outline in glowing blue wireframe on an empty dry dock, the gantry and control tower behind and two crew in hi-vis"],
+          ["still-03dec", "3 Dec · The engines go on first.", "Close on the back of the wireframe ship, three gold engine rings welded in place, a robot arm on the gantry above"],
+          ["still-25dec", "25 Dec · 575 panels. No day off.", "The gantry over the ship's tail, sparks flying where the crew weld purple and orange panels onto the wireframe"],
+          ["still-15jan", "15 Jan · Up close on the build line.", "Close on the gantry, robot arms placing pink panels with bright white edges onto the hull, the rest of the ship still wireframe"],
+          ["still-01feb", "1 Feb · 1,523. Hull sealed.", "The finished ship, a purple-to-orange checkerboard of panels with a dark canopy, the gantry rolled back behind it"],
+          ["still-01feb-rear", "1 Feb · Round the back.", "The finished ship from behind, its three engine pods in orange and pink panels, a crane tower beside it"],
+          ["still-pixel", "Pixel · Same ship, in dots.", "The finished ship and the dock drawn in a dithered palette of chunky dots"]
+        ] %}
+        {% reel_card "/assets/playground/insta-drop/" + p[0] + ".webp", p[2], p[1], { width: 1080, height: 1350, srcset: "/assets/playground/insta-drop/" + p[0] + "-sm.webp 540w, /assets/playground/insta-drop/" + p[0] + ".webp 1080w", sizes: "(max-width: 760px) 270px, 540px" } %}
+        {%- endfor %}
+      {% endreel %}
+    </div>
+
+    <div class="pg-exp__note">
+      <h3>Notes</h3>
+      <div>
+        <p class="ha-close">I'm unfollowing 1,523 Instagram accounts with Claude Code, 25 a day, slow enough to stay clear of Instagram's ban hammer. A progress bar felt like a waste, so it builds a ship instead: a hull panel for every account gone, and a boss at the end.</p>
+        <dl class="ruled">
+          <div class="ruled__row"><dt>The data</dt><dd>Counts per day, nothing else. A panel knows its number and the day it went on.</dd></div>
+          <div class="ruled__row"><dt>Pixel</dt><dd>One slider from smooth 3D down to dithered dots.</dd></div>
+          <div class="ruled__row"><dt>Launch day</dt><dd>1 Feb 2027. Drag Time to the top to see it early.</dd></div>
+        </dl>
+      </div>
+    </div>
   </section>
 {% endblock %}
 
 {% block scripts %}
 {% include "partials/dusk-script.njk" %}
+<script>
+// the film: fetched when it nears the screen, playing only while half of it
+// is on screen; with reduced motion it waits for the visitor's own play
+(() => {
+  const v = document.querySelector('[data-ship-film]');
+  if (!v || !('IntersectionObserver' in window)) { if (v) { v.src = v.dataset.src; v.controls = true; } return; }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still) { v.controls = true; v.preload = 'metadata'; v.src = v.dataset.src; return; }
+  // two watchers: the margin one fetches early, the plain one plays at half in view
+  const load = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting)){ v.src = v.dataset.src; load.disconnect(); }
+  }, { rootMargin: '400px 0px' });
+  load.observe(v);
+  new IntersectionObserver(es => {
+    for (const e of es){
+      if (e.intersectionRatio >= .5){ if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); }
+      else v.pause();
+    }
+  }, { threshold: [0, .5] }).observe(v);
+})();
+</script>
 {% endblock %}
