@@ -11,7 +11,7 @@ tags: experiment
 order: 5
 n: "05"
 expTitle: "Insta Drop"
-lead: "1,523 Instagram accounts unfollowed, one hull panel each. Drag time from the empty dock to launch day."
+lead: "A data visualisation of 1,523 Instagram accounts unfollowed, one hull panel each."
 blurb: "A starship built one panel per unfollow, and a boss to beat at the end."
 still: "/assets/playground/insta-drop-still"
 stillPixel: true
@@ -69,13 +69,12 @@ dusk:
 @keyframes ship-launch{0%{box-shadow:0 0 0 0 rgba(254,218,117,.55)}100%{box-shadow:0 0 0 22px rgba(254,218,117,0)}}  /* fixed */
 @media (prefers-reduced-motion:reduce){.ship__launch{animation:none}}
 @media (max-width:760px){.ship__launch{height:52px;bottom:96px}}
-/* the build, three frames, above the stage */
-.ship-strip{max-width:var(--w-content);margin:0 auto var(--sp-lg);padding:0 var(--pad);display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-sm)}
-.ship-strip figure{margin:0;display:grid;gap:.5rem}
-.ship-strip img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;background:#04060a}  /* fixed */
-.ship-strip figcaption{font-size:.9rem;line-height:1.4;color:var(--ink-2)}
-.ship-strip figcaption b{display:block;color:var(--ink);font-weight:600}
-@media (max-width:760px){.ship-strip{gap:.5rem}.ship-strip img{aspect-ratio:4/5}.ship-strip figcaption{font-size:.78rem}}
+/* the intro above the stage: two short paragraphs in the content column */
+.ship-intro{max-width:var(--w-content);margin:0 auto var(--sp-lg);padding:0 var(--pad);display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-md)}
+.ship-intro p{margin:0;font-size:var(--fs-body-lg);line-height:1.5;color:var(--ink-2)}
+.ship-intro p:first-child{grid-column:2}
+.ship-intro p:last-child{grid-column:2;font-size:var(--fs-body);color:var(--muted-strong)}
+@media (max-width:760px){.ship-intro{grid-template-columns:1fr;gap:.9rem}.ship-intro p:first-child,.ship-intro p:last-child{grid-column:1}}
 .dusk.is-fight .dusk__zoom,.dusk.is-fight .dusk__hint{opacity:0;pointer-events:none}
 /* the game and the film sit in the content column, not bleeding like the reel */
 .ship-wide{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad)}
@@ -90,11 +89,9 @@ dusk:
       page's 3D look to its dither. At launch the pixel boss fight plays
       over the stage (boss.js). Anonymised: counts per day only (data.js). -#}
   <section class="pg-exp" id="insta-drop" aria-labelledby="insta-drop-title">
-    {#- the build in three frames, from the Stills below -#}
-    <div class="ship-strip">
-      <figure><img src="/assets/playground/insta-drop/still-29nov-sm.webp" width="540" height="675" loading="eager" alt="The starship's outline in blue wireframe on an empty dry dock with the gantry behind"><figcaption><b>29 Nov · Day one</b>An empty dock and a blueprint.</figcaption></figure>
-      <figure><img src="/assets/playground/insta-drop/still-25dec-sm.webp" width="540" height="675" loading="eager" alt="Sparks flying as the crew weld purple and orange panels onto the wireframe hull"><figcaption><b>25 Dec · 575 panels</b>One a day per account, no day off.</figcaption></figure>
-      <figure><img src="/assets/playground/insta-drop/still-01feb-sm.webp" width="540" height="675" loading="eager" alt="The finished ship, a purple-to-orange checkerboard hull with the gantry rolled back"><figcaption><b>1 Feb · 1,523</b>Hull sealed. Time to launch.</figcaption></figure>
+    <div class="ship-intro">
+      <p>I'm unfollowing 1,523 Instagram accounts, 25 a day. A progress bar felt like a waste, so this is a data visualisation instead: every account gone is one hull panel on a starship.</p>
+      <p><strong>Time</strong>, on the left, walks from the empty dock on 29 Nov to launch day on 1 Feb. <strong>Pixel</strong>, on the right, turns the 3D into dots. Tap a panel for its number and the day it went on. At the top, hit Launch.</p>
     </div>
 
     {% include "partials/dusk-stage.njk" %}
@@ -140,7 +137,7 @@ dusk:
     <div class="pg-exp__note">
       <h3>Notes</h3>
       <div>
-        <p class="ha-close">I'm unfollowing 1,523 Instagram accounts with Claude Code, 25 a day, slow enough to stay clear of Instagram's ban hammer. A progress bar felt like a waste, so it builds a ship instead: a hull panel for every account gone, and a boss at the end.</p>
+        <p class="ha-close">Built with Claude Code in three.js. The ship, the crew, the boss fight and the film are all drawn in code.</p>
         <dl class="ruled">
           <div class="ruled__row"><dt>The data</dt><dd>Counts per day, nothing else. A panel knows its number and the day it went on.</dd></div>
           <div class="ruled__row"><dt>Pixel</dt><dd>One slider from smooth 3D down to dithered dots.</dd></div>
