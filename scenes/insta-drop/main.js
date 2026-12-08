@@ -251,6 +251,8 @@ function build(stage){
     if (hint) hint.classList.remove('is-on');
     try { localStorage.setItem(KEY + ':looked', '1'); } catch (e){}
   };
+  // the hint is the page's one big prompt: any touch of the stage, a slider included, clears it for good
+  stage.addEventListener('pointerdown', () => { if (hint && hint.classList.contains('is-on')) look.onUse(); }, true);
   const ready = (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve())
     .catch(() => {}).then(() => { wake(); });
 
