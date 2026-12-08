@@ -11,7 +11,7 @@ tags: experiment
 order: 5
 n: "05"
 expTitle: "Insta Drop"
-lead: "A data visualisation of 1,523 Instagram accounts unfollowed, one hull panel each."
+lead: "I'm unfollowing 1,523 Instagram accounts, 25 a day. A progress bar felt like a waste, so this is a data visualisation: every account gone is one hull panel on a starship."
 blurb: "A starship built one panel per unfollow, and a boss to beat at the end."
 still: "/assets/playground/insta-drop-still"
 stillPixel: true
@@ -70,8 +70,10 @@ dusk:
 @keyframes ship-launch{0%{box-shadow:0 0 0 0 rgba(254,218,117,.55)}100%{box-shadow:0 0 0 22px rgba(254,218,117,0)}}  /* fixed */
 @media (prefers-reduced-motion:reduce){.ship__launch{animation:none}}
 @media (max-width:760px){.ship__launch{height:52px;bottom:96px}}
+/* the head sits close to the how-to line and the stage */
+body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
 /* the intro above the stage: two short paragraphs in the content column */
-.ship-intro{max-width:var(--w-content);margin:0 auto var(--sp-lg);padding:0 var(--pad);display:grid;gap:var(--sp-sm)}
+.ship-intro{max-width:var(--w-content);margin:0 auto var(--sp-md);padding:0 var(--pad);display:grid;gap:var(--sp-sm)}
 .ship-intro p{margin:0;max-width:var(--w-prose);font-size:var(--fs-body-lg);line-height:1.5;color:var(--ink-2)}
 .ship-intro p:last-child{font-size:var(--fs-body);color:var(--muted-strong)}
 /* everything on this page hangs off the left edge: no 1fr/2fr indent */
@@ -91,8 +93,7 @@ dusk:
       over the stage (boss.js). Anonymised: counts per day only (data.js). -#}
   <section class="pg-exp" id="insta-drop" aria-labelledby="insta-drop-title">
     <div class="ship-intro">
-      <p>I'm unfollowing 1,523 Instagram accounts, 25 a day. A progress bar felt like a waste, so this is a data visualisation instead: every account gone is one hull panel on a starship.</p>
-      <p><strong>Time</strong>, on the left, walks from the empty dock on 29 Nov to launch day on 1 Feb. <strong>Pixel</strong>, on the right, turns the 3D into dots. Tap a panel for its number and the day it went on. At the top, hit Launch.</p>
+      <p><strong>Time</strong> on the left, <strong>Pixel</strong> on the right. Tap a panel for its number and the day it went on. At the top, hit Launch.</p>
     </div>
 
     {% include "partials/dusk-stage.njk" %}
