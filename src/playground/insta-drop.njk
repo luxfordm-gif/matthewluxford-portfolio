@@ -60,9 +60,9 @@ dusk:
 /* the fight's canvases are dots: the stage's smooth-canvas rule above must not blur them */
 #insta-drop .ship__finale canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 /* the look-around hint: the page's one fully 3D scene, so the prompt sits dead centre and is big */
-#insta-drop .dusk__hint{top:50%;bottom:auto;left:50%;transform:translate(-50%,calc(-50% + 6px));padding:1rem 1.6rem;border-radius:1.1rem;
-  font-size:clamp(.78rem,1.45vw,1.4rem);line-height:1.7;letter-spacing:.14em;text-align:center;background:rgba(8,9,20,.62);color:#fff;  /* fixed */
-  box-shadow:0 0 0 1px rgba(255,255,255,.25);white-space:normal;max-width:min(78%,44rem)}
+#insta-drop .dusk__hint{top:50%;bottom:auto;left:50%;transform:translate(-50%,calc(-50% + 6px));padding:.5rem 1rem;border-radius:999px;
+  font-size:clamp(.72rem,.85vw,.8rem);line-height:1.6;letter-spacing:.14em;text-align:center;background:rgba(8,9,20,.55);color:rgba(255,255,255,.9)}  /* fixed */
+@media (max-width:760px){ #insta-drop .dusk__hint{border-radius:1rem;white-space:normal;max-width:92%;font-size:.66rem;letter-spacing:.1em;padding:.5rem .9rem}}
 #insta-drop .dusk__hint.is-on{transform:translate(-50%,-50%)}
 #insta-drop .dusk__hint-sep{display:block;height:0;overflow:hidden}
 #insta-drop .dusk.is-call:not(.is-called) .dusk__hint.is-on{opacity:1}
