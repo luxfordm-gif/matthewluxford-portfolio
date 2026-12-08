@@ -223,6 +223,9 @@ export const CSS = `
 .idf__msg .idf__h { color: ${C.gold}; text-shadow: .1em .1em 0 #b0164a; }
 .idf__msg .idf__blink { animation: idf-blink 1s steps(1) infinite; }
 .idf__msg .idf__s { margin-top: 1.4em; color: ${C.cyan}; }
+.idf__msg .idf__play { pointer-events: auto; color: ${C.gold}; border-color: ${C.gold}; font-size: clamp(10px, min(3.2cqi, 3.6cqh), 20px); padding: 1.1em 1.6em 1em; }
+.idf__msg .idf__play:hover { background: ${C.gold}; color: ${C.ink}; }
+.idf__msg .idf__ttl { margin-bottom: .8em; }
 @keyframes idf-blink { 50% { opacity: 0; } }
 .idf__mute { position: absolute; z-index: 6; top: clamp(8px, 2cqi, 14px); right: clamp(8px, 2cqi, 14px); appearance: none; margin: 0; cursor: pointer; padding: .7em .8em .6em;
   font: clamp(7px, 1.4cqi, 9px)/1 "Press Start 2P", monospace; color: ${C.cream}; background: rgba(10,12,28,.7); border: 2px solid rgba(244,241,234,.5); border-radius: 0; }
