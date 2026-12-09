@@ -45,6 +45,7 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
   background:var(--dark);
 }
 .pg-tile__img{position:relative}
+.pg-tile__img picture{display:contents}
 .pg-tile__vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s var(--ease);pointer-events:none}
 .pg-tile__vid.is-on{opacity:1}
 .pg-tile__img img{
@@ -105,10 +106,12 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
     {%- for e in exps %}
     <a class="pg-tile{% if loop.first %} pg-tile--new{% endif %}" href="{{ e.url }}">
       <span class="pg-tile__img">
-        {%- if e.data.stillPixel %}<img class="is-pixel" src="{{ e.data.still }}.webp" width="800" height="500" alt="{{ e.data.stillAlt }}" loading="eager" draggable="false" />
+        {%- if loop.first and e.data.stillWide %}<picture><source media="(min-width:761px)" srcset="{{ e.data.stillWide }}-sm.webp 1200w, {{ e.data.stillWide }}.webp 2000w" sizes="78vw" width="2000" height="857" /><img src="{{ e.data.still }}-sm.webp" srcset="{{ e.data.still }}-sm.webp 800w, {{ e.data.still }}.webp 1600w" sizes="calc(100vw - 2.5rem)" width="1600" height="1000" alt="{{ e.data.stillAlt }}" loading="eager" fetchpriority="high" draggable="false" /></picture>
+        {%- elif e.data.stillPixel %}<img class="is-pixel" src="{{ e.data.still }}.webp" width="800" height="500" alt="{{ e.data.stillAlt }}" loading="eager" draggable="false" />
         {%- else %}<img src="{{ e.data.still }}.webp" srcset="{{ e.data.still }}-sm.webp 800w, {{ e.data.still }}.webp 1600w" sizes="(max-width:760px) calc(100vw - 2.5rem), (max-width:1100px) 45vw, 28vw" width="1600" height="1000" alt="{{ e.data.stillAlt }}" loading="eager" draggable="false" />
         {%- endif %}
-        {%- if e.data.tileVideo %}<video class="pg-tile__vid" data-tile-video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="{{ e.data.tileVideo }}"></video>{% endif %}</span>
+        {#- a featured tile is wide, so a small loop would be soft: it only plays one made for that size (tileVideoWide) -#}
+        {%- if e.data.tileVideo and (not loop.first or e.data.tileVideoWide) %}<video class="pg-tile__vid" data-tile-video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="{{ e.data.tileVideoWide if loop.first and e.data.tileVideoWide else e.data.tileVideo }}"></video>{% endif %}</span>
       <span class="pg-tile__row"><span class="n">{{ "0" + loop.index if loop.index < 10 else loop.index }}</span><strong>{{ e.data.tileTitle or e.data.expTitle }}</strong><span class="go" aria-hidden="true">→</span></span>
       <span class="pg-tile__desc">{{ e.data.blurb }}</span>
     </a>
