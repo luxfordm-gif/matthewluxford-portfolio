@@ -498,18 +498,18 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 {%- endif %}
 {% block main %}{% endblock %}
 {%- if order %}
-{%- set exps = collections.experiment | sort(false, false, "data.order") %}
+{%- set exps = collections.experiment | sort(false, false, "data.order") | reverse %}
 {%- for e in exps %}{% if e.url == page.url %}
   {%- set prev = exps[loop.index0 - 1] if not loop.first else null %}
   {%- set next = exps[loop.index0 + 1] if not loop.last else null %}
   <nav class="pg-pager" aria-label="More experiments">
     <div class="pg-pager__in">
       {%- if prev %}
-      <a class="pg-pager__prev" href="{{ prev.url }}"><span class="pg-pager__k">← Previous</span><span class="pg-pager__t"><span class="n">{{ prev.data.n }}</span>{{ prev.data.expTitle }}</span></a>
+      <a class="pg-pager__prev" href="{{ prev.url }}"><span class="pg-pager__k">← Previous</span><span class="pg-pager__t"><span class="n">{{ "0" + loop.index0 if loop.index0 < 10 else loop.index0 }}</span>{{ prev.data.expTitle }}</span></a>
       {%- else %}<span></span>{% endif %}
       <a class="pg-pager__all" href="/playground.html">All experiments</a>
       {%- if next %}
-      <a class="pg-pager__next" href="{{ next.url }}"><span class="pg-pager__k">Next →</span><span class="pg-pager__t"><span class="n">{{ next.data.n }}</span>{{ next.data.expTitle }}</span></a>
+      <a class="pg-pager__next" href="{{ next.url }}"><span class="pg-pager__k">Next →</span><span class="pg-pager__t"><span class="n">{{ "0" + (loop.index0 + 2) if loop.index0 + 2 < 10 else loop.index0 + 2 }}</span>{{ next.data.expTitle }}</span></a>
       {%- else %}<span></span>{% endif %}
     </div>
   </nav>

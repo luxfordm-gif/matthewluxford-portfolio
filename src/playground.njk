@@ -29,8 +29,15 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 .case__head,.pg-wall,.terms-footer{max-width:max(var(--w-content),78vw)}
 .pg-wall{
   margin:0 auto;padding:0 var(--pad) var(--sp-2xl);
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-xl) var(--sp-md);
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-xl) var(--sp-md);
 }
+/* the newest is always first and always big: it takes the full row, the rest
+   sit three up and smaller. The numbers come from the order (newest 01), so
+   a new experiment slides everything else down one. */
+.pg-tile--new{grid-column:1 / -1}
+.pg-tile--new .pg-tile__img{aspect-ratio:21 / 9}
+.pg-tile--new strong{font-size:var(--fs-h3,1.6rem)}
+.pg-tile--new .pg-tile__desc{font-size:var(--fs-body-lg)}
 .pg-tile{display:flex;flex-direction:column}
 .pg-tile__img{
   display:block;aspect-ratio:16 / 10;overflow:hidden;
@@ -50,15 +57,19 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 .pg-tile:hover .pg-tile__img img{transform:scale(1.02)}
 .pg-tile__row{
   display:grid;grid-template-columns:3rem 1fr auto;gap:1rem;align-items:baseline;
-  margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--line);
+  margin-top:1rem;padding-top:.85rem;border-top:1px solid var(--line);
 }
 .pg-tile .n{font-size:.85rem;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
 .pg-tile strong{font-size:var(--fs-h4);font-weight:600;letter-spacing:-.015em}
 .pg-tile .go{font-size:1rem;color:var(--muted);transition:transform .3s var(--ease),color .25s var(--ease)}
 .pg-tile:hover .go{transform:translateX(4px);color:var(--ink)}
 .pg-tile__desc{margin:.35rem 0 0 4rem;max-width:var(--w-narrow);color:var(--muted-strong)}
+@media (max-width:1100px){
+  .pg-wall{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media (max-width:760px){
   .pg-wall{grid-template-columns:1fr;gap:var(--sp-lg)}
+  .pg-tile--new .pg-tile__img{aspect-ratio:16 / 10}
   .pg-tile__row{grid-template-columns:2.5rem 1fr auto;gap:.75rem}
   .pg-tile__desc{margin-left:3.25rem}
 }
@@ -92,13 +103,13 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
       800×500, lossless, scaled up with crisp pixels like the shader. -#}
   <nav class="pg-wall" aria-label="Experiments">
     {%- for e in exps %}
-    <a class="pg-tile" href="{{ e.url }}">
+    <a class="pg-tile{% if loop.first %} pg-tile--new{% endif %}" href="{{ e.url }}">
       <span class="pg-tile__img">
         {%- if e.data.stillPixel %}<img class="is-pixel" src="{{ e.data.still }}.webp" width="800" height="500" alt="{{ e.data.stillAlt }}" loading="eager" draggable="false" />
-        {%- else %}<img src="{{ e.data.still }}.webp" srcset="{{ e.data.still }}-sm.webp 800w, {{ e.data.still }}.webp 1600w" sizes="(max-width:760px) calc(100vw - 2.5rem), 40vw" width="1600" height="1000" alt="{{ e.data.stillAlt }}" loading="eager" draggable="false" />
+        {%- else %}<img src="{{ e.data.still }}.webp" srcset="{{ e.data.still }}-sm.webp 800w, {{ e.data.still }}.webp 1600w" sizes="(max-width:760px) calc(100vw - 2.5rem), (max-width:1100px) 45vw, 28vw" width="1600" height="1000" alt="{{ e.data.stillAlt }}" loading="eager" draggable="false" />
         {%- endif %}
         {%- if e.data.tileVideo %}<video class="pg-tile__vid" data-tile-video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="{{ e.data.tileVideo }}"></video>{% endif %}</span>
-      <span class="pg-tile__row"><span class="n">{{ e.data.n }}</span><strong>{{ e.data.tileTitle or e.data.expTitle }}</strong><span class="go" aria-hidden="true">→</span></span>
+      <span class="pg-tile__row"><span class="n">{{ "0" + loop.index if loop.index < 10 else loop.index }}</span><strong>{{ e.data.tileTitle or e.data.expTitle }}</strong><span class="go" aria-hidden="true">→</span></span>
       <span class="pg-tile__desc">{{ e.data.blurb }}</span>
     </a>
     {%- endfor %}
