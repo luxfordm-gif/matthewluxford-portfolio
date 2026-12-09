@@ -14,6 +14,7 @@ expTitle: "Elf Post"
 lead: "My Christmas planner app launches this month. Here's the film, the North Pole it was made on, and a game with Bernard, the head elf."
 blurb: "The launch film, the floating North Pole and a game: catch the presents, dodge the coal."
 still: "/assets/playground/elf-post/tile"
+tileVideo: "/assets/playground/elf-post/tile.mp4"
 stillAlt: "The orange Elf Post logo over a floating North Pole island with a post office, trees, benches and a sleigh, made of little blocks"
 ---
 {% extends "layouts/playground.njk" %}
@@ -30,11 +31,21 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
 /* everything on this page hangs off the left edge: no 1fr/2fr indent */
 #elf-post .ha-sec__head,#elf-post .pg-exp__note{grid-template-columns:1fr;gap:.5rem}
 /* the logo over the island: the film's loading-screen wordmark, live text sized from the box */
-.ep-hero{position:relative;container-type:inline-size;aspect-ratio:16/9.6;border-radius:12px;overflow:hidden;background:#143a3c url(/assets/playground/elf-post/still-island-wide-sm.webp) 50% 100%/100% auto no-repeat}  /* fixed */
-@media (min-width:900px){.ep-hero{background-image:url(/assets/playground/elf-post/still-island-wide.webp)}}
-.ep-logo{position:absolute;top:2.5cqw;left:0;right:0;margin:0;text-align:center;font:700 13.5cqw/1.1 "Mountains of Christmas",Fraunces,serif;color:#ec8f2f;  /* fixed */
-  -webkit-text-stroke:.8cqw #6b2f0e;paint-order:stroke fill;text-shadow:0 .6cqw 0 #6b2f0e,0 0 3cqw rgba(236,143,47,.55)}  /* fixed */
-@media (max-width:760px){.ep-hero{aspect-ratio:4/5;background-position:50% 78%;background-size:auto 80%;background-repeat:no-repeat} .ep-logo{top:12cqw;font-size:23cqw}}
+.ep-hero{position:relative;container-type:size;width:100%;height:clamp(560px,88svh,1000px);overflow:hidden;margin:0 0 var(--sp-xl);background:#0b2f3a}  /* fixed */
+.ep-hero iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity .8s ease}
+.ep-hero.is-ready iframe{opacity:1} .ep-hero.is-live iframe{pointer-events:auto}
+.ep-hero__poster{position:absolute;inset:0;background:#143a3c url(/assets/playground/elf-post/still-island-wide-sm.webp) 50% 40%/cover no-repeat}  /* fixed */
+@media (min-width:900px){.ep-hero__poster{background-image:url(/assets/playground/elf-post/still-island-wide.webp)}}
+.ep-logo{position:absolute;top:calc(4cqh);left:0;right:0;margin:0;text-align:center;pointer-events:none;font:700 min(13cqw,19cqh)/1.1 "Mountains of Christmas",Fraunces,serif;color:#ec8f2f;  /* fixed */
+  -webkit-text-stroke:min(.8cqw,1.2cqh) #6b2f0e;paint-order:stroke fill;text-shadow:0 min(.5cqw,.9cqh) 0 #6b2f0e,0 0 3cqw rgba(236,143,47,.55);transition:opacity .6s ease}  /* fixed */
+.ep-hero.is-live .ep-logo{opacity:0}
+.ep-hero__btn{position:absolute;left:50%;bottom:clamp(1.2rem,4cqh,2.4rem);transform:translateX(-50%);z-index:2;height:52px;padding:0 1.6rem;border:0;border-radius:999px;cursor:pointer;background:#ec8f2f;color:#1d0d05;  /* fixed */
+  white-space:nowrap;font:700 .82rem/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 0 0 0 rgba(236,143,47,.55);animation:ep-pulse 1.8s ease-out infinite}
+.ep-hero.is-live .ep-hero__btn{background:rgba(8,12,24,.7);color:#fff;animation:none}  /* fixed */
+.ep-hero__btn:focus-visible{outline:2px solid #5ee7ff;outline-offset:3px}  /* fixed */
+@keyframes ep-pulse{0%{box-shadow:0 0 0 0 rgba(236,143,47,.55)}100%{box-shadow:0 0 0 20px rgba(236,143,47,0)}}  /* fixed */
+@media (prefers-reduced-motion:reduce){.ep-hero__btn{animation:none}}
+@media (max-width:760px){.ep-hero{height:clamp(520px,76svh,720px)} .ep-hero__poster{background-position:50% 45%;background-size:auto 70%} .ep-logo{top:5cqh;font-size:min(25cqw,15cqh)}}
 .ep-wide{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad)}
 .ep-filmbox{position:relative;border-radius:12px;overflow:hidden;background:#04060a}  /* fixed */
 .ep-filmbox .ep-film{border-radius:0}
@@ -76,13 +87,14 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
   <section class="pg-exp" id="elf-post" aria-labelledby="elf-post-title">
     <div class="ep-intro">
       <p>Elf Post plans the Elf on the Shelf's nights so you're not inventing mischief at 11pm. It launches this month at <a href="https://elfpost.app" rel="noopener">elfpost.app</a>.</p>
-      <p>This page is the launch film, the little floating North Pole it was made on, and a game.</p>
+      <p>This page is the island it's all planned on, the launch film, and a game.</p>
     </div>
 
-    <div class="ep-wide">
-      <div class="ep-hero" role="img" aria-label="The Elf Post logo in orange over a floating island of blocks: a post office with a clock tower, fir trees, benches and a sleigh with reindeer, under falling snow">
-        <p class="ep-logo" aria-hidden="true">Elf Post</p>
-      </div>
+    <div class="ep-hero" data-ep-hero>
+      <div class="ep-hero__poster" role="img" aria-label="The floating North Pole island: a post office with a clock tower, fir trees, benches and a sleigh with reindeer, under falling snow"></div>
+      <iframe data-src="/assets/playground/elf-post/island/index.html" title="The Elf Post North Pole island in 3D. Drag to turn it, pinch or scroll to zoom." loading="lazy" tabindex="-1"></iframe>
+      <p class="ep-logo" aria-hidden="true">Elf Post</p>
+      <button type="button" class="ep-hero__btn" data-ep-explore aria-pressed="false">Explore the island</button>
     </div>
 
     {#- the launch film: 1080p master re-encoded to 1280px h264, muted, plays only while on screen (none with reduced motion) -#}
@@ -104,11 +116,6 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
     </div>
     </div>
 
-    <div class="ha-sec" id="play">
-      <div class="ha-sec__head"><h3>Help Bernard</h3><p>(← → to run. On a phone, drag to steer. Catch the presents, dodge the coal.)</p></div>
-      <div class="ep-wide">{% include "partials/elf-game.njk" %}</div>
-    </div>
-
     <div class="ha-sec">
       <div class="ha-sec__head"><h3 id="stills">Stills</h3></div>
       {% reel "Stills", "cards", { dots: 520 } %}
@@ -127,15 +134,22 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
       {% endreel %}
     </div>
 
+    <div class="ha-sec" id="play">
+      <div class="ha-sec__head"><h3>Help Bernard</h3><p>(← → to run. On a phone, drag to steer. Catch the presents, dodge the coal.)</p></div>
+      <div class="ep-wide">{% include "partials/elf-game.njk" %}</div>
+    </div>
+
     <div class="pg-exp__note">
       <h3>Notes</h3>
       <div>
-        <p class="ha-close">Built with Claude Code. The elves, the island and Bernard are the app's own; the game is a few hundred lines of canvas.</p>
+        <p class="ha-close">Elf Post is the one launch. Everything around it, the film, the island and the game, is a side project run by the elves, with Bernard, the head elf, keeping them in line.</p>
         <dl class="ruled">
-          <div class="ruled__row"><dt>One launch</dt><dd>Elf Post is the launch. Around it are nine side projects, each run by an elf, with Bernard, the head elf, keeping them in line.</dd></div>
-          <div class="ruled__row"><dt>Who builds</dt><dd>AI does the building. I decide what's worth building.</dd></div>
+          <div class="ruled__row"><dt>What it is</dt><dd>A planner for the Elf on the Shelf, as a phone app. It has Tonight, a calendar and Discover, so there's always an idea ready and the elf has already been somewhere by the time the kids are up. It launches this month at <a href="https://elfpost.app" rel="noopener">elfpost.app</a>.</dd></div>
+          <div class="ruled__row"><dt>Why I'm doing it</dt><dd>It's a real product with a date that can't move: Christmas. That makes it a good test of how far one person and AI can get. I don't write the code or draw the pictures. I decide what's worth building, and what isn't.</dd></div>
+          <div class="ruled__row"><dt>How it's set up</dt><dd>Claude Code runs the build as a crew of elves, each an AI agent with one job: the builder, the words, the pictures, the checking. Bernard hands out the work from a board of jobs. I read what comes back, mostly on my phone, and say yes or no.</dd></div>
+          <div class="ruled__row"><dt>The island</dt><dd>The floating North Pole at the top is that board, as a place. It's a 3D scene of little blocks: the post office, the sleigh, the elves at their benches and a notice board. Press Explore, then drag to spin it and pinch or scroll to zoom.</dd></div>
+          <div class="ruled__row"><dt>The film</dt><dd>The launch film is the same island, filmed. It runs a minute and seven seconds.</dd></div>
           <div class="ruled__row"><dt>The game</dt><dd>A present in the sack is a point, a gold one is three, coal is minus five. Miss three presents and the shift is over. It speeds up every six seconds, and at level 12 it's simply too fast.</dd></div>
-          <div class="ruled__row"><dt>The app</dt><dd>Launching this month at <a href="https://elfpost.app" rel="noopener">elfpost.app</a>.</dd></div>
         </dl>
       </div>
     </div>
@@ -143,6 +157,18 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
 {% endblock %}
 
 {% block scripts %}
+<script>
+// the hero: the real 3D island loads when it nears the screen; "Explore" hands it the touch and wheel (drag to spin, pinch or scroll to zoom), "Done" gives the page its scroll back
+(() => {
+  const hero = document.querySelector('[data-ep-hero]'); if (!hero) return;
+  const fr = hero.querySelector('iframe'), btn = hero.querySelector('[data-ep-explore]');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const load = () => { if (fr.src) return; fr.addEventListener('load', () => setTimeout(() => hero.classList.add('is-ready'), 1500)); fr.src = fr.dataset.src; };
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { load(); io.disconnect(); } }, { rootMargin: '300px 0px' }); io.observe(hero); } else load();
+  btn.addEventListener('click', () => { load(); const on = !hero.classList.contains('is-live'); hero.classList.toggle('is-live', on); btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? 'Done' : 'Explore the island'; if (on) fr.focus({ preventScroll: true }); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && hero.classList.contains('is-live')) btn.click(); });
+})();
+</script>
 <script>
 // the film: fetched when it nears the screen, playing only while half of it
 // is on screen; with reduced motion it waits for the visitor's own play
