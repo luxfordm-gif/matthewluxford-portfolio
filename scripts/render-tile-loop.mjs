@@ -2,7 +2,10 @@
 // Renders the Home Alone wall tile's loop frames (800×500 dots, night, full colour,
 // the tile still's framing) by stepping the scene's own clock, so the string lights
 // twinkle and the snow drifts. Frames go to a folder; tile-loop.sh encodes them.
+// Env: SCENE (default lights-on), PAGE (url name, default home-alone), LIGHT, LOOK (json),
+// SNOW_ONLY=1 holds the scene's clock still and moves only the falling snow (post pass).
 //   NODE_PATH=<playwright's node_modules> node scripts/render-tile-loop.mjs <outdir> [frames] [fps]
+import * as esbuild from 'esbuild';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
@@ -23,11 +26,15 @@ const server = createServer((req, res) => {
   res.end(readFileSync(f));
 });
 await new Promise(ok => server.listen(8091, '127.0.0.1', ok));
+const SCENE = process.env.SCENE || 'lights-on', PAGE = process.env.PAGE || 'home-alone', SNOW = !!process.env.SNOW_ONLY;
+const bundle = SNOW ? (await esbuild.build({ entryPoints: [join(ROOT, 'scenes', SCENE, 'main.js')], bundle: true, format: 'esm', target: 'es2020', write: false, logLevel: 'warning',
+  plugins: [{ name: 'snow', setup(b){ b.onLoad({ filter: /main\.js$/ }, a => { let src = readFileSync(a.path, 'utf8'); if (!src.includes('st.post.uT.value = t;')) return null; return { contents: src.replace('st.post.uT.value = t;', 'st.post.uT.value = window.__snowT ?? t;'), loader: 'js' }; }); } }] })).outputFiles[0].text : null;
 const w = 800, h = 500;
 const b = await chromium.launch({ executablePath: process.env.CHROME, args: process.env.CHROME ? ['--headless=new'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
 p.on('pageerror', e => console.log('page error:', e.message));
-await p.goto('http://127.0.0.1:8091/playground/home-alone.html?panel=off', { waitUntil: 'load' });
+if (bundle) await p.route(`**/assets/playground/${SCENE}.js`, r => r.fulfill({ body: bundle, contentType: 'text/javascript' }));
+await p.goto(`http://127.0.0.1:8091/playground/${PAGE}.html?panel=off`, { waitUntil: 'load' });
 await p.addStyleTag({ content: `.dusk{position:fixed!important;inset:0 auto auto 0!important;width:${w}px!important;height:${h}px!important;margin:0!important;max-width:none!important;min-height:0!important;z-index:99999!important;border-radius:0!important}.dusk__ctl,.dusk__read,.dusk__hint,.nav__close,.nav__theme,.pt,.dusk__call{display:none!important}` });
 await p.evaluate(rows => { document.documentElement.setAttribute('data-pref-detail', String(rows)); document.documentElement.setAttribute('data-pref-dither', 'bayer'); }, h);
 await p.waitForFunction(() => document.querySelector('[data-dusk]').__lightsOn, null, { timeout: 300000 });
@@ -36,11 +43,11 @@ await p.evaluate(() => dispatchEvent(new Event('resize')));
 await p.waitForTimeout(800);
 await p.evaluate(() => { document.querySelector('[data-dusk]').__lightsOn.stop(); window.requestAnimationFrame = () => 0; });
 for (let i = 0; i < +N; i++){
-  const url = await p.evaluate(({ t, LOOK, LIGHT }) => {
+  const url = await p.evaluate(({ t, LOOK, LIGHT, SNOW }) => {
     const L = document.querySelector('[data-dusk]').__lightsOn;
-    L.look(LOOK); L.set(LIGHT, 1); L.time(t); L.frameSync(); L.frameSync();
+    L.look(LOOK); L.set(LIGHT, 1); L.time(SNOW ? 20 : t); window.__snowT = t; L.frameSync(); L.frameSync();
     return document.querySelector('[data-dusk] canvas').toDataURL('image/png');
-  }, { t: 20 + i / +FPS, LOOK: JSON.parse(process.env.LOOK || '{}'), LIGHT: +(process.env.LIGHT || 1) });
+  }, { t: 20 + i / +FPS, LOOK: JSON.parse(process.env.LOOK || '{}'), SNOW: !!process.env.SNOW_ONLY, LIGHT: +(process.env.LIGHT || 1) });
   writeFileSync(join(out, `f${String(i).padStart(3, '0')}.png`), Buffer.from(url.split(',')[1], 'base64'));
 }
 console.log('detail', await p.evaluate(() => document.querySelector('[data-dusk]').__lightsOn.detail()));
