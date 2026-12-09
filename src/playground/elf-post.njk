@@ -31,18 +31,10 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
 #elf-post .ha-sec__head,#elf-post .pg-exp__note{grid-template-columns:1fr;gap:.5rem}
 /* the logo over the island: the film's loading-screen wordmark, live text sized from the box */
 .ep-hero{position:relative;container-type:size;width:100%;height:clamp(560px,88svh,1000px);overflow:hidden;margin:0 0 var(--sp-xl);background:#0b2f3a;color:#fff}  /* fixed */
-.ep-hero iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .8s ease}
-.ep-hero.is-ready iframe{opacity:1}
-.ep-hero__poster{position:absolute;inset:0;background:#143a3c url(/assets/playground/elf-post/still-island-wide-sm.webp) 50% 40%/cover no-repeat}  /* fixed */
-@media (min-width:900px){.ep-hero__poster{background-image:url(/assets/playground/elf-post/still-island-wide.webp)}}
+.ep-hero__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
 .ep-logo{position:absolute;top:calc(4cqh + 28px);left:0;right:0;margin:0;text-align:center;pointer-events:none;font:700 min(13cqw,19cqh)/1.1 "Mountains of Christmas",Fraunces,serif;color:#ec8f2f;  /* fixed */
   -webkit-text-stroke:min(.8cqw,1.2cqh) #6b2f0e;paint-order:stroke fill;text-shadow:0 min(.5cqw,.9cqh) 0 #6b2f0e,0 0 3cqw rgba(236,143,47,.55);transition:opacity .6s ease}  /* fixed */
-/* the hint sits dead centre like Insta Drop's, over the island, until the first drag */
-.ep-hero .dusk__hint{top:50%;bottom:auto;left:50%;transform:translate(-50%,calc(-50% + 6px));padding:.5rem 1rem;font-size:clamp(.72rem,.85vw,.8rem);letter-spacing:.14em}
-.ep-hero .dusk__hint.is-on{transform:translate(-50%,-50%)}
-.ep-hero .dusk__hint.is-on.is-gone{opacity:0}
-@media (prefers-reduced-motion:reduce){.ep-hero .dusk__hint{transform:translate(-50%,-50%)}}
-@media (max-width:760px){.ep-hero{height:clamp(520px,76svh,720px)} .ep-hero__poster{background-position:50% 45%;background-size:auto 70%} .ep-logo{top:5cqh;font-size:min(25cqw,15cqh)}}
+@media (max-width:760px){.ep-hero{height:clamp(520px,76svh,720px)} .ep-hero__img{object-position:50% 45%} .ep-logo{top:5cqh;font-size:min(25cqw,15cqh)}}
 .ep-wide{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad)}
 .ep-filmbox{position:relative;border-radius:12px;overflow:hidden;background:#04060a}  /* fixed */
 .ep-filmbox .ep-film{border-radius:0}
@@ -88,18 +80,8 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
     </div>
 
     <div class="ep-hero" data-ep-hero>
-      <div class="ep-hero__poster" role="img" aria-label="The floating North Pole island: a post office with a clock tower, fir trees, benches and a sleigh with reindeer, under falling snow"></div>
-      <iframe data-src="/assets/playground/elf-post/island/index.html" title="The Elf Post North Pole island in 3D. Drag sideways to spin it." loading="lazy"></iframe>
+      <img class="ep-hero__img" src="/assets/playground/elf-post/still-island-wide.webp" srcset="/assets/playground/elf-post/still-island-wide-sm.webp 1200w, /assets/playground/elf-post/still-island-wide.webp 2400w" sizes="100vw" width="2400" height="1350" alt="The floating North Pole island: a post office with a clock tower, fir trees, benches and a sleigh with reindeer, under falling snow" loading="eager" fetchpriority="high" decoding="async" />
       <p class="ep-logo" aria-hidden="true" data-ep-logo>Elf Post</p>
-      <div class="dusk__zoom" data-ep-zoom>
-        <div class="dusk__track" role="slider" tabindex="0" aria-label="Zoom" aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext="1×" data-ep-zoom-slider>
-          <svg class="dusk__ico dusk__ico--l" viewBox="-5 -5 34 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-          <span class="dusk__rail"><span class="dusk__fill"></span></span>
-          <span class="dusk__thumb"></span>
-          <svg class="dusk__ico dusk__ico--r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.5 15.5 21.5 21.5M10.5 7.5v6M7.5 10.5h6"/></svg>
-        </div>
-      </div>
-      <p class="dusk__hint is-on" aria-hidden="true" data-ep-hint><span class="dusk__hint--touch">Swipe sideways to spin it</span><span class="dusk__hint--mouse">Drag to spin it</span></p>
     </div>
 
     {#- the launch film: 1080p master re-encoded to 1280px h264, muted, plays only while on screen (none with reduced motion) -#}
@@ -162,31 +144,6 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
 {% endblock %}
 
 {% block scripts %}
-<script>
-// the hero: the real 3D island loads when it nears the screen. Zoom is the slider (and the scene's pinch); the hint goes on the first drag.
-(() => {
-  const hero = document.querySelector('[data-ep-hero]'); if (!hero) return;
-  const fr = hero.querySelector('iframe'), hint = hero.querySelector('[data-ep-hint]'), logo = hero.querySelector('[data-ep-logo]');
-  const track = hero.querySelector('[data-ep-zoom-slider]');
-  const load = () => { if (fr.src) return; fr.addEventListener('load', () => setTimeout(() => hero.classList.add('is-ready'), 1500)); fr.src = fr.dataset.src; };
-  if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { load(); io.disconnect(); } }, { rootMargin: '300px 0px' }); io.observe(hero); } else load();
-  let v = 0;
-  const show = (x, send) => {
-    v = Math.max(0, Math.min(1, x)); track.style.setProperty('--v', v); track.setAttribute('aria-valuenow', (1 + 2 * v).toFixed(1)); track.setAttribute('aria-valuetext', (1 + 2 * v).toFixed(1) + '×');
-    logo.style.opacity = String(Math.max(0, 1 - v * 2.2));
-    if (send && fr.contentWindow) fr.contentWindow.postMessage({ type: 'zoom', v }, '*');
-  };
-  const at = e => { const r = track.getBoundingClientRect(), pad = r.width > 270 ? 64 : 52; return (e.clientX - r.left - pad) / (r.width - 2 * pad); };
-  track.addEventListener('pointerdown', e => { track.setPointerCapture(e.pointerId); track.classList.add('is-drag'); load(); gone(); show(at(e), true); });
-  track.addEventListener('pointermove', e => { if (track.classList.contains('is-drag')) show(at(e), true); });
-  const end = () => track.classList.remove('is-drag'); track.addEventListener('pointerup', end); track.addEventListener('pointercancel', end);
-  track.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? .1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -.1 : 0; if (d) { e.preventDefault(); gone(); show(v + d, true); } });
-  const gone = () => hint.classList.add('is-gone');
-  window.addEventListener('message', e => { if (e.source !== fr.contentWindow || !e.data) return; if (e.data.type === 'touch') gone(); if (e.data.type === 'zoom-sync') show(e.data.v, false); });
-  setTimeout(() => { if (!hint.classList.contains('is-gone')) hint.classList.add('is-gone'); }, 12000);
-  show(0, false);
-})();
-</script>
 <script>
 // the film: fetched when it nears the screen, playing only while half of it
 // is on screen; with reduced motion it waits for the visitor's own play
