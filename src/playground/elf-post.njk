@@ -1,0 +1,202 @@
+---
+title: "Elf Post · Playground — Matthew Luxford"
+description: "The launch film for Elf Post, my Christmas planner app, the floating North Pole it was filmed on, and a game: help Bernard catch the presents and dodge the coal."
+canonical: "https://matthewluxford.co.uk/playground/elf-post.html"
+permalink: /playground/elf-post.html
+ogImageAlt: "Elf Post, the orange logo over a floating North Pole island with a post office, trees and elves at work"
+fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700&family=Press+Start+2P&family=Mountains+of+Christmas:wght@700"
+ogType: "website"
+ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
+tags: experiment
+order: 6
+n: "06"
+expTitle: "Elf Post"
+lead: "My Christmas planner app launches this month. Here's the film, the North Pole it was made on, and a game with Bernard, the head elf."
+blurb: "The launch film, the floating North Pole and a game: catch the presents, dodge the coal."
+still: "/assets/playground/elf-post/tile"
+stillAlt: "The orange Elf Post logo over a floating North Pole island with a post office, trees, benches and a sleigh, made of little blocks"
+---
+{% extends "layouts/playground.njk" %}
+
+{% block styles %}
+<style>
+{% include "partials/dusk-css.njk" %}
+/* the head sits close to the intro */
+body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
+.ep-intro{max-width:var(--w-content);margin:0 auto var(--sp-md);padding:0 var(--pad);display:grid;gap:var(--sp-sm)}
+.ep-intro p{margin:0;max-width:var(--w-prose);font-size:var(--fs-body-lg);line-height:1.5;color:var(--ink-2)}
+.ep-intro p:last-child{font-size:var(--fs-body);color:var(--muted-strong)}
+.ep-intro a{color:inherit;text-decoration:underline;text-underline-offset:.2em}
+/* everything on this page hangs off the left edge: no 1fr/2fr indent */
+#elf-post .ha-sec__head,#elf-post .pg-exp__note{grid-template-columns:1fr;gap:.5rem}
+/* the logo over the island: the film's loading-screen wordmark, live text sized from the box */
+.ep-hero{position:relative;container-type:inline-size;aspect-ratio:16/9.6;border-radius:12px;overflow:hidden;background:#143a3c url(/assets/playground/elf-post/still-island-wide-sm.webp) 50% 100%/100% auto no-repeat}  /* fixed */
+@media (min-width:900px){.ep-hero{background-image:url(/assets/playground/elf-post/still-island-wide.webp)}}
+.ep-logo{position:absolute;top:2.5cqw;left:0;right:0;margin:0;text-align:center;font:700 13.5cqw/1.1 "Mountains of Christmas",Fraunces,serif;color:#ec8f2f;  /* fixed */
+  -webkit-text-stroke:.8cqw #6b2f0e;paint-order:stroke fill;text-shadow:0 .6cqw 0 #6b2f0e,0 0 3cqw rgba(236,143,47,.55)}  /* fixed */
+@media (max-width:760px){.ep-hero{aspect-ratio:4/5;background-position:50% 78%;background-size:auto 80%;background-repeat:no-repeat} .ep-logo{top:12cqw;font-size:23cqw}}
+.ep-wide{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad)}
+.ep-filmbox{position:relative;border-radius:12px;overflow:hidden;background:#04060a}  /* fixed */
+.ep-filmbox .ep-film{border-radius:0}
+.ep-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:.75rem;padding:2.4rem 1rem .6rem;
+  background:linear-gradient(to top,rgba(4,6,10,.88),rgba(4,6,10,0));color:#fff;font:500 .8rem/1 Inter,system-ui,sans-serif;  /* fixed */
+  opacity:0;transform:translateY(6px);transition:opacity .3s ease,transform .3s ease;pointer-events:none}
+.ep-filmbox:hover .ep-bar,.ep-filmbox:focus-within .ep-bar,.ep-filmbox.is-paused .ep-bar,.ep-filmbox.is-tapped .ep-bar{opacity:1;transform:none;pointer-events:auto}
+.ep-bar button,.ep-sound{display:grid;place-items:center;border:0;color:#fff;cursor:pointer}  /* fixed */
+.ep-bar button{flex:none;width:44px;height:44px;margin:-6px;padding:0;border-radius:50%;background:none}
+.ep-bar button:hover{background:rgba(255,255,255,.16)}  /* fixed */
+.ep-bar button:focus-visible,.ep-sound:focus-visible{outline:2px solid #5ee7ff;outline-offset:2px}  /* fixed */
+.ep-bar svg,.ep-sound svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ep-bar .i-play,.ep-bar .i-pause{fill:currentColor}
+.ep-bar .is-off,.ep-sound .is-off{display:none}
+/* the sound button: top right, always there, named, and pulsing until it's first used */
+.ep-sound{position:absolute;top:clamp(1.4rem,3vw,2.2rem);right:clamp(1.2rem,2.4vw,1.8rem);z-index:2;grid-auto-flow:column;gap:.55rem;height:48px;padding:0 1rem 0 .85rem;border-radius:999px;
+  background:rgba(255,255,255,.95);color:#0b0d1c;box-shadow:0 2px 12px rgba(0,0,0,.4);font:700 .8rem/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;  /* fixed */
+  transition:background .25s ease}
+.ep-sound:hover{background:#fff}  /* fixed */
+.ep-sound.is-new{animation:ep-sound 1.8s ease-out infinite}
+@keyframes ep-sound{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 18px rgba(255,255,255,0)}}  /* fixed */
+.ep-sound.is-on{background:#ec8f2f;color:#1d0d05;box-shadow:none}  /* fixed */
+@media (prefers-reduced-motion:reduce){.ep-sound.is-new{animation:none}}
+@media (max-width:760px){.ep-sound{top:1rem;right:.85rem;height:40px;padding:0 .8rem 0 .7rem}}
+.ep-bar input[type=range]{flex:1;min-width:0;height:44px;margin:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;--p:0%}
+.ep-bar input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,#ec8f2f var(--p),rgba(255,255,255,.3) var(--p))}  /* fixed */
+.ep-bar input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.3)}  /* fixed */
+.ep-bar input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:#ec8f2f}  /* fixed */
+.ep-bar input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:#fff;border:0}  /* fixed */
+.ep-bar input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0}  /* fixed */
+.ep-bar time{flex:none;min-width:5.6em;text-align:right;font-variant-numeric:tabular-nums;opacity:.85}
+.ep-film{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:#04060a}  /* fixed */
+</style>
+{% endblock %}
+
+{% block main %}
+  {#- 06 Elf Post: the launch film, the logo over the floating North Pole (stills from the sleigh page), and Bernard's
+      Catch (scenes/elf-post/game.js, partials/elf-game.njk). Built the way 05 Insta Drop is. -#}
+  <section class="pg-exp" id="elf-post" aria-labelledby="elf-post-title">
+    <div class="ep-intro">
+      <p>Elf Post plans the Elf on the Shelf's nights so you're not inventing mischief at 11pm. It launches this month at <a href="https://elfpost.app" rel="noopener">elfpost.app</a>.</p>
+      <p>This page is the launch film, the little floating North Pole it was made on, and a game.</p>
+    </div>
+
+    <div class="ep-wide">
+      <div class="ep-hero" role="img" aria-label="The Elf Post logo in orange over a floating island of blocks: a post office with a clock tower, fir trees, benches and a sleigh with reindeer, under falling snow">
+        <p class="ep-logo" aria-hidden="true">Elf Post</p>
+      </div>
+    </div>
+
+    {#- the launch film: 1080p master re-encoded to 1280px h264, muted, plays only while on screen (none with reduced motion) -#}
+    <div class="ha-sec">
+      <div class="ha-sec__head"><h3 id="film">The film</h3><p>The launch film, a minute and seven seconds.</p></div>
+      <div class="ep-wide">
+        <div class="ep-filmbox" data-ep-filmbox>
+        <video class="ep-film" data-ep-film muted playsinline loop preload="none" width="1280" height="720"
+          poster="/assets/playground/elf-post/film-poster.webp" data-src="/assets/playground/elf-post/film.mp4"
+          aria-label="The Elf Post launch film: the floating North Pole island with its post office, benches, trees and elves at work, the sleigh and reindeer, and the planner app"></video>
+        <button type="button" class="ep-sound is-new" data-film-sound aria-label="Turn sound on" aria-pressed="false"><svg class="i-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg><svg class="i-vol is-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg><span data-film-sound-label>Sound off</span></button>
+        <div class="ep-bar" role="group" aria-label="Film controls">
+          <button type="button" data-film-play aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg><svg class="i-play is-off" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg></button>
+          <input type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub the film" data-film-seek>
+          <time data-film-time>0:00 / 1:07</time>
+        </div>
+      </div>
+      </div>
+    </div>
+    </div>
+
+    <div class="ha-sec" id="play">
+      <div class="ha-sec__head"><h3>Help Bernard</h3><p>(← → to run. On a phone, drag to steer. Catch the presents, dodge the coal.)</p></div>
+      <div class="ep-wide">{% include "partials/elf-game.njk" %}</div>
+    </div>
+
+    <div class="ha-sec">
+      <div class="ha-sec__head"><h3 id="stills">Stills</h3></div>
+      {% reel "Stills", "cards", { dots: 520 } %}
+        {%- for p in [
+          ["still-island-wide", "The island, wide.", "The whole floating North Pole island of blocks: a post office, fir trees, benches, a sleigh and a notice board under falling snow"],
+          ["still-sleigh-and-reindeer-above", "The sleigh and its reindeer.", "Looking down on the sleigh and its reindeer with elves gathered round on the snow"],
+          ["still-sleigh-three-quarter", "Loading the sleigh.", "The sleigh from a three-quarter angle with elves loading it"],
+          ["still-sleigh-front-reindeer", "Reindeer up front.", "The reindeer lined up in front of the sleigh"],
+          ["still-village-high", "The village from above.", "The island's village seen from high above"],
+          ["still-island-low-angle", "The island from underneath.", "The floating island seen from a low angle"],
+          ["still-board-whos-doing-what", "The board: who's doing what.", "The notice board showing which elf is doing which job"],
+          ["still-backlog", "The backlog.", "The board's backlog of jobs waiting for an elf"]
+        ] %}
+        {% reel_card "/assets/playground/elf-post/" + p[0] + ".webp", p[2], p[1], { width: 1600, height: 900, srcset: "/assets/playground/elf-post/" + p[0] + "-sm.webp 800w, /assets/playground/elf-post/" + p[0] + ".webp 1600w", sizes: "(max-width: 760px) 320px, 640px" } %}
+        {%- endfor %}
+      {% endreel %}
+    </div>
+
+    <div class="pg-exp__note">
+      <h3>Notes</h3>
+      <div>
+        <p class="ha-close">Built with Claude Code. The elves, the island and Bernard are the app's own; the game is a few hundred lines of canvas.</p>
+        <dl class="ruled">
+          <div class="ruled__row"><dt>One launch</dt><dd>Elf Post is the launch. Around it are nine side projects, each run by an elf, with Bernard, the head elf, keeping them in line.</dd></div>
+          <div class="ruled__row"><dt>Who builds</dt><dd>AI does the building. I decide what's worth building.</dd></div>
+          <div class="ruled__row"><dt>The game</dt><dd>A present in the sack is a point, a gold one is three, coal is minus five. Miss three presents and the shift is over. It speeds up every six seconds, and at level 12 it's simply too fast.</dd></div>
+          <div class="ruled__row"><dt>The app</dt><dd>Launching this month at <a href="https://elfpost.app" rel="noopener">elfpost.app</a>.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// the film: fetched when it nears the screen, playing only while half of it
+// is on screen; with reduced motion it waits for the visitor's own play
+(() => {
+  const v = document.querySelector('[data-ep-film]');
+  if (!v) return;
+  const box = document.querySelector('[data-ep-filmbox]');
+  const $ = q => box.querySelector(q);
+  const playB = $('[data-film-play]'), seek = $('[data-film-seek]'), tm = $('[data-film-time]'), snd = $('[data-film-sound]'), sndL = $('[data-film-sound-label]');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = t => { t = Math.max(0, t | 0); return (t / 60 | 0) + ':' + String(t % 60).padStart(2, '0'); };
+  let userPaused = false, seeking = false;
+  v.muted = true; v.removeAttribute('controls');
+  const load = () => { if (!v.src) v.src = v.dataset.src; };
+  function ui() {
+    const playing = !v.paused;
+    playB.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    playB.querySelector('.i-pause').classList.toggle('is-off', !playing);
+    playB.querySelector('.i-play').classList.toggle('is-off', playing);
+    snd.setAttribute('aria-label', v.muted ? 'Turn sound on' : 'Turn sound off'); snd.setAttribute('aria-pressed', String(!v.muted));
+    snd.querySelector('.i-mute').classList.toggle('is-off', !v.muted);
+    snd.querySelector('.i-vol').classList.toggle('is-off', v.muted);
+    snd.classList.toggle('is-on', !v.muted); sndL.textContent = v.muted ? 'Sound off' : 'Sound on';
+    box.classList.toggle('is-paused', v.paused);
+  }
+  function tick() {
+    const d = v.duration || 67.5;
+    if (!seeking) { seek.value = Math.round(v.currentTime / d * 1000); seek.style.setProperty('--p', (v.currentTime / d * 100) + '%'); }
+    tm.textContent = fmt(v.currentTime) + ' / ' + fmt(d);
+  }
+  playB.addEventListener('click', () => { load(); if (v.paused) { userPaused = false; v.play().catch(() => {}); } else { userPaused = true; v.pause(); } });
+  snd.addEventListener('click', () => { snd.classList.remove('is-new'); load(); v.muted = !v.muted; if (!v.muted && v.paused && !userPaused) v.play().catch(() => {}); ui(); });
+  seek.addEventListener('input', () => { load(); seeking = true; const d = v.duration || 67.5; v.currentTime = seek.value / 1000 * d; seek.style.setProperty('--p', seek.value / 10 + '%'); tm.textContent = fmt(v.currentTime) + ' / ' + fmt(d); });
+  seek.addEventListener('change', () => { seeking = false; });
+  // a mouse click on the picture plays or pauses; a tap just brings the controls up for a few seconds
+  let tapT = 0;
+  v.addEventListener('pointerup', e => {
+    if (e.pointerType === 'mouse') return playB.click();
+    box.classList.add('is-tapped'); clearTimeout(tapT); tapT = setTimeout(() => box.classList.remove('is-tapped'), 3500);
+  });
+  ['play', 'pause', 'volumechange'].forEach(e => v.addEventListener(e, ui));
+  ['timeupdate', 'loadedmetadata', 'seeked'].forEach(e => v.addEventListener(e, tick));
+  ui(); tick();
+  if (still || !('IntersectionObserver' in window)) { if (still) { v.preload = 'metadata'; } load(); return; }
+  // the margin watcher fetches early; at half in view it plays (muted) unless the visitor paused it,
+  // and it pauses again (and mutes) once it's off screen
+  const pre = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { load(); pre.disconnect(); } }, { rootMargin: '400px 0px' });
+  pre.observe(v);
+  new IntersectionObserver(es => {
+    for (const e of es) {
+      if (e.intersectionRatio >= .5) { load(); if (!userPaused) v.play().catch(() => {}); }
+      else v.pause();
+    }
+  }, { threshold: [0, .5] }).observe(v);
+})();
+</script>
+{% endblock %}
