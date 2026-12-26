@@ -28,34 +28,15 @@ calendar:
   - ["over30s", "Over 30s: any ability", "#81897e", "Over 30s skate night: £10, all abilities, three hours, 20 spaces left."]
   - ["rats", "Park Rats: confident riders", "#81897e", "Park Rats night: £10, confident skateboarders, two hours, 25 spaces left."]
   - ["full", "Fully booked, in grey", "#fcfaf5", "Sunday 10 January: two birthday parties in grey, both marked fully booked."]
-screens:
-  - ["about", "About us", "#fcfaf5", "The top of the About us page: More than a skatepark, a place to belong, above a photo of the half pipe."]
-  - ["different", "What makes it different", "#fcfaf5", "What makes the Skate Farm different, each reason with its own drawing."]
-  - ["sessions", "Sessions", "#fcfaf5", "Which session is right for you, with a coloured card for each kind of session."]
-  - ["community", "Community", "#fcfaf5", "A green card about being a community company, with a photo of riders lined up on a ramp."]
-  - ["parties", "Parties", "#fcfaf5", "Choose your party package, with prices and what to expect."]
-  - ["lessons", "Lessons", "#fcfaf5", "Lesson options, with a card and a price for each."]
-  - ["brighton", "Near Brighton", "#fcfaf5", "Indoor skatepark near Brighton, with travel time and parking."]
-  - ["home", "Home", "#fcfaf5", "What we do, with photo cards for sessions, lessons and parties."]
-prev:
-  slug: "lifecake.html"
-  title: "Lifecake."
 next:
   slug: "reps.html"
   title: "Reps."
 ---
 {% extends "layouts/case.njk" %}
 
-{# A phone frame (the layout's shared .phone) round whatever is passed in. #}
-{% macro phone(bg, cls) %}
-<div class="phone {{ cls }}" style="--sbg:{{ bg }}">
-  <div class="phone__screen">
-    <div class="phone__status" aria-hidden="true"><span>9:41</span><i class="phone__cam"></i><svg viewBox="0 0 60 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx=".7"/><rect x="4.5" y="6" width="3" height="6" rx=".7"/><rect x="9" y="3.5" width="3" height="8.5" rx=".7"/><rect x="13.5" y="1" width="3" height="11" rx=".7"/><path d="M24 4.6a9 9 0 0 1 12 0l-1.5 1.7a6.8 6.8 0 0 0-9 0z"/><path d="M26.7 7.4a5.2 5.2 0 0 1 6.6 0L30 11z"/><rect x="42" y="1.5" width="15" height="9" rx="2.5" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="43.5" y="3" width="12" height="6" rx="1.5"/><rect x="58.2" y="4.3" width="1.3" height="3.4" rx=".6" opacity=".45"/></svg></div>
-    {{ caller() }}
-    <i class="phone__nav" aria-hidden="true"></i>
-  </div>
-</div>
-{% endmacro %}
+{# One of our own 3D iPhones (scripts/phone). #}
+{% macro iphone(file, alt, cls) %}<img class="{{ cls }}" src="assets/skatefarm/{{ file }}-iphone.webp" width="1000" height="1794" alt="{{ alt }}" loading="lazy" decoding="async" draggable="false">{% endmacro %}
+{% macro desk(file, alt) %}<span class="sf-desk"><img src="assets/skatefarm/{{ file }}-sm.webp" srcset="assets/skatefarm/{{ file }}-sm.webp 1000w, assets/skatefarm/{{ file }}.webp 2000w" sizes="(max-width:760px) 80vw, 60vw" width="2000" height="1125" alt="{{ alt }}" decoding="async"></span>{% endmacro %}
 
 {% block pageStyles %}
 {{ super() }}
@@ -80,16 +61,29 @@ next:
   .page .tools__item:first-child .tools__name{white-space:nowrap}
 }
 
-/* phones: every one the same; the screenshot runs to the bottom of the glass */
-.page .phone__nav{display:none} /* its bar would strike through the last line */
-@media (max-width:760px){.page .phone{--pw:62vw}.page .sf .reel__item{padding-inline:1.5rem}} /* readable calendar, and enough of the next phone to invite a swipe */
-
-/* hero: yellow edge to edge, ending in the live site's own torn paper */
-.sf-hero{position:relative;overflow:hidden;background:var(--sf-sun);padding:clamp(1.75rem,3.6vw,4.5rem) 0 clamp(4.25rem,7vw,9rem)}
-.sf-week{display:block;max-width:var(--w-content);margin:0 auto;padding:0 var(--pad)}
-.sf-week img{display:block;width:100%;height:auto;border-radius:2.3%/5.3%;box-shadow:0 12px 30px -22px rgba(0,0,0,.35)}
-.sf-hero .phone{display:none;margin:0 auto}
+/* hero: the same height as every case study's, ending in the live site's own torn paper */
+.sf-hero{position:relative;overflow:hidden;aspect-ratio:16/9;width:100%;max-height:min(94vh,1200px);background:var(--sf-sun)}
+.sf-air{width:100%;height:100%!important;object-fit:cover;object-position:50% 30%}
 .sf-tear{position:absolute;left:0;bottom:-1px;width:max(100%,1440px);max-width:none;height:auto;fill:var(--bg)}
+.sf-set{position:absolute;left:50%;top:9%;width:min(74%,1500px);transform:translateX(-56%)}
+.sf-set__phone{position:absolute;right:-19%;top:26%;width:25%}
+.sf-hero img{display:block;height:auto}
+.sf .st-screens__phone{height:clamp(500px,50vw,760px)} /* over .sf img */
+.sf-desk{display:block;padding:1.1%;border-radius:clamp(8px,1.3vw,22px);background:#0b0b0b;box-shadow:0 40px 70px -35px rgba(0,0,0,.45)} /* fixed */
+.sf-desk img{display:block;width:100%;height:auto;border-radius:clamp(4px,.7vw,12px)}
+.sf-ab{max-width:var(--w-content);margin:0 auto;padding:1.5rem var(--pad) .75rem;font-weight:700;font-size:1.5rem} /* review only: goes once a hero is picked */
+
+/* the grid: one quiet tile per picture */
+.sf-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.4vw,24px)}
+.sf .sf-tile{aspect-ratio:3/2;margin:0;display:flex;align-items:center;justify-content:center;gap:4%;overflow:hidden;border-radius:clamp(10px,1vw,16px);background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+.sf-tile .sf-desk{width:66%;border-radius:clamp(5px,.6vw,10px);box-shadow:0 18px 30px -18px rgba(0,0,0,.4)} /* fixed */
+.sf-tile .sf-desk img{border-radius:clamp(3px,.35vw,6px)}
+.sf-tile--pair img{width:27%;margin-bottom:-3%}
+.sf-tile--big{align-items:flex-start!important}
+.sf-tile--big img{width:62%;margin-top:3%}
+.sf .sf-tile--sun{background:var(--sf-sun)}
+.sf-tile--sun img{width:36%}
+@media (max-width:760px){.sf-tiles{grid-template-columns:1fr 1fr}.sf .sf-tile{aspect-ratio:1}.sf-tile .sf-desk{width:84%}.sf-tile--pair img{width:42%}.sf-tile--big img{width:88%}.sf-tile--sun img{width:54%}}
 
 /* Tom, beside the words, inside the copy column */
 .sf-story{display:grid;grid-template-columns:1fr minmax(200px,40%);gap:clamp(2rem,4vw,4rem);align-items:start}
@@ -99,7 +93,6 @@ next:
 
 /* the calendar's carousel sits on yellow */
 .sf-sun{background:var(--sf-sun);--line:rgba(16,45,26,.22);--ink:#102d1a;--ink-2:#102d1a} /* fixed */
-:root .page :is(.sf-sun,.sf-hero) .phone{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16),0 0 0 1.5px #0b0b0b} /* fixed: no black glow on yellow */
 
 .sf .st-bleed img{object-position:50% 8%} /* the whole banner, at any height */
 
@@ -132,18 +125,16 @@ next:
 .sf-mugs{display:grid;grid-template-columns:repeat(4,1fr);border-radius:var(--sf-r);overflow:hidden}
 .sf-mugs img{width:100%;height:100%;object-fit:cover}
 
-/* drawings: six even cells */
-.sf-art{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(20px,3vw,4rem);align-items:center}
-.sf-art img{width:100%;aspect-ratio:1/.86;object-fit:contain}
-[data-theme="dark"] .sf-art img{filter:drop-shadow(1.5px 0 #f5f1e4) drop-shadow(-1.5px 0 #f5f1e4) drop-shadow(0 1.5px #f5f1e4) drop-shadow(0 -1.5px #f5f1e4)} /* fixed: a paper edge, so dark lines show */
-
 .st-m__head .sf-src{font-size:.95rem;color:var(--muted-strong)}
+.sf .st-link{margin-top:0}
 .sf-end{padding-bottom:clamp(3rem,5vw,5rem)} /* the head's own margin makes up the rest */
 
 @media (max-width:760px){
-  .sf-week{display:none}
-  .sf-hero .phone{display:block}
-  .sf-hero{padding-top:28px;padding-bottom:60px}
+  .sf-hero{aspect-ratio:4/5}
+  .sf-air{object-position:58% 40%}
+  .sf-set{width:100%;left:0;top:7%;transform:none}
+  .sf-set .sf-desk{width:150%;margin-left:-8%}
+  .sf-set__phone{width:62%;right:2%;top:58%}
   .sf-story{grid-template-columns:minmax(0,1fr)}
   .sf .st-bleed img{object-position:100% 50%} /* the barn, clear of the banner */
   .sf-skate{aspect-ratio:390/204} /* room for the button under the E */
@@ -154,23 +145,52 @@ next:
   .sf-ollie canvas{width:120%;max-width:none;margin-top:-32%}
   .sf-marks{transform:scaleX(-1);transform-origin:130px 130px} /* clear of the button */
   .sf-mugs{grid-template-columns:1fr 1fr;margin-inline:calc(var(--pad) * -1);border-radius:0}
-  .sf-art{grid-template-columns:repeat(3,1fr);gap:28px 24px}
 }
 </style>
 {% endblock %}
 
 {% block caseBody %}
-<section class="st st-hero sf-hero" aria-label="The new calendar">
-  <picture class="sf-week">
-    <source media="(max-width:760px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
-    <source media="(max-width:1000px)" srcset="assets/skatefarm/calendar-tablet.webp" width="1480" height="879">
-    <img src="assets/skatefarm/calendar-week.webp" srcset="assets/skatefarm/calendar-week-sm.webp 1200w, assets/skatefarm/calendar-week.webp 2300w" sizes="(min-width:1900px) 74vw, 92vw" width="2300" height="997" alt="The Skate Farm calendar, 4 to 10 January, with the time, price and spaces left on each session." fetchpriority="high">
-  </picture>
-  {% call phone("#fcfaf5") %}<img src="assets/skatefarm/cal-hero.webp" width="780" height="1642" alt="The calendar on a phone: Friday 1 January, with three sessions, their prices and the spaces left." fetchpriority="high">{% endcall %}
+{% set tear %}
   <svg class="sf-tear" viewBox="0 0 1440 28" aria-hidden="true"><path d="M 0 10.0 L 13 18.6 L 23 19.3 L 41 13.4 L 49 18.4 L 57 19.5 L 63 16.7 L 78 20.7 L 87 16.0 L 106 14.2 L 119 13.3 L 130 19.3 L 148 15.4 L 161 18.8 L 180 8.7 L 191 14.2 L 197 12.3 L 211 13.8 L 230 9.8 L 242 8.1 L 254 13.4 L 270 7.6 L 281 8.2 L 298 14.6 L 308 6.7 L 326 7.1 L 333 13.5 L 348 16.9 L 359 17.4 L 371 17.0 L 386 12.8 L 392 11.8 L 411 14.0 L 420 14.8 L 436 9.1 L 455 11.4 L 461 7.8 L 473 12.7 L 487 9.6 L 506 7.1 L 522 6.8 L 535 6.1 L 546 7.8 L 563 7.8 L 579 6.8 L 590 11.2 L 610 11.0 L 626 9.3 L 632 8.7 L 649 9.7 L 657 11.2 L 669 12.9 L 685 17.2 L 705 19.6 L 721 13.2 L 731 16.2 L 749 14.2 L 766 15.6 L 774 12.7 L 791 12.0 L 809 15.9 L 825 13.7 L 841 9.7 L 861 10.4 L 881 14.2 L 894 10.0 L 907 14.9 L 916 7.5 L 933 7.5 L 942 13.4 L 952 10.7 L 967 8.7 L 986 15.3 L 1005 17.0 L 1013 12.8 L 1024 16.8 L 1044 13.2 L 1054 16.9 L 1073 14.1 L 1085 10.1 L 1092 17.5 L 1105 16.5 L 1113 8.1 L 1123 13.9 L 1143 13.1 L 1158 12.6 L 1178 3.6 L 1194 10.9 L 1207 5.1 L 1214 2.3 L 1224 2 L 1236 8.6 L 1253 8.4 L 1265 5.0 L 1279 11.0 L 1288 5.2 L 1308 10.7 L 1322 13.4 L 1335 10.9 L 1353 9.9 L 1360 16.5 L 1370 17.3 L 1384 14.2 L 1403 11.1 L 1412 12.0 L 1424 19.2 L 1437 18.0 L 1440 18.0 L 1440 28 L 0 28 Z"/></svg>
+{% endset %}
+<p class="sf-ab">A</p>
+<section class="st st-hero sf-hero sf-hero--photo" aria-label="A skater in the air over the half pipe">
+  <img class="sf-air" src="assets/skatefarm/half-pipe-air.webp" srcset="assets/skatefarm/half-pipe-air-sm.webp 1000w, assets/skatefarm/half-pipe-air.webp 2000w" sizes="(max-width:760px) 180vw, 100vw" width="2000" height="1333" alt="A skateboarder in mid-air over the half pipe at the Skate Farm, one hand on the board." fetchpriority="high">
+  {{ tear | safe }}
+</section>
+<p class="sf-ab">B</p>
+<section class="st st-hero sf-hero sf-hero--site" aria-label="The Skate Farm website">
+  <div class="sf-set">
+    {{ desk("desk-home", "The Skate Farm home page on a desktop: SKATE in huge dark green letters on yellow.") }}
+    {{ iphone("cal-sunday", "The booking calendar on an iPhone, with the price and spaces left on each session.", "sf-set__phone") }}
+  </div>
+  {{ tear | safe }}
 </section>
 
 {% include "partials/tool-strip.njk" %}
+
+<section class="st st-m sf" aria-labelledby="sf-nums">
+  <div class="st-m__head">
+    <h2 id="sf-nums">More people are finding it.</h2>
+    <p>From the park’s Google listing, September to November 2026, against the same three months in 2025. All before the new calendar, so it can’t take the credit.</p>
+  </div>
+  <dl class="st-nums">
+    <div><dt>172</dt><dd><strong>Calls from Google,</strong> up from 125.</dd></div>
+    <div><dt>1,446</dt><dd><strong>Clicks to the website,</strong> up from 914.</dd></div>
+    <div><dt>1,702</dt><dd><strong>People asking for directions,</strong> up from 1,344.</dd></div>
+  </dl>
+</section>
+
+<section class="st st-m sf" aria-label="The new site at a glance">
+  <div class="sf-tiles">
+    <figure class="sf-tile">{{ desk("desk-home", "The home page on a desktop.") }}</figure>
+    <figure class="sf-tile sf-tile--pair">{{ iphone("phone-about", "The About us page on an iPhone.") }}{{ iphone("phone-lessons", "The Lessons page on an iPhone, with a price on each card.") }}</figure>
+    <figure class="sf-tile">{{ desk("desk-sessions", "The Sessions page on a desktop: Find your session, above a coach talking to a group of young skaters.") }}</figure>
+    <figure class="sf-tile sf-tile--pair">{{ iphone("phone-sessions", "The Sessions page on an iPhone, a coloured card for each kind of session.") }}{{ iphone("phone-parties", "The Parties page on an iPhone, with party packages and prices.") }}</figure>
+    <figure class="sf-tile sf-tile--big">{{ iphone("cal-over30s", "Over 30s skate night in the calendar: £10, all abilities, 20 spaces left.") }}</figure>
+    <figure class="sf-tile sf-tile--sun"><img src="assets/skatefarm/skate-s-back.webp" width="510" height="503" alt="A drawing of a skateboard with flames coming off it." loading="lazy" decoding="async"></figure>
+  </div>
+</section>
 
 <section class="st-m st-reel sf" aria-labelledby="sf-story">
   <div class="st">
@@ -183,8 +203,8 @@ next:
     </div>
   </div>
   <div class="sf-then">
-    {% reel "The home page over time" %}
-    {%- for p in then %}{% reel_phone "assets/skatefarm/then-" + p[0] + ".webp", p[3], p[1], p[2] %}{% endfor -%}
+    {% reel "The home page over time", "cards" %}
+    {%- for p in then %}<figure class="reel__item">{{ iphone("then-" + p[0], p[3], "st-screens__phone") }}<figcaption class="reel__cap">{{ p[1] }}</figcaption></figure>{% endfor -%}
     {% endreel %}
   </div>
 </section>
@@ -197,8 +217,8 @@ next:
     </div>
   </div>
   <div class="sf-sun">
-    {% reel "The booking calendar on a phone" %}
-    {%- for p in calendar %}{% reel_phone "assets/skatefarm/cal-" + p[0] + ".webp", p[3], p[1], p[2] %}{% endfor -%}
+    {% reel "The booking calendar on a phone", "cards" %}
+    {%- for p in calendar %}<figure class="reel__item">{{ iphone("cal-" + p[0], p[3], "st-screens__phone") }}<figcaption class="reel__cap">{{ p[1] }}</figcaption></figure>{% endfor -%}
     {% endreel %}
   </div>
   <div class="st-bleed sf-gap"><img src="assets/skatefarm/mini-ramp-sm.webp" srcset="assets/skatefarm/mini-ramp-sm.webp 1100w, assets/skatefarm/mini-ramp.webp 2272w" sizes="(max-width:760px) 190vw, 100vw" width="2272" height="1506" alt="The empty mini ramp, with a red barn painted on the wall behind it." loading="lazy" decoding="async"></div>
@@ -237,7 +257,7 @@ next:
   </div>
 </section>
 
-<section class="st-m st-reel sf" aria-labelledby="sf-tidy">
+<section class="st-m sf" aria-labelledby="sf-tidy">
   <div class="st">
     <div class="st-m__head">
       <h2 id="sf-tidy">The coaches got mugshots. So did the dog.</h2>
@@ -249,30 +269,10 @@ next:
       {%- endfor %}
     </div>
   </div>
-  <div class="sf-gap">
-    {% reel "Phone screens from the updated pages" %}
-    {%- for p in screens %}{% reel_phone "assets/skatefarm/phone-" + p[0] + ".webp", p[3], p[1], p[2] %}{% endfor -%}
-    {% endreel %}
-  </div>
-  <figure class="st sf-gap">
-    <div class="sf-art">
-      {%- for a in [["park-rats","A rat in a beanie riding a skateboard under the moon."],["home-ed","A sun in shades reading a book on wheels."],["over-30s","A bearded skater in a cap and shades."],["birthday","A birthday cake in a party hat."],["girls","A girl in a starry skate helmet."],["early-bird","A bird in a cap riding a skateboard."]] %}
-      <img src="assets/skatefarm/art-{{ a[0] }}.webp" alt="{{ a[1] }}" loading="lazy" decoding="async">
-      {%- endfor %}
-    </div>
-    <figcaption>A few of the session drawings</figcaption>
-  </figure>
 </section>
 
-<section class="st st-m sf sf-end" aria-labelledby="sf-seo">
-  <div class="st-m__head">
-    <h2 id="sf-seo">172 calls from Google in three months.</h2>
-    <div>
-      <p>That’s September to November, up from 125 the year before. Clicks to the website went from 914 to 1,446. All of that was before the new calendar, so it can’t take the credit.</p>
-      <p class="sf-src">From the park’s Google Business Profile.</p>
-      <a class="st-link" href="https://theskatefarmcic.co.uk/sessions" target="_blank" rel="noopener">Try the calendar at <span class="sf-nw">The Skate Farm →</span></a>
-    </div>
-  </div>
+<section class="st st-m sf sf-end">
+  <a class="st-link" href="https://theskatefarmcic.co.uk/sessions" target="_blank" rel="noopener">Try the calendar at <span class="sf-nw">The Skate Farm →</span></a>
 </section>
 
 <script>
