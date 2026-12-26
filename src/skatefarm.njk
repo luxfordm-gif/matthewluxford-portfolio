@@ -113,6 +113,7 @@ next:
 .sf-years{display:flex;justify-content:space-between;margin-top:.6rem;font-size:.85rem;color:var(--muted-strong)}
 .sf .sf-chart figcaption{margin-top:.9rem}
 .sf-chart + .st-m__head{margin-top:var(--sf-gap);margin-bottom:1.75rem}
+.sf-first + .sf-next{margin-top:var(--sf-gap)}
 
 /* three figures side by side */
 .sf .st-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(1rem,3vw,3rem);border:0}
@@ -226,6 +227,14 @@ next:
 <section class="st st-m sf" aria-labelledby="sf-nums">
   <div class="st-m__head">
     <h2 id="sf-nums">More people are finding it.</h2>
+    <p>In April 2025 the old site was still up. A year later, Google’s listing for the park was sending more than <strong>three times as many people to the website</strong>. Four weeks in spring 2026, against April 2025:</p>
+  </div>
+  <dl class="st-nums sf-first">
+    <div><dt>327</dt><dd><strong>Clicks to the website,</strong> up from about 96.</dd></div>
+    <div><dt>405</dt><dd><strong>Requests for directions,</strong> up from about 144.</dd></div>
+    <div><dt>50</dt><dd><strong>Calls,</strong> up from about 24.</dd></div>
+  </dl>
+  <div class="st-m__head sf-next">
     <p>Google Analytics has counted visits since I started the rebuild: <strong>3,009 in June 2025, 4,720 in November 2026</strong>, and about 89,000 visits from 38,000 people in all.</p>
   </div>
   <figure class="sf-chart">
