@@ -1,4 +1,4 @@
-/* The Playground wall: deals the tiles into columns, eases them in, plays the
+/* The Playground wall: eases the tiles in, plays the
    tile loops and toys near the screen, and opens a toy in the overlay. */
 (function () {
   var wall = document.querySelector('.pg-wall');
@@ -6,50 +6,6 @@
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var items = [].slice.call(wall.querySelectorAll('.pg-item'));
   var html = document.documentElement;
-
-  /* ---------- columns: alternate page and toy down each one, the next one
-     starting on the other kind ("rows" keeps each row to one kind). Nothing
-     moves in the DOM, so tab order stays 01, toy, 02, toy. */
-  var column = new Map(), cols = 1, dealt = '', queued = 0;
-  function deal() {
-    cols = innerWidth <= 760 && innerHeight > 500 ? 1 : (wall.clientWidth >= 1400 ? 3 : 2);
-    var rows = html.getAttribute('data-pref-board') === 'rows';
-    var key = cols + (rows ? 'r' : 's');
-    if (key === dealt) return place();
-    dealt = key;
-    column.clear();
-    wall.classList.toggle('is-dealt', cols > 1);
-    wall.style.setProperty('--cols', cols);
-    var q = { page: [], toy: [] };
-    items.forEach(function (i) { q[i.dataset.kind].push(i); i.style.gridColumn = i.style.gridRow = ''; });
-    for (var r = 0; cols > 1 && (q.page.length || q.toy.length); r++) {
-      for (var c = 0; c < cols; c++) {
-        var want = (rows ? r : r + c) % 2 ? 'toy' : 'page';
-        var el = q[want].shift() || q[want === 'page' ? 'toy' : 'page'].shift();
-        if (el) column.set(el, c);
-      }
-    }
-    place();
-  }
-  function place() {
-    queued = 0;
-    if (cols === 1) return;
-    var gap = parseFloat(getComputedStyle(wall).columnGap) * 1.6, top = [];
-    items.forEach(function (el) { el.style.gridColumn = column.get(el) + 1; });
-    var heights = items.map(function (el) { return Math.ceil(el.offsetHeight + gap); });
-    items.forEach(function (el, i) {
-      var c = column.get(el), y = top[c] || 0;
-      el.style.gridRow = (y + 1) + ' / span ' + heights[i];
-      top[c] = y + heights[i];
-    });
-  }
-  deal();
-  addEventListener('resize', deal);
-  new MutationObserver(deal).observe(html, { attributes: true, attributeFilter: ['data-pref-board'] });
-  if ('ResizeObserver' in window) {
-    var ro = new ResizeObserver(function () { if (!queued) queued = requestAnimationFrame(place); });
-    items.forEach(function (el) { ro.observe(el); });
-  }
 
   /* ---------- ease in, once, only what starts below the screen */
   if ('IntersectionObserver' in window) {
