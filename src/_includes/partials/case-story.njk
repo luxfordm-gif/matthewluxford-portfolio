@@ -97,6 +97,10 @@
 .st-reel .reel__cap{font-size:.95rem;color:var(--ink-2)}
 @media (max-width:760px){.reel .film{height:auto;width:min(66vw,290px)}}
 
+/* what happened next: one mid-size line inside a moment */
+.st-then{margin:0 0 clamp(2rem,3.6vw,3.25rem);font-weight:600;font-size:clamp(1.35rem,1.05rem + 1.3vw,2.2rem);line-height:1.25;letter-spacing:-.025em;max-width:34ch;text-wrap:pretty}
+.st-then span{color:var(--muted-strong)}
+
 /* a wall of page screenshots */
 .st-wall{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1.5rem,2.6vw,2.5rem) clamp(.75rem,1.6vw,1.5rem)}
 .st-wall figure{margin:0}
