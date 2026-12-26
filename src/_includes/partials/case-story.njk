@@ -15,11 +15,17 @@
 }
 
 .st{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad)}
-.st-hero .film{aspect-ratio:16/9;border-radius:clamp(16px,2vw,28px)}
+/* the hero film runs edge to edge, like the other case studies' heroes */
+.st-hero{max-width:none;padding:0}
+.st-hero .film{aspect-ratio:16/9;width:100%;max-height:min(94vh,1200px);border-radius:0}
+.st-hero ~ .tools{padding-top:clamp(2.75rem,5vw,4.5rem)}
+.st-bleed img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:min(94vh,1200px);object-fit:cover}
+@media (max-width:760px){.st-bleed img{aspect-ratio:4/5}}
+.st-bleed + .reel{margin-top:0;border-top:0}
 .st-hero .film img,.st-hero .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .st-hero .film video{opacity:0;transition:opacity .5s ease}
 .st-hero .film.has-played video{opacity:1}
-@media (max-width:760px){.st-hero{padding:0}.st-hero .film{border-radius:0;aspect-ratio:8/9}.st-hero .film img,.st-hero .film video{object-position:50% 62%}}
+@media (max-width:760px){.st-hero .film{aspect-ratio:8/9}.st-hero .film img,.st-hero .film video{object-position:50% 62%}}
 .st-photo{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:clamp(14px,1.6vw,22px)}
 .st-say .st-fig{margin-top:clamp(2rem,4vw,3.5rem)}
 @media (max-width:760px){.st-photo{aspect-ratio:1;object-position:50% 20%}}
@@ -65,9 +71,10 @@
 .st-pair figure,.st-films figure,.st-fig{margin:0}
 .st-door{position:relative;container-type:inline-size;aspect-ratio:4/5;border-radius:clamp(14px,1.6vw,22px);overflow:hidden}
 .st-door > img{width:100%;height:100%;object-fit:cover}
-/* a rendered iPhone (scripts/phone), shadow baked in, stands where the door is */
-.st-door > .st-iphone{position:absolute;left:50%;bottom:-3%;width:58%;height:auto;transform:translateX(-50%)}
-.st-door > .desk{position:absolute;left:7%;right:7%;bottom:9%}
+/* a rendered iPhone (scripts/phone), face on, big, cut off by the frame */
+.st-door > .st-iphone{position:absolute;left:50%;top:27%;width:88%;height:auto;max-width:none;transform:translateX(-50%)}
+.st-screens .reel{margin-top:clamp(5rem,9vw,8rem)}
+.st-screens__phone{display:block;height:clamp(500px,50vw,760px);width:auto;max-width:none;margin:-1.2rem -1rem -2.4rem;pointer-events:none}
 /* a desktop screen: thin black glass in a metal rim */
 .desk{position:relative;border-radius:clamp(10px,1.5vw,20px);padding:clamp(5px,.75vw,11px);background:#0b0b0c;box-shadow:0 0 0 1px #3a3a3d,0 0 0 2px #a9a7a3,0 2px 5px rgba(15,14,20,.2),0 18px 36px -10px rgba(15,14,20,.28),0 60px 90px -30px rgba(15,14,20,.38)} /* fixed */
 .desk__screen{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:clamp(6px,.9vw,11px);background:#fdfcfa;scrollbar-width:none} /* fixed */
@@ -80,24 +87,9 @@
 .desk__go:focus-visible{outline:2px solid #fff;outline-offset:2px} /* fixed */
 .desk__go svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .desk.is-open .desk__go{opacity:0;visibility:hidden}
-/* the takeover: a garland over the screen, a phone in front */
-.st-takeover{position:relative;margin:clamp(3.5rem,7vw,7rem) 0 clamp(5rem,9vw,9rem)}
-.st-garland{position:absolute;z-index:2;left:-2.5%;right:-2.5%;top:0;pointer-events:none;filter:drop-shadow(0 10px 9px rgba(10,10,14,.3))} /* fixed */
-.st-garland__drapes{display:flex;margin-top:-3.4%}
-.st-garland__drapes img{width:33.3334%;height:auto}
-.st-garland__bow{position:absolute;top:0;left:2%;width:7%;height:auto;transform:translate(-50%,-62%)}
-.st-garland__bow:nth-of-type(2){left:33.3%}.st-garland__bow:nth-of-type(3){left:66.7%}.st-garland__bow:nth-of-type(4){left:98%}
+/* the Christmas homepage with its pop-up */
 .st-takeover__card{position:absolute;right:2.2%;bottom:3.6%;width:19%;height:auto;border-radius:clamp(5px,.9vw,13px);box-shadow:0 10px 26px rgba(10,20,16,.32)} /* fixed */
-.st-takeover__phone{position:absolute;z-index:3;left:-1.5%;bottom:-13%;width:27%;height:auto;pointer-events:none}
-@media (max-width:760px){
-  .st-takeover{margin:3rem 0 8.5rem}
-  .st-takeover .desk__screen{aspect-ratio:4/4.4}
-  .st-garland{left:-4%;right:-4%}.st-garland__drapes img{width:50%}.st-garland__drapes img:nth-child(3){display:none}
-  .st-garland__bow{width:13%}.st-garland__bow:nth-of-type(1){left:4%}.st-garland__bow:nth-of-type(2){left:50%}.st-garland__bow:nth-of-type(3){display:none}.st-garland__bow:nth-of-type(4){left:96%}
-  .st-takeover__card{display:none}
-  .st-takeover__phone{left:auto;right:-3%;bottom:-31%;width:56%}
-  .st-takeover .desk__go{left:14px;transform:none}
-}
+@media (max-width:760px){.st-takeover .desk__screen{aspect-ratio:4/4.4}.st-takeover__card{width:34%}.st-takeover .desk__go{left:14px;transform:none}}
 /* page names over a screen */
 .st-view__tabs{display:flex;flex-wrap:wrap;gap:.35rem clamp(1.1rem,2.2vw,2.2rem);margin-bottom:clamp(1rem,1.8vw,1.6rem)}
 .st-view__tabs button{min-height:44px;padding:0;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted-strong);font:inherit;font-weight:600;font-size:clamp(1.1rem,1rem + .5vw,1.4rem);letter-spacing:-.02em;cursor:pointer;transition:color .2s ease,border-color .2s ease}
@@ -107,7 +99,6 @@
 @media (max-width:760px){.st-view .desk__screen{aspect-ratio:4/5}}
 /* a run of names, big */
 .st-names{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.08em .62em;font-weight:700;font-size:clamp(1.65rem,1rem + 2.9vw,4rem);line-height:1.18;letter-spacing:-.045em}
-.st-names li:nth-child(even){color:var(--muted-strong)}
 .st figcaption{margin-top:.85rem;font-size:.95rem;color:var(--muted-strong)}
 @media (max-width:760px){.st-pair{grid-template-columns:1fr;gap:1.75rem}}
 
@@ -143,7 +134,6 @@
 .st-next{margin:clamp(2rem,3.6vw,3.25rem) 0 0}
 
 .film--solo{aspect-ratio:16/9}
-@media (max-width:760px){.film--solo{aspect-ratio:4/5}}
 
 .st-wide{width:100%;height:auto;border-radius:clamp(14px,1.6vw,22px);border:1px solid var(--line)}
 .st-say + .st-m{padding-top:clamp(4rem,7vw,6.5rem)}
