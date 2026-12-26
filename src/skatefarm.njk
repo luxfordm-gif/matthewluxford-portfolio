@@ -10,7 +10,7 @@ accent: "#0f4d3a"
 accent2: "#34d399"
 headVariant: "split"
 caseTitle: "The Skate Farm"
-caseLead: "The Skate Farm is an indoor skatepark in Haywards Heath. I rebuilt its website in 2025, then gave it <strong>a booking calendar that shows the price, the spaces left and who each session is for</strong>."
+caseLead: "The Skate Farm is an indoor skatepark in Haywards Heath that was hard to find online. I rebuilt its website, gave it a digital brand and helped turn it into <strong>one of the most visible skateparks in the South East</strong>."
 meta:
   role: "Design, build and SEO"
   timeline: "2025 to 2026"
@@ -379,10 +379,16 @@ next:
     </div>
     <div class="sf-tiles">
       <figure class="sf-tile">{{ scroll("party", "The birthday parties page scrolling from top to bottom.") }}</figure>
-      <figure class="sf-tile sf-tile--pair">{{ iphone("page-which", "Which session is right for you, on an iPhone.") }}{{ iphone("page-lessons", "Lesson options and prices on an iPhone.") }}</figure>
+      <figure class="sf-tile sf-tile--pair">{{ iphone("page-about", "The About us page on an iPhone.") }}{{ iphone("page-lessons", "Lesson options and prices on an iPhone.") }}</figure>
       <figure class="sf-tile">{{ dk("cal", "The week view of the booking calendar on a desktop.") }}</figure>
+      <figure class="sf-tile sf-tile--big">{{ iphone("cal-over30s", "Over 30s skate night in the calendar: £10, all abilities, 20 spaces left.") }}</figure>
       <figure class="sf-tile sf-tile--art">{% for art in ["over-30s", "park-rats", "girls", "early-bird", "home-ed", "birthday"] %}<img src="assets/skatefarm/art-{{ art }}.webp" alt="{{ 'Drawings made for the session types.' if loop.first else '' }}" loading="lazy" decoding="async">{% endfor %}</figure>
-      <figure class="sf-tile sf-tile--pair">{{ iphone("page-people", "The people behind the Farm, on an iPhone.") }}{{ iphone("page-community", "A park for the community, on an iPhone.") }}</figure>
+      <figure class="sf-tile">{{ dk("people", "The people behind the Farm: three coaches and the park dog.") }}</figure>
+      <figure class="sf-tile sf-tile--pair">{{ iphone("page-girls", "The women and girls sessions page on an iPhone.") }}{{ iphone("page-diff", "What makes the Skate Farm different, on an iPhone.") }}</figure>
+      <figure class="sf-tile">{{ dk("lessons", "Lesson options and prices on a desktop.") }}</figure>
+      <figure class="sf-tile sf-tile--sun"><img src="assets/skatefarm/skate-s-back.webp" width="510" height="503" alt="A drawing of a skateboard with flames coming off it." loading="lazy" decoding="async"></figure>
+      <figure class="sf-tile">{{ dk("community", "A park for the community, by the community.") }}</figure>
+      <figure class="sf-tile sf-tile--pair">{{ iphone("page-what", "What we do: sessions, lessons and parties, on an iPhone.") }}{{ iphone("page-parties", "Party packages on an iPhone.") }}</figure>
       <figure class="sf-tile">{{ scroll("sessions", "The Sessions page scrolling from top to bottom, pausing on each section.") }}</figure>
     </div>
   </div>
