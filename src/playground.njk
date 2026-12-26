@@ -32,13 +32,15 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 .pg-side .case__head{display:block;margin:0;max-width:none;padding-bottom:var(--sp-md)}
 .pg-side .case__lead{margin:1.25rem 0 0}
 /* how many there are, big, at the foot of the column */
-.pg-count{display:flex;align-items:flex-end;gap:1rem;margin:0;padding:1.5rem var(--pad) 0;color:var(--ink)}
-.pg-count b{display:flex;font-size:clamp(6rem,11vw,13rem);font-weight:600;letter-spacing:-.06em;line-height:.8;font-variant-numeric:tabular-nums}
+.pg-count{--n:clamp(6rem,11vw,13rem);display:flex;align-items:flex-end;gap:1rem;margin:0;padding:1.5rem var(--pad) 0;color:var(--ink)}
+.pg-count b{display:flex;font-size:var(--n);font-weight:600;letter-spacing:-.06em;line-height:.8;font-variant-numeric:tabular-nums}
 .pg-count i{display:block;overflow:hidden;font-style:normal;padding:.04em .03em}
 .pg-count i span{display:block;animation:pg-roll .9s var(--out) both}
 .pg-count i+i span{animation-delay:.09s}
 @keyframes pg-roll{from{transform:translateY(105%)}}
-.pg-count small{font-size:.95rem;font-weight:500;color:var(--muted-strong);line-height:1}
+.pg-count small{font-size:.95rem;font-weight:500;color:var(--muted-strong);line-height:1;
+  /* its baseline sits on the foot of the figures */
+  margin-bottom:calc(var(--n) * .076 - .14em)}
 .pg-work{container-type:inline-size;padding:0 var(--pad) var(--sp-md)}
 .pg-end{display:none}
 @media (max-width:1099px){ .pg-count{padding-bottom:var(--sp-md)} }
@@ -61,19 +63,25 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 @media (min-width:1100px) and (max-height:640px){ .pg-side{position:static;height:auto} .pg-work{padding-top:6rem} }
 
 /* ============================================================== wall
-   Square tiles, tight. The newest page takes two of them, which makes the
-   count land on full rows at two, three and four across. */
-.pg-wall{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+   A bento: two big cards (1st and 7th) and a wide one (11th) among squares,
+   tight. With 11 tiles that fills 6 full rows three across. */
+.pg-wall{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;grid-auto-flow:row dense}
 .pg-item{display:block;position:relative;min-width:0;border:0;padding:0;margin:0;background:none;font:inherit;color:inherit;width:100%}
 .pg-media{display:block;position:relative;overflow:hidden;aspect-ratio:1;border-radius:10px;background:var(--bar);transition:transform .16s var(--out)}
 .pg-tile .pg-media{background:var(--dark)}
-@container (min-width:340px){ @media (min-width:761px){ .pg-wall{grid-template-columns:repeat(2,minmax(0,1fr))} } }
 @media (min-width:761px){
-  .pg-item:first-child{grid-column:span 2}
-  .pg-item:first-child .pg-media{aspect-ratio:auto;height:100%;min-height:240px}
+  .pg-wall{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pg-item:nth-child(1),.pg-item:nth-child(7),.pg-item:nth-child(11){grid-column:span 2}
+  .pg-item:nth-child(11) .pg-media{aspect-ratio:2}
 }
-@container (min-width:600px){ .pg-wall{grid-template-columns:repeat(3,minmax(0,1fr))} }
-@container (min-width:1500px){ .pg-wall{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@media (min-width:761px){
+  @container (min-width:600px){
+    .pg-wall{grid-template-columns:repeat(3,minmax(0,1fr))}
+    /* the small cards beside them set the row height */
+    .pg-item:nth-child(1),.pg-item:nth-child(7){grid-row:span 2}
+    .pg-item:nth-child(1) .pg-media,.pg-item:nth-child(7) .pg-media,.pg-item:nth-child(11) .pg-media{aspect-ratio:auto;height:100%}
+  }
+}
 
 /* ============================================================== tiles */
 .pg-item.is-wait{opacity:0;transform:translateY(24px) scale(.97)}
@@ -171,12 +179,10 @@ html.is-toy{overflow:hidden}
       {%- if e %}
       <a class="pg-item pg-tile" data-kind="page" href="{{ e.url }}" aria-label="{{ e.data.tileTitle or e.data.expTitle }}">
         <span class="pg-media">
-          {%- if i == 0 and e.data.stillWide %}
-          <img src="{{ e.data.stillWide }}-sm.webp" srcset="{{ e.data.stillWide }}-sm.webp 1200w, {{ e.data.stillWide }}.webp 2000w" sizes="(max-width:760px) 200vw, 50vw" width="2000" height="857" alt="{{ e.data.stillAlt }}" loading="eager" draggable="false" />
-          {%- else %}
-          <img{% if e.data.stillPixel %} class="is-pixel" src="{{ e.data.still }}.webp" width="800" height="500"{% else %} src="{{ e.data.still }}-sm.webp" srcset="{{ e.data.still }}-sm.webp 800w, {{ e.data.still }}.webp 1600w" sizes="(max-width:760px) 150vw, 33vw" width="1600" height="1000"{% endif %} alt="{{ e.data.stillAlt }}" loading="{{ 'eager' if i < 2 else 'lazy' }}" draggable="false" />
-          {%- endif %}
-          {%- if e.data.tileVideo and (i != 0 or e.data.tileVideoWide) %}<video data-tile-video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="{{ e.data.tileVideoWide if i == 0 else e.data.tileVideo }}"></video>{% endif %}
+          {#- the 1st, 4th and 6th pages are the big and wide cards -#}
+          {%- set big = i == 0 or i == 3 or i == 5 %}
+          <img{% if e.data.stillPixel %} class="is-pixel" src="{{ e.data.still }}.webp" width="800" height="500"{% else %} src="{{ e.data.still }}-sm.webp" srcset="{{ e.data.still }}-sm.webp 800w, {{ e.data.still }}.webp 1600w" sizes="(max-width:760px) 150vw, {{ '66vw' if big else '33vw' }}" width="1600" height="1000"{% endif %} alt="{{ e.data.stillAlt }}" loading="{{ 'eager' if i < 2 else 'lazy' }}" draggable="false" />
+          {%- if e.data.tileVideo %}<video data-tile-video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="{{ e.data.tileVideo }}"></video>{% endif %}
           <span class="pg-name" aria-hidden="true">{{ e.data.tileTitle or e.data.expTitle }}</span>
         </span>
       </a>
