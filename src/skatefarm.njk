@@ -105,25 +105,24 @@ next:
 /* visits a month */
 .sf-chart{margin:0 0 var(--sf-gap)}
 .sf-bars{display:flex;align-items:flex-end;gap:clamp(2px,.8vw,10px);height:clamp(230px,30vw,420px);margin:0;padding:2.2rem 0 0;list-style:none;border-bottom:1px solid var(--line)}
-.sf-bar{position:relative;flex:1;border-radius:4px 4px 0 0;background:#9fcf9a} /* fixed */
-.sf-bar--mark{background:#2f8a45} /* fixed */
-.sf-bar--part{background:repeating-linear-gradient(135deg,#9fcf9a 0 4px,#c9e3c5 4px 8px)} /* fixed */
+.sf-bar{position:relative;flex:1;background:color-mix(in srgb,var(--ink) 18%,var(--bg))}
+.sf-bar--mark{background:var(--ink)}
+.sf-bar--part{background:color-mix(in srgb,var(--ink) 8%,var(--bg))}
 .sf-bar b{position:absolute;bottom:calc(100% + .35rem);left:50%;transform:translateX(-50%);font-size:clamp(.78rem,.6rem + .7vw,1.15rem);white-space:nowrap;z-index:1;padding:0 .2em;border-radius:4px;background:var(--bg)}
 .sf-bar--first b{left:0;transform:none}
 .sf-years{display:flex;justify-content:space-between;margin-top:.6rem;font-size:.85rem;color:var(--muted-strong)}
 .sf .sf-chart figcaption{margin-top:.9rem}
 .sf-chart + .st-m__head{margin-top:var(--sf-gap);margin-bottom:1.75rem}
-/* old site against new: two bars a figure, readable without the words */
-.sf-ab{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem clamp(1rem,3vw,3rem)}
-.sf .sf-ab h3{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:0 0 .9rem;padding-top:1.25rem;border-top:1px solid var(--line);font-size:1.15rem}
-.sf-ab h3 b{font-size:clamp(2.4rem,1.6rem + 2.6vw,3.6rem);line-height:1;letter-spacing:-.03em;color:#2f8a45} /* fixed */
-.sf .sf-ab__row{display:grid;grid-template-columns:5rem 1fr 3.2rem;align-items:center;gap:.6rem;margin:0 0 .55rem;font-size:.95rem}
-.sf-ab__row i{display:block;height:2rem;width:calc(var(--w) * 1%);border-radius:4px;background:color-mix(in srgb,var(--ink) 22%,var(--bg))}
-.sf-ab__row em{font-style:normal;font-weight:700;font-size:1.25rem;text-align:right;color:var(--ink)}
-.sf-ab__row--new i{background:#2f8a45} /* fixed */
+/* figures: plain type between hairlines, the newer column carries the weight */
+.sf .sf-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.sf-table th,.sf-table td{padding:1rem 0;border-bottom:1px solid var(--line);text-align:right;vertical-align:baseline}
+.sf-table th:first-child{text-align:left;font-weight:500;color:var(--ink)}
+.sf-table thead th{padding:0 0 .6rem;border-bottom-color:var(--ink);font-size:.85rem;font-weight:500;color:var(--muted)}
+.sf-table td{width:6.5rem;font-size:1.35rem;color:var(--muted)}
+.sf-table td:last-child{font-size:1.75rem;font-weight:700;color:var(--ink)}
+.sf-table thead th:not(:first-child){width:6.5rem}
 .sf .sf-ab__note{margin:.75rem 0 0;font-size:.85rem;color:var(--muted)}
 .sf-ab__note + .sf-next{margin-top:var(--sf-gap)}
-@media (max-width:760px){.sf-ab{grid-template-columns:1fr;gap:1.5rem}}
 
 /* three figures side by side */
 .sf .st-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(1rem,3vw,3rem);border:0}
@@ -237,25 +236,16 @@ next:
 <section class="st st-m sf" aria-labelledby="sf-nums">
   <div class="st-m__head">
     <h2 id="sf-nums">More people are finding it.</h2>
-    <p>Google’s listing for the park, <strong>old site against new</strong>.</p>
+    <p>On Google, the new site gets the park <strong>two to three times</strong> the response the old one did.</p>
   </div>
-  <div class="sf-ab">
-    <div class="sf-ab__item">
-      <h3>Website clicks <b>3.4×</b></h3>
-      <p class="sf-ab__row"><span>Old site</span><i style="--w:29.4"></i><em>96</em></p>
-      <p class="sf-ab__row sf-ab__row--new"><span>New site</span><i style="--w:100"></i><em>327</em></p>
-    </div>
-    <div class="sf-ab__item">
-      <h3>Directions <b>2.8×</b></h3>
-      <p class="sf-ab__row"><span>Old site</span><i style="--w:35.6"></i><em>144</em></p>
-      <p class="sf-ab__row sf-ab__row--new"><span>New site</span><i style="--w:100"></i><em>405</em></p>
-    </div>
-    <div class="sf-ab__item">
-      <h3>Calls <b>2.1×</b></h3>
-      <p class="sf-ab__row"><span>Old site</span><i style="--w:48.0"></i><em>24</em></p>
-      <p class="sf-ab__row sf-ab__row--new"><span>New site</span><i style="--w:100"></i><em>50</em></p>
-    </div>
-  </div>
+  <table class="sf-table">
+    <thead><tr><th scope="col">Google listing, four weeks</th><th scope="col">Old site</th><th scope="col">New site</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Website clicks</th><td>96</td><td>327</td></tr>
+      <tr><th scope="row">Directions</th><td>144</td><td>405</td></tr>
+      <tr><th scope="row">Calls</th><td>24</td><td>50</td></tr>
+    </tbody>
+  </table>
   <p class="sf-ab__note">Old site: April 2025, rounded from Google’s percentages. New site: four weeks in spring 2026.</p>
   <div class="st-m__head sf-next">
     <p>Google Analytics has counted visits since I started the rebuild: <strong>3,009 in June 2025, 4,720 in November 2026</strong>, and about 89,000 visits from 38,000 people in all.</p>
@@ -265,16 +255,19 @@ next:
       {%- for v in visits %}<li class="sf-bar{% if loop.first %} sf-bar--mark sf-bar--first{% elif (v[0] == "Jan") or (v[0] == "Nov" and v[1] == 2026) %} sf-bar--mark{% elif loop.last %} sf-bar--part{% endif %}" style="height:{{ (v[2] * 100 / 6910) | round(1) }}%">{% if loop.first or v[0] == "Jan" or (v[0] == "Nov" and v[1] == 2026) %}<b>{{ "3,009" if loop.first else ("6,910" if v[0] == "Jan" else "4,720") }}</b>{% endif %}</li>{% endfor -%}
     </ul>
     <div class="sf-years" aria-hidden="true"><span>June 2025</span><span>January 2026</span><span>December 2026</span></div>
-    <figcaption>Website visits a month. The striped bar is December up to the 25th.</figcaption>
+    <figcaption>Website visits a month. The pale bar is December up to the 25th.</figcaption>
   </figure>
   <div class="st-m__head">
-    <p>Google itself shows it too. The park’s listing, September to November 2026 against the same months of 2025, all before the new calendar:</p>
+    <p>It was still climbing a year later, before the new calendar arrived.</p>
   </div>
-  <dl class="st-nums">
-    <div><dt>1,446</dt><dd><strong>Clicks to the website,</strong> up from 914.</dd></div>
-    <div><dt>1,702</dt><dd><strong>Requests for directions,</strong> up from 1,344.</dd></div>
-    <div><dt>172</dt><dd><strong>Calls,</strong> up from 125.</dd></div>
-  </dl>
+  <table class="sf-table">
+    <thead><tr><th scope="col">September to November</th><th scope="col">2025</th><th scope="col">2026</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Website clicks</th><td>914</td><td>1,446</td></tr>
+      <tr><th scope="row">Directions</th><td>1,344</td><td>1,702</td></tr>
+      <tr><th scope="row">Calls</th><td>125</td><td>172</td></tr>
+    </tbody>
+  </table>
 </section>
 
 <section class="st-m st-reel sf" aria-labelledby="sf-story">
