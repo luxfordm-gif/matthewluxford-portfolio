@@ -76,7 +76,11 @@ export default function mount(root, api) {
   const play = api.mode !== 'tile';
   const reduced = !!api.reduced;
   const canvas = document.createElement('canvas');
-  canvas.style.cssText = 'display:block;width:100%;height:100%;';
+  canvas.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain;';
+  canvas.className = 'toy-arch';
+  const ringCss = document.createElement('style');
+  ringCss.textContent = '.toy-arch:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}';
+  root.appendChild(ringCss);
   root.appendChild(canvas);
   const g = canvas.getContext('2d');
   let hintEl, live;
@@ -97,8 +101,8 @@ export default function mount(root, api) {
   let S = 0, dpr = 1, sprites = {}, leafSprites = [];
   let raf = 0, visible = true, dead = false, last = 0, clock = 0;
   let placed = [], flights = [], hold = null, bits = [], doneAt = 0, leaving = 0, popGhost = 0;
-  let hintText = '', hintUntil = 0;
-  let colours = { line: '#eae6dd', muted: '#9a958d' }, colourAt = -1e9;
+  let hintUntil = 0;
+  let colours = { line: '#eae6dd', muted: '#9a958d', text: '#0a0a0a' }, colourAt = -1e9;
 
   const slotOf = k => ORDER[k];
   const count = () => placed.length + flights.length;
@@ -167,7 +171,7 @@ export default function mount(root, api) {
     leafSprites = [3, 17, 29, 41].map(sprigSprite);
   }
   function resize() {
-    const w = root.clientWidth, d = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.min(root.clientWidth, root.clientHeight || root.clientWidth), d = Math.min(2, window.devicePixelRatio || 1);
     if (!w || (w === S && d === dpr)) return;
     S = w; dpr = d;
     canvas.width = canvas.height = Math.round(S * dpr);
@@ -208,7 +212,7 @@ export default function mount(root, api) {
   function draw() {
     if (!S) return;
     if (clock - colourAt > 1 || colourAt < 0) {
-      colours = { line: api.color('--line') || colours.line, muted: api.color('--muted') || colours.muted };
+      colours = { line: api.color('--line') || colours.line, muted: api.color('--muted') || colours.muted, text: api.color('--ink') || colours.text };
       colourAt = clock;
     }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -299,9 +303,16 @@ export default function mount(root, api) {
       g.save(); g.globalAlpha = clamp(b.life * 2);
       g.translate(b.x * S, b.y * S); g.rotate(b.a);
       g.fillStyle = b.c;
-      if (b.shard) { g.beginPath(); g.moveTo(-b.s * S, 0); g.quadraticCurveTo(0, -b.s * S * 1.1, b.s * S, 0); g.quadraticCurveTo(0, -b.s * S * .3, -b.s * S, 0); g.fill(); }
+      if (b.shard) { g.beginPath(); g.moveTo(-b.s * S, 0); g.quadraticCurveTo(0, -b.s * S * 1.1, b.s * S, 0); g.quadraticCurveTo(0, -b.s * S * .3, -b.s * S, 0); g.fill(); g.strokeStyle = b.edge; g.lineWidth = 1; g.stroke(); }
       else g.fillRect(-b.s * S / 2, -b.s * S * .3, b.s * S, b.s * S * .6 * Math.abs(Math.cos(b.a * 2.3)) + 1);
       g.restore();
+    }
+    if (popGhost && clock - popGhost < 1.3) {
+      g.globalAlpha = clamp((1.3 - (clock - popGhost)) / .25);
+      g.fillStyle = colours.text; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `600 ${Math.max(16, S * .045)}px Inter, system-ui, sans-serif`;
+      g.fillText('(too long)', S * .5, S * .6);
+      g.globalAlpha = 1;
     }
     if (popGhost && clock - popGhost < .22 && !reduced) {
       const k = (clock - popGhost) / .22;
@@ -409,7 +420,9 @@ export default function mount(root, api) {
   // ---------- play ----------
   function hint(text, forSecs = 0) {
     if (!hintEl) return;
-    hintText = text; hintUntil = forSecs ? clock + forSecs : 0;
+    hintUntil = forSecs ? clock + forSecs : 0;
+    hintEl.style.top = doneAt ? 'auto' : '1.5%';
+    hintEl.style.bottom = doneAt ? '1%' : 'auto';
     hintEl.textContent = text;
   }
   const defaultHint = () => doneAt ? '(tap to start again)' : count() === 0 ? '(press and hold to blow up a balloon)' : count() >= N ? '' : '(hold, then let go)';
@@ -422,6 +435,7 @@ export default function mount(root, api) {
       wake(); return;
     }
     if (hold || count() >= N) return;
+    popGhost = 0; bits = bits.filter(b => !b.shard);
     hold = { at: clock, stop: hiss() };
     wake(); draw();
   }
@@ -444,15 +458,15 @@ export default function mount(root, api) {
     hold = null;
     bang();
     const col = COLOURS[MAIN[Math.min(count(), N - 1)]];
-    if (!reduced) {
-      popGhost = clock;
-      for (let i = 0; i < 16; i++) {
-        const a = i / 16 * Math.PI * 2 + Math.random() * .4, v = .35 + Math.random() * .55;
-        bits.push({ shard: true, x: .5 + Math.cos(a) * h.r * .6, y: NOZZLE - h.r * 1.16 + Math.sin(a) * h.r * .6, vx: Math.cos(a) * v, vy: Math.sin(a) * v - .25,
-          a: a, va: (Math.random() - .5) * 14, s: .016 + Math.random() * .02, c: col[i % 3 === 0 ? 2 : 1], life: .7 + Math.random() * .4 });
-      }
+    popGhost = clock;
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * Math.PI * 2 + Math.random() * .4, v = .25 + Math.random() * .5;
+      const b = { shard: true, x: .5 + Math.cos(a) * h.r * .6, y: NOZZLE - h.r * 1.16 + Math.sin(a) * h.r * .6, vx: Math.cos(a) * v, vy: Math.sin(a) * v - .2,
+        a, va: (Math.random() - .5) * 14, s: .028 + Math.random() * .018, c: col[i % 3 === 0 ? 2 : 1], edge: col[2], life: 1.5 + Math.random() * .2 };
+      if (reduced) { b.x = .3 + Math.random() * .4; b.y = .915 - Math.random() * .012; b.a = (Math.random() - .5) * .8; b.va = 0; b.vx = b.vy = 0; b.still = true; }
+      bits.push(b);
     }
-    hint('(pop! let go a bit sooner)', 2.6);
+    hint('', 1.3); // the words are drawn where the balloon was
     if (live) live.textContent = 'Popped. Try a shorter press.';
     wake(); draw();
   }
@@ -493,16 +507,20 @@ export default function mount(root, api) {
     for (const b of bits) {
       b.life -= dt; b.a += b.va * dt;
       if (b.flutter) { b.vy = Math.min(b.vy + .12 * dt, .34); b.x += Math.sin(b.a) * .08 * dt; }
-      else { b.vy += 1.5 * dt; b.vx *= 1 - 2.2 * dt; b.vy *= 1 - 1.4 * dt; }
+      else if (!b.still) {
+        b.vy += 1.5 * dt; b.vx *= 1 - 2.2 * dt; b.vy *= 1 - 1.4 * dt;
+        if (b.y > .912 && b.vy > 0) { b.still = true; b.vx = b.vy = b.va = 0; b.a = (Math.random() - .5) * .8; } // lands and stays
+      } else continue;
       b.x += b.vx * dt; b.y += b.vy * dt;
     }
-    bits = bits.filter(b => b.life > 0 && b.y < .95);
+    bits = bits.filter(b => b.life > 0 && b.y < .93);
     if (leaving && clock - leaving > 1.1) reset();
     if (hintUntil && clock > hintUntil) hint(defaultHint());
   }
   function frame(now) {
     raf = 0;
     if (dead || !visible || document.hidden) return;
+    if (!play && last && now - last < 32) { wake(); return; } // the wall tile idles at 30fps
     const dt = last ? Math.min(.05, (now - last) / 1000) : .016;
     last = now;
     step(dt); draw();

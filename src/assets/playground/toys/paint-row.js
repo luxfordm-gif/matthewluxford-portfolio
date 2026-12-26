@@ -28,7 +28,7 @@ export default function mount(root, api) {
     surface.setAttribute('aria-valuemin', '1');
     surface.setAttribute('aria-valuemax', String(PAINTS.length));
     hint = document.createElement('div');
-    hint.style.cssText = 'position:absolute;left:50%;top:3.5%;transform:translateX(-50%);white-space:nowrap;padding:4px 12px;border-radius:999px;background:var(--paper);color:var(--muted-strong);font:500 13px/1.4 Inter,system-ui,sans-serif;pointer-events:none';
+    hint.style.cssText = 'position:absolute;left:0;right:0;top:4%;text-align:center;font:500 13px/1.4 Inter,system-ui,sans-serif;color:var(--dark);pointer-events:none';
     hint.textContent = '(turn the dial all the way round)';
     surface.appendChild(hint);
     root.appendChild(surface);
@@ -274,6 +274,7 @@ export default function mount(root, api) {
     g.setTransform(size / 1000, 0, 0, size / 1000, 0, 0);
     g.save();
     if (!play) { g.translate(500, 1000); g.scale(1.07, 1.07); g.translate(-500, -1000); }
+    if (hint) hint.style.color = night > .45 ? '#fff' : 'var(--dark)';   // plain words on the sky
     scene();
     g.restore();
     const t = reduced ? 0 : now / 1000;
@@ -290,6 +291,10 @@ export default function mount(root, api) {
   function loop(ts) {
     raf = 0;
     if (dead || !visible || document.hidden) return;
+    // nothing being turned: 30fps is plenty for snow and slow repaints
+    if ((!play || (!dragging && shown === angle && night === (lit ? 1 : 0) && houses.every(h => h.t >= 1))) && ts - prev < 32) {
+      raf = requestAnimationFrame(loop); return;
+    }
     now = ts;
     const dt = clamp(ts - prev, 0, 64); prev = ts;
     let busy = false;

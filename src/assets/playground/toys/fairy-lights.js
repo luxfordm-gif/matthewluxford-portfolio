@@ -3,11 +3,12 @@
 
 // ends as shares of the square, slack = rope length over span, n = bulbs
 const STRINGS = [
-  { a: [-.03, .08], b: [1.03, .14], slack: 1.07, n: 13 },
-  { a: [-.03, .31], b: [1.03, .22], slack: 1.09, n: 12 },
-  { a: [-.03, .41], b: [1.03, .47], slack: 1.08, n: 13 },
-  { a: [-.03, .63], b: [1.03, .55], slack: 1.065, n: 12 },
+  { a: [-.03, .17], b: [1.03, .22], slack: 1.065, n: 13 },
+  { a: [-.03, .36], b: [1.03, .29], slack: 1.08, n: 12 },
+  { a: [-.03, .45], b: [1.03, .52], slack: 1.075, n: 13 },
+  { a: [-.03, .65], b: [1.03, .58], slack: 1.06, n: 12 },
 ];
+const CEIL = .14;                     // no cord above this, so the instruction line stays clear
 const PTS = 40;
 const COLOURS = ['#ffc56b', '#ff6f61', '#ffc56b', '#6fd39a', '#ffc56b', '#73b4ff', '#ffc56b', '#ff8fc4'];
 const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98, 1760];
@@ -19,7 +20,7 @@ export default function mount(root, api) {
   const play = api.mode === 'play';
   const reduced = !!api.reduced;
   const surface = document.createElement('div');
-  surface.style.cssText = 'position:absolute;inset:0;overflow:hidden;border-radius:inherit;outline:none;background:#1b2147;' +
+  surface.style.cssText = 'position:absolute;inset:0;overflow:hidden;border-radius:inherit;outline:none;background:linear-gradient(#111638,#232a58 45%,#4a3f6e 72%,#8a5873 88%,#c9785f);' +
     (play ? 'touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;' : '');
   const canvas = document.createElement('canvas');
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
@@ -44,25 +45,54 @@ export default function mount(root, api) {
     paint(c.getContext('2d'), size / 2); return c;
   }
   const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5), 16)},${a})`;
-  const glows = new Map([...new Set(COLOURS)].map(col => [col, sprite(128, (g, r) => {
+  const paintGlows = () => new Map([...new Set(COLOURS)].map(col => [col, sprite(128, (g, r) => {
     const gr = g.createRadialGradient(r, r, 0, r, r, r);
     gr.addColorStop(0, rgba(col, .75)); gr.addColorStop(.18, rgba(col, .34)); gr.addColorStop(.5, rgba(col, .09)); gr.addColorStop(1, rgba(col, 0));
     g.fillStyle = gr; g.fillRect(0, 0, r * 2, r * 2);
   })]));
+  let glows = null, painted = 0;     // painted: the frame that draws the backdrop, after mount has returned
+
+  let bodies = new Map(), bodyU = 0;
+  function body(col, u) {
+    if (u !== bodyU) { bodyU = u; bodies = new Map(); }
+    let c = bodies.get(col);
+    if (c) return c;
+    c = document.createElement('canvas');
+    c.width = Math.ceil(u * 2.8 * dpr); c.height = Math.ceil(u * 3.5 * dpr);
+    const g = c.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, u * 1.4 * dpr, u * .2 * dpr);
+    g.fillStyle = '#2c3052'; g.fillRect(-u * .48, -u * .1, u * .96, u * .95);
+    g.beginPath(); g.moveTo(-u * .5, u * .8);
+    g.bezierCurveTo(-u * 1.3, u * 1.5, -u * .85, u * 2.9, 0, u * 3.15);
+    g.bezierCurveTo(u * .85, u * 2.9, u * 1.3, u * 1.5, u * .5, u * .8);
+    g.fillStyle = col; g.fill();
+    g.globalAlpha = .4; g.fillStyle = '#fff6df'; g.beginPath(); g.ellipse(0, u * 1.85, u * .42, u * .75, 0, 0, 7); g.fill();
+    g.globalAlpha = .75; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-u * .42, u * 1.5, u * .14, u * .34, .35, 0, 7); g.fill();
+    bodies.set(col, c);
+    return c;
+  }
 
   /* ---------- rope ---------- */
+  // each string starts exactly at rest (a catenary), so nothing has to be simulated to mount
+  function hang(ax, ay, bx, by, len) {
+    const w = bx - ax, rise = ay - by;
+    const want = Math.sqrt(len * len - rise * rise);
+    let lo = w / 40, hi = w * 40;
+    for (let i = 0; i < 40; i++) { const a = (lo + hi) / 2; if (2 * a * Math.sinh(w / (2 * a)) > want) lo = a; else hi = a; }
+    const a = (lo + hi) / 2, x0 = (ax + bx) / 2 - a * Math.atanh(rise / len);
+    const s0 = Math.sinh((ax - x0) / a), c0 = Math.cosh((ax - x0) / a);
+    return Array.from({ length: PTS }, (_, i) => {
+      const u = s0 + len * i / (PTS - 1) / a;
+      const x = x0 + a * Math.asinh(u), y = ay - a * (Math.sqrt(1 + u * u) - c0);
+      return { x, y, px: x, py: y, rx: x, ry: y };
+    });
+  }
   function build() {
     strings = STRINGS.map((cfg, si) => {
       const ax = cfg.a[0] * S, ay = cfg.a[1] * S, bx = cfg.b[0] * S, by = cfg.b[1] * S;
-      const span = Math.hypot(bx - ax, by - ay);
-      const seg = span * cfg.slack / (PTS - 1);
-      const sag = span * Math.sqrt(.375 * (cfg.slack - 1));
-      const p = [];
-      for (let i = 0; i < PTS; i++) {
-        const t = i / (PTS - 1);
-        const x = ax + (bx - ax) * t, y = ay + (by - ay) * t + 4 * sag * t * (1 - t);
-        p.push({ x, y, px: x, py: y });
-      }
+      const len = Math.hypot(bx - ax, by - ay) * cfg.slack;
+      const seg = len / (PTS - 1);
+      const p = hang(ax, ay, bx, by, len);
       const bulbs = [];
       for (let k = 0; k < cfg.n; k++) {
         const i = 3 + Math.round(k * (PTS - 7) / (cfg.n - 1));
@@ -70,10 +100,19 @@ export default function mount(root, api) {
       }
       return { p, seg, bulbs };
     });
-    for (let i = 0; i < 420; i++) physics(STEP, .94, false);
-    for (const s of strings) for (const q of s.p) { q.px = q.x; q.py = q.y; }
+  }
+  // the tile only sways, so it skips the rope simulation altogether
+  function sway() {
+    for (let si = 0; si < strings.length; si++) {
+      const p = strings[si].p, dx = Math.sin(clock * 1.05 + si * 1.9) * S * .009, dy = Math.sin(clock * .8 + si * 2.7) * S * .006;
+      for (let i = 1; i < PTS - 1; i++) {
+        const q = p[i], env = 4 * i * (PTS - 1 - i) / ((PTS - 1) * (PTS - 1));
+        q.px = q.x; q.x = q.rx + dx * env; q.y = q.ry + dy * env;
+      }
+    }
   }
   function physics(dt, damping, wind) {
+    const top = S * CEIL;
     const g = S * 1.5 * dt * dt;
     for (let si = 0; si < strings.length; si++) {
       const s = strings[si], p = s.p;
@@ -104,6 +143,7 @@ export default function mount(root, api) {
           a.x += dx * f * fa; a.y += dy * f * fa; b.x -= dx * f * fb; b.y -= dy * f * fb;
         }
       }
+      for (let i = 1; i < PTS - 1; i++) if (p[i].y < top) p[i].y = p[i].py = top;
     }
   }
   function held(si, i) {
@@ -190,6 +230,7 @@ export default function mount(root, api) {
 
   /* ---------- drawing ---------- */
   function draw() {
+    if (!glows || painted) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(sky, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -219,24 +260,17 @@ export default function mount(root, api) {
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
     for (const l of list) {
-      const { b } = l;
-      ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(l.ang);
-      const k = 1 + b.lit * .14;
-      ctx.scale(k, k);
-      ctx.fillStyle = '#2c3052'; ctx.fillRect(-u * .48, -u * .1, u * .96, u * .95);
-      const drop = () => {
-        ctx.beginPath(); ctx.moveTo(-u * .5, u * .8);
-        ctx.bezierCurveTo(-u * 1.3, u * 1.5, -u * .85, u * 2.9, 0, u * 3.15);
-        ctx.bezierCurveTo(u * .85, u * 2.9, u * 1.3, u * 1.5, u * .5, u * .8);
-        ctx.closePath();
-      };
-      drop(); ctx.fillStyle = b.col; ctx.fill();
-      ctx.globalAlpha = clamp(l.glow - .35, 0, .85);
-      ctx.fillStyle = '#fff6df'; ctx.beginPath(); ctx.ellipse(0, u * 1.85, u * .42, u * .75, 0, 0, 7); ctx.fill();
-      ctx.globalAlpha = .75; ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.ellipse(-u * .42, u * 1.5, u * .14, u * .34, .35, 0, 7); ctx.fill();
-      ctx.restore();
+      const k = 1 + l.b.lit * .14, cos = Math.cos(l.ang) * k, sin = Math.sin(l.ang) * k;
+      ctx.setTransform(cos * dpr, sin * dpr, -sin * dpr, cos * dpr, l.x * dpr, l.y * dpr);
+      ctx.drawImage(body(l.b.col, u), -u * 1.4, -u * .2, u * 2.8, u * 3.5);
+      const hot = clamp(l.glow - .7, 0, .6);
+      if (hot > .02) {
+        ctx.globalAlpha = hot; ctx.fillStyle = '#fff6df';
+        ctx.beginPath(); ctx.ellipse(0, u * 1.85, u * .42, u * .75, 0, 0, 7); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
     }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (play) {
       if (key.on) {
         const l = list.find(o => o.si === key.s && o.k === key.b);
@@ -252,11 +286,15 @@ export default function mount(root, api) {
   function frame(now) {
     raf = 0;
     if (dead || !S) return;
+    if (!play && last && now - last < 31) { raf = requestAnimationFrame(frame); return; }   // tile: 30fps is plenty
     const dt = last ? Math.min(.05, (now - last) / 1000) : STEP * 2;
     last = now;
     if (!reduced) clock += dt;
-    acc += dt;
-    while (acc >= STEP) { physics(STEP, reduced ? .8 : .992, !reduced); acc -= STEP; }
+    if (!play) { if (!reduced) sway(); }
+    else {
+      acc += dt;
+      while (acc >= STEP) { physics(STEP, reduced ? .8 : .992, !reduced); acc -= STEP; }
+    }
     for (const p of pulses) {
       p.r += dt * 17;                  // bulbs per second
       while (p.done < Math.floor(p.r)) {
@@ -394,12 +432,18 @@ export default function mount(root, api) {
   function resize() {
     const w = root.clientWidth;
     if (!w) return;
-    const d = Math.min(2, window.devicePixelRatio || 1);
+    const d = Math.min(play ? 2 : 1.5, window.devicePixelRatio || 1);
     if (w === S && d === dpr) return;
     S = w; dpr = d;
     pointers.clear(); pulses = [];
     canvas.width = canvas.height = Math.round(S * dpr);
-    build(); paintSky(); draw(); wake();
+    bodyU = 0; build();
+    cancelAnimationFrame(painted);
+    painted = requestAnimationFrame(() => {
+      painted = 0;
+      glows ||= paintGlows();
+      paintSky(); draw(); wake();
+    });
   }
   const ro = new ResizeObserver(resize); ro.observe(root);
   const io = new IntersectionObserver(es => {
@@ -415,7 +459,7 @@ export default function mount(root, api) {
   return {
     destroy() {
       dead = true;
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(raf); cancelAnimationFrame(painted);
       ro.disconnect(); io.disconnect();
       document.removeEventListener('visibilitychange', vis);
       pointers.clear();

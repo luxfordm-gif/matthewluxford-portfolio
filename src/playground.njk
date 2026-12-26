@@ -35,7 +35,6 @@ prefBoard: true
 .pg-key li{display:flex;gap:1rem;align-items:baseline;padding:.7rem 0;border-top:1px solid var(--line);color:var(--muted-strong)}
 .pg-key li:last-child{border-bottom:1px solid var(--line)}
 .pg-key b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.pg-key span:last-child{margin-left:auto}
 .pg-work{container-type:inline-size;padding:0 var(--pad) var(--sp-2xl)}
 @media (min-width:1100px){
   .pg-board{display:grid;grid-template-columns:clamp(400px,40vw,800px) minmax(0,1fr);align-items:start}
@@ -48,9 +47,15 @@ prefBoard: true
 /* the wall: a plain grid without JS; the script deals the same tiles into
    one, two or three columns */
 .pg-wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-lg) var(--sp-md);align-items:start}
-.pg-wall.is-dealt{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
-.pg-col{display:flex;flex-direction:column;gap:var(--sp-lg);min-width:0}
-@media (max-width:760px){ .pg-wall{grid-template-columns:1fr} }
+/* dealt: the DOM keeps its page, toy, page order (tab and screen reader);
+   the script gives each tile its column and a span of 1px rows */
+.pg-wall.is-dealt{grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:1px;row-gap:0}
+.pg-wall.is-dealt .pg-item{align-self:start}
+@media (max-width:760px){
+  .pg-wall{grid-template-columns:1fr}
+  .pg-side .case__head--top{padding-top:6.5rem;padding-bottom:1.5rem}
+  .pg-key{margin-top:1.25rem}
+}
 
 /* ============================================================== tiles */
 .pg-item{display:flex;flex-direction:column;min-width:0;border:0;padding:0;margin:0;background:none;font:inherit;color:inherit;text-align:left;width:100%}
@@ -77,7 +82,10 @@ prefBoard: true
 .pg-row .go{margin-left:auto;color:var(--muted-strong);transition:transform .3s var(--ease)}
 .pg-desc{margin-top:.35rem;color:var(--muted-strong);height:4.65em;line-height:1.55;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .pg-tile .pg-desc{padding-left:3rem}
+@media (max-width:760px){ .pg-desc{height:auto} }
 button.pg-item{cursor:pointer}
+.pg-board :focus-visible,.pg-modal :focus-visible{outline-color:var(--ink)}
+.pg-modal:focus{outline:none}
 a.pg-item,button.pg-item{-webkit-tap-highlight-color:transparent}
 a.pg-item:active .pg-media,button.pg-item:active .pg-media{transform:scale(.98)}
 .pg-media{transition:transform .16s var(--out)}
@@ -110,6 +118,17 @@ html.is-toy{overflow:hidden}
   .pg-modal{--side:min(640px, calc(100vw - 128px), calc(100svh - 230px));margin:auto;width:calc(var(--side) + 32px);max-height:none;border-radius:18px}
 }
 
+/* a short screen (a phone on its side): the toy takes the height, the words
+   sit beside it */
+@media (max-height:500px){
+  .pg-modal{--side:calc(100vh - 56px);--side:calc(100svh - 56px);margin:auto;width:min(100vw - 24px, var(--side) + 280px);max-height:none;border-radius:18px}
+  .pg-modal__in{display:grid;grid-template-columns:var(--side) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px;padding:12px}
+  .pg-modal__stage{grid-column:1;grid-row:1 / -1;width:var(--side)}
+  .pg-modal__bar{grid-column:2;grid-row:1;flex-wrap:wrap;padding:0}
+  .pg-modal__bar h2{flex:1 0 100%;margin:0 0 4px 4px}
+  .pg-modal__sound{margin-right:auto}
+  .pg-modal p{grid-column:2;grid-row:2}
+}
 @media (prefers-reduced-motion: reduce){
   .pg-item.is-wait{transform:none}
   .pg-item.is-moving{transition:opacity .2s}
@@ -127,8 +146,8 @@ html.is-toy{overflow:hidden}
       <div class="case__intro">
         <p class="case__lead">Ideas I want to see move, built in the browser rather than described in a deck. Some will make it onto the site. <strong>Most won't.</strong></p>
         <ul class="pg-key">
-          <li><b>{{ "0" if exps.length < 10 }}{{ exps.length }}</b><span>with their own page</span><span aria-hidden="true">→</span></li>
-          <li><b>{{ "0" if toys.length < 10 }}{{ toys.length }}</b><span>to play with right here</span><span aria-hidden="true">+</span></li>
+          <li><b>{{ "0" if exps.length < 10 }}{{ exps.length }}</b><span>with their own page</span></li>
+          <li class="pg-key__toys"><b>{{ "0" if toys.length < 10 }}{{ toys.length }}</b><span>to play with right here</span></li>
         </ul>
       </div>
     </header>
@@ -159,7 +178,7 @@ html.is-toy{overflow:hidden}
         <span class="pg-desc">{{ t.line }}</span>
       </div>
       {%- else %}
-      <button class="pg-item pg-play" data-kind="toy" type="button" data-open="{{ t.id }}" data-name="{{ t.name }}" data-line="{{ t.line }}" data-label="{{ t.label }}" aria-haspopup="dialog">
+      <button class="pg-item pg-play" data-kind="toy" type="button" data-open="{{ t.id }}" data-name="{{ t.name }}" data-line="{{ t.about }}" data-label="{{ t.label }}" aria-haspopup="dialog">
         <span class="pg-media"><span class="pg-toy" data-toy="{{ t.id }}" aria-hidden="true"></span></span>
         <span class="pg-row"><strong>{{ t.name }}</strong><span class="go" aria-hidden="true">+</span></span>
         <span class="pg-desc">{{ t.line }}</span>
@@ -171,7 +190,13 @@ html.is-toy{overflow:hidden}
   </div>
 </div>
 
-<dialog class="pg-modal" aria-labelledby="pg-modal-name">
+<noscript><style>
+/* without script the toys can't run, so only the pages show */
+.pg-side .case__head .case__lead{opacity:1;transform:none}
+.pg-wall .pg-play,.pg-key__toys{display:none}
+</style></noscript>
+
+<dialog class="pg-modal" aria-labelledby="pg-modal-name" tabindex="-1">
   <div class="pg-modal__in">
     <div class="pg-modal__bar">
       <h2 id="pg-modal-name"></h2>

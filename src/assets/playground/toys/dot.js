@@ -40,10 +40,14 @@ const pack = c => (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0;
 export default function mount(root, api) {
   const reduced = !!api.reduced;
   const canvas = document.createElement('canvas');
-  canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;border-radius:12px;';
+  canvas.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;border-radius:12px;';
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'button');
   canvas.setAttribute('aria-label', 'Dot, a ball with two eyes. Space to poke it, hold space to send it to sleep, left and right arrows to stretch it.');
+  canvas.className = 'toy-dot';
+  const ringCss = document.createElement('style');
+  ringCss.textContent = '.toy-dot:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}';
+  root.appendChild(ringCss);
   root.appendChild(canvas);
   const g = canvas.getContext('2d');
   const small = document.createElement('canvas');
@@ -307,6 +311,9 @@ export default function mount(root, api) {
   function frame(t) {
     raf = 0;
     if (dead || !visible || document.hidden) return;
+    // left to itself it runs at 30fps; a finger or a moving spring gets every frame
+    const idle = !press && Math.abs(pull) + Math.abs(squash) + Math.abs(scatter) < .03;
+    if (idle && last && t - last < 32) { wake(); return; }
     const dt = last ? clamp((t - last) / 1000, 0, .05) : 1 / 60;
     last = t;
     const n = now();
@@ -500,7 +507,7 @@ export default function mount(root, api) {
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   function resize() {
     const d = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.round(root.clientWidth * d);
+    const w = Math.round(Math.min(root.clientWidth, root.clientHeight || root.clientWidth) * d);
     if (!w || w === size) return;
     size = canvas.width = canvas.height = w;
     render(now());

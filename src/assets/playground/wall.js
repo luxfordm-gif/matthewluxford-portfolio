@@ -8,38 +8,48 @@
   var html = document.documentElement;
 
   /* ---------- columns: alternate page and toy down each one, the next one
-     starting on the other kind ("rows" keeps each row to one kind) */
-  var dealt = '';
+     starting on the other kind ("rows" keeps each row to one kind). Nothing
+     moves in the DOM, so tab order stays 01, toy, 02, toy. */
+  var column = new Map(), cols = 1, dealt = '', queued = 0;
   function deal() {
-    var w = wall.clientWidth;
-    var cols = innerWidth <= 760 ? 1 : (w >= 1400 ? 3 : 2);
+    cols = innerWidth <= 760 && innerHeight > 500 ? 1 : (wall.clientWidth >= 1400 ? 3 : 2);
     var rows = html.getAttribute('data-pref-board') === 'rows';
     var key = cols + (rows ? 'r' : 's');
-    if (key === dealt) return;
+    if (key === dealt) return place();
     dealt = key;
-    var focused = document.activeElement;
-    wall.textContent = '';
+    column.clear();
     wall.classList.toggle('is-dealt', cols > 1);
     wall.style.setProperty('--cols', cols);
-    if (cols === 1) { items.forEach(function (i) { wall.appendChild(i); }); }
-    else {
-      var q = { page: [], toy: [] };
-      items.forEach(function (i) { q[i.dataset.kind].push(i); });
-      var boxes = [];
-      for (var c = 0; c < cols; c++) { boxes.push(document.createElement('div')); boxes[c].className = 'pg-col'; wall.appendChild(boxes[c]); }
-      for (var r = 0; q.page.length || q.toy.length; r++) {
-        for (c = 0; c < cols; c++) {
-          var want = (rows ? r : r + c) % 2 ? 'toy' : 'page';
-          var el = q[want].shift() || q[want === 'page' ? 'toy' : 'page'].shift();
-          if (el) boxes[c].appendChild(el);
-        }
+    var q = { page: [], toy: [] };
+    items.forEach(function (i) { q[i.dataset.kind].push(i); i.style.gridColumn = i.style.gridRow = ''; });
+    for (var r = 0; cols > 1 && (q.page.length || q.toy.length); r++) {
+      for (var c = 0; c < cols; c++) {
+        var want = (rows ? r : r + c) % 2 ? 'toy' : 'page';
+        var el = q[want].shift() || q[want === 'page' ? 'toy' : 'page'].shift();
+        if (el) column.set(el, c);
       }
     }
-    if (focused && wall.contains(focused)) focused.focus({ preventScroll: true });
+    place();
+  }
+  function place() {
+    queued = 0;
+    if (cols === 1) return;
+    var gap = parseFloat(getComputedStyle(wall).columnGap) * 1.6, top = [];
+    items.forEach(function (el) { el.style.gridColumn = column.get(el) + 1; });
+    var heights = items.map(function (el) { return Math.ceil(el.offsetHeight + gap); });
+    items.forEach(function (el, i) {
+      var c = column.get(el), y = top[c] || 0;
+      el.style.gridRow = (y + 1) + ' / span ' + heights[i];
+      top[c] = y + heights[i];
+    });
   }
   deal();
   addEventListener('resize', deal);
   new MutationObserver(deal).observe(html, { attributes: true, attributeFilter: ['data-pref-board'] });
+  if ('ResizeObserver' in window) {
+    var ro = new ResizeObserver(function () { if (!queued) queued = requestAnimationFrame(place); });
+    items.forEach(function (el) { ro.observe(el); });
+  }
 
   /* ---------- ease in, once, only what starts below the screen */
   if ('IntersectionObserver' in window) {
@@ -101,7 +111,7 @@
   var mods = {};
   function load(id) { return mods[id] || (mods[id] = import('/assets/playground/toys/' + id + '.js')); }
   function mountTile(el) {
-    load(el.dataset.toy).then(function (m) { m.default(el, api('tile')); }).catch(function (e) { console.error(el.dataset.toy, e); });
+    load(el.dataset.toy).then(function (m) { return new Promise(function (ok) { (window.requestIdleCallback || setTimeout)(ok, { timeout: 500 }); }).then(function () { m.default(el, api('tile')); }); }).catch(function (e) { console.error(el.dataset.toy, e); });
   }
   var toys = wall.querySelectorAll('[data-toy]');
   if ('IntersectionObserver' in window) {
@@ -117,7 +127,7 @@
   var stage = d.querySelector('.pg-modal__stage'), name = d.querySelector('h2'), line = d.querySelector('p');
   var sound = d.querySelector('.pg-modal__sound');
   var live = null, from = null, anim = null, token = 0, pushed = false;
-  var phone = function () { return innerWidth <= 760; };
+  var phone = function () { return innerWidth <= 760 && innerHeight > 500; };
   function paintSound() { sound.textContent = muted ? 'Sound off' : 'Sound on'; sound.setAttribute('aria-pressed', String(!muted)); }
   sound.addEventListener('click', function () {
     muted = !muted;
@@ -155,9 +165,10 @@
     var root = document.createElement('div');
     root.style.cssText = 'position:absolute;inset:0';
     stage.appendChild(root);
-    Promise.all([load(id), anim.finished.catch(function () {})]).then(function (r) {
+    d.focus({ preventScroll: true });
+    load(id).then(function (m) {
       if (mine !== token || !d.open) return;
-      live = r[0].default(root, api('play'));
+      live = m.default(root, api('play'));
     }).catch(function (e) { console.error(id, e); });
   }
   function hide(fast) {
@@ -204,7 +215,12 @@
     if (btn) open(btn);
   });
   d.querySelector('.pg-modal__x').addEventListener('click', function () { dismiss(); });
-  d.addEventListener('click', function (e) { if (e.target === d) dismiss(); });
+  var outside = false;
+  d.addEventListener('pointerdown', function (e) {
+    var r = d.getBoundingClientRect();
+    outside = e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+  });
+  d.addEventListener('click', function (e) { if (e.target === d && outside) dismiss(); });
   d.addEventListener('cancel', function (e) { e.preventDefault(); dismiss(true); });
 
   /* phone: swipe down from the top bar or the line under the toy */

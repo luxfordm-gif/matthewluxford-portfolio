@@ -340,6 +340,7 @@ export default function mount(root, api) {
   function frame(now) {
     raf = 0;
     if (dead || !S) return;
+    if (!play && last && now - last < 31) { raf = requestAnimationFrame(frame); return; }   // tile: 30fps is plenty
     const dt = last ? Math.min(.033, (now - last) / 1000) : .016;
     last = now;
     const moving = step(dt);
