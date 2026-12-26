@@ -1,0 +1,99 @@
+---
+title: "Porcelain · Playground — Matthew Luxford"
+description: "Glossy porcelain Christmas ornaments that pop in, shove each other about and fill the screen: classic cars with trees on the roof, and the clinks they make."
+canonical: "https://matthewluxford.co.uk/playground/porcelain.html"
+permalink: /playground/porcelain.html
+ogImageAlt: "Porcelain classic cars with Christmas trees on their roofs, packed edge to edge"
+fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
+ogType: "website"
+ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
+tags: experiment
+order: 7
+expTitle: "Porcelain"
+lead: "Classic cars bringing the tree home, as porcelain ornaments that shove each other about until there's no room left."
+blurb: "Porcelain classic cars with trees on the roof, piling in until the screen is full."
+still: "/assets/playground/porcelain/tile"
+stillWide: "/assets/playground/porcelain/tile-wide"
+tileVideo: "/assets/playground/porcelain/tile.mp4"
+tileVideoWide: "/assets/playground/porcelain/tile-wide.mp4"
+stillAlt: "Glossy porcelain classic cars with Christmas trees on their roofs, packed edge to edge with baubles and bells"
+---
+{% extends "layouts/playground.njk" %}
+
+{% block styles %}
+<style>
+{% include "partials/dusk-css.njk" %}
+.pc-hero{position:relative;margin:0 auto var(--sp-xl);background:#bfc5ce}  /* fixed */
+.pc-hero video{display:block;width:100%;height:auto;aspect-ratio:21/9}
+.pc-sound{position:absolute;right:1rem;bottom:1rem;height:44px;padding:0 1.1rem;border:0;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,.95);color:#0b0d1c;box-shadow:0 2px 12px rgba(0,0,0,.25);font:700 .8rem/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}  /* fixed */
+.pc-sound:focus-visible{outline:2px solid #0b0d1c;outline-offset:2px}  /* fixed */
+.pc-reels{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-md)}
+.pc-reels figure{margin:0;width:min(100%,340px)}
+.pc-reels video{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:12px;background:#bfc5ce}  /* fixed */
+.pc-reels figcaption{margin-top:.6rem;font-size:var(--fs-body);color:var(--muted-strong)}
+@media (max-width:760px){
+  .pc-hero{width:min(100%,calc(78svh * 9 / 16))}
+  .pc-hero video{aspect-ratio:9/16}
+}
+</style>
+{% endblock %}
+
+{% block main %}
+  <section class="pg-exp" id="porcelain" aria-labelledby="porcelain-title">
+    <div class="pc-hero">
+      <video data-pc-hero muted loop playsinline preload="none" data-wide="/assets/playground/porcelain/film-wide.mp4" data-tall="/assets/playground/porcelain/film-tall.mp4"
+        aria-label="Porcelain classic cars with Christmas trees popping in one by one and filling the screen"></video>
+      <button type="button" class="pc-sound" data-pc-sound aria-pressed="false">Sound off</button>
+    </div>
+
+    <div class="ha-sec">
+      <div class="ha-sec__head"><h3 id="reels">The reels</h3><p>Made tall for Instagram.</p></div>
+      <div class="pc-reels">
+        <figure><video controls playsinline preload="none" width="720" height="1280" poster="/assets/playground/porcelain/poster-tall.webp" src="/assets/playground/porcelain/film-tall.mp4" aria-label="The classic cars reel"></video><figcaption>Classic cars, trees on the roof.</figcaption></figure>
+        <figure><video controls playsinline preload="none" width="720" height="1280" poster="/assets/playground/porcelain/poster-ornaments.webp" src="/assets/playground/porcelain/film-ornaments.mp4" aria-label="The Christmas ornaments reel"></video><figcaption>Where it started: the ornaments.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="ha-sec">
+      <div class="ha-sec__head"><h3 id="stills">Stills</h3></div>
+      {% reel "Stills", "cards" %}
+        {%- for p in [
+          ["porsche911", "Porsche 911"], ["mini-navy", "Mini"], ["etype", "Jaguar E-Type"], ["beetle", "VW Beetle"], ["camper", "VW camper"],
+          ["landrover", "Land Rover"], ["delorean", "DeLorean"], ["citroen", "Citroën 2CV"], ["tree", "Christmas tree"], ["nutcracker", "Nutcracker"],
+          ["santa", "Santa"], ["reindeer", "Reindeer"], ["sleigh", "Sleigh"], ["candycane", "Candy cane"]
+        ] %}
+        {% reel_card "/assets/playground/porcelain/" + p[0] + ".webp", "A porcelain ornament: " + p[1], p[1], { width: 900, height: 900 } %}
+        {%- endfor %}
+      {% endreel %}
+    </div>
+
+    <div class="pg-exp__note">
+      <h3>Notes</h3>
+      <div>
+        <dl class="ruled">
+          <div class="ruled__row"><dt>Where it came from</dt><dd>A reel by veksellart, where porcelain ornaments bubble up and fill the frame. I wanted a Christmas one of my own.</dd></div>
+          <div class="ruled__row"><dt>The pieces</dt><dd>Each ornament started as a generated still in Higgsfield. The cars and the figures then became 3D models.</dd></div>
+          <div class="ruled__row"><dt>The movement</dt><dd>Real physics (three.js and Rapier), so every new piece has to shove its way in.</dd></div>
+          <div class="ruled__row"><dt>The sound</dt><dd>No music. The clinks and pops are made from the collisions, so they land when the pieces do.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* the hero: wide film on a wide screen, the tall reel on a phone; muted, playing only while on screen, waiting for the visitor with reduced motion */
+(function(){
+  var v=document.querySelector('[data-pc-hero]'),b=document.querySelector('[data-pc-sound]');
+  if(!v)return;
+  var mq=matchMedia('(max-width:760px)'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pick=function(){var s=mq.matches?v.dataset.tall:v.dataset.wide;if(v.getAttribute('src')!==s){v.src=s;if(!still)v.play().catch(function(){});}};
+  v.muted=true;pick();mq.addEventListener('change',pick);
+  if(still){v.controls=true;v.preload='metadata';}
+  b.addEventListener('click',function(){v.muted=!v.muted;b.textContent=v.muted?'Sound off':'Sound on';b.setAttribute('aria-pressed',String(!v.muted));if(!v.muted){v.currentTime=0;v.play().catch(function(){});}});
+  if(!still&&'IntersectionObserver' in window)new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)v.play().catch(function(){});else v.pause();});},{threshold:.25}).observe(v);
+})();
+</script>
+{% endblock %}
