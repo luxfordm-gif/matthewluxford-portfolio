@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 112" role="img" aria-label="Vintage navy enamel and brushed brass torch">
+ <defs>
+  <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#111823"/><stop offset=".16" stop-color="#33465b"/><stop offset=".32" stop-color="#1b3049"/><stop offset=".56" stop-color="#0b1e35"/><stop offset=".83" stop-color="#09111c"/><stop offset="1" stop-color="#2d3945"/>
+  </linearGradient>
+  <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#73512c"/><stop offset=".13" stop-color="#b88b4c"/><stop offset=".25" stop-color="#f5ddb0"/><stop offset=".34" stop-color="#d6af72"/><stop offset=".52" stop-color="#957044"/><stop offset=".73" stop-color="#a97a3c"/><stop offset=".89" stop-color="#e9cb91"/><stop offset="1" stop-color="#6d502b"/>
+  </linearGradient>
+  <linearGradient id="brushed" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f7e7c8"/><stop offset=".37" stop-color="#cba771"/><stop offset=".65" stop-color="#927049"/><stop offset="1" stop-color="#dfc394"/>
+  </linearGradient>
+  <radialGradient id="glass" cx=".33" cy=".31" r=".83">
+    <stop offset="0" stop-color="#f8df9b"/><stop offset=".19" stop-color="#64747e"/><stop offset=".53" stop-color="#9babb0"/><stop offset=".86" stop-color="#d6ded9"/><stop offset="1" stop-color="#3e4c55"/>
+  </radialGradient>
+  <linearGradient id="lens-sheen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity=".38"/><stop offset=".41" stop-color="#dbe9ee" stop-opacity=".07"/><stop offset=".75" stop-color="#ffffff" stop-opacity=".01"/><stop offset="1" stop-color="#aac4d4" stop-opacity=".25"/></linearGradient>
+  <clipPath id="lens-clip"><ellipse cx="29" cy="56" rx="10.6" ry="30.8"/></clipPath>
+  <linearGradient id="switch" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#475665"/><stop offset=".4" stop-color="#1d242a"/><stop offset="1" stop-color="#090f15"/>
+  </linearGradient>
+  <linearGradient id="grip" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#273748"/><stop offset=".5" stop-color="#0b1928"/><stop offset="1" stop-color="#1a2732"/>
+  </linearGradient>
+  <pattern id="knurl" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+    <path d="M0 0V5M2.5 0V5" stroke="#b8c0c8" stroke-opacity=".13" stroke-width=".55"/>
+    <path d="M0 2.5H5" stroke="#000" stroke-opacity=".5" stroke-width=".5"/>
+  </pattern>
+ </defs>
+ <!-- Main body: shaped like a real manufactured cylinder, not a flat emoji. -->
+ <path d="M83 35Q88 32 97 32H207Q224 32 226 45V67Q224 80 207 80H97Q88 80 83 77Z" fill="url(#body)" stroke="#101923" stroke-width="1.6"/>
+ <path d="M97 38H201Q212 38 216 41" fill="none" stroke="#b8c8df" stroke-width="1.5" opacity=".4"/>
+ <path d="M98 73H204" stroke="#090d15" stroke-width="1.4" opacity=".7"/>
+ <!-- Textured grip sleeve -->
+ <path d="M142 33H201Q206 33 207 39V73Q206 79 201 79H142Z" fill="url(#grip)" stroke="#122233" stroke-width="1"/>
+ <path d="M142 35H201Q204 35 204 39V73Q204 77 201 77H142Z" fill="url(#knurl)"/>
+ <path d="M142 34V78M145 34V78M200 34V78" stroke="#708090" stroke-opacity=".42" stroke-width="1"/>
+ <!-- Tail cap and machined brass collar -->
+ <path d="M205 32H214Q230 32 231 46V66Q230 80 214 80H205Z" fill="url(#body)" stroke="#111922" stroke-width="1.2"/>
+ <path d="M205 32H212V80H205Z" fill="url(#brass)" stroke="#6c502d" stroke-width=".7"/>
+ <path d="M215 35H219Q225 36 227 42" fill="none" stroke="#a0b1c0" stroke-opacity=".46" stroke-width="1.1"/>
+ <path d="M218 77Q226 75 228 68" fill="none" stroke="#030a12" stroke-opacity=".8"/>
+ <!-- Tapered head, split into brass rings and dark navy enamel bell -->
+ <path d="M40 19H48Q59 19 72 30L92 40V72L72 82Q59 93 48 93H40Z" fill="url(#body)" stroke="#16202a" stroke-width="1.5"/>
+ <path d="M49 25Q59 27 70 35L87 44" fill="none" stroke="#c3cee5" stroke-opacity=".42" stroke-width="1.5"/>
+ <path d="M49 87Q63 84 85 72" fill="none" stroke="#050b15" stroke-opacity=".68" stroke-width="1.4"/>
+ <path d="M82 33L94 37V75L82 79Z" fill="url(#brass)" stroke="#725432" stroke-width=".9"/>
+ <path d="M87 37V75" stroke="#f2d5a0" stroke-opacity=".65" stroke-width=".9"/>
+ <!-- Machined bezel: side surface matches the exact front ellipse. -->
+ <path d="M29 19H44A14.5 37 0 0 1 44 93H29Z" fill="url(#brass)" stroke="#70512f" stroke-width="1"/>
+ <path d="M40 20A14.5 36 0 0 1 40 92" fill="none" stroke="#785b35" stroke-width=".95" opacity=".65"/>
+ <path d="M43 21A14.2 35 0 0 1 43 91" fill="none" stroke="#f0cf91" stroke-width=".8" opacity=".7"/>
+ <!-- Concentric, recessed glass and a metallic reflector; no raised glowing oval. -->
+ <ellipse cx="29" cy="56" rx="14.5" ry="37" fill="url(#brushed)" stroke="#5c462e" stroke-width="1.15"/>
+ <ellipse cx="29" cy="56" rx="11.9" ry="33.3" fill="#283139" stroke="#765b36" stroke-width=".8"/>
+ <ellipse cx="29" cy="56" rx="10.6" ry="30.8" fill="url(#glass)" stroke="#a6ada9" stroke-width=".55"/>
+ <g clip-path="url(#lens-clip)">
+   <path d="M29 56L19 40Q19 27 29 25Z" fill="#e9f1f0" opacity=".25"/>
+   <path d="M29 56L39 39V70Z" fill="#35444d" opacity=".32"/>
+   <path d="M29 56L29 87Q20 87 19 71Z" fill="#e4eee8" opacity=".17"/>
+   <ellipse cx="29" cy="56" rx="2.9" ry="7.3" fill="#fff2bd" stroke="#b49e70" stroke-width=".55"/>
+   <ellipse cx="29" cy="56" rx="1.35" ry="3.7" fill="#fffbdf"/>
+   <ellipse cx="29" cy="56" rx="10.6" ry="30.8" fill="url(#lens-sheen)"/>
+   <path d="M19 33L37 26M18 40L37 33" fill="none" stroke="#fff" stroke-opacity=".36" stroke-width="1.7"/>
+   <path d="M23 77Q28 86 33 79" fill="none" stroke="#e5f0ee" stroke-width="1" stroke-opacity=".6" stroke-linecap="round"/>
+ </g>
+ <path d="M24 22A14.5 36.8 0 0 1 28 19.3" fill="none" stroke="#fff0c8" stroke-width=".9" stroke-linecap="round"/>
+ <!-- Discreet mechanical switch -->
+ <rect x="108" y="25.5" width="23" height="12" rx="5.5" fill="url(#brass)" stroke="#675135" stroke-width="1"/>
+ <rect x="112" y="26" width="15" height="8" rx="3.2" fill="url(#switch)" stroke="#10171d" stroke-width=".65"/>
+ <path d="M115 28H124" stroke="#73818b" stroke-width="1" stroke-linecap="round" opacity=".7"/>
+ <!-- Tiny seam and bright highlights -->
+ <path d="M98 35V77" stroke="#466075" stroke-opacity=".45" stroke-width="1"/>
+</svg>

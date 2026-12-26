@@ -106,8 +106,8 @@ async function picture() {
 
 // where the photo sits: the car fills most of the square, a little low
 function frame(art, size) {
-  const b = art.box, s = size * .84 / b.w;
-  return { s: s * art.W, x: size / 2 - (b.x + b.w / 2) * s, y: size * .54 - (b.y + b.h / 2) * s };
+  const b = art.box, s = size * .8 / b.w;
+  return { s: s * art.W, x: size / 2 - (b.x + b.w / 2) * s, y: size * .5 - (b.y + b.h / 2) * s };
 }
 
 function* dither(art, size, dark, colour) {
@@ -235,7 +235,7 @@ export default function mount(root, api) {
 
   let size = 0, art = null, key = '', dead = false, raf = 0, visible = true, last = 0, t0 = 0;
   let colors = {}, dark = false;
-  const pos = { x: .4, y: .58 }, to = { x: .4, y: .58 };
+  const pos = { x: .38, y: .52 }, to = { x: .38, y: .52 };
 
   const readColors = () => {
     colors = { bg: api.color('--bg').trim(), ink: api.color('--ink').trim() };
@@ -341,33 +341,60 @@ export default function mount(root, api) {
     g.globalAlpha = 1;
   }
 
-  // a little brass torch at the edge of its own beam
+  // Where the torch sits for the spot it is lighting: its lens a little way back
+  // from the spot, the body trailing down and out to whichever side has room.
+  // swing: 0 = held on the right, 1 = on the left (it rolls over on the way).
+  let swing = 0, side = 0;
+  const torch = new Image();
+  torch.onload = () => { if (!dead) draw(); };
+  torch.src = new URL('torch.svg', import.meta.url).href;   // drawn as supplied
+
+  function pickSide() { if (pos.x > .53) side = 1; else if (pos.x < .47) side = 0; }
+
   function drawTorch(x, y, r) {
-    const u = size / 400;
+    if (!torch.complete || !torch.naturalWidth) return;
+    const len = size * .33, gap = size * (play ? .215 : .27), k = swing;
+    const unit = len / 202;                       // lens to tail is 202 units of the drawing
+    // flatten out near the floor so the tail never leaves the stage
+    const sin = Math.min(Math.sin(40 * Math.PI / 180), Math.max(.1, (size * .93 - y) / (gap + len)));
+    const bx = Math.sqrt(1 - sin * sin) * Math.cos(Math.PI * k), by = sin;
+    const a = Math.atan2(by, bx), back = Math.hypot(bx, by) * (gap + len) - len;
+    let lx = x + Math.cos(a) * back, ly = y + Math.sin(a) * back;
+    // and a last nudge, whatever the angle
+    const pad = 40 * unit, fit = (l, t) => l - Math.max(0, t - (size - pad)) + Math.max(0, pad - t);
+    lx = fit(lx, lx + Math.cos(a) * len); ly = fit(ly, ly + Math.sin(a) * len);
+
+    // the beam: out of the lens, opening onto the lit spot
+    const dx = x - lx, dy = y - ly, d = Math.hypot(dx, dy);
+    if (d > size * .06 && back > 0) {
+      const nx = -dy / d, ny = dx / d;
+      const gr = g.createLinearGradient(lx, ly, x, y);
+      gr.addColorStop(0, dark ? 'rgba(255,224,160,.085)' : 'rgba(255,196,80,.09)');
+      gr.addColorStop(1, 'rgba(255,200,100,0)');
+      g.fillStyle = gr;
+      // nested cones, so the beam has no hard edge
+      for (let i = 0; i < 7; i++) {
+        const w = r * (.3 + i * .1), m = (10 + i * 3.6) * unit;
+        g.beginPath();
+        g.moveTo(lx + nx * m, ly + ny * m); g.lineTo(x + nx * w, y + ny * w);
+        g.lineTo(x - nx * w, y - ny * w); g.lineTo(lx - nx * m, ly - ny * m);
+        g.fill();
+      }
+    }
+
     g.save();
-    // it swings round to the other side near the right-hand edge
-    const a = Math.PI / 4 + clamp((pos.x - .52) / .2, 0, 1) * Math.PI / 2;
-    // and it is held inside the stage, whichever way it points
-    const inside = (p, d) => { const end = p + d * 66 * u, pad = 18 * u; return p - Math.max(0, end - (size - pad)) + Math.max(0, pad - end); };
-    g.translate(inside(x + Math.cos(a) * r * 1.04, Math.cos(a)), inside(y + Math.sin(a) * r * 1.04, Math.sin(a))); g.rotate(a); g.scale(u, u);
-    const brass = g.createLinearGradient(0, -15, 0, 15);
-    brass.addColorStop(0, '#8a6424'); brass.addColorStop(.32, '#f6dc8e'); brass.addColorStop(.6, '#c99a42'); brass.addColorStop(1, '#6d4c18');
-    g.fillStyle = 'rgba(30,18,8,.16)'; g.beginPath(); g.roundRect(3, -5, 62, 22, 9); g.fill();
-    g.fillStyle = brass;
-    g.beginPath(); g.moveTo(-2, -15); g.lineTo(16, -10); g.lineTo(16, 10); g.lineTo(-2, 15); g.closePath(); g.fill();
-    g.beginPath(); g.roundRect(15, -10, 46, 20, [2, 8, 8, 2]); g.fill();
-    g.fillStyle = 'rgba(60,38,8,.4)';
-    for (const k of [34, 39, 44, 49]) g.fillRect(k, -10, 1.6, 20);
-    g.fillStyle = '#b3261e'; g.beginPath(); g.roundRect(20, -13, 9, 5, 2); g.fill();
-    g.fillStyle = '#fff2c4'; g.beginPath(); g.ellipse(-2, 0, 4.5, 15, 0, 0, 7); g.fill();
-    g.strokeStyle = '#8a6424'; g.lineWidth = 1.5; g.stroke();
+    g.translate(lx, ly); g.rotate(a);             // turned about its lens
+    const roll = Math.cos(Math.PI * k);
+    g.scale(unit, unit * (Math.abs(roll) < .12 ? (roll < 0 ? -.12 : .12) : roll));
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(torch, -29, -56, 240, 112);
     g.restore();
   }
 
   function drift(now) {
     const t = (now - t0) / 1000;
-    to.x = pos.x = .48 - Math.cos(t * .42) * .21;
-    to.y = pos.y = .54 + Math.sin(t * .66) * .09;
+    to.x = pos.x = .39 - Math.cos(t * .42) * .12;      // the torch stays on the right
+    to.y = pos.y = .47 + Math.sin(t * .66) * .07;
   }
 
   function loop(now) {
@@ -384,6 +411,12 @@ export default function mount(root, api) {
       pos.x += (to.x - pos.x) * k; pos.y += (to.y - pos.y) * k;
       more = Math.hypot(to.x - pos.x, to.y - pos.y) > .001;
       mark();
+      pickSide();
+      if (swing !== side) {
+        const d = reduced ? 1 : Math.min(64, now - last) / 240;
+        swing = side ? Math.min(1, swing + d) : Math.max(0, swing - d);
+        more = true;
+      }
       const goal = won ? 1 : 0;
       if (full !== goal) {
         const d = Math.min(64, now - last) / 700;
@@ -418,7 +451,7 @@ export default function mount(root, api) {
     x = clamp(x, .1, .9); y = clamp(y, .16, .72);
     tick(Math.hypot(x - to.x, y - to.y));
     to.x = x; to.y = y;
-    if (reduced) { pos.x = x; pos.y = y; mark(); }
+    if (reduced) { pos.x = x; pos.y = y; pickSide(); swing = side; mark(); }
     kick();
   }
 
@@ -468,7 +501,7 @@ export default function mount(root, api) {
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
   mq.addEventListener('change', retheme);
 
-  if (!play && reduced) { pos.x = to.x = .38; pos.y = to.y = .56; }
+  if (!play && reduced) { pos.x = to.x = .36; pos.y = to.y = .5; }
   resize();
 
   t0 = performance.now() - 2200;
