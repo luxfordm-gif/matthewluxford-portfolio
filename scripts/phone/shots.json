@@ -1,0 +1,56 @@
+[
+  {
+    "id": "garlands-for-homes-iphone",
+    "page": "scripts/phone/screens/garlands-for-homes.webp",
+    "top": "#052417",
+    "topInk": "#fff",
+    "base": "#b4c6a0",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "garlands-for-shops-iphone",
+    "page": "scripts/phone/screens/garlands-for-shops.webp",
+    "top": "#052417",
+    "topInk": "#fff",
+    "base": "#bfbfc0",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "choose-your-garland-iphone",
+    "page": "scripts/phone/screens/choose-your-garland.webp",
+    "top": "#052417",
+    "topInk": "#fff",
+    "base": "#f7f5f0",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "christmas-doorways-iphone",
+    "page": "scripts/phone/screens/christmas-doorways.webp",
+    "top": "#052417",
+    "topInk": "#fff",
+    "base": "#fcfbf8",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "booking-form-iphone",
+    "page": "scripts/phone/screens/booking-form.webp",
+    "top": "#052417",
+    "topInk": "#fff",
+    "base": "#1e2421",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "home-pop-up-iphone",
+    "page": "scripts/phone/screens/home-pop-up.webp",
+    "top": "#052417",
+    "topInk": "#fff",
+    "base": "#f4f3f0",
+    "yaw": 0,
+    "pitch": 0
+  }
+]

@@ -15,11 +15,18 @@
 }
 
 .st{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad)}
-.st-hero .film{aspect-ratio:16/9;border-radius:clamp(16px,2vw,28px)}
+/* the hero film runs edge to edge, like the other case studies' heroes */
+.st-hero{max-width:none;padding:0}
+.st-hero .film{aspect-ratio:16/9;width:100%;max-height:min(94vh,1200px);border-radius:0}
+.st-hero ~ .tools{padding-top:clamp(2.75rem,5vw,4.5rem)}
+.st-bleed img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:min(94vh,1200px);object-fit:cover}
+@media (max-width:760px){.st-bleed img{aspect-ratio:4/5}}
+.st-bleed.st-bleed--site img{aspect-ratio:16/9}
+.st-bleed + .reel{margin-top:0;border-top:0}
 .st-hero .film img,.st-hero .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .st-hero .film video{opacity:0;transition:opacity .5s ease}
 .st-hero .film.has-played video{opacity:1}
-@media (max-width:760px){.st-hero{padding:0}.st-hero .film{border-radius:0;aspect-ratio:8/9}.st-hero .film img,.st-hero .film video{object-position:50% 62%}}
+@media (max-width:760px){.st-hero .film{aspect-ratio:8/9}.st-hero .film img,.st-hero .film video{object-position:50% 62%}}
 .st-photo{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:clamp(14px,1.6vw,22px)}
 .st-say .st-fig{margin-top:clamp(2rem,4vw,3.5rem)}
 @media (max-width:760px){.st-photo{aspect-ratio:1;object-position:50% 20%}}
@@ -55,19 +62,57 @@
 
 /* a moment: the point, one line, one big picture */
 .st-m{padding-top:clamp(5.5rem,11vw,10.5rem)}
-.st-m__head{display:grid;grid-template-columns:1.75fr 1fr;gap:1rem clamp(2rem,6vw,6rem);align-items:end;margin-bottom:clamp(1.75rem,3.2vw,3rem)}
-.st-m h2{margin:0;font-weight:700;font-size:clamp(2.3rem,1.3rem + 3.6vw,5rem);line-height:1;letter-spacing:-.045em}
-.st-m__head p{margin:0;font-size:clamp(1.1rem,1rem + .45vw,1.35rem);line-height:1.5;color:var(--ink-2);max-width:36ch}
-.st-m__head p{padding-bottom:.35em}
+/* the same grid, heading and copy sizes as .case__body in layouts/case.njk */
+.st-m__head{display:grid;grid-template-columns:1fr 2fr;gap:1.25rem clamp(2rem,5vw,5rem);align-items:start;margin-bottom:clamp(2.25rem,4vw,3.5rem)}
+.st-m h2{margin:0;font-weight:700;font-size:var(--fs-h2);line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+.st-m__head p{margin:0;font-size:clamp(1.05rem,1rem + .35vw,1.2rem);line-height:1.6;color:var(--ink-2);max-width:var(--w-prose)}
+.st-m__head p + p{margin-top:1.25rem}
+.st-m__head strong{color:var(--ink);font-weight:600}
 @media (max-width:880px){.st-m__head{grid-template-columns:1fr}}
 
 .st-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.75rem,1.6vw,1.5rem)}
 .st-pair figure,.st-films figure,.st-fig{margin:0}
 .st-door{position:relative;container-type:inline-size;aspect-ratio:4/5;border-radius:clamp(14px,1.6vw,22px);overflow:hidden}
 .st-door > img{width:100%;height:100%;object-fit:cover}
-/* the phone stands where the door is */
-.st-door .phone{--pw:45cqw;--sbg:#03241a;--sfg:#fff;--nbg:#f6f4ef; /* fixed */
-  position:absolute;left:50%;bottom:-7%;transform:translateX(-50%)}
+/* a rendered iPhone (scripts/phone), face on, big, cut off by the frame */
+.st-door > .st-iphone{position:absolute;left:50%;top:27%;width:88%;height:auto;max-width:none;transform:translateX(-50%)}
+.st-screens .reel{margin-top:clamp(5rem,9vw,8rem)}
+.st-screens__phone{display:block;height:clamp(500px,50vw,760px);width:auto;max-width:none;margin:-1.2rem -1rem -2.4rem;pointer-events:none}
+/* a desktop screen: thin black glass in a metal rim */
+.desk{position:relative;border-radius:clamp(10px,1.5vw,20px);padding:clamp(5px,.75vw,11px);background:#0b0b0c;box-shadow:0 0 0 1px #3a3a3d,0 0 0 2px #a9a7a3,0 2px 5px rgba(15,14,20,.2),0 18px 36px -10px rgba(15,14,20,.28),0 60px 90px -30px rgba(15,14,20,.38)} /* fixed */
+.desk__screen{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:clamp(6px,.9vw,11px);background:#fdfcfa;scrollbar-width:none} /* fixed */
+.desk__screen::-webkit-scrollbar{display:none}
+.desk__screen img{display:block;width:100%;height:auto;transition:opacity .35s ease}
+.desk[data-scroll] .desk__screen{cursor:pointer}
+.desk.is-open .desk__screen{overflow-y:auto;cursor:auto}
+.desk__screen:focus-visible{outline:2px solid #fff;outline-offset:-4px} /* fixed */
+.desk__go{position:absolute;left:50%;bottom:clamp(14px,2.4vw,30px);transform:translateX(-50%);display:flex;align-items:center;gap:.5em;min-height:44px;padding:0 1.15em;border:0;border-radius:10px;background:rgba(12,12,14,.86);color:#fff;font:600 .95rem/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;transition:opacity .3s ease,visibility .3s} /* fixed */
+.desk__go:focus-visible{outline:2px solid #fff;outline-offset:2px} /* fixed */
+.desk__go svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.desk.is-open .desk__go{opacity:0;visibility:hidden}
+/* the Christmas homepage with its pop-up */
+.st-takeover__card{position:absolute;right:2.2%;bottom:3.6%;width:19%;height:auto;border-radius:clamp(5px,.9vw,13px);box-shadow:0 10px 26px rgba(10,20,16,.32)} /* fixed */
+@media (max-width:760px){.st-takeover .desk__screen{aspect-ratio:4/4.4}.st-takeover__card{width:34%}.st-takeover .desk__go{left:14px;transform:none}}
+/* a website screenshot, and three close-ups in a row */
+.st-shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:clamp(10px,1.1vw,16px)}
+.st-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.75rem,1.6vw,1.5rem)}
+.st-trio figure{margin:0}
+.st-trio img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border:1px solid var(--line);border-radius:clamp(14px,1.6vw,22px)}
+.st-trio figcaption{margin-top:.9rem;color:var(--muted-strong);line-height:1.5}
+.st-trio strong{display:block;color:var(--ink)}
+@media (max-width:760px){.st-trio{grid-template-columns:repeat(3,74vw);margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);scrollbar-width:none}.st-trio::-webkit-scrollbar{display:none}.st-trio figure{scroll-snap-align:start}}
+.film--snow{aspect-ratio:1680/814}
+@media (max-width:760px){.film--snow{aspect-ratio:1}.film--snow video{object-position:88% 50%}}
+/* the brand, two pictures side by side */
+.st-brand{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.75rem,1.6vw,1.5rem)}
+.st-brand img{display:block;width:100%;height:auto;aspect-ratio:5/4;object-fit:cover;border-radius:clamp(14px,1.6vw,22px)}
+@media (max-width:760px){.st-brand{grid-template-columns:1fr}}
+/* website pages in a carousel, bigger than the stock reel */
+.st-sites .reel--shots .reel__card{height:clamp(200px,36vw,520px)}
+/* a run of names, big */
+.st-names{list-style:none;margin:1.75rem 0 0;padding:0;max-width:var(--w-prose);columns:3;column-gap:2rem;font-size:1rem;line-height:1.35;color:var(--ink)}
+.st-names li{break-inside:avoid;padding:.6rem 0;border-top:1px solid var(--line)}
+@media (max-width:480px){.st-names{columns:2;column-gap:1.25rem}}
 .st figcaption{margin-top:.85rem;font-size:.95rem;color:var(--muted-strong)}
 @media (max-width:760px){.st-pair{grid-template-columns:1fr;gap:1.75rem}}
 
@@ -102,20 +147,14 @@
 .st-then span{color:var(--muted-strong)}
 .st-next{margin:clamp(2rem,3.6vw,3.25rem) 0 0}
 
-/* a wall of page screenshots */
-.st-wall{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1.5rem,2.6vw,2.5rem) clamp(.75rem,1.6vw,1.5rem)}
-.st-wall figure{margin:0}
-.st-wall img{display:block;width:100%;height:auto;border-radius:clamp(8px,1vw,14px);border:1px solid var(--line)}
-@media (max-width:760px){.st-wall{grid-template-columns:1fr 1fr}.st-wall img{aspect-ratio:1;object-fit:cover}.st-wall figcaption{margin-top:.6rem;font-size:.85rem;line-height:1.35}}
 .film--solo{aspect-ratio:16/9}
-@media (max-width:760px){.film--solo{aspect-ratio:4/5}}
 
 .st-wide{width:100%;height:auto;border-radius:clamp(14px,1.6vw,22px);border:1px solid var(--line)}
 .st-say + .st-m{padding-top:clamp(4rem,7vw,6.5rem)}
 
 /* figures: big plain numbers between hairlines */
 .st-nums{margin:0;border-top:1px solid var(--line)}
-.st-nums div{display:grid;grid-template-columns:1.75fr 1fr;gap:.5rem clamp(2rem,6vw,6rem);align-items:center;padding:clamp(1.5rem,2.6vw,2.5rem) 0;border-bottom:1px solid var(--line)}
+.st-nums div{display:grid;grid-template-columns:1fr 2fr;gap:.75rem clamp(2rem,5vw,5rem);align-items:center;padding:clamp(1.5rem,2.6vw,2.5rem) 0;border-bottom:1px solid var(--line)}
 .st-nums dt{font-weight:700;font-size:clamp(4rem,2rem + 8.2vw,11rem);line-height:.92;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
 .st-nums dd{margin:0;font-size:clamp(1.1rem,1rem + .45vw,1.35rem);line-height:1.45;color:var(--ink-2);max-width:32ch}
 .st-nums dd strong{color:var(--ink);font-weight:600}
