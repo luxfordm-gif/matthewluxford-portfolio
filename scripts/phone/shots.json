@@ -1,0 +1,20 @@
+[
+  {
+    "id": "garlands-for-homes-iphone",
+    "page": "scripts/phone/screens/garlands-for-homes.webp",
+    "top": "#03241a",
+    "topInk": "#fff",
+    "base": "#f6f4ef",
+    "yaw": -15,
+    "pitch": 3
+  },
+  {
+    "id": "home-pop-up-iphone",
+    "page": "scripts/phone/screens/home-pop-up-phone.webp",
+    "top": "#03241a",
+    "topInk": "#fff",
+    "base": "#fdfcfa",
+    "yaw": 17,
+    "pitch": 3
+  }
+]

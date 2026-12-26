@@ -1,0 +1,39 @@
+<script>
+/* .desk: a page inside a desktop screen. It stays still until its button is pressed, so it never
+   catches someone scrolling past; then it scrolls, until the pointer leaves or it's off screen.
+   .st-view: the same screen with a row of page names that change what's on it. */
+(() => {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll(".desk[data-scroll]").forEach((desk) => {
+    const screen = desk.querySelector(".desk__screen"), btn = desk.querySelector(".desk__go");
+    let peek = 0, seen = false;
+    const stop = () => { cancelAnimationFrame(peek); peek = 0; };
+    const open = () => { stop(); desk.classList.add("is-open"); screen.tabIndex = 0; screen.focus({ preventScroll: true }); if (screen.scrollTop < 40) screen.scrollBy({ top: screen.clientHeight * 0.55, behavior: still ? "auto" : "smooth" }); };
+    const close = () => { desk.classList.remove("is-open"); screen.tabIndex = -1; };
+    btn.addEventListener("click", open);
+    screen.addEventListener("click", () => { if (!desk.classList.contains("is-open")) open(); });
+    desk.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") close(); });
+    desk.addEventListener("keydown", (e) => { if (e.key === "Escape") { close(); btn.focus({ preventScroll: true }); } });
+    /* the first time it's in view the page slides up a little and back: there's more down there */
+    const nudge = () => {
+      const t0 = performance.now(), far = screen.clientHeight * 0.45, T = 2600;
+      const step = (t) => { const p = Math.min(1, (t - t0) / T); screen.scrollTop = far * Math.sin(Math.PI * p) ** 2; peek = p < 1 ? requestAnimationFrame(step) : 0; };
+      peek = requestAnimationFrame(step);
+    };
+    new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) close();
+      if (e.intersectionRatio > 0.6 && !seen) { seen = true; if (!still && !desk.classList.contains("is-open")) setTimeout(nudge, 500); }
+    }, { threshold: [0, 0.6] }).observe(desk);
+
+    const view = desk.closest(".st-view"); if (!view) return;
+    const img = screen.querySelector("img"), tabs = [...view.querySelectorAll("[data-page]")];
+    tabs.forEach((tab) => tab.addEventListener("click", () => {
+      stop(); tabs.forEach((t) => t.setAttribute("aria-pressed", t === tab));
+      const d = tab.dataset, next = new Image(); img.style.opacity = 0; view.dataset.want = d.page;
+      next.sizes = img.sizes; next.srcset = `${d.page}-sm.webp 900w, ${d.page}.webp 1800w`; next.src = `${d.page}.webp`;
+      const show = () => { if (view.dataset.want !== d.page) return; img.width = 1800; img.height = d.h; img.srcset = next.srcset; img.src = next.src; img.alt = d.alt; screen.scrollTop = 0; img.style.opacity = 1; };
+      next.decode().then(show, show);
+    }));
+  });
+})();
+</script>
