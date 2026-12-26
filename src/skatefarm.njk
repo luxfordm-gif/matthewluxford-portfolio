@@ -82,7 +82,7 @@ next:
 
 /* phones: every one the same; the screenshot runs to the bottom of the glass */
 .page .phone__nav{display:none} /* its bar would strike through the last line */
-@media (max-width:760px){.page .phone{--pw:66vw}} /* the calendar has to be readable */
+@media (max-width:760px){.page .phone{--pw:62vw}.page .sf .reel__item{padding-inline:1.5rem}} /* readable calendar, and enough of the next phone to invite a swipe */
 
 /* hero: yellow edge to edge, ending in the live site's own torn paper */
 .sf-hero{position:relative;overflow:hidden;background:var(--sf-sun);padding:clamp(1.75rem,3.6vw,4.5rem) 0 clamp(4.25rem,7vw,9rem)}
@@ -99,7 +99,7 @@ next:
 
 /* the calendar's carousel sits on yellow */
 .sf-sun{background:var(--sf-sun);--line:rgba(16,45,26,.22);--ink:#102d1a;--ink-2:#102d1a} /* fixed */
-:root[data-theme="dark"] .page :is(.sf-sun,.sf-hero) .phone{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16),0 0 0 1.5px #0b0b0b} /* fixed: no black glow on yellow */
+:root .page :is(.sf-sun,.sf-hero) .phone{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16),0 0 0 1.5px #0b0b0b} /* fixed: no black glow on yellow */
 
 .sf .st-bleed img{object-position:50% 8%} /* the whole banner, at any height */
 
@@ -151,7 +151,7 @@ next:
   .sf-two{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
   .sf-two .film{aspect-ratio:1}
   .sf-roll > svg{width:62%}
-  .sf-ollie canvas{width:120%;max-width:none;margin-top:-12%}
+  .sf-ollie canvas{width:120%;max-width:none;margin-top:-32%}
   .sf-marks{transform:scaleX(-1);transform-origin:130px 130px} /* clear of the button */
   .sf-mugs{grid-template-columns:1fr 1fr;margin-inline:calc(var(--pad) * -1);border-radius:0}
   .sf-art{grid-template-columns:repeat(3,1fr);gap:28px 24px}
