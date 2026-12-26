@@ -40,15 +40,15 @@
     "icon": "bookwhen.webp"
   },
   "google-search-console": {
-    "name": "Google Search Console",
+    "name": "Search Console",
     "icon": "google-search-console.svg"
   },
   "google-business-profile": {
-    "name": "Google Business Profile",
+    "name": "Business Profile",
     "icon": "google-business-profile.webp"
   },
   "google-analytics": {
-    "name": "Google Analytics",
+    "name": "Analytics",
     "icon": "google-analytics.svg"
   }
 }

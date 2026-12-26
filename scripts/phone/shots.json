@@ -126,6 +126,15 @@
     "pitch": 0
   },
   {
+    "id": "skate-cal-go",
+    "page": "scripts/phone/screens/skate-cal-go.webp",
+    "top": "#f5f1e4",
+    "topInk": "#102d1a",
+    "base": "#f5f1e4",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
     "id": "skate-cal-full",
     "page": "scripts/phone/screens/skate-cal-full.webp",
     "top": "#fcfaf5",
