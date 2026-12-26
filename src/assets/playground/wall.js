@@ -98,16 +98,21 @@
       mode: mode,
       reduced: reduced,
       color: function (name) { return getComputedStyle(html).getPropertyValue(name).trim(); },
-      audio: function () {
-        if (muted || !gesture) return null;
-        var C = window.AudioContext || window.webkitAudioContext;
-        if (!C) return null;
-        if (!ac) ac = new C();
-        if (ac.state === 'suspended') ac.resume();
-        return ac;
-      }
+      audio: function () { return muted || !gesture ? null : context(); }
     };
   }
+  /* creating the audio context is slow the first time, so it happens on the
+     tap that opens a toy (or first pokes Dot), not mid-drag */
+  function context() {
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    if (!ac) ac = new C();
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  wall.addEventListener('pointerdown', function (e) {
+    if (!muted && e.target.closest('div.pg-play')) context();
+  });
   var mods = {};
   function load(id) { return mods[id] || (mods[id] = import('/assets/playground/toys/' + id + '.js')); }
   function mountTile(el) {
@@ -212,7 +217,9 @@
   });
   wall.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-open]');
-    if (btn) open(btn);
+    if (!btn) return;
+    if (!muted) context();
+    open(btn);
   });
   d.querySelector('.pg-modal__x').addEventListener('click', function () { dismiss(); });
   var outside = false;

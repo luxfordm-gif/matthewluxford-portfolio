@@ -131,8 +131,12 @@ export default function mount(root, api) {
     } else say(`${fmt(t)} kilos on the bar, target ${fmt(target)}. ${status()}`);
   }
   function nextTarget() {
+    // always more than what's on the bar, so a win never turns into "over";
+    // once the bar is heavy, strip it and start again
+    if (total() > 120) side.length = 0;
+    const low = Math.max(50, total() + 10);
     let n = target;
-    while (Math.abs(n - target) < 15 || n === total()) n = 50 + 5 * Math.floor(Math.random() * 25); // 50 to 170
+    while (n === target) n = low + 5 * Math.floor(Math.random() * ((170 - low) / 5 + 1));
     target = n;
     say(`New target ${fmt(target)} kilos.`);
   }
