@@ -1,13 +1,12 @@
 ---
 title: "Playground — Matthew Luxford"
-description: "Animation ideas, built in the browser to see if they hold up. Pick one."
+description: "Ideas I want to see move, built in the browser. Six with their own page, six to play with on the spot."
 canonical: "https://matthewluxford.co.uk/playground.html"
 ogType: "website"
 ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
 ogImageAlt: "Playground — animation ideas by Matthew Luxford"
-headTitle: "Playground."
-lead: "Ideas I want to see move, built in the browser rather than described in a deck. Some will make it onto the site. <strong>Most won't.</strong> Pick one."
 fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
+prefBoard: true
 ---
 {% extends "layouts/playground.njk" %}
 
@@ -22,99 +21,169 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 })();
 </script>
 <style>
-/* ============================================================== wall
-   A tile per experiment: the still, then the number, title and a line under
-   a hairline. Two up on desktop, one on phones. Past 1800 the page widens
-   with the screen so an ultra-wide gets bigger tiles, not wider margins. */
-.case__head,.pg-wall,.terms-footer{max-width:max(var(--w-content),78vw)}
-.pg-wall{
-  margin:0 auto;padding:0 var(--pad) var(--sp-2xl);
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-xl) var(--sp-md);
+:root{--out:cubic-bezier(.23,1,.32,1);--sheet:cubic-bezier(.32,.72,0,1)}
+.terms-footer{max-width:none}
+
+/* ============================================================== board
+   Two sides: the head stays put on the left, the work scrolls past on the
+   right. Stacked below 1100px. */
+.pg-board{display:block}
+.pg-side{container-type:inline-size}
+.pg-side .case__head{display:block;margin:0;max-width:none;padding-bottom:var(--sp-md)}
+.pg-side .case__lead{margin:1.25rem 0 0}
+.pg-key{margin:1.75rem 0 0;padding:0;list-style:none;max-width:var(--w-narrow)}
+.pg-key li{display:flex;gap:1rem;align-items:baseline;padding:.7rem 0;border-top:1px solid var(--line);color:var(--muted-strong)}
+.pg-key li:last-child{border-bottom:1px solid var(--line)}
+.pg-key b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.pg-key span:last-child{margin-left:auto}
+.pg-work{container-type:inline-size;padding:0 var(--pad) var(--sp-2xl)}
+@media (min-width:1100px){
+  .pg-board{display:grid;grid-template-columns:clamp(400px,40vw,800px) minmax(0,1fr);align-items:start}
+  .pg-side{position:sticky;top:0;height:100vh;height:100svh;border-right:1px solid var(--line)}
+  .pg-side .case__title{font-size:min(var(--fs-h1),13cqi)}
+  .pg-work{padding-top:clamp(6.5rem,8vw,8rem)}
 }
-/* the newest is always first and always big: it takes the full row, the rest
-   sit three up and smaller. The numbers come from the order (newest 01), so
-   a new experiment slides everything else down one. */
-.pg-tile--new{grid-column:1 / -1}
-.pg-tile--new .pg-tile__img{aspect-ratio:21 / 9}
-.pg-tile--new strong{font-size:var(--fs-h3,1.6rem)}
-.pg-tile--new .pg-tile__desc{font-size:var(--fs-body-lg)}
-.pg-tile{display:flex;flex-direction:column}
-.pg-tile__img{
-  display:block;aspect-ratio:16 / 10;overflow:hidden;
-  border-radius:clamp(12px,1.4vw,20px);
-  background:var(--dark);
-}
-.pg-tile__img{position:relative}
-.pg-tile__img picture{display:contents}
-.pg-tile__vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s var(--ease);pointer-events:none}
-.pg-tile__vid.is-on{opacity:1}
-.pg-tile__img img{
-  width:100%;height:100%;object-fit:cover;
-  transition:transform .6s var(--ease);
-}
-/* a dithered still stays crisp when it's scaled up, and soft when shrunk
-   (nearest-neighbour shrinking turns the dots into moiré) */
-@media (min-resolution:1.5dppx){.pg-tile__img img.is-pixel{image-rendering:crisp-edges;image-rendering:pixelated}}
-.pg-tile:hover .pg-tile__img img{transform:scale(1.02)}
-.pg-tile__row{
-  display:grid;grid-template-columns:3rem 1fr auto;gap:1rem;align-items:baseline;
-  margin-top:1rem;padding-top:.85rem;border-top:1px solid var(--line);
-}
-.pg-tile .n{font-size:.85rem;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
-.pg-tile strong{font-size:var(--fs-h4);font-weight:600;letter-spacing:-.015em}
-.pg-tile .go{font-size:1rem;color:var(--muted);transition:transform .3s var(--ease),color .25s var(--ease)}
-.pg-tile:hover .go{transform:translateX(4px);color:var(--ink)}
-.pg-tile__desc{margin:.35rem 0 0 4rem;max-width:var(--w-narrow);color:var(--muted-strong)}
-@media (max-width:1100px){
-  .pg-wall{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
+@media (min-width:1100px) and (max-height:640px){ .pg-side{position:static;height:auto} }
+
+/* the wall: a plain grid without JS; the script deals the same tiles into
+   one, two or three columns */
+.pg-wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-lg) var(--sp-md);align-items:start}
+.pg-wall.is-dealt{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.pg-col{display:flex;flex-direction:column;gap:var(--sp-lg);min-width:0}
+@media (max-width:760px){ .pg-wall{grid-template-columns:1fr} }
+
+/* ============================================================== tiles */
+.pg-item{display:flex;flex-direction:column;min-width:0;border:0;padding:0;margin:0;background:none;font:inherit;color:inherit;text-align:left;width:100%}
+.pg-item.is-wait{opacity:0;transform:translateY(24px) scale(.97)}
+.pg-item.is-moving{transition:opacity .6s var(--out),transform .6s var(--out)}
 @media (max-width:760px){
-  .pg-wall{grid-template-columns:1fr;gap:var(--sp-lg)}
-  .pg-tile--new .pg-tile__img{aspect-ratio:16 / 10}
-  .pg-tile__row{grid-template-columns:2.5rem 1fr auto;gap:.75rem}
-  .pg-tile__desc{margin-left:3.25rem}
+  .pg-item.is-wait{transform:translateY(16px) scale(.97)}
+  .pg-item.is-moving{transition-duration:.48s}
 }
+.pg-media{display:block;position:relative;overflow:hidden;border-radius:clamp(12px,1.4vw,20px)}
+.pg-tile .pg-media{aspect-ratio:16 / 10;background:var(--dark)}
+.pg-play .pg-media{aspect-ratio:1;background:var(--bar)}
+.pg-media img,.pg-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pg-media img{transition:transform .6s var(--ease)}
+.pg-media video{opacity:0;transition:opacity .6s var(--ease);pointer-events:none}
+.pg-media video.is-on{opacity:1}
+/* a dithered still stays crisp when it's scaled up */
+@media (min-resolution:1.5dppx){.pg-media img.is-pixel{image-rendering:pixelated}}
+.pg-toy{display:block;position:absolute;inset:0}
+.pg-row{display:flex;gap:1rem;align-items:baseline;margin-top:1rem}
+.pg-tile .pg-row{padding-top:.85rem;border-top:1px solid var(--line)}
+.pg-row .n{font-size:.85rem;font-weight:500;color:var(--muted-strong);font-variant-numeric:tabular-nums;min-width:2rem}
+.pg-row strong{font-size:var(--fs-h4);font-weight:600;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pg-row .go{margin-left:auto;color:var(--muted-strong);transition:transform .3s var(--ease)}
+.pg-desc{margin-top:.35rem;color:var(--muted-strong);height:4.65em;line-height:1.55;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.pg-tile .pg-desc{padding-left:3rem}
+button.pg-item{cursor:pointer}
+a.pg-item,button.pg-item{-webkit-tap-highlight-color:transparent}
+a.pg-item:active .pg-media,button.pg-item:active .pg-media{transform:scale(.98)}
+.pg-media{transition:transform .16s var(--out)}
+.pg-item:focus-visible{outline:2px solid var(--ink);outline-offset:6px;border-radius:12px}
+@media (hover:hover){
+  .pg-tile:hover .pg-media img{transform:scale(1.02)}
+  .pg-item:hover .go{transform:translateX(4px)}
+}
+
+/* ============================================================== overlay
+   A sheet from the bottom on a phone; a card that grows out of its tile on
+   a laptop. */
+html.is-toy{overflow:hidden}
+.pg-modal{
+  --side:min(100vw, calc(92vh - 190px));
+  --side:min(100vw, calc(92svh - 190px));
+  border:0;padding:0;margin:auto auto 0;width:100%;max-width:100%;max-height:92vh;max-height:92svh;
+  background:var(--paper);color:var(--ink);border-radius:18px 18px 0 0;overflow:hidden;overscroll-behavior:contain;
+}
+.pg-modal::backdrop{background:rgba(10,10,10,.45);transition:opacity .22s} /* fixed */
+.pg-modal.is-closing::backdrop{opacity:0}
+.pg-modal__in{padding:0 16px calc(16px + env(safe-area-inset-bottom))}
+.pg-modal__bar{display:flex;align-items:center;gap:.5rem;padding:8px 0;touch-action:none}
+.pg-modal__bar h2{margin:0 auto 0 4px;font-size:var(--fs-h4);font-weight:600;letter-spacing:-.015em}
+.pg-modal__bar button{height:44px;min-width:44px;border:0;background:none;color:var(--muted-strong);font:inherit;font-size:.9rem;cursor:pointer;border-radius:8px}
+.pg-modal__bar .pg-modal__x{font-size:1.6rem;line-height:1;color:var(--ink)}
+.pg-modal__stage{position:relative;width:var(--side);max-width:100%;aspect-ratio:1;margin:0 auto;border-radius:14px;overflow:hidden;background:var(--bar)}
+.pg-modal p{margin:12px 4px 0;color:var(--muted-strong);touch-action:none}
+@media (min-width:761px){
+  .pg-modal{--side:min(640px, calc(100vw - 128px), calc(100svh - 230px));margin:auto;width:calc(var(--side) + 32px);max-height:none;border-radius:18px}
+}
+
 @media (prefers-reduced-motion: reduce){
-  .pg-tile__img img,.pg-tile .go{transition:none}
+  .pg-item.is-wait{transform:none}
+  .pg-item.is-moving{transition:opacity .2s}
+  .pg-media,.pg-media img,.pg-row .go{transition:none}
 }
 </style>
 {% endblock %}
 
-{% block scripts %}
-<script>
-/* a tile's loop (front matter tileVideo): fetched when it nears the screen, playing only while on screen, never with reduced motion */
-(function(){
-  var vs=[].slice.call(document.querySelectorAll('[data-tile-video]'));
-  if(!vs.length||matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){
-    var v=e.target;
-    if(e.isIntersecting){ if(!v.src)v.src=v.dataset.src; v.play().then(function(){v.classList.add('is-on')}).catch(function(){}); }
-    else v.pause();
-  })},{rootMargin:'100px 0px',threshold:.25});
-  vs.forEach(function(v){io.observe(v)});
-})();
-</script>
-{% endblock %}
-
 {% block main %}
 {%- set exps = collections.experiment | sort(false, false, "data.order") | reverse %}
-  {#- a tile per experiment, from the pages in src/playground/ (tag
-      "experiment", sorted by order). A still is a 1600×1000 WebP with an
-      800px -sm for phones, or with stillPixel a dithered frame at its own
-      800×500, lossless, scaled up with crisp pixels like the shader. -#}
-  <nav class="pg-wall" aria-label="Experiments">
-    {%- for e in exps %}
-    <a class="pg-tile{% if loop.first %} pg-tile--new{% endif %}" href="{{ e.url }}">
-      <span class="pg-tile__img">
-        {%- if loop.first and e.data.stillWide %}<picture><source media="(min-width:761px)" srcset="{{ e.data.stillWide }}-sm.webp 1200w, {{ e.data.stillWide }}.webp 2000w" sizes="78vw" width="2000" height="857" /><img src="{{ e.data.still }}-sm.webp" srcset="{{ e.data.still }}-sm.webp 800w, {{ e.data.still }}.webp 1600w" sizes="calc(100vw - 2.5rem)" width="1600" height="1000" alt="{{ e.data.stillAlt }}" loading="eager" fetchpriority="high" draggable="false" /></picture>
-        {%- elif e.data.stillPixel %}<img class="is-pixel" src="{{ e.data.still }}.webp" width="800" height="500" alt="{{ e.data.stillAlt }}" loading="eager" draggable="false" />
-        {%- else %}<img src="{{ e.data.still }}.webp" srcset="{{ e.data.still }}-sm.webp 800w, {{ e.data.still }}.webp 1600w" sizes="(max-width:760px) calc(100vw - 2.5rem), (max-width:1100px) 45vw, 28vw" width="1600" height="1000" alt="{{ e.data.stillAlt }}" loading="eager" draggable="false" />
-        {%- endif %}
-        {#- a featured tile is wide, so a small loop would be soft: it only plays one made for that size (tileVideoWide) -#}
-        {%- if e.data.tileVideo and (not loop.first or e.data.tileVideoWide) %}<video class="pg-tile__vid" data-tile-video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="{{ e.data.tileVideoWide if loop.first and e.data.tileVideoWide else e.data.tileVideo }}"></video>{% endif %}</span>
-      <span class="pg-tile__row"><span class="n">{{ "0" + loop.index if loop.index < 10 else loop.index }}</span><strong>{{ e.data.tileTitle or e.data.expTitle }}</strong><span class="go" aria-hidden="true">→</span></span>
-      <span class="pg-tile__desc">{{ e.data.blurb }}</span>
-    </a>
-    {%- endfor %}
-  </nav>
+<div class="pg-board">
+  <div class="pg-side">
+    <header class="case__head case__head--top">
+      <h1 class="case__title">Playground.</h1>
+      <div class="case__intro">
+        <p class="case__lead">Ideas I want to see move, built in the browser rather than described in a deck. Some will make it onto the site. <strong>Most won't.</strong></p>
+        <ul class="pg-key">
+          <li><b>{{ "0" if exps.length < 10 }}{{ exps.length }}</b><span>with their own page</span><span aria-hidden="true">→</span></li>
+          <li><b>{{ "0" if toys.length < 10 }}{{ toys.length }}</b><span>to play with right here</span><span aria-hidden="true">+</span></li>
+        </ul>
+      </div>
+    </header>
+  </div>
+
+  <div class="pg-work">
+    {#- one list, a page then a toy all the way down, so a phone gets that
+        order; the script deals it into columns -#}
+    <div class="pg-wall">
+      {%- for i in range(0, exps.length if exps.length > toys.length else toys.length) %}
+      {%- set e = exps[i] %}
+      {%- if e %}
+      <a class="pg-item pg-tile" data-kind="page" href="{{ e.url }}">
+        <span class="pg-media">
+          <img{% if e.data.stillPixel %} class="is-pixel" src="{{ e.data.still }}.webp" width="800" height="500"{% else %} src="{{ e.data.still }}-sm.webp" srcset="{{ e.data.still }}-sm.webp 800w, {{ e.data.still }}.webp 1600w" sizes="(max-width:760px) calc(100vw - 2.5rem), (max-width:1099px) 45vw, 30vw" width="1600" height="1000"{% endif %} alt="{{ e.data.stillAlt }}" loading="{{ 'eager' if i < 2 else 'lazy' }}" draggable="false" />
+          {%- if e.data.tileVideo %}<video data-tile-video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="{{ e.data.tileVideo }}"></video>{% endif %}
+        </span>
+        <span class="pg-row"><span class="n">{{ "0" if i < 9 }}{{ i + 1 }}</span><strong>{{ e.data.tileTitle or e.data.expTitle }}</strong><span class="go" aria-hidden="true">→</span></span>
+        <span class="pg-desc">{{ e.data.blurb }}</span>
+      </a>
+      {%- endif %}
+      {%- set t = toys[i] %}
+      {%- if t %}
+      {%- if t.inPlace %}
+      <div class="pg-item pg-play" data-kind="toy">
+        <span class="pg-media"><span class="pg-toy" data-toy="{{ t.id }}"></span></span>
+        <span class="pg-row"><strong>{{ t.name }}</strong></span>
+        <span class="pg-desc">{{ t.line }}</span>
+      </div>
+      {%- else %}
+      <button class="pg-item pg-play" data-kind="toy" type="button" data-open="{{ t.id }}" data-name="{{ t.name }}" data-line="{{ t.line }}" data-label="{{ t.label }}" aria-haspopup="dialog">
+        <span class="pg-media"><span class="pg-toy" data-toy="{{ t.id }}" aria-hidden="true"></span></span>
+        <span class="pg-row"><strong>{{ t.name }}</strong><span class="go" aria-hidden="true">+</span></span>
+        <span class="pg-desc">{{ t.line }}</span>
+      </button>
+      {%- endif %}
+      {%- endif %}
+      {%- endfor %}
+    </div>
+  </div>
+</div>
+
+<dialog class="pg-modal" aria-labelledby="pg-modal-name">
+  <div class="pg-modal__in">
+    <div class="pg-modal__bar">
+      <h2 id="pg-modal-name"></h2>
+      <button type="button" class="pg-modal__sound"></button>
+      <button type="button" class="pg-modal__x" aria-label="Close">×</button>
+    </div>
+    <div class="pg-modal__stage"></div>
+    <p></p>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="/assets/playground/wall.js" defer></script>
 {% endblock %}

@@ -1,0 +1,8 @@
+[
+  { "id": "dot", "name": "Dot", "line": "Poke it. It has feelings.", "label": "Dot, a little ball with two eyes", "inPlace": true },
+  { "id": "dither-torch", "name": "Dither torch", "line": "Drag a lamp over a porcelain car.", "label": "A porcelain car drawn in dots, coloured where a lamp lights it" },
+  { "id": "fairy-lights", "name": "Fairy lights", "line": "Flick the strings and they chime.", "label": "Sagging strings of coloured bulbs" },
+  { "id": "paint-row", "name": "Paint the row", "line": "Turn the dial, repaint the street.", "label": "A row of snowy painted houses and a dial" },
+  { "id": "load-the-bar", "name": "Load the bar", "line": "Hit the target weight.", "label": "A barbell with weight plates" },
+  { "id": "balloon-arch", "name": "Balloon arch", "line": "Hold to blow one up. Not too long.", "label": "A balloon arch with garland sprigs" }
+]
