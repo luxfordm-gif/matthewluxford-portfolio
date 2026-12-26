@@ -30,5 +30,25 @@
   "google-ads": {
     "name": "Google Ads",
     "icon": "google-ads.svg"
+  },
+  "framer": {
+    "name": "Framer",
+    "icon": "framer.webp"
+  },
+  "bookwhen": {
+    "name": "Bookwhen",
+    "icon": "bookwhen.webp"
+  },
+  "google-search-console": {
+    "name": "Google Search Console",
+    "icon": "google-search-console.svg"
+  },
+  "google-business-profile": {
+    "name": "Google Business Profile",
+    "icon": "google-business-profile.webp"
+  },
+  "google-analytics": {
+    "name": "Google Analytics",
+    "icon": "google-analytics.svg"
   }
 }
