@@ -1034,6 +1034,9 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 </nav>
 
 <header class="case__head{% if headVariant %} case__head--{{ headVariant }}{% endif %}">
+  {%- if caseName %}
+  <p class="case__name">{{ caseName }}</p>
+  {%- endif %}
   <h1 class="case__title">{{ caseTitle | safe }}</h1>
   <div class="case__intro">
     {%- if caseAward %}
@@ -1043,11 +1046,13 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
     </span>
     {%- endif %}
     <p class="case__lead">{{ caseLead | safe }}</p>
+    {%- if meta %}
     <dl class="case__meta">
       <div><dt>Role</dt><dd>{{ meta.role | safe }}</dd></div>
       <div><dt>Timeline</dt><dd>{{ meta.timeline }}</dd></div>
       <div><dt>Scope</dt><dd>{{ meta.scope | safe }}</dd></div>
     </dl>
+    {%- endif %}
   </div>
 </header>
 
