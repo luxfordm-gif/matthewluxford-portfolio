@@ -107,9 +107,13 @@ next:
 .sf-bars{display:flex;align-items:flex-end;gap:clamp(2px,.8vw,10px);height:clamp(230px,30vw,420px);margin:0;padding:2.2rem 0 0;list-style:none;border-bottom:1px solid var(--line)}
 .sf-bar{position:relative;flex:1;background:color-mix(in srgb,var(--ink) 18%,var(--bg))}
 .sf-bar--mark{background:var(--ink)}
+.sf-bar--none{height:30%;background:none;border:1px dashed var(--muted);border-bottom:0}
+.sf-bar--tom{background:repeating-linear-gradient(135deg,var(--ink) 0 3px,transparent 3px 6px)}
+.sf .sf-bar--tom b{display:block;left:0;transform:none}
 .sf-bar--part{background:color-mix(in srgb,var(--ink) 8%,var(--bg))}
 .sf-bar b{position:absolute;bottom:calc(100% + .35rem);left:50%;transform:translateX(-50%);font-size:clamp(.78rem,.6rem + .7vw,1.15rem);white-space:nowrap;z-index:1;padding:0 .2em;border-radius:4px;background:var(--bg)}
-.sf-bar--first b{left:0;transform:none}
+.sf-bar--first b{left:auto;right:0;transform:none}
+.sf-bar--mark:nth-last-child(2) b{left:0;transform:none} /* clear of the taller bar before it */
 .sf-years{display:flex;justify-content:space-between;margin-top:.6rem;font-size:.85rem;color:var(--muted-strong)}
 .sf .sf-chart figcaption{margin-top:.9rem}
 .sf-chart + .st-m__head{margin-top:var(--sf-gap);margin-bottom:1.75rem}
@@ -251,11 +255,12 @@ next:
     <p>Google Analytics has counted visits since I started the rebuild: <strong>3,009 in June 2025, 4,720 in November 2026</strong>, and about 89,000 visits from 38,000 people in all.</p>
   </div>
   <figure class="sf-chart">
-    <ul class="sf-bars" role="img" aria-label="Website visits a month, June 2025 to 25 December 2026: 3,009 in the first month, a high of 6,910 in January 2026, 4,720 in November 2026.">
+    <ul class="sf-bars" role="img" aria-label="Website visits a month, April 2025 to 25 December 2026: 934 in April 2025 on the old site (Tom’s figure), no figure for May 2025, 3,009 in the first month, a high of 6,910 in January 2026, 4,720 in November 2026.">
+      <li class="sf-bar sf-bar--tom" style="height:{{ (934 * 100 / 6910) | round(1) }}%"><b>934</b></li><li class="sf-bar sf-bar--none"></li>
       {%- for v in visits %}<li class="sf-bar{% if loop.first %} sf-bar--mark sf-bar--first{% elif (v[0] == "Jan") or (v[0] == "Nov" and v[1] == 2026) %} sf-bar--mark{% elif loop.last %} sf-bar--part{% endif %}" style="height:{{ (v[2] * 100 / 6910) | round(1) }}%">{% if loop.first or v[0] == "Jan" or (v[0] == "Nov" and v[1] == 2026) %}<b>{{ "3,009" if loop.first else ("6,910" if v[0] == "Jan" else "4,720") }}</b>{% endif %}</li>{% endfor -%}
     </ul>
-    <div class="sf-years" aria-hidden="true"><span>June 2025</span><span>January 2026</span><span>December 2026</span></div>
-    <figcaption>Website visits a month. The pale bar is December up to the 25th.</figcaption>
+    <div class="sf-years" aria-hidden="true"><span>April 2025</span><span>January 2026</span><span>December 2026</span></div>
+    <figcaption>Website visits a month. The striped April 2025 bar, 934, is Tom’s figure for the old site, not from Google Analytics. There’s no figure for May (dashed). The pale bar is December up to the 25th.</figcaption>
   </figure>
   <div class="st-m__head">
     <p>It was still climbing a year later, before the new calendar arrived.</p>
