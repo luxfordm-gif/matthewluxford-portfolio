@@ -27,12 +27,12 @@ events:
   - { file: "event-18th", w: 1250, h: 1100, cap: "An 18th", alt: "Light-up numbers reading 18 in a bank of blue balloons" }
 pages:
   - { file: "site-home", w: 1800, h: 1125, cap: "Home", alt: "The River Fox homepage: Parties and events, styled in Surrey" }
-  - { file: "site-parties", w: 1800, h: 1125, cap: "Children’s parties", alt: "The children’s parties page" }
-  - { file: "site-milestones", w: 1800, h: 1125, cap: "Milestones", alt: "The milestone events page" }
-  - { file: "site-corporate", w: 1800, h: 1125, cap: "Brand events", alt: "The corporate events page" }
-  - { file: "site-balloons", w: 1800, h: 1125, cap: "Balloons", alt: "The balloon decorations page" }
-  - { file: "site-gallery", w: 1800, h: 1125, cap: "Gallery", alt: "The gallery, sorted by occasion" }
-  - { file: "site-services", w: 1800, h: 1125, cap: "Services", alt: "The services page" }
+  - { file: "site-parties", w: 1800, h: 1125, cap: "Children’s parties", alt: "A Willy Wonka party on the children’s page, headed Whatever the theme, I’ll make it work" }
+  - { file: "site-milestones", w: 1800, h: 1125, cap: "Milestones", alt: "The milestones page, with 40ths, 50ths, gender reveals and baby showers to pick from" }
+  - { file: "site-how-it-works", w: 1800, h: 1125, cap: "How it works", alt: "Three steps: a message, a sketch and the finished balloon arch" }
+  - { file: "site-corporate", w: 1800, h: 1125, cap: "Brand events", alt: "The brand events page with a theatre staircase dressed for its 125th" }
+  - { file: "site-laura", w: 1800, h: 1125, cap: "Meet Laura", alt: "Laura in a River Fox T-shirt beside the words One stylist. Every event." }
+  - { file: "site-work", w: 1800, h: 1125, cap: "Recent work", alt: "A wall of recent parties and doorways" }
 setups:
   - { file: "garland-timber-porch", w: 1000, h: 1250, cap: "Timber porch", alt: "A timber porch wrapped in spruce, eucalyptus and gold baubles" }
   - { file: "garland-white-door", w: 720, h: 900, cap: "Pink and plum", alt: "A white front door with a frosted wreath, framed by pink, plum and teal baubles" }
@@ -146,7 +146,7 @@ next:
     </div>
   </div>
   <div class="st-sites">
-  {% reel "Seven pages of the River Fox Events website", "shots" %}
+  {% reel "Seven parts of the River Fox Events website", "shots" %}
   {%- for p in pages %}
   {% reel_card "assets/river-fox-events/" + p.file + ".webp", p.alt, p.cap, { width: p.w, height: p.h, srcset: "assets/river-fox-events/" + p.file + "-sm.webp 900w, assets/river-fox-events/" + p.file + ".webp 1800w", sizes: "(max-width: 760px) 340px, 800px" } %}
   {%- endfor %}
@@ -186,18 +186,12 @@ next:
   </div>
   <div class="st-pair">
     <figure>
-      <div class="st-door">
-        <img src="assets/river-fox-events/garland-home-door.webp" width="1080" height="1350" loading="lazy" alt="A navy front door under a spruce garland packed with jewel-coloured baubles" />
-        <img class="st-iphone" src="assets/river-fox-events/garlands-for-homes-iphone.webp" width="1000" height="1794" loading="lazy" alt="The page for homes on an iPhone, headed Christmas door garlands in Surrey" />
-      </div>
-      <figcaption>The page for front doors</figcaption>
+      <img class="st-shot" src="assets/river-fox-events/garland-page-homes.webp" srcset="assets/river-fox-events/garland-page-homes-sm.webp 900w, assets/river-fox-events/garland-page-homes.webp 1800w" sizes="(max-width: 760px) 92vw, 46vw" width="1800" height="1125" loading="lazy" alt="The page for homes: A little Christmas magic, right at your door, with snow resting on the photos" />
+      <figcaption>For front doors</figcaption>
     </figure>
     <figure>
-      <div class="st-door">
-        <img src="assets/river-fox-events/garland-shop-door.webp" width="1080" height="1350" loading="lazy" alt="A pink studio shopfront with a frosted garland of red and white baubles" />
-        <img class="st-iphone" src="assets/river-fox-events/garlands-for-shops-iphone.webp" width="1000" height="1794" loading="lazy" alt="The page for shops on an iPhone, headed Christmas decorations for your business" />
-      </div>
-      <figcaption>The page for shops</figcaption>
+      <img class="st-shot" src="assets/river-fox-events/garland-page-shops.webp" srcset="assets/river-fox-events/garland-page-shops-sm.webp 900w, assets/river-fox-events/garland-page-shops.webp 1800w" sizes="(max-width: 760px) 92vw, 46vw" width="1800" height="1125" loading="lazy" alt="The page for businesses: your Christmas entrance, with a row of dressed shopfronts" />
+      <figcaption>For shops and restaurants</figcaption>
     </figure>
   </div>
 </section>
@@ -226,13 +220,28 @@ next:
 
 <section class="st st-m">
   <div class="st-m__head">
+    <h2>Snow you can play with.</h2>
+    <p>It settles on the headings, the photos and the booking form. Brush it off with your cursor or a finger and it slowly settles again.</p>
+  </div>
+  {{ film("move-the-snow", "A cursor brushing snow off the top of the booking form, and the snow settling again", "film--snow") }}
+</section>
+
+<section class="st st-m">
+  <div class="st-m__head">
     <h2>We made the adverts too.</h2>
-    <p>The family at the top is for homes. This one’s for shops and restaurants. Everyone in them is made up, dog included, and it was all done in Higgsfield.</p>
+    <p>One for homes and one for shops and restaurants. Everyone in them is made up, dog included, and it was all done in Higgsfield.</p>
+  </div>
+  <div class="st-pair">
+    <figure>
+      {{ film("christmas-ready-family-wide", "The advert for homes: a family and their dog celebrating under a garland", "film--solo") }}
+      <figcaption>For homes</figcaption>
+    </figure>
+    <figure>
+      {{ film("christmas-ready-pizzeria-wide", "The advert for businesses: a restaurant team celebrating under a garland", "film--solo") }}
+      <figcaption>For shops and restaurants</figcaption>
+    </figure>
   </div>
 </section>
-<div class="st">
-  {{ film("christmas-ready-pizzeria-wide", "A restaurant owner and his chef cheer under a red and gold garland", "film--solo") }}
-</div>
 
 <section class="st-m st-reel">
   <div class="st">
@@ -246,6 +255,21 @@ next:
   <figure class="reel__item">{{ film("diy-" + d.file, d.alt, "") }}<figcaption class="reel__cap">{{ d.cap }}</figcaption></figure>
   {%- endfor %}
   {% endreel %}
+</section>
+
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>Checked daily, changed often.</h2>
+    <div>
+      <p>I looked at the numbers every day: what people searched for, what they tapped and where they gave up. When I couldn’t see something, I added tracking for it.</p>
+      <p>Then I changed the site to match.</p>
+    </div>
+  </div>
+  <div class="st-trio">
+    <figure><img src="assets/river-fox-events/learned-reviews.webp" width="960" height="1200" loading="lazy" alt="Five stars and a Google reviews link right under the main button" /><figcaption><strong>Reviews under the headline.</strong> People see the five stars before they scroll.</figcaption></figure>
+    <figure><img src="assets/river-fox-events/learned-whatsapp.webp" width="960" height="1200" loading="lazy" alt="A WhatsApp Laura now button under the Enquire now button on a phone" /><figcaption><strong>A WhatsApp button.</strong> It brought in 15 of November’s 31 enquiries, more than the form did.</figcaption></figure>
+    <figure><img src="assets/river-fox-events/learned-form.webp" width="960" height="1200" loading="lazy" alt="The short booking form: name, email, phone, postcode and a message" /><figcaption><strong>A shorter form.</strong> People were starting it and leaving, so the photo upload and the extra questions went.</figcaption></figure>
+  </div>
 </section>
 
 <section class="st st-m">
