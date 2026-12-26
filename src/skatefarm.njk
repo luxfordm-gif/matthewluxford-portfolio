@@ -103,6 +103,8 @@ next:
 .page .sf .st-m__head{grid-template-columns:1fr;gap:1.25rem}
 
 /* visits a month */
+.sf .sf-lead{font-size:clamp(2rem,1.2rem + 3.6vw,4.5rem);line-height:1.1;letter-spacing:-.03em;margin-bottom:1.5rem}
+.sf-lead strong{display:block}
 .sf-chart{margin:0 0 var(--sf-gap)}
 .sf-bars{display:flex;align-items:flex-end;gap:clamp(2px,.8vw,10px);height:clamp(230px,30vw,420px);margin:0;padding:2.2rem 0 0;list-style:none;border-bottom:1px solid var(--line)}
 .sf-bar{position:relative;flex:1;background:color-mix(in srgb,var(--ink) 18%,var(--bg))}
@@ -240,6 +242,7 @@ next:
 <section class="st st-m sf" aria-labelledby="sf-nums">
   <div class="st-m__head">
     <h2 id="sf-nums">More people are finding it.</h2>
+    <p class="sf-lead"><strong>38,000 people, 89,000 visits</strong> to the new site since June 2025.</p>
     <p>On Google, the new site gets the park <strong>more than twice the calls and over four times the website clicks</strong> the old one did.</p>
   </div>
   <table class="sf-table">
@@ -248,11 +251,12 @@ next:
       <tr><th scope="row">Calls</th><td>24</td><td>53</td></tr>
       <tr><th scope="row">Website clicks</th><td>96</td><td>445</td></tr>
       <tr><th scope="row">Directions</th><td>144</td><td>524</td></tr>
+      <tr><th scope="row">Listing views</th><td>829</td><td>3,400</td></tr>
     </tbody>
   </table>
-  <p class="sf-ab__note">Old site: four weeks in April 2025, rounded from Google’s percentages. New site: an average four weeks, September to November 2026.</p>
+  <p class="sf-ab__note">Old site: four weeks in April 2025, rounded from Google’s percentages. New site: an average four weeks, September to November 2026; listing views are four weeks in spring 2026.</p>
   <div class="st-m__head sf-next">
-    <p>Google Analytics has counted visits since I started the rebuild: <strong>3,009 in June 2025, 4,720 in November 2026</strong>, and about 89,000 visits from 38,000 people in all.</p>
+    <p>Google Analytics has counted visits since I started the rebuild: <strong>3,009 in June 2025, 4,720 in November 2026</strong>.</p>
   </div>
   <figure class="sf-chart">
     <ul class="sf-bars" role="img" aria-label="Website visits a month, April 2025 to 25 December 2026: 934 in April 2025 on the old site (Tom’s figure), no figure for May 2025, 3,009 in the first month, a high of 6,910 in January 2026, 4,720 in November 2026.">
