@@ -113,7 +113,17 @@ next:
 .sf-years{display:flex;justify-content:space-between;margin-top:.6rem;font-size:.85rem;color:var(--muted-strong)}
 .sf .sf-chart figcaption{margin-top:.9rem}
 .sf-chart + .st-m__head{margin-top:var(--sf-gap);margin-bottom:1.75rem}
-.sf-first + .sf-next{margin-top:var(--sf-gap)}
+/* old site against new: two bars a figure, readable without the words */
+.sf-ab{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem clamp(1rem,3vw,3rem)}
+.sf .sf-ab h3{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:0 0 .9rem;padding-top:1.25rem;border-top:1px solid var(--line);font-size:1.15rem}
+.sf-ab h3 b{font-size:clamp(2.4rem,1.6rem + 2.6vw,3.6rem);line-height:1;letter-spacing:-.03em;color:#2f8a45} /* fixed */
+.sf .sf-ab__row{display:grid;grid-template-columns:5rem 1fr 3.2rem;align-items:center;gap:.6rem;margin:0 0 .55rem;font-size:.95rem}
+.sf-ab__row i{display:block;height:2rem;width:calc(var(--w) * 1%);border-radius:4px;background:color-mix(in srgb,var(--ink) 22%,var(--bg))}
+.sf-ab__row em{font-style:normal;font-weight:700;font-size:1.25rem;text-align:right;color:var(--ink)}
+.sf-ab__row--new i{background:#2f8a45} /* fixed */
+.sf .sf-ab__note{margin:.75rem 0 0;font-size:.85rem;color:var(--muted)}
+.sf-ab__note + .sf-next{margin-top:var(--sf-gap)}
+@media (max-width:760px){.sf-ab{grid-template-columns:1fr;gap:1.5rem}}
 
 /* three figures side by side */
 .sf .st-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(1rem,3vw,3rem);border:0}
@@ -227,13 +237,26 @@ next:
 <section class="st st-m sf" aria-labelledby="sf-nums">
   <div class="st-m__head">
     <h2 id="sf-nums">More people are finding it.</h2>
-    <p>In April 2025 the old site was still up. A year later, Google’s listing for the park was sending more than <strong>three times as many people to the website</strong>. Four weeks in spring 2026, against April 2025:</p>
+    <p>Google’s listing for the park, <strong>old site against new</strong>.</p>
   </div>
-  <dl class="st-nums sf-first">
-    <div><dt>327</dt><dd><strong>Clicks to the website,</strong> up from about 96.</dd></div>
-    <div><dt>405</dt><dd><strong>Requests for directions,</strong> up from about 144.</dd></div>
-    <div><dt>50</dt><dd><strong>Calls,</strong> up from about 24.</dd></div>
-  </dl>
+  <div class="sf-ab">
+    <div class="sf-ab__item">
+      <h3>Website clicks <b>3.4×</b></h3>
+      <p class="sf-ab__row"><span>Old site</span><i style="--w:29.4"></i><em>96</em></p>
+      <p class="sf-ab__row sf-ab__row--new"><span>New site</span><i style="--w:100"></i><em>327</em></p>
+    </div>
+    <div class="sf-ab__item">
+      <h3>Directions <b>2.8×</b></h3>
+      <p class="sf-ab__row"><span>Old site</span><i style="--w:35.6"></i><em>144</em></p>
+      <p class="sf-ab__row sf-ab__row--new"><span>New site</span><i style="--w:100"></i><em>405</em></p>
+    </div>
+    <div class="sf-ab__item">
+      <h3>Calls <b>2.1×</b></h3>
+      <p class="sf-ab__row"><span>Old site</span><i style="--w:48.0"></i><em>24</em></p>
+      <p class="sf-ab__row sf-ab__row--new"><span>New site</span><i style="--w:100"></i><em>50</em></p>
+    </div>
+  </div>
+  <p class="sf-ab__note">Old site: April 2025, rounded from Google’s percentages. New site: four weeks in spring 2026.</p>
   <div class="st-m__head sf-next">
     <p>Google Analytics has counted visits since I started the rebuild: <strong>3,009 in June 2025, 4,720 in November 2026</strong>, and about 89,000 visits from 38,000 people in all.</p>
   </div>
