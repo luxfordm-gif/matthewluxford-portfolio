@@ -146,6 +146,7 @@
     muted = !muted;
     try { localStorage.setItem(MUTE, muted ? '1' : '0'); } catch (e) {}
     paintSound();
+    if (!muted) context();
   });
   paintSound();
 
