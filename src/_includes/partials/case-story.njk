@@ -21,6 +21,7 @@
 .st-hero ~ .tools{padding-top:clamp(2.75rem,5vw,4.5rem)}
 .st-bleed img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:min(94vh,1200px);object-fit:cover}
 @media (max-width:760px){.st-bleed img{aspect-ratio:4/5}}
+.st-bleed.st-bleed--site img{aspect-ratio:16/9}
 .st-bleed + .reel{margin-top:0;border-top:0}
 .st-hero .film img,.st-hero .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .st-hero .film video{opacity:0;transition:opacity .5s ease}
@@ -92,13 +93,12 @@
 /* the Christmas homepage with its pop-up */
 .st-takeover__card{position:absolute;right:2.2%;bottom:3.6%;width:19%;height:auto;border-radius:clamp(5px,.9vw,13px);box-shadow:0 10px 26px rgba(10,20,16,.32)} /* fixed */
 @media (max-width:760px){.st-takeover .desk__screen{aspect-ratio:4/4.4}.st-takeover__card{width:34%}.st-takeover .desk__go{left:14px;transform:none}}
-/* page names over a screen */
-.st-view__tabs{display:flex;flex-wrap:wrap;gap:.35rem clamp(1.1rem,2.2vw,2.2rem);margin-bottom:clamp(1rem,1.8vw,1.6rem)}
-.st-view__tabs button{min-height:44px;padding:0;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted-strong);font:inherit;font-weight:600;font-size:clamp(1.1rem,1rem + .5vw,1.4rem);letter-spacing:-.02em;cursor:pointer;transition:color .2s ease,border-color .2s ease}
-.st-view__tabs button:hover,.st-view__tabs button[aria-pressed=true]{color:var(--ink)}
-.st-view__tabs button[aria-pressed=true]{border-color:var(--ink)}
-.st-view__tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
-@media (max-width:760px){.st-view .desk__screen{aspect-ratio:4/5}}
+/* the brand, two pictures side by side */
+.st-brand{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.75rem,1.6vw,1.5rem)}
+.st-brand img{display:block;width:100%;height:auto;aspect-ratio:5/4;object-fit:cover;border-radius:clamp(14px,1.6vw,22px)}
+@media (max-width:760px){.st-brand{grid-template-columns:1fr}}
+/* website pages in a carousel, bigger than the stock reel */
+.st-sites .reel--shots .reel__card{height:clamp(200px,36vw,520px)}
 /* a run of names, big */
 .st-names{list-style:none;margin:1.75rem 0 0;padding:0;max-width:var(--w-prose);columns:3;column-gap:2rem;font-size:1rem;line-height:1.35;color:var(--ink)}
 .st-names li{break-inside:avoid;padding:.6rem 0;border-top:1px solid var(--line)}

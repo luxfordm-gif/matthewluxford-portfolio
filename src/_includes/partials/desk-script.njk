@@ -1,7 +1,6 @@
 <script>
 /* .desk: a page inside a desktop screen. It stays still until its button is pressed, so it never
-   catches someone scrolling past; then it scrolls, until the pointer leaves or it's off screen.
-   .st-view: the same screen with a row of page names that change what's on it. */
+   catches someone scrolling past; then it scrolls, until the pointer leaves or it's off screen. */
 (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.querySelectorAll(".desk[data-scroll]").forEach((desk) => {
@@ -24,16 +23,6 @@
       if (!e.isIntersecting) close();
       if (e.intersectionRatio > 0.6 && !seen) { seen = true; if (!still && !desk.classList.contains("is-open")) setTimeout(nudge, 500); }
     }, { threshold: [0, 0.6] }).observe(desk);
-
-    const view = desk.closest(".st-view"); if (!view) return;
-    const img = screen.querySelector("img"), tabs = [...view.querySelectorAll("[data-page]")];
-    tabs.forEach((tab) => tab.addEventListener("click", () => {
-      stop(); tabs.forEach((t) => t.setAttribute("aria-pressed", t === tab));
-      const d = tab.dataset, next = new Image(); img.style.opacity = 0; view.dataset.want = d.page;
-      next.sizes = img.sizes; next.srcset = `${d.page}-sm.webp 900w, ${d.page}.webp 1800w`; next.src = `${d.page}.webp`;
-      const show = () => { if (view.dataset.want !== d.page) return; img.width = 1800; img.height = d.h; img.srcset = next.srcset; img.src = next.src; img.alt = d.alt; screen.scrollTop = 0; img.style.opacity = 1; };
-      next.decode().then(show, show);
-    }));
   });
 })();
 </script>
