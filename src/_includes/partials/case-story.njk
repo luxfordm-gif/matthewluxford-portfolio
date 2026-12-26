@@ -61,10 +61,12 @@
 
 /* a moment: the point, one line, one big picture */
 .st-m{padding-top:clamp(5.5rem,11vw,10.5rem)}
-.st-m__head{display:grid;grid-template-columns:1.75fr 1fr;gap:1rem clamp(2rem,6vw,6rem);align-items:end;margin-bottom:clamp(1.75rem,3.2vw,3rem)}
-.st-m h2{margin:0;font-weight:700;font-size:clamp(2.3rem,1.3rem + 3.6vw,5rem);line-height:1;letter-spacing:-.045em}
-.st-m__head p{margin:0;font-size:clamp(1.1rem,1rem + .45vw,1.35rem);line-height:1.5;color:var(--ink-2);max-width:36ch}
-.st-m__head p{padding-bottom:.35em}
+/* the same grid, heading and copy sizes as .case__body in layouts/case.njk */
+.st-m__head{display:grid;grid-template-columns:1fr 2fr;gap:1.25rem clamp(2rem,5vw,5rem);align-items:start;margin-bottom:clamp(2.25rem,4vw,3.5rem)}
+.st-m h2{margin:0;font-weight:700;font-size:var(--fs-h2);line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+.st-m__head p{margin:0;font-size:clamp(1.05rem,1rem + .35vw,1.2rem);line-height:1.6;color:var(--ink-2);max-width:var(--w-prose)}
+.st-m__head p + p{margin-top:1.25rem}
+.st-m__head strong{color:var(--ink);font-weight:600}
 @media (max-width:880px){.st-m__head{grid-template-columns:1fr}}
 
 .st-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.75rem,1.6vw,1.5rem)}
@@ -98,7 +100,9 @@
 .st-view__tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 @media (max-width:760px){.st-view .desk__screen{aspect-ratio:4/5}}
 /* a run of names, big */
-.st-names{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.08em .62em;font-weight:700;font-size:clamp(1.65rem,1rem + 2.9vw,4rem);line-height:1.18;letter-spacing:-.045em}
+.st-names{list-style:none;margin:1.75rem 0 0;padding:0;max-width:var(--w-prose);columns:3;column-gap:2rem;font-size:1rem;line-height:1.35;color:var(--ink)}
+.st-names li{break-inside:avoid;padding:.6rem 0;border-top:1px solid var(--line)}
+@media (max-width:480px){.st-names{columns:2;column-gap:1.25rem}}
 .st figcaption{margin-top:.85rem;font-size:.95rem;color:var(--muted-strong)}
 @media (max-width:760px){.st-pair{grid-template-columns:1fr;gap:1.75rem}}
 
@@ -140,7 +144,7 @@
 
 /* figures: big plain numbers between hairlines */
 .st-nums{margin:0;border-top:1px solid var(--line)}
-.st-nums div{display:grid;grid-template-columns:1.75fr 1fr;gap:.5rem clamp(2rem,6vw,6rem);align-items:center;padding:clamp(1.5rem,2.6vw,2.5rem) 0;border-bottom:1px solid var(--line)}
+.st-nums div{display:grid;grid-template-columns:1fr 2fr;gap:.75rem clamp(2rem,5vw,5rem);align-items:center;padding:clamp(1.5rem,2.6vw,2.5rem) 0;border-bottom:1px solid var(--line)}
 .st-nums dt{font-weight:700;font-size:clamp(4rem,2rem + 8.2vw,11rem);line-height:.92;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
 .st-nums dd{margin:0;font-size:clamp(1.1rem,1rem + .45vw,1.35rem);line-height:1.45;color:var(--ink-2);max-width:32ch}
 .st-nums dd strong{color:var(--ink);font-weight:600}
