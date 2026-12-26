@@ -93,7 +93,7 @@ next:
 .sf-big div{display:flex;flex-direction:column-reverse}
 .sf-big dd{margin:0;font-size:clamp(2.6rem,.5rem + 9vw,8.5rem);font-weight:700;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
 .sf-big dt{margin-top:.75rem;font-size:clamp(1.05rem,1rem + .4vw,1.3rem);color:var(--muted)}
-.sf-block{margin-top:clamp(3.5rem,6vw,5.5rem)}
+.sf-block{margin-top:var(--sf-sec)} /* each table reads as its own section */
 .sf-block header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.4rem 2rem;padding-bottom:1rem;border-bottom:1px solid var(--ink)}
 .sf .sf-block h3{margin:0;font-size:clamp(1.5rem,1.2rem + 1vw,2.1rem);letter-spacing:-.025em;line-height:1.2}
 .sf .sf-block header p{margin:0;font-size:.95rem;color:var(--muted)}
@@ -109,8 +109,8 @@ next:
 .sf-table tbody td{font-size:1.6rem;color:var(--muted)}
 .sf-table tbody td:nth-child(3){font-size:2rem;font-weight:700;color:var(--ink)}
 .sf-table tbody td:last-child{font-size:1.15rem;font-weight:700;color:var(--ink);white-space:nowrap}
-.sf-traffic{display:grid;grid-template-columns:4fr 1.2fr;align-items:start;padding-top:1.5rem}
-.sf-months{display:grid;grid-template-columns:repeat(4,1fr);gap:0 clamp(.5rem,2vw,2rem);margin:0}
+.sf-traffic{display:grid;grid-template-columns:3fr 1fr;align-items:start;padding-top:1.5rem}
+.sf-months{display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(.5rem,2vw,2rem);margin:0}
 .sf-traffic dt{font-size:.95rem;font-weight:600;color:var(--muted)}
 .sf-traffic dd{margin:0;font-size:clamp(.85rem,.8rem + .25vw,1.05rem);color:var(--muted)}
 .sf-traffic b{display:block;margin:.5rem 0 .75rem;font-size:clamp(1.9rem,1rem + 3.4vw,4rem);font-weight:700;letter-spacing:-.035em;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -120,7 +120,7 @@ next:
   .sf-table tbody th{font-size:.9rem;line-height:1.3}
   .sf-table tbody td,.sf-table thead th{width:1%;white-space:nowrap}
   .sf-table thead th{font-size:.9rem}
-  .sf-months{grid-template-columns:repeat(2,1fr);row-gap:1.75rem}
+  .sf-months{grid-template-columns:repeat(3,auto);justify-content:space-between}
   .sf-traffic dt{font-size:.85rem;white-space:nowrap}
   .sf-table tbody td{font-size:1.1rem}
   .sf-table tbody td:nth-child(3){font-size:1.35rem}
@@ -183,7 +183,6 @@ next:
 .sf-tag{margin:0 0 1.5rem;font-size:1.25rem;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
 
 .sf-torn{position:relative;overflow:hidden}
-.sf-tear--top{top:-2px;bottom:auto;transform:rotate(180deg);left:auto;right:0}
 
 .sf-desk .film,.reel .sf-desk .film{display:block;width:100%;height:auto;min-height:0;aspect-ratio:16/10;border-radius:var(--sf-screen-r);overflow:hidden;isolation:isolate} /* the shared reel makes .film a tall phone video */
 .sf-desk .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1} /* out of flow, so its own 750px cannot stretch the frame */
@@ -202,7 +201,8 @@ next:
 /* one gap between sections, and round any heading inside one */
 .page .sf.st-m{padding-top:var(--sf-sec)}
 .sf-sec{margin-top:var(--sf-sec)}
-.sf-torn{margin-top:var(--sf-sec)}
+.sf-torn{margin-top:0}
+.sf-sun + .sf-torn{display:block;line-height:0}
 @media (min-width:1600px){.sf .st-bleed img{object-position:55% 15%}} /* wide crops keep the rider's head */
 .sf .st-screens__phone{height:clamp(440px,40vw,620px)}
 /* the park's own button: yellow, dark edge, a tilt on hover */
@@ -308,7 +308,7 @@ next:
     <figure class="reel__item sf-new"><p class="sf-tag">Off you go</p><span class="sf-ph sf-vid"><img class="st-screens__phone" src="assets/skatefarm/cal-go-iphone.webp" width="1000" height="1794" alt="" loading="lazy" decoding="async" draggable="false"><video data-src="assets/skatefarm/lets-roll.mp4" width="600" height="1220" muted loop playsinline preload="none" aria-label="Let’s roll: a wheel spins while the park hands you to Bookwhen."></video><button class="film__btn" type="button" aria-label="Play: Let’s roll, taking you to Bookwhen."><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></span><figcaption class="reel__cap">Book now, and you’re off to Bookwhen</figcaption></figure>
     {% endreel %}
   </div>
-  <div class="st-bleed sf-torn">{{ paper("sf-tear--top") }}{{ paper("") }}<img src="assets/skatefarm/park-sm.webp" srcset="assets/skatefarm/park-sm.webp 1200w, assets/skatefarm/park.webp 2400w" sizes="(max-width:760px) 190vw, 100vw" width="2400" height="1600" alt="A rider on a scooter on the park’s rail, with ramps and sponsor banners behind." loading="lazy" decoding="async"></div>
+  <div class="st-bleed sf-torn">{{ paper("") }}<img src="assets/skatefarm/park-sm.webp" srcset="assets/skatefarm/park-sm.webp 1200w, assets/skatefarm/park.webp 2400w" sizes="(max-width:760px) 190vw, 100vw" width="2400" height="1600" alt="A rider on a scooter on the park’s rail, with ramps and sponsor banners behind." loading="lazy" decoding="async"></div>
 </section>
 
 <section class="st st-m sf" aria-labelledby="sf-nums">
@@ -344,7 +344,6 @@ next:
         <div><dt>April 2025</dt><dd><b>934</b> Old site</dd></div>
         <div><dt>June 2025</dt><dd><b>3,009</b> New site launches</dd></div>
         <div><dt>January 2026</dt><dd><b>6,910</b> Best month</dd></div>
-        <div><dt>November 2026</dt><dd><b>4,720</b> Latest full month</dd></div>
       </dl>
       <dl class="sf-reviews"><div><dt>Google reviews</dt><dd><b>343</b> <span>About 20 when I started</span></dd></div></dl>
     </div>
