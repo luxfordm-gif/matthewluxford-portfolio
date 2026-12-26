@@ -106,9 +106,9 @@ next:
 .sf-park__in{--w:clamp(290px,29cqi,520px);position:relative;padding-bottom:max(0px,1.21 * var(--w) - 26.5cqi)}
 .sf-park__photo img{width:100%;border-radius:var(--sf-r)}
 .sf-pop{position:absolute;width:var(--w);border-radius:6.6%/var(--ry);box-shadow:0 14px 34px -24px rgba(0,0,0,.5)}
-.sf-pop--a{left:4%;top:7cqi;--ry:5.1%}
+.sf-pop--a{left:4%;top:19cqi;--ry:5.1%}
 .sf-pop--b{right:4%;top:39.8cqi;--ry:5.4%}
-.sf-twoday{display:none}
+.sf-twoday{display:none;margin:0}
 .sf-filters{display:grid;grid-template-columns:clamp(320px,37%,640px) 1fr;gap:clamp(2rem,6vw,7rem);align-items:center;margin-top:clamp(4rem,8vw,8rem)}
 .sf-filters img{width:100%;border-radius:6.6%/3.8%;border:1px solid var(--line)}
 .st .sf-filters p{margin:0;font-weight:600;font-size:clamp(1.35rem,1rem + 1.9vw,3.4rem);line-height:1.16;letter-spacing:-.03em;max-width:16ch;text-wrap:balance}
@@ -127,13 +127,14 @@ next:
 .sf-word .sf-flip img{position:absolute;display:block;max-width:none}
 .sf-word .sf-face + .sf-face img{inset:0;width:100%;height:100%;object-fit:contain}
 @media (prefers-reduced-motion:reduce){.sf-flip{transition:none}}
-.sf-two{display:grid;grid-template-columns:60% 30%;justify-content:space-between;align-items:start;margin-top:clamp(0rem,1vw,1.5rem)}
+.sf-two{display:grid;grid-template-columns:60% 30%;justify-content:space-between;align-items:start;margin-top:-1.85vw} /* the ollie canvas has air above the board */
 .sf-two figure{margin:0}
 .sf-two .film{overflow:visible;border-radius:0;background:none}
-.sf-roll .film__btn{right:auto;left:0;bottom:0}
+.sf-two .sf-cap{display:flex;align-items:center;gap:.9rem}
+.sf-two .film__btn{position:static;flex:none}
 [data-theme="dark"] .sf-two .film__btn{background:#3b3b37} /* fixed */
 .sf-ollie canvas{display:block;width:100%;aspect-ratio:260/160}
-.sf-two .sf-spins{margin-top:42%}
+.sf-two .sf-roll{margin-top:42%}
 .sf-roll > svg{display:block;width:100%;height:auto;overflow:visible}
 [data-theme="dark"] .sf-tyre,[data-theme="dark"] .sf-marks{stroke:#f5f1e4} /* fixed */
 .sf-spin{transform-origin:130px 130px;animation:sf-spin 3.6s ease-in-out infinite}
@@ -144,6 +145,7 @@ next:
 
 /* the line-up: four pictures, one strip */
 .sf-mugs{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:clamp(2rem,3.6vw,3.5rem)}
+@media (min-width:761px){.sf-mugs{border-radius:var(--sf-r);overflow:hidden}} /* as the park photo */
 .sf-mugs img{width:100%;height:100%;object-fit:cover}
 
 /* the phones: the shared reel without its rules or its fade. The first one
@@ -178,6 +180,7 @@ next:
 .sf-tom img{width:100%}
 .sf-tom__say{margin:0;font-weight:600;font-size:clamp(1.75rem,1.05rem + 1.9vw,3.4rem);line-height:1.14;letter-spacing:-.03em;text-wrap:balance}
 .sf-tom .st-link{font-size:var(--sf-body)}
+.sf-tom .st-link:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 
 @media (max-width:760px){
   .st-say,.st-m,.st-say + .st-m{padding-top:3.25rem}
@@ -201,10 +204,10 @@ next:
   .st .sf-filters p{max-width:22ch}
   .sf-skate{aspect-ratio:390/170}
   .sf-word{width:88%;margin-bottom:22px}
-  .sf-two{grid-template-columns:1fr;gap:0}
-  .sf-ollie + .sf-cap{max-width:42%}
-  .sf-ollie{width:86%}
-  .sf-two .sf-spins{margin:-3.5rem 0 0 auto;width:48%}
+  .sf-two{grid-template-columns:1fr;gap:0;margin-top:0}
+  .sf-ollie canvas{width:86%}
+  .sf-two .sf-roll{margin:1rem 0 0 auto;width:66%}
+  .sf-roll > svg{width:73%;margin-left:auto}
   .sf-mugs{grid-template-columns:1fr 1fr}
   .sf-reel .phone{--pw:min(56vw,250px)}
   .sf-reel .reel__item:first-child .phone{--pw:min(60vw,280px)}
@@ -242,7 +245,7 @@ next:
     <p>The old Bookwhen layout was hard to use. So I made a calendar that tells you what you need before you book.</p>
     <figure class="sf-was">
       <img src="assets/skatefarm/before-rows.webp" width="720" height="390" alt="Sunday 27 December in the old Bookwhen list: five rows, each with a start time and a name." loading="lazy" decoding="async">
-      <figcaption class="sf-cap">Before: a time and a name.</figcaption>
+      <figcaption class="sf-cap">Before: a time and a name, until you tapped.</figcaption>
     </figure>
     <figure class="sf-now">
       <img src="assets/skatefarm/after-cards.webp" width="1026" height="1752" alt="The same Sunday in the new calendar: five cards, each £10, with 4 to 24 spaces left." loading="lazy" decoding="async">
@@ -252,17 +255,17 @@ next:
 </section>
 
 <section class="st st-m" aria-labelledby="sf-cal">
-  <h2 id="sf-cal">See who it’s for, what’s left and what’s full.</h2>
-  <p class="sf-text">Over 30s night takes any ability, and there’s free pizza. Park Rats is for confident skateboarders.</p>
+  <h2 id="sf-cal">Over 30s night comes with free pizza.</h2>
+  <p class="sf-text">It takes any ability. Park Rats is for confident skateboarders. Now you can tell before you turn up.</p>
   <div class="sf-park"><div class="sf-park__in">
     <picture class="sf-park__photo"><img src="assets/skatefarm/mini-ramp-sm.webp" srcset="assets/skatefarm/mini-ramp-sm.webp 1100w, assets/skatefarm/mini-ramp.webp 2272w" sizes="(max-width:760px) 120vw, (min-width:1900px) 74vw, 92vw" width="2272" height="1506" alt="The empty mini ramp, with a red barn painted on the wall behind it." loading="lazy" decoding="async"></picture>
     <img class="sf-pop sf-pop--a" src="assets/skatefarm/panel-over-30s.webp" width="780" height="1004" alt="Over 30s skate night: £10, all abilities, three hours, free pizza, 20 spaces left." loading="lazy" decoding="async">
     <img class="sf-pop sf-pop--b" src="assets/skatefarm/panel-park-rats.webp" width="780" height="944" alt="Park Rats night: £10, confident skateboarders, two hours, 25 spaces left." loading="lazy" decoding="async">
   </div></div>
-  <div class="sf-twoday"><img src="assets/skatefarm/calendar-week-phone.webp" width="960" height="590" alt="Friday’s Over 30s night has 20 spaces left. Saturday’s scooter lesson is grey and fully booked." loading="lazy" decoding="async"></div>
+  <figure class="sf-twoday"><img src="assets/skatefarm/calendar-week-phone.webp" width="960" height="590" alt="Friday’s Over 30s night has 20 spaces left. Saturday’s scooter lesson is grey and fully booked." loading="lazy" decoding="async"><figcaption class="sf-cap">Grey means it’s full.</figcaption></figure>
   <div class="sf-filters">
     <img src="assets/skatefarm/panel-filters.webp" width="780" height="1342" alt="The Filters panel: who it’s for, wheels, time of day, and a box to hide fully booked sessions." loading="lazy" decoding="async">
-    <p>Filter by who, wheels or time, or hide what’s full.</p>
+    <p>Only got a scooter? Filter by wheels. You can hide the full ones too.</p>
   </div>
 </section>
 
@@ -284,16 +287,14 @@ next:
       <button class="film__btn" type="button" data-what="the letters"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
   </div>
   <div class="st sf-two">
-    <figure>
-      <div class="film sf-ollie"><canvas width="1040" height="640" role="img" aria-label="A drawn skateboard popping an ollie."></canvas><button class="film__btn" type="button" data-what="the ollie"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></div>
-      <figcaption class="sf-cap">This plays while the sessions load.</figcaption>
+    <figure class="film sf-ollie">
+      <canvas width="1040" height="640" role="img" aria-label="A drawn skateboard popping an ollie."></canvas>
+      <figcaption class="sf-cap"><span>This plays while the sessions load.</span><button class="film__btn" type="button" data-what="the ollie"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></figcaption>
     </figure>
-    <figure class="sf-spins">
-      <div class="film sf-roll">
+    <figure class="film sf-roll">
         {# the live site's own wheel and timing #}
-        <svg viewBox="0 0 260 260" role="img" aria-label="A yellow skateboard wheel with Skate Farm written round it, spinning."><defs><path id="sf-top" d="M76 130 A54 54 0 0 1 184 130"/><path id="sf-bottom" d="M184 130 A54 54 0 0 1 76 130"/></defs><g class="sf-spin"><path class="sf-tyre" d="M130 43 C177 42 215 80 216 128 C218 176 180 216 131 217 C83 217 44 180 44 132 C43 84 82 44 130 43Z" fill="#17351e"/><circle cx="130" cy="130" r="75" fill="#f5f1e4"/><circle cx="130" cy="130" r="67" fill="#f8d936" stroke="#17351e" stroke-width="2"/><circle cx="130" cy="130" r="41" fill="none" stroke="#17351e" stroke-width="1.7"/><g font-family="Arial,sans-serif" font-weight="900" font-size="14" letter-spacing="1.4" text-anchor="middle" dominant-baseline="central" fill="#17351e"><text><textPath href="#sf-top" startOffset="50%">SKATE FARM</textPath></text><text><textPath href="#sf-bottom" startOffset="50%">SKATE FARM</textPath></text></g><g fill="#17351e"><path d="M76 123 l2 5 6 0 -5 4 2 6 -5 -4 -5 4 2 -6 -5 -4 6 0Z"/><path d="M184 123 l2 5 6 0 -5 4 2 6 -5 -4 -5 4 2 -6 -5 -4 6 0Z"/></g><circle cx="130" cy="130" r="32" fill="#17351e"/><circle cx="130" cy="130" r="25" fill="#b5bbaa" stroke="#f5f1e4" stroke-width="2"/><circle cx="130" cy="130" r="15" fill="#17351e"/></g><g class="sf-marks" fill="none" stroke="#17351e" stroke-linecap="round" stroke-width="2.8"><path d="M29 77 Q39 54 61 38 M19 65 Q28 42 49 28"/><path d="M231 183 Q221 206 199 222 M241 195 Q232 218 211 232"/></g></svg><button class="film__btn" type="button" data-what="the wheel"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
-      </div>
-      <figcaption class="sf-cap">This spins while it takes you to Bookwhen.</figcaption>
+        <svg viewBox="0 0 260 260" role="img" aria-label="A yellow skateboard wheel with Skate Farm written round it, spinning."><defs><path id="sf-top" d="M76 130 A54 54 0 0 1 184 130"/><path id="sf-bottom" d="M184 130 A54 54 0 0 1 76 130"/></defs><g class="sf-spin"><path class="sf-tyre" d="M130 43 C177 42 215 80 216 128 C218 176 180 216 131 217 C83 217 44 180 44 132 C43 84 82 44 130 43Z" fill="#17351e"/><circle cx="130" cy="130" r="75" fill="#f5f1e4"/><circle cx="130" cy="130" r="67" fill="#f8d936" stroke="#17351e" stroke-width="2"/><circle cx="130" cy="130" r="41" fill="none" stroke="#17351e" stroke-width="1.7"/><g font-family="Arial,sans-serif" font-weight="900" font-size="14" letter-spacing="1.4" text-anchor="middle" dominant-baseline="central" fill="#17351e"><text><textPath href="#sf-top" startOffset="50%">SKATE FARM</textPath></text><text><textPath href="#sf-bottom" startOffset="50%">SKATE FARM</textPath></text></g><g fill="#17351e"><path d="M76 123 l2 5 6 0 -5 4 2 6 -5 -4 -5 4 2 -6 -5 -4 6 0Z"/><path d="M184 123 l2 5 6 0 -5 4 2 6 -5 -4 -5 4 2 -6 -5 -4 6 0Z"/></g><circle cx="130" cy="130" r="32" fill="#17351e"/><circle cx="130" cy="130" r="25" fill="#b5bbaa" stroke="#f5f1e4" stroke-width="2"/><circle cx="130" cy="130" r="15" fill="#17351e"/></g><g class="sf-marks" fill="none" stroke="#17351e" stroke-linecap="round" stroke-width="2.8"><path d="M29 77 Q39 54 61 38 M19 65 Q28 42 49 28"/><path d="M231 183 Q221 206 199 222 M241 195 Q232 218 211 232"/></g></svg>
+      <figcaption class="sf-cap"><span>This spins while it takes you to Bookwhen.</span><button class="film__btn" type="button" data-what="the wheel"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></figcaption>
     </figure>
   </div>
 </section>
@@ -306,7 +307,7 @@ next:
     <img src="assets/skatefarm/mug-trixie-sm.webp" srcset="assets/skatefarm/mug-trixie-sm.webp 480w, assets/skatefarm/mug-trixie.webp 1000w" sizes="(max-width:760px) 45vw, (min-width:1900px) 19vw, 23vw" width="1000" height="1299" alt="Trixie, a black Labrador, looking innocent." loading="lazy" decoding="async">
   </div>
   <h2 id="sf-tidy">The coaches got mugshots. So did the dog.</h2>
-  <p class="sf-text">Nearly every page changed too: new pictures, one set of fonts, and the same spacing on the sections pages share.</p>
+  <p class="sf-text">Nearly every page changed too, with new pictures and one set of fonts. Sections that pages share now have matching spacing.</p>
 </section>
 <div class="sf-reel">
   {% reel "Phone screens from the updated pages" %}
