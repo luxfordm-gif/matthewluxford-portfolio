@@ -21,6 +21,7 @@
       b.setAttribute("aria-label", (v.paused ? "Play: " : "Pause: ") + v.getAttribute("aria-label"));
     };
     v.addEventListener("play", mark); v.addEventListener("pause", mark); mark();
+    v.addEventListener("playing", () => f.classList.add("has-played"), { once: true });
     b.addEventListener("click", () => {
       if (v.paused) { f.dataset.stop = ""; play(f); } else { f.dataset.stop = "1"; v.pause(); }
     });

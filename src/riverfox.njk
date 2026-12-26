@@ -1,6 +1,6 @@
 ---
 title: "River Fox Events · Case Study — Matthew Luxford"
-description: "How my wife’s events business went from an empty diary to booked out for Christmas: two garland pages, a film campaign and a site rebuilt for search."
+description: "How my wife’s events business went from an empty diary to booked out for Christmas: a film campaign, six new pages and the whole site reworked."
 canonical: "https://matthewluxford.co.uk/riverfox.html"
 ogType: "article"
 ogImage: "https://matthewluxford.co.uk/assets/river-fox-events/og-image.jpg"
@@ -37,16 +37,28 @@ next:
 
 {% block pageStyles %}
 {{ super() }}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400&text=Be%20Christmas%20ready.Garlands%20so%20good%20your%20neighbours%20will%20take%20it%20personally.&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Great+Vibes&text=BChristmaedyHRISTMAEDY.%20&display=swap" />
 {% include "partials/case-story.njk" %}
 {% endblock %}
 
 {% block caseBody %}
-<figure class="st st-hero" style="margin-block:0">
-  <picture>
-    <source media="(max-width: 760px)" srcset="assets/river-fox-events/garland-porch-dusk-sm.webp" />
-    <img src="assets/river-fox-events/garland-porch-dusk.webp" width="1536" height="1024" alt="A timber porch at dusk, wrapped in a thick spruce garland glowing with fairy lights, with a wreath on the front door" loading="eager" fetchpriority="high" />
-  </picture>
-</figure>
+<div class="st st-hero">
+  <div class="film">
+    <picture>
+      <source media="(max-width: 760px)" srcset="assets/river-fox-events/video/christmas-ready-family-tall.webp" />
+      <img src="assets/river-fox-events/video/christmas-ready-family-wide.webp" alt="" loading="eager" fetchpriority="high" />
+    </picture>
+    <video data-src="assets/river-fox-events/video/christmas-ready-family-wide.mp4" data-src-sm="assets/river-fox-events/video/christmas-ready-family-tall.mp4" muted loop playsinline preload="none" aria-label="The River Fox homepage film: a family in Christmas jumpers cheers and jumps under a garland full of bright baubles"></video>
+    <div class="flick">
+      <p class="flick__line"><span class="flick__say">Be Christmas ready.</span>
+        <span class="flick__faces" data-face="0" aria-hidden="true">{% for face in ["serif", "poster", "script", "sans", "fat", "italic"] %}<span class="flick__{{ face }}">Be Christmas<br>ready.</span>{% endfor %}</span>
+      </p>
+      <p class="flick__sub">Garlands so good your neighbours will take it personally.</p>
+    </div>
+    <button class="film__btn" type="button" aria-label="Play the film"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+  </div>
+</div>
 
 <dl class="st st-facts">
   <div><dt>Role</dt><dd>Brand, website, films, ads</dd></div>
@@ -58,6 +70,13 @@ next:
 
 <section class="st st-say">
   <p>Laura makes gorgeous garlands. <span>Nobody was booking them for Christmas.</span></p>
+  <figure class="st-fig">
+    <picture>
+      <source media="(max-width: 760px)" srcset="assets/river-fox-events/garland-porch-dusk-sm.webp" />
+      <img class="st-photo" src="assets/river-fox-events/garland-porch-dusk.webp" width="1536" height="1024" loading="lazy" alt="A timber porch at dusk, wrapped in a thick spruce garland glowing with fairy lights, with a wreath on the front door" />
+    </picture>
+    <figcaption>One of Laura’s, at dusk</figcaption>
+  </figure>
 </section>
 
 <section class="st st-m">
@@ -97,34 +116,32 @@ next:
 
 <section class="st st-m">
   <div class="st-m__head">
-    <h2>The first site loaded blank.</h2>
-    <p>It stayed empty until its code ran. Risky for search. I rebuilt how it publishes, so every page arrives with its words already in it.</p>
+    <h2>Then every other page.</h2>
+    <p>Six new pages in November. The homepage, services and 19 town pages reworked in Laura’s own voice. It used to load blank until its code ran. Now Google gets real words.</p>
   </div>
-  <figure class="st-fig">
-  <picture>
-    <source media="(max-width: 760px)" srcset="assets/river-fox-events/river-fox-home-sm.webp" width="1000" height="724" />
-    <img class="st-wide" src="assets/river-fox-events/river-fox-home.webp" width="2000" height="925" loading="lazy" alt="The River Fox Events homepage at Christmas: two laughing children in reindeer jumpers behind the words Be Christmas ready" />
-  </picture>
-  <figcaption>The rebuilt site</figcaption>
-  </figure>
+  <div class="st-wall">
+    <figure><img src="assets/river-fox-events/river-fox-page-balloons.webp" width="1100" height="825" loading="lazy" alt="The new River Fox balloon decorations page" /><figcaption>Balloons, new</figcaption></figure>
+    <figure><img src="assets/river-fox-events/river-fox-page-kids.webp" width="1100" height="825" loading="lazy" alt="The River Fox children’s parties page, with a safari party scene" /><figcaption>Children’s parties</figcaption></figure>
+    <figure><img src="assets/river-fox-events/river-fox-page-corporate.webp" width="1100" height="825" loading="lazy" alt="The River Fox corporate styling page, with balloon arches in an office atrium" /><figcaption>Corporate</figcaption></figure>
+    <figure><img src="assets/river-fox-events/river-fox-page-guildford.webp" width="1100" height="825" loading="lazy" alt="The River Fox page for party decorations in Guildford" /><figcaption>Guildford, one of 19 towns</figcaption></figure>
+    <figure><img src="assets/river-fox-events/river-fox-page-areas.webp" width="1100" height="825" loading="lazy" alt="The new River Fox page listing the towns Laura covers" /><figcaption>Areas covered, new</figcaption></figure>
+    <figure><img src="assets/river-fox-events/river-fox-page-journal.webp" width="1100" height="825" loading="lazy" alt="The River Fox journal, a grid of articles" /><figcaption>The journal</figcaption></figure>
+  </div>
 </section>
 
 <section class="st st-m">
   <div class="st-m__head">
-    <h2>Be Christmas ready.</h2>
-    <p>The campaign, and the two films that open the site. I made both with AI, without an actor or a camera crew. (Yes, the dog too.)</p>
+    <h2>No actors. No crew.</h2>
+    <p>One film for homes, up top. This one’s for shops and restaurants. I made both with AI. (Yes, the dog too.)</p>
   </div>
-  <div class="st-films">
-    <figure>{{ film("christmas-ready-family-wide", "A family in Christmas jumpers cheers under a garland full of bright baubles", "film--wide") }}</figure>
-    <figure>{{ film("christmas-ready-pizzeria-tall", "A restaurant owner throws his arms up under a red and gold garland", "film--tall") }}</figure>
-  </div>
+  {{ film("christmas-ready-pizzeria-wide", "A restaurant owner and his chef cheer under a red and gold garland", "film--solo", "christmas-ready-pizzeria-tall") }}
 </section>
 
 <section class="st-m st-reel">
   <div class="st">
     <div class="st-m__head">
       <h2>Don’t DIY it.</h2>
-      <p>Seven tiny disasters for Instagram and Facebook, also made with AI. Moral: should have called River Fox.</p>
+      <p>Seven tiny disasters for Instagram and Facebook, all AI again. Moral: should have called River Fox.</p>
     </div>
   </div>
   {% reel "Seven short films of homemade garlands going wrong", "cards" %}
@@ -152,4 +169,14 @@ next:
 </section>
 
 {% include "partials/film-script.njk" %}
+<script>
+// "Be Christmas ready." cuts between six typefaces while the film plays, as it does on the River Fox homepage
+(() => {
+  const faces = document.querySelector(".flick__faces"), film = faces && faces.closest(".film");
+  if (!film || !document.fonts || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let i = 0;
+  const go = () => setInterval(() => { if (film.classList.contains("is-playing")) faces.dataset.face = i = (i + 1) % 6; }, 600);
+  addEventListener("load", () => Promise.all(["Anton", "Great Vibes", "Abril Fatface"].map((f) => document.fonts.load(`1em "${f}"`, "Be Christmas ready."))).then((sets) => { if (sets.every((x) => x.length)) go(); }).catch(() => {}));
+})();
+</script>
 {% endblock %}
