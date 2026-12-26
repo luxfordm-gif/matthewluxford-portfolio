@@ -6,11 +6,11 @@ permalink: /playground/porcelain.html
 ogImageAlt: "Porcelain classic cars with Christmas trees on their roofs, packed edge to edge"
 fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 ogType: "website"
-ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
+ogImage: "https://matthewluxford.co.uk/assets/playground/porcelain/og.jpg"
 tags: experiment
 order: 7
 expTitle: "Porcelain"
-lead: "Classic cars bringing the tree home, as porcelain ornaments that shove each other about until there's no room left."
+lead: "Porcelain ornaments, and classic cars bringing the tree home, shoving each other about until there's no room left."
 blurb: "Porcelain classic cars with trees on the roof, piling in until the screen is full."
 still: "/assets/playground/porcelain/tile"
 stillWide: "/assets/playground/porcelain/tile-wide"
@@ -23,60 +23,96 @@ stillAlt: "Glossy porcelain classic cars with Christmas trees on their roofs, pa
 {% block styles %}
 <style>
 {% include "partials/dusk-css.njk" %}
-.pc-hero{position:relative;margin:0 auto var(--sp-xl);background:#bfc5ce}  /* fixed */
+.pc-hero{position:relative;margin:0;background:#bfc5ce}  /* fixed */
+#porcelain{padding-bottom:var(--sp-xl)}
+#porcelain .pc-reelsec{margin-top:var(--sp-xl)}
 .pc-hero video{display:block;width:100%;height:auto;aspect-ratio:21/9}
 .pc-sound{position:absolute;right:1rem;bottom:1rem;height:44px;padding:0 1.1rem;border:0;border-radius:999px;cursor:pointer;
   background:rgba(255,255,255,.95);color:#0b0d1c;box-shadow:0 2px 12px rgba(0,0,0,.25);font:700 .8rem/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}  /* fixed */
 .pc-sound:focus-visible{outline:2px solid #0b0d1c;outline-offset:2px}  /* fixed */
-.pc-reels{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-md)}
-.pc-reels figure{margin:0;width:min(100%,340px)}
+.pc-grid{list-style:none;max-width:var(--w-content);margin:0 auto;padding:0 var(--pad);display:grid;gap:var(--sp-sm);grid-template-columns:repeat(4,minmax(0,1fr))}
+.pc-grid--six,.pc-grid--cut{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pc-grid figure,.pc-sheets figure{margin:0}
+.pc-grid img,.pc-sheets img{display:block;width:100%;height:auto;border-radius:12px}
+.pc-grid figcaption,.pc-sheets figcaption{margin-top:.5rem;font-size:var(--fs-body);color:var(--muted-strong)}
+.pc-steps{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad);display:grid;gap:var(--sp-lg)}
+.pc-sheets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-sm);align-items:start}
+@media (max-width:760px){.pc-grid--cars,.pc-grid--six{grid-template-columns:repeat(2,minmax(0,1fr))}.pc-sheets{grid-template-columns:1fr}}
+.pc-reels{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-sm)}
+.pc-reels figure{margin:0}
 .pc-reels video{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:12px;background:#bfc5ce}  /* fixed */
 .pc-reels figcaption{margin-top:.6rem;font-size:var(--fs-body);color:var(--muted-strong)}
 @media (max-width:760px){
-  .pc-hero{width:min(100%,calc(78svh * 9 / 16))}
   .pc-hero video{aspect-ratio:9/16}
 }
+.pc-steps .ruled__row{grid-template-columns:1fr 2fr;gap:var(--sp-md)}
+.pc-sheets img{aspect-ratio:2/3;object-fit:cover}
+@media (min-width:761px){
+  #porcelain .pc-reelsec{max-width:var(--w-content);margin-inline:auto;padding:0 var(--pad);display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-md);align-items:start}
+  .pc-reelsec .ha-sec__head{display:block;max-width:none;margin:0;padding:0}
+  .pc-reelsec .pc-reels{max-width:none;padding:0;margin:0}
+}
+@media (max-width:760px){.pc-steps .ruled__row{grid-template-columns:1fr;gap:.35rem}}
 </style>
 {% endblock %}
 
 {% block main %}
   <section class="pg-exp" id="porcelain" aria-labelledby="porcelain-title">
     <div class="pc-hero">
-      <video data-pc-hero muted loop playsinline preload="none" data-wide="/assets/playground/porcelain/film-wide.mp4" data-tall="/assets/playground/porcelain/film-tall.mp4"
-        aria-label="Porcelain classic cars with Christmas trees popping in one by one and filling the screen"></video>
-      <button type="button" class="pc-sound" data-pc-sound aria-pressed="false">Sound off</button>
+      <video data-pc-hero muted playsinline preload="none" data-wide="/assets/playground/porcelain/hero-wide.mp4" data-tall="/assets/playground/porcelain/hero-tall.mp4"
+        aria-label="Porcelain ornaments popping in one by one, classic cars, Father Christmas, reindeer and trees, until they fill the screen"></video>
+      <button type="button" class="pc-sound" data-pc-sound aria-pressed="false">Turn sound on</button>
     </div>
 
-    <div class="ha-sec">
+    <div class="ha-sec pc-reelsec">
       <div class="ha-sec__head"><h3 id="reels">The reels</h3><p>Made tall for Instagram.</p></div>
       <div class="pc-reels">
         <figure><video controls playsinline preload="none" width="720" height="1280" poster="/assets/playground/porcelain/poster-tall.webp" src="/assets/playground/porcelain/film-tall.mp4" aria-label="The classic cars reel"></video><figcaption>Classic cars, trees on the roof.</figcaption></figure>
-        <figure><video controls playsinline preload="none" width="720" height="1280" poster="/assets/playground/porcelain/poster-ornaments.webp" src="/assets/playground/porcelain/film-ornaments.mp4" aria-label="The Christmas ornaments reel"></video><figcaption>Where it started: the ornaments.</figcaption></figure>
+        <figure><video controls playsinline preload="none" width="720" height="1280" poster="/assets/playground/porcelain/poster-ornaments.webp" src="/assets/playground/porcelain/film-ornaments.mp4" aria-label="The Christmas ornaments reel"></video><figcaption>Where it started: the ornaments (no sound).</figcaption></figure>
       </div>
     </div>
 
-    <div class="ha-sec">
-      <div class="ha-sec__head"><h3 id="stills">Stills</h3></div>
-      {% reel "Stills", "cards" %}
-        {%- for p in [
-          ["porsche911", "Porsche 911"], ["mini-navy", "Mini"], ["etype", "Jaguar E-Type"], ["beetle", "VW Beetle"], ["camper", "VW camper"],
-          ["landrover", "Land Rover"], ["delorean", "DeLorean"], ["citroen", "Citroën 2CV"], ["tree", "Christmas tree"], ["nutcracker", "Nutcracker"],
-          ["santa", "Santa"], ["reindeer", "Reindeer"], ["sleigh", "Sleigh"], ["candycane", "Candy cane"]
-        ] %}
-        {% reel_card "/assets/playground/porcelain/" + p[0] + ".webp", "A porcelain ornament: " + p[1], p[1], { width: 900, height: 900 } %}
+    {%- macro grid(items, cls) %}
+      <ul class="pc-grid {{ cls }}">
+        {%- for p in items %}
+        <li><figure><img src="/assets/playground/porcelain/{{ p[0] }}.webp" width="900" height="900" loading="lazy" alt="A porcelain ornament: {{ p[1] }}" /><figcaption>{{ p[1] }}</figcaption></figure></li>
         {%- endfor %}
-      {% endreel %}
+      </ul>
+    {%- endmacro %}
+
+    <div class="ha-sec">
+      <div class="ha-sec__head"><h3 id="ornaments">The ornaments</h3><p>The first six.</p></div>
+      {{ grid([["tree", "Christmas tree"], ["santa", "Father Christmas"], ["reindeer", "Reindeer"], ["nutcracker", "Nutcracker"], ["sleigh", "Sleigh"], ["candycane", "Candy cane"]], "pc-grid--six") }}
     </div>
 
-    <div class="pg-exp__note">
-      <h3>Notes</h3>
-      <div>
+    <div class="ha-sec">
+      <div class="ha-sec__head"><h3 id="cars">The cars</h3><p>Each one bringing a tree home.</p></div>
+      {{ grid([["porsche911", "Porsche 911"], ["mini-navy", "Mini"], ["etype", "Jaguar E-Type"], ["beetle", "VW Beetle"], ["camper", "VW camper"], ["landrover", "Land Rover"], ["delorean", "DeLorean"], ["citroen", "Citroën 2CV"]], "pc-grid--cars") }}
+    </div>
+
+    <div class="ha-sec">
+      <div class="ha-sec__head"><h3 id="cut">Didn't make it</h3><p>I swapped the green Mini for a navy one. The other stand-ins lost out too.</p></div>
+      {{ grid([["mini", "Green Mini"], ["fiat500", "Fiat 500"], ["morris", "Morris Minor"]], "pc-grid--cut") }}
+    </div>
+
+    <div class="ha-sec">
+      <div class="ha-sec__head"><h3 id="process">How it was made</h3><p>Stills first, then models, then a lot of bumping into each other.</p></div>
+      <div class="pc-steps">
         <dl class="ruled">
-          <div class="ruled__row"><dt>Where it came from</dt><dd>A reel by veksellart, where porcelain ornaments bubble up and fill the frame. I wanted a Christmas one of my own.</dd></div>
-          <div class="ruled__row"><dt>The pieces</dt><dd>Each ornament started as a generated still in Higgsfield. The cars and the figures then became 3D models.</dd></div>
-          <div class="ruled__row"><dt>The movement</dt><dd>Real physics (three.js and Rapier), so every new piece has to shove its way in.</dd></div>
-          <div class="ruled__row"><dt>The sound</dt><dd>No music. The clinks and pops are made from the collisions, so they land when the pieces do.</dd></div>
+          <div class="ruled__row"><dt>1. The reference</dt><dd>A reel by veksellart, where porcelain ornaments bubble up and fill the frame. I wanted a Christmas one of my own.</dd></div>
+          <div class="ruled__row"><dt>2. First attempts</dt><dd>Pieces animated by hand-set timings didn't look like the reference, so it was rebuilt on physics.</dd></div>
+          <div class="ruled__row"><dt>3. The stills</dt><dd>Each ornament was generated in Higgsfield, with one picked as the style for all the rest: glossy glaze, gold trim, soft blue behind.</dd></div>
+          <div class="ruled__row"><dt>4. The models</dt><dd>The stills became 3D models, so a car can turn, lean and be knocked about.</dd></div>
+          <div class="ruled__row"><dt>5. The physics</dt><dd>Claude Code wrote the scene in three.js with Rapier. One piece arrives alone, others shove in, then it snowballs.</dd></div>
+          <div class="ruled__row"><dt>6. The sound</dt><dd>No music. The clinks and pops are made from the collisions. I tried having them play Jingle Bells, then went back to the plain clinks.</dd></div>
+          <div class="ruled__row"><dt>7. The picking apart</dt><dd>Separate AI reviewers picked at the movement, the close-up detail and the sound. The film at the top got richer gold and smoother motion from it.</dd></div>
+          <div class="ruled__row"><dt>What changed on the way</dt><dd>I tried a layout where nothing could ever collide. The version with real shoving won.</dd></div>
         </dl>
+        <div class="pc-sheets">
+          <figure><img src="/assets/playground/porcelain/first-attempt.webp" width="900" height="1350" loading="lazy" alt="A first attempt, with pieces animated by hand-set timings" /><figcaption>A first attempt.</figcaption></figure>
+          <figure><img src="/assets/playground/porcelain/sheet-ornaments.webp" width="900" height="1350" loading="lazy" alt="The first sheet of ornament stills" /><figcaption>The first round of ornaments.</figcaption></figure>
+          <figure><img src="/assets/playground/porcelain/sheet-cars.webp" width="900" height="1350" loading="lazy" alt="The first sheet of car stills" /><figcaption>The first round of cars.</figcaption></figure>
+        </div>
       </div>
     </div>
   </section>
@@ -91,9 +127,10 @@ stillAlt: "Glossy porcelain classic cars with Christmas trees on their roofs, pa
   var mq=matchMedia('(max-width:760px)'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var pick=function(){var s=mq.matches?v.dataset.tall:v.dataset.wide;if(v.getAttribute('src')!==s){v.src=s;if(!still)v.play().catch(function(){});}};
   v.muted=true;pick();mq.addEventListener('change',pick);
-  if(still){v.controls=true;v.preload='metadata';}
-  b.addEventListener('click',function(){v.muted=!v.muted;b.textContent=v.muted?'Sound off':'Sound on';b.setAttribute('aria-pressed',String(!v.muted));if(!v.muted){v.currentTime=0;v.play().catch(function(){});}});
-  if(!still&&'IntersectionObserver' in window)new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)v.play().catch(function(){});else v.pause();});},{threshold:.25}).observe(v);
+  if(still){v.poster='/assets/playground/porcelain/tile-wide.webp';v.controls=true;v.preload='metadata';}
+  b.addEventListener('click',function(){v.muted=!v.muted;b.textContent=v.muted?'Turn sound on':'Turn sound off';b.setAttribute('aria-pressed',String(!v.muted));if(!v.muted){v.currentTime=0;v.play().catch(function(){});}});
+
+  if(!still&&'IntersectionObserver' in window)new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!v.ended)v.play().catch(function(){});else v.pause();});},{threshold:.25}).observe(v);
 })();
 </script>
 {% endblock %}
