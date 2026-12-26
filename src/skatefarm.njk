@@ -202,11 +202,11 @@ next:
 .page .sf.st-m{padding-top:var(--sf-sec)}
 .sf-sec{margin-top:var(--sf-sec)}
 .sf-torn{margin-top:0}
+.page .sf .sf-visit{margin:var(--sf-gap) 0 0}
 .sf-sun + .sf-torn{display:block;line-height:0}
 @media (min-width:1600px){.sf .st-bleed img{object-position:55% 15%}} /* wide crops keep the rider's head */
 .sf .st-screens__phone{height:clamp(440px,40vw,620px)}
 /* the park's own button: yellow, dark edge, a tilt on hover */
-.page .sf.sf-end{display:flex;justify-content:center;padding-bottom:var(--sf-sec)}
 .sf-btn{display:inline-block;padding:1rem 2rem;border-radius:999px;border:2px solid #102d1a;background:#ffe02e;color:#102d1a;font-weight:700;font-size:1.1rem;text-align:center;text-decoration:none;box-shadow:3px 3px 0 #102d1a;transition:transform .25s cubic-bezier(.2,.72,.22,1)} /* fixed */
 .sf-btn:hover{transform:rotate(-3deg)}
 .sf-btn:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
@@ -237,7 +237,6 @@ next:
 
 
 .st-m__head .sf-src{font-size:.95rem;color:var(--muted-strong)}
-.sf-end{padding-bottom:clamp(3rem,5vw,5rem)} /* the head's own margin makes up the rest */
 
 @media (max-width:760px){
   .sf-hero{aspect-ratio:8/9;max-height:none}
@@ -397,8 +396,8 @@ next:
   </div>
   <div class="st sf-sec sf-dec">
     <div class="st-m__head sf-booking">
-      <h2>Why I went back to it.</h2>
-      <p>I hadn’t visited the site in a while. When I did, the location pages were underperforming in places. By then I could connect Claude straight to Framer, so I redid them and tidied everything else while I was in there.</p>
+      <h2>I do this one for love.</h2>
+      <p>It’s a community-run space, and I want it to do well. My attitude is to ship what we have and improve it over time, so I keep going back to the data. This time the location pages were underperforming. I can now connect Claude straight to Framer, so it works on the site while I get on with other projects.</p>
     </div>
     <ul class="sf-why">
       <li><strong>Connected to Framer</strong>Claude now works in Framer directly, through MCP.</li>
@@ -406,12 +405,10 @@ next:
       <li><strong>A new sign-off</strong>A footer that ends each page properly.</li>
       <li><strong>One system</strong>One type scale, even spacing, repeated parts built once.</li>
     </ul>
+    <p class="sf-visit"><a class="sf-btn" href="https://theskatefarmcic.co.uk/" target="_blank" rel="noopener">Visit The Skate Farm</a></p>
   </div>
 </section>
 
-<section class="st st-m sf sf-end">
-  <a class="sf-btn" href="https://theskatefarmcic.co.uk/" target="_blank" rel="noopener">Visit The Skate Farm</a>
-</section>
 
 <script>
 /* The three animations play only while they're on screen, and their buttons stop
