@@ -42,10 +42,10 @@ next:
   <p>But here's the bit nobody talks about — <strong>getting from 80% to 100% is still the slow graft.</strong> The AI hands you 80% in a flash. The last 20% is judgement, taste and time. That bit isn't automated. <em>Won't be for a while.</em></p>
 {% endcase_body %}
 
-{% case_body "Built it twice." %}
-  <p>Started in <strong>Lovable</strong> for the prototype. Felt fast. Got the site to a deployable state — then realised the output was a <strong>React app</strong>: single-page, JS-rendered, useless for SEO, terrible for accessibility. Exactly the wrong stack for a small business that lives or dies on local Google search.</p>
-  <p>A moment of <em>"oh."</em> Rebuilt the whole site in <strong>Claude Code using Eleventy</strong> — pushed to GitHub first, proper branches and commits, deployed via <strong>Netlify</strong>.</p>
-  <p>And the bit I didn't expect: until I switched to Eleventy, <strong>Claude Code was happily restyling everything inline, per page</strong> — every new page with its own CSS dumped at the top. The minute I introduced templating — partials, includes, shared layouts — that problem solved itself. <strong>One change to a partial, every page updates.</strong> The way it's meant to work.</p>
+{% case_body "Fast, then findable." %}
+  <p>I prototyped it in <strong>Lovable</strong>. A working React site, quickly, with one big catch: the pages only filled in once the browser ran the code. <strong>Google's first look was close to a blank page.</strong> Not ideal for a small business that lives on local search.</p>
+  <p>So I moved it into <strong>Claude Code</strong>, kept React and fixed the catch. Every page is now <strong>full HTML before it goes live</strong>, with its own title, description and business details baked in. GitHub for the code, <strong>Netlify</strong> for the deploys.</p>
+  <p>Then the tidy-up: shared components, one set of styles. <strong>Change it once, every page updates.</strong></p>
 {% endcase_body %}
 
 {% case_body "Rules beat prompts." %}
@@ -65,7 +65,7 @@ next:
 
 {% case_body "Live is just the start." %}
   <p>Same approach as <strong>The Skate Farm</strong>. Site went live, Search Console plugged in, every page now earns its place or gets reworked. <strong>Weekly iteration</strong> — what's ranking, what's not, where the demand is, what to build next. Less a launch, more a beginning. Running this one personally for Laura, same way I do for Tom at Skate Farm. Different business, same logic: <strong>ship it fast, sharpen it constantly, follow the data.</strong></p>
-  <p>End-to-end with AI is genuinely possible — brand to live site, by one person, after hours. But the AI doesn't tell you when the stack's wrong, won't catch when it's restyling every page inline, and won't write its own rules of engagement. <strong>You still need to know what the job needs.</strong> And a brand uplift, done with care, gives a business permission to compete in a different room. Laura's now quoting on jobs that used to feel out of reach. <em>That's the only success metric that matters.</em></p>
+  <p>End-to-end with AI is genuinely possible — brand to live site, by one person, after hours. But the AI won't tell you Google can't read your pages, and it won't write its own rules of engagement. <strong>You still need to know what the job needs.</strong> And a brand uplift, done with care, gives a business permission to compete in a different room. Laura's now quoting on jobs that used to feel out of reach. <em>That's the only success metric that matters.</em></p>
   <p><a href="skatefarm.html">See how that's playing out at The Skate Farm ↗</a> &nbsp;·&nbsp; <a href="https://riverfoxevents.co.uk/" target="_blank" rel="noopener">Visit River Fox Events →</a></p>
 {% endcase_body %}
 
