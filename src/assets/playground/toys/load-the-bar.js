@@ -133,7 +133,12 @@ export default function mount(root, api) {
   function nextTarget() {
     // always more than what's on the bar, so a win never turns into "over";
     // once the bar is heavy, strip it and start again
-    if (total() > 120) side.length = 0;
+    if (total() > 120) {
+      // the plates fly off rather than blink out
+      if (!reduced) side.forEach((s, i) => flying.push({ p: s.p, d: s.x, y: 0, vx: .35 + i * .08, vy: -.7, a: 1 }));
+      clank(side[0].p.kg, true);
+      side.length = 0;
+    }
     const low = Math.max(50, total() + 10);
     let n = target;
     while (n === target) n = low + 5 * Math.floor(Math.random() * ((170 - low) / 5 + 1));
@@ -263,7 +268,7 @@ export default function mount(root, api) {
     }
 
     const t = total(), over = t > target;
-    text('(drag a plate onto the bar, tap one to take it off)', S / 2, px(.055), S * .033, 400, c['muted-strong']);
+    text(S < 300 ? '(drag plates on, tap to remove)' : '(drag a plate onto the bar, tap one to take it off)', S / 2, px(.055), S * .033, 400, c['muted-strong']);
     text(`Target ${fmt(target)} kg`, S / 2, px(.14), S * .045, 600, c['muted-strong']);
     // the logged number
     const big = S * .135;

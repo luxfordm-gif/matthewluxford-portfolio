@@ -110,6 +110,14 @@
     if (ac.state === 'suspended') ac.resume();
     return ac;
   }
+  /* built (suspended) while the page is idle, so no tap or drag pays for it;
+     the gesture then only resumes it */
+  addEventListener('load', function () {
+    (window.requestIdleCallback || setTimeout)(function () {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (C && !muted && !ac) ac = new C();
+    }, { timeout: 2000 });
+  });
   wall.addEventListener('pointerdown', function (e) {
     if (!muted && e.target.closest('div.pg-play')) context();
   });
