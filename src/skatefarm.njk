@@ -13,16 +13,27 @@ caseName: "The Skate Farm"
 caseTitle: "Now booking is the easy bit."
 caseLead: "A new booking calendar and <span class='sf-nw'>site-wide</span> <span class='sf-nw'>clean-up</span> for an indoor skatepark in <span class='sf-nw'>Haywards Heath.</span>"
 tools: ["claude-code", "chatgpt", "framer", "bookwhen", "netlify", "google-search-console", "google-business-profile", "google-analytics"]
+# the home page three times, then the two carousels: image, caption, colour behind the status bar, alt
+then:
+  - ["before", "Before", "#ffffff", "The old home page on a phone: a black header reading Welcome to an Organic Indoor Skateboarding Experience, Opening in 2024, then large headings in a script font."]
+  - ["2025", "June 2025", "#fcfaf5", "My first Framer version in June 2025: SKATE in big letters on yellow above a photo of the skatepark building."]
+  - ["now", "Now", "#fcfaf5", "The home page now: SKATE on yellow, a Book a session button, the Google rating and a photo of the skatepark."]
+calendar:
+  - ["bookwhen", "Bookwhen, before", "#ffffff", "The old Bookwhen list on a phone: rows of dates, start times and session names."]
+  - ["sunday", "Pick a day", "#fcfaf5", "Sunday 27 December in the new calendar: each session with its time, price and spaces left."]
+  - ["filters", "Filter by wheels, who and time", "#81897e", "The Filters panel with Scooter picked, showing 44 slots."]
+  - ["over30s", "Over 30s: any ability", "#81897e", "Over 30s skate night: £10, all abilities, three hours, 20 spaces left."]
+  - ["rats", "Park Rats: confident riders", "#81897e", "Park Rats night: £10, confident skateboarders, two hours, 25 spaces left."]
+  - ["full", "Fully booked, in grey", "#fcfaf5", "Sunday 10 January: two birthday parties in grey, both marked fully booked."]
 screens:
   - ["about", "About us", "#fcfaf5", "The top of the About us page: More than a skatepark, a place to belong, above a photo of the half pipe."]
-  - ["community", "About us: community", "#fefbee", "A green card about being a community company, with a photo of riders lined up on a ramp."]
-  - ["different", "About us: what’s different", "#fefbee", "What makes the Skate Farm different: five reasons, each with a drawing."]
-  - ["sessions", "Sessions", "#fefbee", "Which session is right for you, with a coloured card for each kind of session."]
-  - ["parties", "Parties", "#fefbee", "Choose your party package, with prices and what to expect."]
-  - ["lessons", "Lessons", "#fefbee", "Lesson options, with a card and a price for each."]
+  - ["different", "What makes it different", "#fcfaf5", "What makes the Skate Farm different, each reason with its own drawing."]
+  - ["sessions", "Sessions", "#fcfaf5", "Which session is right for you, with a coloured card for each kind of session."]
+  - ["community", "Community", "#fcfaf5", "A green card about being a community company, with a photo of riders lined up on a ramp."]
+  - ["parties", "Parties", "#fcfaf5", "Choose your party package, with prices and what to expect."]
+  - ["lessons", "Lessons", "#fcfaf5", "Lesson options, with a card and a price for each."]
   - ["brighton", "Near Brighton", "#fcfaf5", "Indoor skatepark near Brighton, with travel time and parking."]
-  - ["girls", "Girls", "#fcfaf5", "Women and girls only skate sessions, in big letters on yellow."]
-  - ["home", "Home", "#fefbee", "What we do, with photo cards for sessions, lessons and parties."]
+  - ["home", "Home", "#fcfaf5", "What we do, with photo cards for sessions, lessons and parties."]
 prev:
   slug: "lifecake.html"
   title: "Lifecake."
@@ -36,7 +47,7 @@ next:
 {% macro phone(bg, cls) %}
 <div class="phone {{ cls }}" style="--sbg:{{ bg }}">
   <div class="phone__screen">
-    <div class="phone__status" aria-hidden="true"><span>9:41</span><i class="phone__cam"></i><svg viewBox="0 0 60 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx=".7"/><rect x="4.5" y="6" width="3" height="6" rx=".7"/><rect x="9" y="3.5" width="3" height="8.5" rx=".7"/><rect x="13.5" y="1" width="3" height="11" rx=".7"/><rect x="42" y="1.5" width="15" height="9" rx="2.5" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="43.5" y="3" width="12" height="6" rx="1.5"/></svg></div>
+    <div class="phone__status" aria-hidden="true"><span>9:41</span><i class="phone__cam"></i><svg viewBox="0 0 60 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx=".7"/><rect x="4.5" y="6" width="3" height="6" rx=".7"/><rect x="9" y="3.5" width="3" height="8.5" rx=".7"/><rect x="13.5" y="1" width="3" height="11" rx=".7"/><path d="M24 4.6a9 9 0 0 1 12 0l-1.5 1.7a6.8 6.8 0 0 0-9 0z"/><path d="M26.7 7.4a5.2 5.2 0 0 1 6.6 0L30 11z"/><rect x="42" y="1.5" width="15" height="9" rx="2.5" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="43.5" y="3" width="12" height="6" rx="1.5"/><rect x="58.2" y="4.3" width="1.3" height="3.4" rx=".6" opacity=".45"/></svg></div>
     {{ caller() }}
     <i class="phone__nav" aria-hidden="true"></i>
   </div>
@@ -47,23 +58,30 @@ next:
 {{ super() }}
 {% include "partials/case-story.njk" %}
 <style>
-/* Skate Farm only: the rest comes from partials/case-story.njk */
+/* Skate Farm only: the rest comes from partials/case-story.njk.
+   Designed on a phone first. Everything is one of two widths: edge to edge,
+   or the column. Every gap is one of the four below. */
 :root{
   --h2:clamp(2rem,.9rem + 3.1vw,4.9rem);      /* section titles, as on the homepage */
-  --sf-r:clamp(14px,1.6vw,22px);
+  --sf-sec:clamp(6rem,10vw,12rem);            /* section to section */
+  --sf-txt:1rem;                              /* heading to text */
+  --sf-pic:clamp(2.25rem,3.4vw,4rem);         /* text to picture, picture to picture */
+  --sf-capgap:1rem;                           /* picture to caption */
+  --sf-r:clamp(14px,1.6vw,22px);              /* corners of pictures in the column */
   --sf-sun:#ffe02e;                           /* the park's own yellow */
   --sf-body:clamp(1.1rem,1rem + .45vw,1.35rem);
+  --sf-pw:calc(8rem + 11vw);                  /* every carousel phone; always outruns the screen */
 }
-@media (max-width:760px){:root{--h2:clamp(2.15rem,1.3rem + 4.6vw,3rem)}}
+@media (max-width:760px){:root{--h2:clamp(2.15rem,1.3rem + 4.6vw,3rem);--sf-sec:72px;--sf-txt:14px;--sf-pic:28px;--sf-capgap:14px;--sf-pw:66vw}}
 /* ultra-wide: the page widens so the images fill it */
 @media (min-width:1900px){:root{--w-content:max(1400px,78vw)}}
-.st img{display:block;height:auto}
-.phone{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16),0 0 0 1.5px #0b0b0b,0 18px 36px -26px rgba(0,0,0,.4)}
 
-/* words: a heading with its text straight under it, one narrow measure */
-.st-m h2{font-size:var(--h2);letter-spacing:-.035em;line-height:1.02;max-width:17ch}
-.st .sf-text{margin:1rem 0 0;font-size:var(--sf-body);line-height:1.5;color:var(--ink-2);max-width:45ch}
-.st .sf-cap{margin:.85rem 0 0;font-size:var(--sf-body);font-weight:600;letter-spacing:-.01em;line-height:1.3;color:var(--ink)}
+.sf{padding-top:var(--sf-sec)}
+.sf img{display:block;height:auto}
+.sf figure:not(.st){margin:0}
+.sf h2{margin:0;font-size:var(--h2);letter-spacing:-.035em;line-height:1.02;max-width:17ch}
+.sf-text{margin:var(--sf-txt) 0 0;font-size:var(--sf-body);line-height:1.5;color:var(--ink-2);max-width:45ch}
+.sf .sf-cap,.sf .reel__cap{margin:var(--sf-capgap) 0 0;font-size:clamp(1rem,.88rem + .3vw,1.25rem);font-weight:600;letter-spacing:-.01em;line-height:1.3;color:var(--ink);text-align:left;max-width:none}
 
 /* head: all there at first paint, no reveal */
 .back a{color:var(--muted-strong)}
@@ -76,11 +94,15 @@ next:
 @media (min-width:761px){.case__head--story .case__lead{max-width:none}}
 @media (min-width:900px){.case__head--story .case__title{font-size:calc(1.9rem + 4.1vw)}} /* one line */
 
+/* phones: one frame, and the screenshot runs to the bottom of the glass */
+.page .phone{--pw:var(--sf-pw);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16),0 0 0 1.5px #0b0b0b} /* fixed */
+.page .phone__nav{display:none} /* its bar would strike through the last line */
+
 /* hero: yellow edge to edge, ending in the live site's own torn paper */
 .sf-hero{position:relative;overflow:hidden;background:var(--sf-sun);padding:clamp(1.75rem,3.6vw,4.5rem) 0 clamp(4.25rem,7vw,9rem)}
 .sf-week{display:block;max-width:var(--w-content);margin:0 auto;padding:0 var(--pad)}
 .sf-week img{display:block;width:100%;height:auto;border-radius:2.3%/5.3%;box-shadow:0 12px 30px -22px rgba(0,0,0,.35)}
-.sf-hero .phone{display:none;margin:0 auto;--pw:min(64vw,300px)}
+.sf-hero .phone{display:none;margin:0 auto}
 .sf-tear{position:absolute;left:0;bottom:-1px;width:max(100%,1440px);max-width:none;height:auto;fill:var(--bg)}
 .st-facts{width:calc(100% - 2*var(--pad));max-width:calc(var(--w-content) - 2*var(--pad));padding-inline:0;grid-template-columns:repeat(2,auto) 1fr}
 
@@ -91,31 +113,39 @@ next:
   .page .tools__item{flex:0 0 clamp(72px,6.6vw,92px);align-items:flex-start;text-align:left}
 }
 
-/* one Sunday, twice: --u is a calendar pixel, the same for both crops */
-.sf-same{container-type:inline-size}
-.sf-same__in{--u:clamp(.9px,.55px + .053cqi,2px);display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;gap:clamp(2rem,4cqi,4.5rem) clamp(1.5rem,4cqi,6rem);align-items:start}
-.sf-same__in > p{align-self:start}
-.sf-same figure{margin:0}
-.sf-same img{border:1px solid var(--line)}
-.sf-was img{width:calc(360 * var(--u))}
-.sf-now{grid-area:1/2/3/3}
-.sf-now img{width:calc(342 * var(--u))}
+/* the story: Tom beside the words, then the same page three times */
+.sf-story{display:grid;grid-template-columns:min(38%,640px) 1fr;gap:var(--sf-pic) clamp(2.5rem,7vw,8rem);align-items:center}
+.sf-story > img{width:100%;order:-1}
+.sf-then{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,7vw,9rem);container-type:inline-size}
+.sf-then .reel__item{display:block;padding:0;border:0}
+.page .sf-then .phone{--pw:calc((100cqi - 2 * clamp(10px,7vw,9rem)) / 3)}
 
-/* the park, with two sessions open on top of it */
-.sf-park{container-type:inline-size;margin-top:clamp(2rem,3.6vw,3.5rem)}
-.sf-park__in{--w:clamp(290px,29cqi,520px);position:relative;padding-bottom:max(0px,1.21 * var(--w) - 26.5cqi)}
-.sf-park__photo img{width:100%;border-radius:var(--sf-r)}
-.sf-pop{position:absolute;width:var(--w);border-radius:6.6%/var(--ry);box-shadow:0 14px 34px -24px rgba(0,0,0,.5)}
-.sf-pop--a{left:4%;top:19cqi;--ry:5.1%}
-.sf-pop--b{right:4%;top:39.8cqi;--ry:5.4%}
-.sf-twoday{display:none;margin:0}
-.sf-filters{display:grid;grid-template-columns:clamp(320px,37%,640px) 1fr;gap:clamp(2rem,6vw,7rem);align-items:center;margin-top:clamp(4rem,8vw,8rem)}
-.sf-filters img{width:100%;border-radius:6.6%/3.8%;border:1px solid var(--line)}
-.st .sf-filters p{margin:0;font-weight:600;font-size:clamp(1.35rem,1rem + 1.9vw,3.4rem);line-height:1.16;letter-spacing:-.03em;max-width:16ch;text-wrap:balance}
+/* a carousel of phones: the shared reel without its rules or its fade */
+.sf-reel{margin-top:var(--sf-pic)}
+.sf-reel .reel{margin:0;border:0}
+.sf-reel .reel.reveal .reel__item > *{opacity:1;transform:none;transition:none}
+.sf-reel .reel__track{align-items:flex-start;gap:clamp(16px,2vw,3.5rem);padding-block:2px}
+.sf-reel .reel__item{display:block;scroll-snap-stop:always;padding:0;border:0;width:var(--sf-pw)}
+.sf-step{display:flex;justify-content:flex-end;gap:10px;margin-top:var(--sf-capgap)}
+.sf-step button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:opacity .3s ease}
+.sf-step button[aria-disabled=true]{opacity:.35;cursor:default}
+.sf-step button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.sf-step svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sf-reel--sun{background:var(--sf-sun);padding-block:var(--sf-pic)}
+.sf .sf-reel--sun .reel__cap{color:#102d1a} /* fixed */
+.sf-reel--sun .sf-step button{background:#102d1a;border-color:#102d1a;color:#fff} /* fixed */
+.sf-reel--sun .sf-step button:focus-visible{outline-color:#102d1a} /* fixed */
 
-/* SKATE, edge to edge, then the two drawings straight on the page */
-.sf-skate{margin-top:clamp(2rem,3.6vw,3.5rem);border-radius:0;aspect-ratio:100/30;background:var(--sf-sun);display:flex;align-items:center;justify-content:center}
-.film__btn:focus-visible{outline:3px solid #102d1a;outline-offset:3px;box-shadow:0 0 0 3px #fff} /* fixed: dark and white, so it shows on every ground */
+.sf-laptop{display:none}
+.sf-park{display:block;margin-top:var(--sf-sec)}
+.sf-park img{width:100%;aspect-ratio:21/9;object-fit:cover;object-position:50% 0}
+
+/* the fun: every play button is bottom right, 44px to tap, 34 to look at */
+.sf .film__btn{right:4px;bottom:4px;background:none}
+.sf .film__btn::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#102d1a} /* fixed */
+.sf .film__btn svg{position:relative;width:13px;height:13px}
+.sf .film__btn:focus-visible{outline:2px solid #102d1a;outline-offset:-2px;box-shadow:none} /* fixed */
+.sf-skate{margin-top:var(--sf-pic);border-radius:0;aspect-ratio:100/30;background:var(--sf-sun);display:flex;align-items:center;justify-content:center}
 .sf-word{position:relative;width:76%;aspect-ratio:4435/933}
 .sf-letter{position:absolute;top:0;bottom:0;padding:0;border:0;background:none;cursor:pointer;perspective:850px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .sf-letter:focus-visible{outline:3px solid #102d1a;outline-offset:4px;border-radius:6px} /* fixed */
@@ -127,16 +157,10 @@ next:
 .sf-word .sf-flip img{position:absolute;display:block;max-width:none}
 .sf-word .sf-face + .sf-face img{inset:0;width:100%;height:100%;object-fit:contain}
 @media (prefers-reduced-motion:reduce){.sf-flip{transition:none}}
-.sf-two{display:grid;grid-template-columns:60% 30%;justify-content:space-between;align-items:start;margin-top:-1.85vw} /* the ollie canvas has air above the board */
-.sf-two figure{margin:0}
-.sf-two .film{overflow:visible;border-radius:0;background:none}
-.sf-two .sf-cap{display:flex;align-items:center;gap:.9rem}
-.sf-two .film__btn{position:static;flex:none}
-[data-theme="dark"] .sf-two .film__btn{background:#3b3b37} /* fixed */
-.sf-ollie canvas{display:block;width:100%;aspect-ratio:260/160}
-.sf-two .sf-roll{margin-top:42%}
-.sf-roll > svg{display:block;width:100%;height:auto;overflow:visible}
-[data-theme="dark"] .sf-tyre,[data-theme="dark"] .sf-marks{stroke:#f5f1e4} /* fixed */
+.sf-two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2vw,3.5rem);margin-top:var(--sf-pic)}
+.sf-two .film{display:grid;place-items:center;aspect-ratio:1;border-radius:var(--sf-r);background:#e1eedd} /* fixed: the calendar's own green */
+.sf-ollie canvas{display:block;width:88%;aspect-ratio:260/160;margin-top:-8%}
+.sf-roll > svg{display:block;width:72%;height:auto;overflow:visible}
 .sf-spin{transform-origin:130px 130px;animation:sf-spin 3.6s ease-in-out infinite}
 .sf-marks{animation:sf-marks 3.6s linear infinite}
 .sf-roll:not(.is-playing) :is(.sf-spin,.sf-marks){animation-play-state:paused}
@@ -144,81 +168,43 @@ next:
 @keyframes sf-marks{0%,100%{opacity:.25}25%{opacity:.8}50%{opacity:1}75%{opacity:.35}}
 
 /* the line-up: four pictures, one strip */
-.sf-mugs{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:clamp(2rem,3.6vw,3.5rem)}
-@media (min-width:761px){.sf-mugs{border-radius:var(--sf-r);overflow:hidden}} /* as the park photo */
+.sf-mugs{display:grid;grid-template-columns:repeat(4,1fr);margin-top:var(--sf-pic);border-radius:var(--sf-r);overflow:hidden}
 .sf-mugs img{width:100%;height:100%;object-fit:cover}
 
-/* the phones: the shared reel without its rules or its fade. The first one
-   lines up with the heading; screens run to the bottom of the glass */
-.sf-reel{margin-top:clamp(2.5rem,4.5vw,4.5rem)}
-.sf-reel .reel{margin:0;border:0}
-.sf-reel .reel.reveal .reel__item > *{opacity:1;transform:none;transition:none}
-.sf-reel .reel__track{align-items:flex-end;gap:clamp(1rem,2vw,3.5rem);padding-block:4px 1.5rem}
-.sf-reel .reel__item{padding:0;border:0;gap:1rem;scroll-snap-align:start}
-.sf-reel .phone{--pw:calc(7.5rem + 8vw)} /* nine of these always outrun the screen */
-.sf-reel .reel__item:first-child .phone{--pw:calc(8.75rem + 9.4vw)}
-.sf-reel .phone__nav{position:absolute;left:0;right:0;bottom:0;height:calc(var(--pw) * .06);background:none}
-.sf-reel .reel__cap{font-size:1.05rem;font-weight:600;color:var(--ink)}
-.sf-step{display:flex;justify-content:flex-end;gap:.6rem;padding-top:.25rem}
-.sf-step button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:opacity .3s ease}
-.sf-step button[aria-disabled=true]{opacity:.35;cursor:default}
-.sf-step button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.sf-step svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-
-/* drawings, each its own size */
-.sf-art{display:grid;grid-template-columns:36% 13% 19% 9% 12%;justify-content:space-between;align-items:end;margin:clamp(1.5rem,3vw,3rem) 0 0}
-.sf-art img{width:100%}
-.sf-art img:nth-child(2){align-self:start;margin-top:12%}
-.sf-art img:nth-child(4){align-self:center}
+/* drawings: six even cells */
+.sf .sf-art{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(20px,3vw,4rem);align-items:center;margin-top:var(--sf-pic)}
+.sf-art img{width:100%;aspect-ratio:1/.86;object-fit:contain}
 [data-theme="dark"] .sf-art img{filter:drop-shadow(1.5px 0 #f5f1e4) drop-shadow(-1.5px 0 #f5f1e4) drop-shadow(0 1.5px #f5f1e4) drop-shadow(0 -1.5px #f5f1e4)} /* fixed: a paper edge, so dark lines show */
-.sf-art figcaption{grid-column:1/-1}
 
-.st .sf-src{margin:1.25rem 0 0;font-size:1rem;color:var(--muted-strong)}
+.sf-src{margin:var(--sf-txt) 0 0;font-size:1rem;color:var(--muted-strong)}
+.sf-out{padding-bottom:var(--sf-sec)}
+.sf-out a{font-weight:600;font-size:clamp(1.35rem,1rem + 1.9vw,3.4rem);line-height:1.2;letter-spacing:-.03em;text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.18em;text-wrap:balance}
+.sf-out{text-wrap:balance}
+.sf-out a:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
 
-/* Tom, and the way out */
-.sf-tom{display:grid;grid-template-columns:min(45%,720px) 1fr;gap:clamp(1.75rem,6vw,7rem);align-items:center;padding-bottom:clamp(5rem,9vw,8.5rem)}
-.sf-tom img{width:100%}
-.sf-tom__say{margin:0;font-weight:600;font-size:clamp(1.75rem,1.05rem + 1.9vw,3.4rem);line-height:1.14;letter-spacing:-.03em;text-wrap:balance}
-.sf-tom .st-link{font-size:var(--sf-body)}
-.sf-tom .st-link:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-
+@media (min-width:761px){
+  .sf-laptop{display:block;padding-top:var(--sf-pic)}
+  .sf-laptop img{width:100%;border-radius:var(--sf-r);border:1px solid var(--line)}
+}
 @media (max-width:760px){
-  .st-say,.st-m,.st-say + .st-m{padding-top:3.25rem}
-  .st-facts{grid-template-columns:auto 1fr;column-gap:3rem;margin-bottom:2.25rem}
+  .st-facts{grid-template-columns:auto 1fr;column-gap:clamp(1.25rem,calc(93.4vw - 316px),3rem);margin-bottom:2.25rem}
+  .st-facts dd{white-space:nowrap}
   .st-facts div:first-child{grid-column:auto}
   .page .tools__list{column-gap:.25rem}
   .sf-week{display:none}
   .sf-hero .phone{display:block}
-  .sf-hero{padding-top:1.75rem;padding-bottom:3.75rem}
-  .sf-same__in{--u:calc(82cqi / 360);grid-template-columns:1fr;gap:1.5rem}
-  .sf-now{grid-area:auto}
-  .sf-park__photo{display:block;margin-inline:calc(var(--pad) * -1)}
-  .sf-park__photo img{border-radius:0;aspect-ratio:390/280;object-fit:cover;object-position:78% 50%}
-  .sf-park__in{padding:0}
-  .sf-pop{position:relative;inset:auto;width:min(83%,340px)}
-  .sf-pop--a{margin-top:-64px}
-  .sf-pop--b{margin:1.5rem 0 0 auto}
-  .sf-twoday{display:block;margin-top:2rem}
-  .sf-twoday img{width:100%;border-radius:14px;border:1px solid var(--line)}
-  .sf-filters{grid-template-columns:min(83%,340px);gap:1rem;margin-top:2rem}
-  .st .sf-filters p{max-width:22ch}
+  .sf-hero{padding-top:28px;padding-bottom:60px}
+  .sf-story{grid-template-columns:minmax(0,1fr)}
+  .sf-story > img{order:0}
+  .sf-then{gap:14px}
+  .page .sf-then .phone{--pw:calc((100cqi - 28px) / 3)}
+  .sf-park img{aspect-ratio:390/280;object-position:78% 50%}
   .sf-skate{aspect-ratio:390/170}
-  .sf-word{width:88%;margin-bottom:22px}
-  .sf-two{grid-template-columns:1fr;gap:0;margin-top:0}
-  .sf-ollie canvas{width:86%}
-  .sf-two .sf-roll{margin:1rem 0 0 auto;width:66%}
-  .sf-roll > svg{width:73%;margin-left:auto}
-  .sf-mugs{grid-template-columns:1fr 1fr}
-  .sf-reel .phone{--pw:min(56vw,250px)}
-  .sf-reel .reel__item:first-child .phone{--pw:min(60vw,280px)}
-  .sf-art{grid-template-columns:27% 24% 35%;gap:1rem 0}
-  .sf-art img:nth-child(1){grid-area:1/1/2/3}
-  .sf-art img:nth-child(2){grid-area:1/3;margin:0;width:84%;justify-self:end}
-  .sf-art img:nth-child(4){grid-area:2/2;width:80%;justify-self:center;align-self:start}
-  .sf-art img:nth-child(3){grid-area:2/3}
-  .sf-art img:nth-child(5){grid-area:2/1}
-  .sf-tom{grid-template-columns:1fr;padding-bottom:3.5rem}
+  .sf-word{width:calc(100% - 2*var(--pad))}
+  .sf-mugs{grid-template-columns:1fr 1fr;margin-inline:calc(var(--pad) * -1);border-radius:0}
+  .sf .sf-art{grid-template-columns:repeat(3,1fr);gap:28px 24px}
 }
+.sf-line{display:block}
 </style>
 {% endblock %}
 
@@ -229,48 +215,55 @@ next:
     <source media="(max-width:1000px)" srcset="assets/skatefarm/calendar-tablet.webp" width="1480" height="879">
     <img src="assets/skatefarm/calendar-week.webp" srcset="assets/skatefarm/calendar-week-sm.webp 1200w, assets/skatefarm/calendar-week.webp 2300w" sizes="(min-width:1900px) 74vw, 92vw" width="2300" height="997" alt="The Skate Farm calendar, 4 to 10 January, with the time, price and spaces left on each session." fetchpriority="high">
   </picture>
-  {% call phone("#fcfaf5") %}<img src="assets/skatefarm/calendar-phone.webp" width="640" height="1258" alt="The calendar on a phone: Friday 1 January, with three sessions, their prices and the spaces left." fetchpriority="high">{% endcall %}
+  {% call phone("#fcfaf5") %}<img src="assets/skatefarm/cal-hero.webp" width="780" height="1642" alt="The calendar on a phone: Friday 1 January, with three sessions, their prices and the spaces left." fetchpriority="high">{% endcall %}
   <svg class="sf-tear" viewBox="0 0 1440 28" aria-hidden="true"><path d="M 0 10.0 L 13 18.6 L 23 19.3 L 41 13.4 L 49 18.4 L 57 19.5 L 63 16.7 L 78 20.7 L 87 16.0 L 106 14.2 L 119 13.3 L 130 19.3 L 148 15.4 L 161 18.8 L 180 8.7 L 191 14.2 L 197 12.3 L 211 13.8 L 230 9.8 L 242 8.1 L 254 13.4 L 270 7.6 L 281 8.2 L 298 14.6 L 308 6.7 L 326 7.1 L 333 13.5 L 348 16.9 L 359 17.4 L 371 17.0 L 386 12.8 L 392 11.8 L 411 14.0 L 420 14.8 L 436 9.1 L 455 11.4 L 461 7.8 L 473 12.7 L 487 9.6 L 506 7.1 L 522 6.8 L 535 6.1 L 546 7.8 L 563 7.8 L 579 6.8 L 590 11.2 L 610 11.0 L 626 9.3 L 632 8.7 L 649 9.7 L 657 11.2 L 669 12.9 L 685 17.2 L 705 19.6 L 721 13.2 L 731 16.2 L 749 14.2 L 766 15.6 L 774 12.7 L 791 12.0 L 809 15.9 L 825 13.7 L 841 9.7 L 861 10.4 L 881 14.2 L 894 10.0 L 907 14.9 L 916 7.5 L 933 7.5 L 942 13.4 L 952 10.7 L 967 8.7 L 986 15.3 L 1005 17.0 L 1013 12.8 L 1024 16.8 L 1044 13.2 L 1054 16.9 L 1073 14.1 L 1085 10.1 L 1092 17.5 L 1105 16.5 L 1113 8.1 L 1123 13.9 L 1143 13.1 L 1158 12.6 L 1178 3.6 L 1194 10.9 L 1207 5.1 L 1214 2.3 L 1224 2 L 1236 8.6 L 1253 8.4 L 1265 5.0 L 1279 11.0 L 1288 5.2 L 1308 10.7 L 1322 13.4 L 1335 10.9 L 1353 9.9 L 1360 16.5 L 1370 17.3 L 1384 14.2 L 1403 11.1 L 1412 12.0 L 1424 19.2 L 1437 18.0 L 1440 18.0 L 1440 28 L 0 28 Z"/></svg>
 </section>
 
 <dl class="st st-facts">
   <div><dt>Role</dt><dd>Design, build and SEO</dd></div>
-  <div><dt>Year</dt><dd>2026</dd></div>
+  <div><dt>Year</dt><dd>2025 to 2026</dd></div>
 </dl>
 
 {% include "partials/tool-strip.njk" %}
 
-<section class="st st-say sf-same" aria-label="Before and after">
-  <div class="sf-same__in">
-    <p>The old Bookwhen layout was hard to use. So I made a calendar that tells you what you need before you book.</p>
-    <figure class="sf-was">
-      <img src="assets/skatefarm/before-rows.webp" width="720" height="390" alt="Sunday 27 December in the old Bookwhen list: five rows, each with a start time and a name." loading="lazy" decoding="async">
-      <figcaption class="sf-cap">Before: a time and a name, until you tapped.</figcaption>
-    </figure>
-    <figure class="sf-now">
-      <img src="assets/skatefarm/after-cards.webp" width="1026" height="1752" alt="The same Sunday in the new calendar: five cards, each £10, with 4 to 24 spaces left." loading="lazy" decoding="async">
-      <figcaption class="sf-cap">After: the price and what’s left.</figcaption>
-    </figure>
+<section class="sf" aria-labelledby="sf-story">
+  <div class="st sf-story">
+    <div>
+      <h2 id="sf-story"><span class="sf-line">I offered to help.</span> <span class="sf-line">Then I redid the lot.</span></h2>
+      <p class="sf-text">Tom coached my son. In June 2025 the Skate Farm’s website still said “Opening in 2024”, and booking was a bare link. So I offered to start again. I had a new site up on Framer that month and I’ve worked on it ever since. In the last month I’ve overhauled nearly everything.</p>
+    </div>
+    <img src="assets/skatefarm/tom-polaroid-sm.webp" srcset="assets/skatefarm/tom-polaroid-sm.webp 720w, assets/skatefarm/tom-polaroid.webp 1308w" sizes="(max-width:760px) 92vw, 38vw" width="1308" height="1890" alt="A taped polaroid of Tom on a ramp with both fists up, captioned Tom, Wizard of Skate." loading="lazy" decoding="async">
+    <div class="sf-then" role="group" aria-label="The home page over time">
+      {%- for p in then %}{% reel_phone "assets/skatefarm/then-" + p[0] + ".webp", p[3], p[1], p[2] %}{% endfor %}
+    </div>
   </div>
 </section>
 
-<section class="st st-m" aria-labelledby="sf-cal">
-  <h2 id="sf-cal">Over 30s night comes with free pizza.</h2>
-  <p class="sf-text">It takes any ability. Park Rats is for confident skateboarders. Now you can tell before you turn up.</p>
-  <div class="sf-park"><div class="sf-park__in">
-    <picture class="sf-park__photo"><img src="assets/skatefarm/mini-ramp-sm.webp" srcset="assets/skatefarm/mini-ramp-sm.webp 1100w, assets/skatefarm/mini-ramp.webp 2272w" sizes="(max-width:760px) 120vw, (min-width:1900px) 74vw, 92vw" width="2272" height="1506" alt="The empty mini ramp, with a red barn painted on the wall behind it." loading="lazy" decoding="async"></picture>
-    <img class="sf-pop sf-pop--a" src="assets/skatefarm/panel-over-30s.webp" width="780" height="1004" alt="Over 30s skate night: £10, all abilities, three hours, free pizza, 20 spaces left." loading="lazy" decoding="async">
-    <img class="sf-pop sf-pop--b" src="assets/skatefarm/panel-park-rats.webp" width="780" height="944" alt="Park Rats night: £10, confident skateboarders, two hours, 25 spaces left." loading="lazy" decoding="async">
-  </div></div>
-  <figure class="sf-twoday"><img src="assets/skatefarm/calendar-week-phone.webp" width="960" height="590" alt="Friday’s Over 30s night has 20 spaces left. Saturday’s scooter lesson is grey and fully booked." loading="lazy" decoding="async"><figcaption class="sf-cap">Grey means it’s full.</figcaption></figure>
-  <div class="sf-filters">
-    <img src="assets/skatefarm/panel-filters.webp" width="780" height="1342" alt="The Filters panel: who it’s for, wheels, time of day, and a box to hide fully booked sessions." loading="lazy" decoding="async">
-    <p>Only got a scooter? Filter by wheels. You can hide the full ones too.</p>
+{% macro steps(what) %}<div class="st sf-step">
+    <button type="button" data-step="-1" aria-label="Previous {{ what }}"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3.5 5.5 9l5.5 5.5"/></svg></button>
+    <button type="button" data-step="1" aria-label="Next {{ what }}"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3.5 12.5 9 7 14.5"/></svg></button>
+  </div>{% endmacro %}
+
+<section class="sf" aria-labelledby="sf-cal">
+  <div class="st">
+    <h2 id="sf-cal">Over 30s night comes with free pizza.</h2>
+    <p class="sf-text">On the old Bookwhen layout it was just a time and a name. Now you can see who it’s for, what it costs and what’s left before you turn up.</p>
   </div>
+  <div class="sf-reel sf-reel--sun">
+    {% reel "The booking calendar on a phone" %}
+    {%- for p in calendar %}{% reel_phone "assets/skatefarm/cal-" + p[0] + ".webp", p[3], p[1], p[2] %}{% endfor -%}
+    {% endreel %}
+    {{ steps("calendar screens") }}
+  </div>
+  <figure class="st sf-laptop">
+    <img src="assets/skatefarm/calendar-busy.webp" srcset="assets/skatefarm/calendar-busy-sm.webp 1200w, assets/skatefarm/calendar-busy.webp 2300w" sizes="(min-width:1900px) 74vw, 92vw" width="2300" height="1559" alt="The calendar on a laptop: seven days side by side, with every session’s time, price and spaces left." loading="lazy" decoding="async">
+    <figcaption class="sf-cap">On a laptop, the whole week</figcaption>
+  </figure>
+  <picture class="sf-park"><img src="assets/skatefarm/mini-ramp-sm.webp" srcset="assets/skatefarm/mini-ramp-sm.webp 1100w, assets/skatefarm/mini-ramp.webp 2272w" sizes="(max-width:760px) 110vw, 100vw" width="2272" height="1506" alt="The empty mini ramp, with a red barn painted on the wall behind it." loading="lazy" decoding="async"></picture>
 </section>
 
-<section class="sf-fun" aria-labelledby="sf-fun">
-  <div class="st st-m">
+<section class="sf sf-fun" aria-labelledby="sf-fun">
+  <div class="st">
     <h2 id="sf-fun">Tap a letter.</h2>
     <p class="sf-text">Each one flips to a drawing. It’s the top of their home page.</p>
   </div>
@@ -287,72 +280,62 @@ next:
       <button class="film__btn" type="button" data-what="the letters"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
   </div>
   <div class="st sf-two">
-    <figure class="film sf-ollie">
-      <canvas width="1040" height="640" role="img" aria-label="A drawn skateboard popping an ollie."></canvas>
-      <figcaption class="sf-cap"><span>This plays while the sessions load.</span><button class="film__btn" type="button" data-what="the ollie"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></figcaption>
+    <figure>
+      <div class="film sf-ollie"><canvas width="1040" height="640" role="img" aria-label="A drawn skateboard popping an ollie."></canvas><button class="film__btn" type="button" data-what="the ollie"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></div>
+      <figcaption class="sf-cap">While it loads</figcaption>
     </figure>
-    <figure class="film sf-roll">
-        {# the live site's own wheel and timing #}
-        <svg viewBox="0 0 260 260" role="img" aria-label="A yellow skateboard wheel with Skate Farm written round it, spinning."><defs><path id="sf-top" d="M76 130 A54 54 0 0 1 184 130"/><path id="sf-bottom" d="M184 130 A54 54 0 0 1 76 130"/></defs><g class="sf-spin"><path class="sf-tyre" d="M130 43 C177 42 215 80 216 128 C218 176 180 216 131 217 C83 217 44 180 44 132 C43 84 82 44 130 43Z" fill="#17351e"/><circle cx="130" cy="130" r="75" fill="#f5f1e4"/><circle cx="130" cy="130" r="67" fill="#f8d936" stroke="#17351e" stroke-width="2"/><circle cx="130" cy="130" r="41" fill="none" stroke="#17351e" stroke-width="1.7"/><g font-family="Arial,sans-serif" font-weight="900" font-size="14" letter-spacing="1.4" text-anchor="middle" dominant-baseline="central" fill="#17351e"><text><textPath href="#sf-top" startOffset="50%">SKATE FARM</textPath></text><text><textPath href="#sf-bottom" startOffset="50%">SKATE FARM</textPath></text></g><g fill="#17351e"><path d="M76 123 l2 5 6 0 -5 4 2 6 -5 -4 -5 4 2 -6 -5 -4 6 0Z"/><path d="M184 123 l2 5 6 0 -5 4 2 6 -5 -4 -5 4 2 -6 -5 -4 6 0Z"/></g><circle cx="130" cy="130" r="32" fill="#17351e"/><circle cx="130" cy="130" r="25" fill="#b5bbaa" stroke="#f5f1e4" stroke-width="2"/><circle cx="130" cy="130" r="15" fill="#17351e"/></g><g class="sf-marks" fill="none" stroke="#17351e" stroke-linecap="round" stroke-width="2.8"><path d="M29 77 Q39 54 61 38 M19 65 Q28 42 49 28"/><path d="M231 183 Q221 206 199 222 M241 195 Q232 218 211 232"/></g></svg>
-      <figcaption class="sf-cap"><span>This spins while it takes you to Bookwhen.</span><button class="film__btn" type="button" data-what="the wheel"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></figcaption>
+    <figure>
+      <div class="film sf-roll">{# the live site's own wheel and timing #}<svg viewBox="0 0 260 260" role="img" aria-label="A yellow skateboard wheel with Skate Farm written round it, spinning."><defs><path id="sf-top" d="M76 130 A54 54 0 0 1 184 130"/><path id="sf-bottom" d="M184 130 A54 54 0 0 1 76 130"/></defs><g class="sf-spin"><path class="sf-tyre" d="M130 43 C177 42 215 80 216 128 C218 176 180 216 131 217 C83 217 44 180 44 132 C43 84 82 44 130 43Z" fill="#17351e"/><circle cx="130" cy="130" r="75" fill="#f5f1e4"/><circle cx="130" cy="130" r="67" fill="#f8d936" stroke="#17351e" stroke-width="2"/><circle cx="130" cy="130" r="41" fill="none" stroke="#17351e" stroke-width="1.7"/><g font-family="Arial,sans-serif" font-weight="900" font-size="14" letter-spacing="1.4" text-anchor="middle" dominant-baseline="central" fill="#17351e"><text><textPath href="#sf-top" startOffset="50%">SKATE FARM</textPath></text><text><textPath href="#sf-bottom" startOffset="50%">SKATE FARM</textPath></text></g><g fill="#17351e"><path d="M76 123 l2 5 6 0 -5 4 2 6 -5 -4 -5 4 2 -6 -5 -4 6 0Z"/><path d="M184 123 l2 5 6 0 -5 4 2 6 -5 -4 -5 4 2 -6 -5 -4 6 0Z"/></g><circle cx="130" cy="130" r="32" fill="#17351e"/><circle cx="130" cy="130" r="25" fill="#b5bbaa" stroke="#f5f1e4" stroke-width="2"/><circle cx="130" cy="130" r="15" fill="#17351e"/></g><g class="sf-marks" fill="none" stroke="#17351e" stroke-linecap="round" stroke-width="2.8"><path d="M29 77 Q39 54 61 38 M19 65 Q28 42 49 28"/><path d="M231 183 Q221 206 199 222 M241 195 Q232 218 211 232"/></g></svg><button class="film__btn" type="button" data-what="the wheel"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></div>
+      <figcaption class="sf-cap">Off to book</figcaption>
     </figure>
   </div>
 </section>
 
-<section class="st st-m" aria-labelledby="sf-tidy">
-  <div class="sf-mugs">
-    <img src="assets/skatefarm/mug-ollie-sm.webp" srcset="assets/skatefarm/mug-ollie-sm.webp 480w, assets/skatefarm/mug-ollie.webp 1000w" sizes="(max-width:760px) 45vw, (min-width:1900px) 19vw, 23vw" width="1000" height="1299" alt="Ollie in a mugshot: orange hoodie, name board, grinning." loading="lazy" decoding="async">
-    <img src="assets/skatefarm/mug-ben-sm.webp" srcset="assets/skatefarm/mug-ben-sm.webp 480w, assets/skatefarm/mug-ben.webp 644w" sizes="(max-width:760px) 45vw, (min-width:1900px) 19vw, 23vw" width="644" height="836" alt="Ben in a black cap, giving it his best stare." loading="lazy" decoding="async">
-    <img src="assets/skatefarm/mug-greta-sm.webp" srcset="assets/skatefarm/mug-greta-sm.webp 480w, assets/skatefarm/mug-greta.webp 1000w" sizes="(max-width:760px) 45vw, (min-width:1900px) 19vw, 23vw" width="1000" height="1299" alt="Greta in her skate helmet, holding still." loading="lazy" decoding="async">
-    <img src="assets/skatefarm/mug-trixie-sm.webp" srcset="assets/skatefarm/mug-trixie-sm.webp 480w, assets/skatefarm/mug-trixie.webp 1000w" sizes="(max-width:760px) 45vw, (min-width:1900px) 19vw, 23vw" width="1000" height="1299" alt="Trixie, a black Labrador, looking innocent." loading="lazy" decoding="async">
+<section class="sf" aria-labelledby="sf-tidy">
+  <div class="st">
+    <h2 id="sf-tidy">The coaches got mugshots. So did the dog.</h2>
+    <p class="sf-text">Nearly every page changed too, with new pictures and one set of fonts. Sections that pages share now have matching spacing.</p>
+    <div class="sf-mugs">
+      {%- for m in [["ollie",1000,"Ollie in a mugshot: orange hoodie, name board, grinning."],["ben",644,"Ben in a black cap, giving it his best stare."],["greta",1000,"Greta in her skate helmet, holding still."],["trixie",1000,"Trixie, a black Labrador, looking innocent."]] %}
+      <img src="assets/skatefarm/mug-{{ m[0] }}-sm.webp" srcset="assets/skatefarm/mug-{{ m[0] }}-sm.webp 480w, assets/skatefarm/mug-{{ m[0] }}.webp {{ m[1] }}w" sizes="(max-width:760px) 50vw, (min-width:1900px) 19vw, 23vw" width="{{ m[1] }}" height="{{ (m[1] * 1.299) | round }}" alt="{{ m[2] }}" loading="lazy" decoding="async">
+      {%- endfor %}
+    </div>
   </div>
-  <h2 id="sf-tidy">The coaches got mugshots. So did the dog.</h2>
-  <p class="sf-text">Nearly every page changed too, with new pictures and one set of fonts. Sections that pages share now have matching spacing.</p>
-</section>
-<div class="sf-reel">
-  {% reel "Phone screens from the updated pages" %}
-  {%- for p in screens %}{% reel_phone "assets/skatefarm/phone-" + p[0] + ".webp", p[3], p[1], p[2] %}{% endfor -%}
-  {% endreel %}
-</div>
-<div class="st">
-  <div class="sf-step">
-    <button type="button" data-step="-1" aria-label="Previous pages"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3.5 5.5 9l5.5 5.5"/></svg></button>
-    <button type="button" data-step="1" aria-label="Next pages"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3.5 12.5 9 7 14.5"/></svg></button>
+  <div class="sf-reel">
+    {% reel "Phone screens from the updated pages" %}
+    {%- for p in screens %}{% reel_phone "assets/skatefarm/phone-" + p[0] + ".webp", p[3], p[1], p[2] %}{% endfor -%}
+    {% endreel %}
+    {{ steps("pages") }}
   </div>
-  <figure class="sf-art">
-    <img src="assets/skatefarm/art-park-rats.webp" width="900" height="689" alt="A rat in a beanie riding a skateboard under the moon." loading="lazy" decoding="async">
-    <img src="assets/skatefarm/art-home-ed.webp" width="420" height="442" alt="A sun in shades reading a book on wheels." loading="lazy" decoding="async">
-    <img src="assets/skatefarm/art-birthday.webp" width="560" height="472" alt="A birthday cake in a party hat." loading="lazy" decoding="async">
-    <img src="assets/skatefarm/art-over-30s.webp" width="400" height="422" alt="A bearded skater in a cap and shades." loading="lazy" decoding="async">
-    <img src="assets/skatefarm/art-early-bird.webp" width="480" height="394" alt="A bird in a cap riding a skateboard." loading="lazy" decoding="async">
-    <figcaption class="sf-cap">A few of the session drawings.</figcaption>
+  <figure class="st">
+    <div class="sf-art">
+      {%- for a in [["park-rats","A rat in a beanie riding a skateboard under the moon."],["home-ed","A sun in shades reading a book on wheels."],["over-30s","A bearded skater in a cap and shades."],["birthday","A birthday cake in a party hat."],["girls","A girl in a starry skate helmet."],["early-bird","A bird in a cap riding a skateboard."]] %}
+      <img src="assets/skatefarm/art-{{ a[0] }}.webp" alt="{{ a[1] }}" loading="lazy" decoding="async">
+      {%- endfor %}
+    </div>
+    <figcaption class="sf-cap">A few of the session drawings</figcaption>
   </figure>
-</div>
-
-<section class="st st-m" aria-labelledby="sf-seo">
-  <h2 id="sf-seo">172 calls from Google in three months.</h2>
-  <p class="sf-text">That’s September to November, up from 125 the year before. Clicks to the website went from 914 to 1,446. All of that was before the new calendar, so it can’t take the credit.</p>
-  <p class="sf-src">From the park’s Google Business Profile.</p>
 </section>
 
-<section class="st st-m sf-tom" aria-label="Tom">
-  <img src="assets/skatefarm/tom-polaroid-sm.webp" srcset="assets/skatefarm/tom-polaroid-sm.webp 720w, assets/skatefarm/tom-polaroid.webp 1308w" sizes="(max-width:760px) 92vw, (min-width:1900px) 34vw, 42vw" width="1308" height="1890" alt="A taped polaroid of Tom on a ramp with both fists up, captioned Tom, Wizard of Skate." loading="lazy" decoding="async">
-  <div>
-    <p class="sf-tom__say">Tom runs the Skate Farm. He coached my son, and he’s always helping someone. This one’s a labour of love.</p>
-    <a class="st-link" href="https://theskatefarmcic.co.uk/sessions" target="_blank" rel="noopener">Try the calendar at The Skate Farm →</a>
+<section class="sf" aria-labelledby="sf-seo">
+  <div class="st">
+    <h2 id="sf-seo">172 calls from Google in three months.</h2>
+    <p class="sf-text">That’s September to November, up from 125 the year before. Clicks to the website went from 914 to 1,446. All of that was before the new calendar, so it can’t take the credit.</p>
+    <p class="sf-src">From the park’s Google Business Profile.</p>
   </div>
 </section>
+
+<p class="sf st sf-out"><a href="https://theskatefarmcic.co.uk/sessions" target="_blank" rel="noopener">Try the calendar at <span class="sf-nw">The Skate Farm →</span></a></p>
 
 <script>
 /* The three animations play only while they're on screen, and their buttons stop
    them for good. With reduced motion nothing plays until it's asked to. The
    ollie is the live site's own drawing code (OllieLoader.tsx), resting mid-air. */
 (() => {
-  const TAU = Math.PI * 2, root = document.documentElement;
+  const TAU = Math.PI * 2;
   function paintOllie(c, phase, k) {
     const { sin, cos, PI, abs, max, min } = Math;
     const ink = "#102d1a", sun = "#ffe02e", cream = "#fffbee";
-    const edge = root.dataset.theme === "dark" ? "#f5f1e4" : ink; // lines, so they show on a dark page
     c.setTransform(k, 0, 0, k, 0, 0);
     c.clearRect(0, 0, 260, 160);
     c.lineJoin = c.lineCap = "round";
@@ -371,7 +354,7 @@ next:
       const depth = a * sin(yaw) + w * cos(yaw), scale = 460 / (460 - depth);
       return [dx + (a * cos(yaw) - w * sin(yaw)) * scale, y + (.19 * depth - b) * scale];
     };
-    const shape = (points, fill, line = 0, stroke = edge) => {
+    const shape = (points, fill, line = 0, stroke = ink) => {
       c.beginPath();
       points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
       if (fill) { c.closePath(); c.fillStyle = fill; c.fill(); }
@@ -418,7 +401,7 @@ next:
         const x = dx + s * (start < .2 ? 65 : 46);
         for (let j = 0; j < 3; j++) {
           const a = .1 + j * .59, ray = (r) => [x + s * cos(a) * r, 142 - sin(a) * r];
-          shape([ray(7 + 16 * f), ray(7 + 16 * f + 10 * sin(f * PI))], "", 2.3, j === 1 ? "#308942" : edge);
+          shape([ray(7 + 16 * f), ray(7 + 16 * f + 10 * sin(f * PI))], "", 2.3, j === 1 ? "#308942" : ink);
         }
       }
     }
@@ -438,7 +421,6 @@ next:
     paint();
   };
   size();
-  new MutationObserver(paint).observe(root, { attributeFilter: ["data-theme"] });
   let w = innerWidth;
   addEventListener("resize", () => { if (innerWidth !== w) { w = innerWidth; size(); } });
 
@@ -492,10 +474,10 @@ next:
   films.forEach((f) => io.observe(f.el));
 })();
 
-/* The phone reel's buttons: most of a screenful at a time, greyed at each end. */
-(() => {
-  const track = document.querySelector(".sf-reel .reel__track"), items = track.children;
-  const btns = [...document.querySelectorAll(".sf-step button")];
+/* Both phone carousels: the arrows move most of a screenful and grey out at each end. */
+document.querySelectorAll(".sf-reel").forEach((reel) => {
+  const track = reel.querySelector(".reel__track"), items = track.children;
+  const btns = [...reel.querySelectorAll(".sf-step button")];
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const mark = () => {
     const x = track.scrollLeft, max = track.scrollWidth - track.clientWidth;
@@ -509,6 +491,6 @@ next:
   track.addEventListener("scroll", mark, { passive: true });
   addEventListener("resize", mark);
   mark();
-})();
+});
 </script>
 {% endblock %}
