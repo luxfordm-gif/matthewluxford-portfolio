@@ -70,7 +70,7 @@ next:
 
 /* hero: the live home page, its SKATE letters flipping, ending in the site's own torn paper */
 .sf-hero{position:relative;overflow:hidden;aspect-ratio:16/9;width:100%;max-height:min(92vh,1180px);background:var(--sf-sun)}
-.sf-tear{position:absolute;left:0;bottom:-1px;width:max(100%,1440px);max-width:none;height:auto;fill:var(--bg)}
+.sf-tear{position:absolute;left:0;bottom:-2px;width:max(100%,1440px);max-width:none;height:auto;fill:var(--bg)}
 .sf-set{position:absolute;left:50%;top:8%;width:min(72%,142vh);transform:translateX(-56%)}
 .sf-set__phone{position:absolute;right:calc(-20% + 10px);top:25%;width:25%}
 .sf-hero img{display:block;height:auto}
@@ -109,8 +109,8 @@ next:
 .sf-table tbody td{font-size:1.6rem;color:var(--muted)}
 .sf-table tbody td:nth-child(3){font-size:2rem;font-weight:700;color:var(--ink)}
 .sf-table tbody td:last-child{font-size:1.15rem;font-weight:700;color:var(--ink);white-space:nowrap}
-.sf-traffic{display:grid;grid-template-columns:3fr 1fr;align-items:start;padding-top:1.5rem}
-.sf-months{display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(.5rem,2vw,2rem);margin:0}
+.sf-traffic{display:grid;grid-template-columns:4fr 1.2fr;align-items:start;padding-top:1.5rem}
+.sf-months{display:grid;grid-template-columns:repeat(4,1fr);gap:0 clamp(.5rem,2vw,2rem);margin:0}
 .sf-traffic dt{font-size:.95rem;font-weight:600;color:var(--muted)}
 .sf-traffic dd{margin:0;font-size:clamp(.85rem,.8rem + .25vw,1.05rem);color:var(--muted)}
 .sf-traffic b{display:block;margin:.5rem 0 .75rem;font-size:clamp(1.9rem,1rem + 3.4vw,4rem);font-weight:700;letter-spacing:-.035em;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -120,7 +120,7 @@ next:
   .sf-table tbody th{font-size:.9rem;line-height:1.3}
   .sf-table tbody td,.sf-table thead th{width:1%;white-space:nowrap}
   .sf-table thead th{font-size:.9rem}
-  .sf-months{grid-template-columns:repeat(3,auto);justify-content:space-between}
+  .sf-months{grid-template-columns:repeat(2,1fr);row-gap:1.75rem}
   .sf-traffic dt{font-size:.85rem;white-space:nowrap}
   .sf-table tbody td{font-size:1.1rem}
   .sf-table tbody td:nth-child(3){font-size:1.35rem}
@@ -134,8 +134,6 @@ next:
   .sf-reviews b{grid-column:2;grid-row:1 / span 2;margin:0;font-size:3rem}
   .sf-reviews span{grid-column:1;grid-row:2;align-self:start;font-size:.95rem}
 }
-
-.sf-rule{margin:clamp(3rem,5vw,4.5rem) 0 0;border:0;border-top:1px solid var(--line)}
 
 /* three figures side by side */
 .sf .st-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(1rem,3vw,3rem);border:0}
@@ -185,11 +183,12 @@ next:
 .sf-tag{margin:0 0 1.5rem;font-size:1.25rem;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
 
 .sf-torn{position:relative;overflow:hidden}
-.sf-tear--top{top:-1px;bottom:auto;transform:rotate(180deg);left:auto;right:0}
+.sf-tear--top{top:-2px;bottom:auto;transform:rotate(180deg);left:auto;right:0}
 
 .sf-desk .film,.reel .sf-desk .film{display:block;width:100%;height:auto;min-height:0;aspect-ratio:16/10;border-radius:var(--sf-screen-r);overflow:hidden;isolation:isolate} /* the shared reel makes .film a tall phone video */
 .sf-desk .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1} /* out of flow, so its own 750px cannot stretch the frame */
 .sf-desk .film__btn{width:30px;height:30px;right:8px;bottom:8px}
+.sf-desk .film__btn::after{content:"";position:absolute;inset:-7px} /* 44px to tap */
 .sf-tile .sf-desk .film{border-radius:clamp(3px,.35vw,6px)}
 .sf-vid.is-playing .i-play{display:none}
 .sf-vid.is-playing .i-pause{display:block}
@@ -202,9 +201,9 @@ next:
 .sf-dec{margin-bottom:var(--sf-sec)}
 /* one gap between sections, and round any heading inside one */
 .page .sf.st-m{padding-top:var(--sf-sec)}
-.page .sf.st-m[aria-labelledby="sf-story"]{padding-top:clamp(3rem,5vw,4.5rem)}
 .sf-sec{margin-top:var(--sf-sec)}
-.sf-sec:has(+ .st-bleed){margin-bottom:var(--sf-sec)}
+.sf-torn{margin-top:var(--sf-sec)}
+@media (min-width:1600px){.sf .st-bleed img{object-position:55% 15%}} /* wide crops keep the rider's head */
 .sf .st-screens__phone{height:clamp(440px,40vw,620px)}
 /* the park's own button: yellow, dark edge, a tilt on hover */
 .page .sf.sf-end{display:flex;justify-content:center;padding-bottom:var(--sf-sec)}
@@ -282,10 +281,40 @@ next:
 
 {% include "partials/tool-strip.njk" %}
 
+<section class="st-m st-reel sf" aria-labelledby="sf-story">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="sf-story">Rebuilding the website.</h2>
+      <p>Tom runs the Skate Farm, and he coached my son. In June 2025 its website still said “Opening in 2024”, and booking was a bare link. So I started again, on Framer.</p>
+    </div>
+  </div>
+  <div class="st sf-ba">
+    <figure>{{ iphone("then-before", then[0][3], "") }}<figcaption><strong>The old site</strong> Until June 2025</figcaption></figure>
+    <figure>{{ iphone("then-2025", then[1][3], "") }}<figcaption><strong>First launch</strong> June 2025</figcaption></figure>
+    <figure>{{ iphone("then-now", then[2][3], "") }}<figcaption><strong>Relaunch</strong> December 2026</figcaption></figure>
+  </div>
+</section>
+
+<section class="st-m st-reel sf" aria-labelledby="sf-cal">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="sf-cal">Finding a session is easier now.</h2>
+      <p>The old Bookwhen list gave you a date, a time and a name. To find out anything else you had to open each one, so finding the right session was hard work. In December 2026 I built a calendar into the site that shows the price, the spaces left and who it’s for.</p>
+    </div>
+  </div>
+  <div class="sf-sun">
+    {% reel "The booking calendar on a phone", "cards" %}
+    {%- for p in calendar %}<figure class="reel__item{% if p[0] == "bookwhen" %} sf-old{% else %} sf-new{% endif %}"><p class="sf-tag">{{ p[4] }}</p>{{ iphone("cal-" + p[0], p[3], "st-screens__phone") }}<figcaption class="reel__cap">{{ p[1] }}</figcaption></figure>{% endfor -%}
+    <figure class="reel__item sf-new"><p class="sf-tag">Off you go</p><span class="sf-ph sf-vid"><img class="st-screens__phone" src="assets/skatefarm/cal-go-iphone.webp" width="1000" height="1794" alt="" loading="lazy" decoding="async" draggable="false"><video data-src="assets/skatefarm/lets-roll.mp4" width="600" height="1220" muted loop playsinline preload="none" aria-label="Let’s roll: a wheel spins while the park hands you to Bookwhen."></video><button class="film__btn" type="button" aria-label="Play: Let’s roll, taking you to Bookwhen."><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></span><figcaption class="reel__cap">Book now, and you’re off to Bookwhen</figcaption></figure>
+    {% endreel %}
+  </div>
+  <div class="st-bleed sf-torn">{{ paper("sf-tear--top") }}{{ paper("") }}<img src="assets/skatefarm/park-sm.webp" srcset="assets/skatefarm/park-sm.webp 1200w, assets/skatefarm/park.webp 2400w" sizes="(max-width:760px) 190vw, 100vw" width="2400" height="1600" alt="A rider on a scooter on the park’s rail, with ramps and sponsor banners behind." loading="lazy" decoding="async"></div>
+</section>
+
 <section class="st st-m sf" aria-labelledby="sf-nums">
   <div class="sf-intro">
     <h2 id="sf-nums">More people are finding it.</h2>
-    <p>Since the new site launched in June 2025.</p>
+    <p>Google Analytics, June 2025 to December 2026.</p>
   </div>
   <dl class="sf-big">
     <div><dt>People</dt><dd>38,000</dd></div>
@@ -305,7 +334,7 @@ next:
         <tr><th scope="row">Listing views</th><td>829</td><td>3,400</td><td>4.1×</td></tr>
       </tbody>
     </table>
-    <p class="sf-fine">Old site: four weeks in April 2025, estimated from Google’s percentages. New site: average four weeks, September–November 2026; searches and listing views use four weeks in spring 2026.</p>
+    <p class="sf-fine">Old site: four weeks in April 2025, estimated from Google’s percentages. New site: average four weeks, September–November 2026; searches and listing views use four weeks in spring 2026. The park was new and growing too, so not all of this is down to the website.</p>
   </div>
 
   <div class="sf-block">
@@ -315,54 +344,12 @@ next:
         <div><dt>April 2025</dt><dd><b>934</b> Old site</dd></div>
         <div><dt>June 2025</dt><dd><b>3,009</b> New site launches</dd></div>
         <div><dt>January 2026</dt><dd><b>6,910</b> Best month</dd></div>
+        <div><dt>November 2026</dt><dd><b>4,720</b> Latest full month</dd></div>
       </dl>
-      <dl class="sf-reviews"><div><dt>Google reviews</dt><dd><b>343</b> <span>Up from about 20</span></dd></div></dl>
+      <dl class="sf-reviews"><div><dt>Google reviews</dt><dd><b>343</b> <span>About 20 when I started</span></dd></div></dl>
     </div>
-    <p class="sf-fine">April 2025 is Tom’s figure. Later visits are from Google Analytics.</p>
+    <p class="sf-fine">April 2025 is Tom’s own figure, so it may not be counted the same way. Later months are from Google Analytics.</p>
   </div>
-  <hr class="sf-rule">
-</section>
-
-<section class="st-m st-reel sf" aria-labelledby="sf-story">
-  <div class="st">
-    <div class="st-m__head">
-      <h2 id="sf-story">Rebuilding the website.</h2>
-      <p>Tom runs the Skate Farm, and he coached my son. In June 2025 its website still said “Opening in 2024”, and booking was a bare link. So I offered to start again. I had a new site up on Framer that month and I’ve worked on it ever since. In December 2026 I overhauled nearly everything.</p>
-    </div>
-  </div>
-  <div class="st sf-ba">
-    <figure>{{ iphone("then-before", then[0][3], "") }}<figcaption><strong>The old site</strong> Until June 2025</figcaption></figure>
-    <figure>{{ iphone("then-2025", then[1][3], "") }}<figcaption><strong>First launch</strong> June 2025</figcaption></figure>
-    <figure>{{ iphone("then-now", then[2][3], "") }}<figcaption><strong>Relaunch</strong> December 2026</figcaption></figure>
-  </div>
-</section>
-
-<section class="st-m st-reel sf" aria-labelledby="sf-cal">
-  <div class="st">
-    <div class="st-m__head">
-      <h2 id="sf-cal">Now booking is the easy bit.</h2>
-      <p>The old Bookwhen list gave you a date, a time and a name. To find out anything else you had to open each session. In December 2026 I built a calendar into the site that answers the questions first.</p>
-    </div>
-  </div>
-  <div class="sf-sun">
-    {% reel "The booking calendar on a phone", "cards" %}
-    {%- for p in calendar %}<figure class="reel__item{% if p[0] == "bookwhen" %} sf-old{% else %} sf-new{% endif %}"><p class="sf-tag">{{ p[4] }}</p>{{ iphone("cal-" + p[0], p[3], "st-screens__phone") }}<figcaption class="reel__cap">{{ p[1] }}</figcaption></figure>{% endfor -%}
-    <figure class="reel__item sf-new"><p class="sf-tag">Off you go</p><span class="sf-ph sf-vid"><img class="st-screens__phone" src="assets/skatefarm/cal-go-iphone.webp" width="1000" height="1794" alt="" loading="lazy" decoding="async" draggable="false"><video data-src="assets/skatefarm/lets-roll.mp4" width="600" height="1220" muted loop playsinline preload="none" aria-label="Let’s roll: a wheel spins while the park hands you to Bookwhen."></video><button class="film__btn" type="button" aria-label="Play: Let’s roll, taking you to Bookwhen."><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></span><figcaption class="reel__cap">Book now, and you’re off to Bookwhen</figcaption></figure>
-    {% endreel %}
-  </div>
-  <div class="st sf-sec">
-    <div class="st-m__head sf-booking">
-      <h2>What I improved in booking.</h2>
-      <p>People were dropping off between the website and Bookwhen, because finding a session in its long list was hard work.</p>
-    </div>
-    <ul class="sf-why">
-      <li><strong>What it costs</strong>The price sits on every session.</li>
-      <li><strong>Is there room?</strong>Spaces left, and full ones greyed out.</li>
-      <li><strong>Is it for me?</strong>Age, level and wheels in one tap.</li>
-      <li><strong>Find it fast</strong>Filter by wheels, time or type.</li>
-    </ul>
-  </div>
-  <div class="st-bleed sf-torn">{{ paper("sf-tear--top") }}{{ paper("") }}<img src="assets/skatefarm/park-sm.webp" srcset="assets/skatefarm/park-sm.webp 1200w, assets/skatefarm/park.webp 2400w" sizes="(max-width:760px) 190vw, 100vw" width="2400" height="1600" alt="A rider on a scooter on the park’s rail, with ramps and sponsor banners behind." loading="lazy" decoding="async"></div>
 </section>
 
 <section class="st-m sf sf-fun" aria-labelledby="sf-fun">
@@ -394,23 +381,17 @@ next:
     </div>
     <div class="sf-tiles">
       <figure class="sf-tile">{{ scroll("party", "The birthday parties page scrolling from top to bottom.") }}</figure>
-      <figure class="sf-tile sf-tile--pair">{{ iphone("page-about", "The About us page on an iPhone.") }}{{ iphone("page-lessons", "Lesson options and prices on an iPhone.") }}</figure>
+      <figure class="sf-tile sf-tile--pair">{{ iphone("page-which", "Which session is right for you, on an iPhone.") }}{{ iphone("page-lessons", "Lesson options and prices on an iPhone.") }}</figure>
       <figure class="sf-tile">{{ dk("cal", "The week view of the booking calendar on a desktop.") }}</figure>
-      <figure class="sf-tile sf-tile--big">{{ iphone("cal-over30s", "Over 30s skate night in the calendar: £10, all abilities, 20 spaces left.") }}</figure>
       <figure class="sf-tile sf-tile--art">{% for art in ["over-30s", "park-rats", "girls", "early-bird", "home-ed", "birthday"] %}<img src="assets/skatefarm/art-{{ art }}.webp" alt="{{ 'Drawings made for the session types.' if loop.first else '' }}" loading="lazy" decoding="async">{% endfor %}</figure>
-      <figure class="sf-tile">{{ dk("people", "The people behind the Farm: three coaches and the park dog.") }}</figure>
-      <figure class="sf-tile sf-tile--pair">{{ iphone("page-girls", "The women and girls sessions page on an iPhone.") }}{{ iphone("page-diff", "What makes the Skate Farm different, on an iPhone.") }}</figure>
-      <figure class="sf-tile">{{ dk("lessons", "Lesson options and prices on a desktop.") }}</figure>
-      <figure class="sf-tile sf-tile--sun"><img src="assets/skatefarm/skate-s-back.webp" width="510" height="503" alt="A drawing of a skateboard with flames coming off it." loading="lazy" decoding="async"></figure>
-      <figure class="sf-tile">{{ dk("community", "A park for the community, by the community.") }}</figure>
-      <figure class="sf-tile sf-tile--pair">{{ iphone("page-what", "What we do: sessions, lessons and parties, on an iPhone.") }}{{ iphone("page-parties", "Party packages on an iPhone.") }}</figure>
+      <figure class="sf-tile sf-tile--pair">{{ iphone("page-people", "The people behind the Farm, on an iPhone.") }}{{ iphone("page-community", "A park for the community, on an iPhone.") }}</figure>
       <figure class="sf-tile">{{ scroll("sessions", "The Sessions page scrolling from top to bottom, pausing on each section.") }}</figure>
     </div>
   </div>
   <div class="sf-gap sf-wide">
     {% reel "Pages of the site on a desktop", "cards" %}
     <figure class="reel__item">{{ scroll("about", "The About us page scrolling from top to bottom.") }}<figcaption class="reel__cap">About us</figcaption></figure>
-    {%- for p in [["parties","Party packages"],["diff","What makes it different"],["girls","Women and girls"]] %}<figure class="reel__item">{{ dk(p[0], p[1] + " on a desktop.") }}<figcaption class="reel__cap">{{ p[1] }}</figcaption></figure>{% endfor -%}
+    {%- for p in [["diff","What makes it different"],["girls","Women and girls"]] %}<figure class="reel__item">{{ dk(p[0], p[1] + " on a desktop.") }}<figcaption class="reel__cap">{{ p[1] }}</figcaption></figure>{% endfor -%}
     <figure class="reel__item">{{ scroll("location", "The page for people near Brighton scrolling from top to bottom.") }}<figcaption class="reel__cap">A location page: near Brighton</figcaption></figure>
     <figure class="reel__item">{{ dk("what", "What we do on a desktop.") }}<figcaption class="reel__cap">What we do</figcaption></figure>
     {% endreel %}
@@ -420,20 +401,13 @@ next:
       <h2>Why I went back to it.</h2>
       <p>I hadn’t visited the site in a while. When I did, the location pages were underperforming in places. By then I could connect Claude straight to Framer, so I redid them and tidied everything else while I was in there.</p>
     </div>
-    <ul class="sf-why sf-why--eight">
+    <ul class="sf-why">
       <li><strong>Connected to Framer</strong>Claude now works in Framer directly, through MCP.</li>
-      <li><strong>Location pages</strong>Redone, because they were underperforming in places.</li>
       <li><strong>New navigation</strong>A simpler header and menu, built for a phone.</li>
       <li><strong>A new sign-off</strong>A footer that ends each page properly.</li>
-      <li><strong>One type scale</strong>The same few sizes on every page.</li>
-      <li><strong>Even spacing</strong>Every section has the same padding.</li>
-      <li><strong>Components</strong>Repeated parts built once and reused.</li>
-      <li><strong>Tokens</strong>Colours, sizes and spacing set in one place.</li>
+      <li><strong>One system</strong>One type scale, even spacing, repeated parts built once.</li>
     </ul>
   </div>
-  {% reel "Pages of the site on a phone", "cards" %}
-  {%- for p in [["which","Find a session"],["lessons","Choose a lesson"],["people","The team"]] %}<figure class="reel__item">{{ iphone("page-" + p[0], p[1] + " on an iPhone.", "st-screens__phone") }}<figcaption class="reel__cap">{{ p[1] }}</figcaption></figure>{% endfor -%}
-  {% endreel %}
 </section>
 
 <section class="st st-m sf sf-end">
@@ -540,7 +514,7 @@ next:
   // SKATE: S, K, A, T, E take turns to flip over, hold and flip back. A
   // pointer, a tap or the keyboard turns a letter too, and the run waits.
   const letters = [...document.querySelectorAll(".sf-letter")];
-  let turn = 0, next = 0, over = null, held = false, running = false;
+  let turn = 0, next = 0, over = null, held = false, running = false, first = true; // the word reads SKATE for a while before anything turns
   const show = (l) => {
     if (over) { over.classList.remove("is-over"); over.setAttribute("aria-pressed", "false"); }
     over = l;
@@ -550,9 +524,10 @@ next:
     clearTimeout(turn);
     if (!running || held) return;
     turn = setTimeout(() => {
+      first = false;
       if (over) show(null); else { show(letters[next]); next = (next + 1) % letters.length; }
       run();
-    }, over ? 1500 : 800);
+    }, first ? 4000 : over ? 1500 : 800);
   };
   const flip = (on) => { running = on; run(); };
   const hold = (l) => { held = !!l; show(l); run(); };
