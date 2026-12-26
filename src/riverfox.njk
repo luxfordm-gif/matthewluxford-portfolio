@@ -1,77 +1,152 @@
 ---
 title: "River Fox Events · Case Study — Matthew Luxford"
-description: "A rebrand and full site rebuild for my wife's business — brand to live site, done end-to-end with AI, after hours, in a week."
+description: "How my wife’s events business went from an empty diary to booked out for Christmas: two garland pages, a film campaign and a site rebuilt for search."
 canonical: "https://matthewluxford.co.uk/riverfox.html"
 ogType: "article"
 ogImage: "https://matthewluxford.co.uk/assets/river-fox-events/og-image.jpg"
-ogImageAlt: "River Fox Events — a brand built end-to-end with AI"
-twitterImageAlt: "River Fox Events — a brand built end-to-end with AI"
+ogImageAlt: "River Fox Events, a Christmas campaign and website"
+twitterImageAlt: "River Fox Events, a Christmas campaign and website"
 fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700;800"
 accent: "#b9846a"
 accent2: "#b9846a"
-headVariant: "split"
-caseTitle: "River Fox<br>Events."
-caseLead: "Brand to live site in <strong>a week</strong>, after hours. Done end-to-end with AI — logo, brand book, tone, design, build, deploy. A side project for my wife's business, and a deliberate test of how far the AI stack actually takes you."
-meta:
-  role: "Brand, design &amp; build (everything)"
-  timeline: "2026 – Present"
-  scope: "Brand · Logo · Brand book · Web · SEO"
-prev:
-  slug: "reps.html"
-  title: "Reps."
+headVariant: "story"
+caseName: "River Fox Events"
+caseTitle: "Empty diary to booked out for Christmas."
+caseLead: "My wife Laura hangs garlands on front doors. My job: fill her December."
+tools: ["claude-code", "chatgpt", "higgsfield", "lovable", "react", "github", "netlify", "google-ads"]
+diy:
+  - { file: "carol-singers", cap: "The carol singers", alt: "Carol singers scatter as the porch garland falls down" }
+  - { file: "snowball", cap: "The snowball", alt: "A snowball knocks the porch garland down around a woman on her doorstep" }
+  - { file: "dog-and-squirrel", cap: "The dog", alt: "A dog chases a squirrel and pulls the porch garland down" }
+  - { file: "ladder-in-the-rain", cap: "The ladder", alt: "A woman on a stepladder in the rain watches her garland slide off the porch" }
+  - { file: "big-switch-on", cap: "The big switch-on", alt: "A family switches the garland lights on and everything goes dark" }
+  - { file: "wonky-garland", cap: "The wonky one", alt: "A homemade porch garland sags and drops onto the step" }
+  - { file: "tree", cap: "The collapse", alt: "A homemade garland frame collapses in a doorway" }
 next:
   slug: "jlr.html"
   title: "JLR."
 ---
 {% extends "layouts/case.njk" %}
 
+{% macro film(file, alt, cls, fileSm) -%}
+<div class="film {{ cls }}">
+  <video data-src="assets/river-fox-events/video/{{ file }}.mp4" poster="assets/river-fox-events/video/{{ file }}.webp"{% if fileSm %} data-src-sm="assets/river-fox-events/video/{{ fileSm }}.mp4" data-poster-sm="assets/river-fox-events/video/{{ fileSm }}.webp"{% endif %} muted loop playsinline preload="none" aria-label="{{ alt }}"></video>
+  <button class="film__btn" type="button" aria-label="Play: {{ alt }}"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+</div>
+{%- endmacro %}
+
+{% block pageStyles %}
+{{ super() }}
+{% include "partials/case-story.njk" %}
+{% endblock %}
+
 {% block caseBody %}
-{% case_hero_image "assets/river-fox-events/riverfox-hero.webp", "River Fox Events website shown across phone and tablet — homepage, themed children's parties page and the journal", "assets/river-fox-events/riverfox-hero.webp" %}
+<figure class="st st-hero" style="margin-block:0">
+  <picture>
+    <source media="(max-width: 760px)" srcset="assets/river-fox-events/garland-porch-dusk-sm.webp" />
+    <img src="assets/river-fox-events/garland-porch-dusk.webp" width="1536" height="1024" alt="A timber porch at dusk, wrapped in a thick spruce garland glowing with fairy lights, with a wreath on the front door" loading="eager" fetchpriority="high" />
+  </picture>
+</figure>
 
-{% case_body "Outgrowing the name." %}
-  <p><strong>Laura's</strong> my wife. She'd run her event styling business as <strong>Lollipop Balloons</strong> for years — beautiful work, loyal clients, a growing reputation. But the name boxed her in. <em>Lollipop Balloons</em> sounds like kids' parties. The work she's actually doing now — milestone celebrations, full venue styling, brand activations for <strong>P&amp;G, The Range and Foxhills</strong> — needs a brand that signals premium without going stiff.</p>
-  <p>So: rebrand the lot. New name, new identity, new site, new positioning. <strong>Premium, but personal. Considered, but warm.</strong></p>
-  <p>And I wanted to do every part of it with AI — not as a gimmick, but as a real test. Two briefs at once: <strong>a brand and site that lets Laura chase higher-end clients without apologising for it</strong>, and <strong>a learning brief for me</strong> — push every part of the AI stack and find where it holds and where it falls over. No formal scoping. An evening at the kitchen table, a Notion doc, and one idea: <em>ship the lot.</em></p>
-{% endcase_body %}
+<dl class="st st-facts">
+  <div><dt>Role</dt><dd>Brand, website, films, ads</dd></div>
+  <div><dt>Year</dt><dd>2026</dd></div>
+  <div><dt>Team</dt><dd>Me, and Laura on the ladder</dd></div>
+</dl>
 
-{% case_feature "assets/river-fox-events/riverfox-brand.svg", "River Fox Events brand exploration — logo, palette and type placeholder", "Brand exploration — half a dozen full concepts, sign-off in an evening." %}
+{% include "partials/tool-strip.njk" %}
 
-{% case_body "The last 20% is the job." %}
-  <p>ChatGPT's image-gen update landed mid-project. I used it for logo directions, brand-book mockups, mood boards, styling mocks — <strong>an afternoon's worth of exploration in minutes.</strong> Half a dozen full concepts over to Laura, sign-off in an evening. That used to be a week.</p>
-  <p>The win isn't doing the whole job. It's collapsing the part where you used to spin your wheels showing a client three logos they don't love.</p>
-  <p>But here's the bit nobody talks about — <strong>getting from 80% to 100% is still the slow graft.</strong> The AI hands you 80% in a flash. The last 20% is judgement, taste and time. That bit isn't automated. <em>Won't be for a while.</em></p>
-{% endcase_body %}
+<section class="st st-say">
+  <p>Laura makes gorgeous garlands. <span>Nobody was booking them.</span></p>
+</section>
 
-{% case_body "Fast, then findable." %}
-  <p>I prototyped it in <strong>Lovable</strong>. A working React site, quickly, with one big catch: the pages only filled in once the browser ran the code. <strong>Google's first look was close to a blank page.</strong> Not ideal for a small business that lives on local search.</p>
-  <p>So I moved it into <strong>Claude Code</strong>, kept React and fixed the catch. Every page is now <strong>full HTML before it goes live</strong>, with its own title, description and business details baked in. GitHub for the code, <strong>Netlify</strong> for the deploys.</p>
-  <p>Then the tidy-up: shared components, one set of styles. <strong>Change it once, every page updates.</strong></p>
-{% endcase_body %}
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>One page for homes.<br>One for shops.</h2>
+    <p>Homes want gorgeous. Shops want on‑brand, fitted around opening hours. So each got its own page and its own photos.</p>
+  </div>
+  <div class="st-pair">
+    <figure>
+      <div class="st-door">
+        <img src="assets/river-fox-events/garland-home-door.webp" width="1080" height="1350" loading="lazy" alt="A navy front door under a spruce garland packed with jewel-coloured baubles" />
+        <div class="phone">
+          <div class="phone__screen">
+            <div class="phone__status" aria-hidden="true"><span>9:41</span><i class="phone__cam"></i></div>
+            <img src="assets/river-fox-events/garlands-for-homes.webp" loading="lazy" alt="The River Fox page for homes on a phone, headed Christmas door garlands in Surrey" />
+            <i class="phone__nav" aria-hidden="true"></i>
+          </div>
+        </div>
+      </div>
+      <figcaption>Front doors</figcaption>
+    </figure>
+    <figure>
+      <div class="st-door">
+        <img src="assets/river-fox-events/garland-shop-door.webp" width="1080" height="1350" loading="lazy" alt="A pink studio shopfront with a frosted garland of red and white baubles" />
+        <div class="phone">
+          <div class="phone__screen">
+            <div class="phone__status" aria-hidden="true"><span>9:41</span><i class="phone__cam"></i></div>
+            <img src="assets/river-fox-events/garlands-for-businesses.webp" loading="lazy" alt="The River Fox page for businesses on a phone, showing garlands for shops and salons" />
+            <i class="phone__nav" aria-hidden="true"></i>
+          </div>
+        </div>
+      </div>
+      <figcaption>Shopfronts</figcaption>
+    </figure>
+  </div>
+</section>
 
-{% case_body "Rules beat prompts." %}
-  <p>The thing nobody tells you about Claude Code: the magic isn't in the prompts you write. It's in the <strong>default rules file</strong> you set up at the start. For River Fox I built a config that governs:</p>
-  <ul>
-    <li><strong>Word allowlists and blocklists</strong> for titles and meta — so it doesn't reach for the same five clichés on every page</li>
-    <li><strong>Dedup logic across location pages</strong> — Oxted and Reigate are eight miles apart, so their titles and share images can't share wording. Each town gets a fingerprint of its own, based on geography</li>
-    <li><strong>Tone-of-voice rules</strong> baked in — the same voice Laura signed off in the brand book, now enforced by config</li>
-    <li><strong>House style</strong> — UK spelling, em-dashes, no Oxford comma, parenthetical asides allowed</li>
-  </ul>
-  <p>The lesson: <strong>be detailed on the do's, but just as detailed on the don'ts.</strong> Prompt engineering is largely dead. What actually shapes the output is the standing rules file Claude Code reads on every task.</p>
-{% endcase_body %}
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>The first site loaded blank.</h2>
+    <p>It stayed empty until its code ran. Risky for search. I rebuilt how it publishes, so every page arrives with its words already in it.</p>
+  </div>
+  <picture>
+    <source media="(max-width: 760px)" srcset="assets/river-fox-events/river-fox-home-sm.webp" />
+    <img class="st-wide" src="assets/river-fox-events/river-fox-home.webp" width="2000" height="925" loading="lazy" alt="The River Fox Events homepage at Christmas: two laughing children in reindeer jumpers behind the words Be Christmas ready" />
+  </picture>
+</section>
 
-{% case_gallery "assets/river-fox-events/riverfox-gallery-1.svg", "River Fox Events live site — location page placeholder", "assets/river-fox-events/riverfox-gallery-2.svg", "River Fox Events journal — content for search placeholder" %}
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>Be Christmas ready.</h2>
+    <p>The campaign, and the two films that open the site. I made both with AI, without an actor or a camera crew. (Yes, the dog too.)</p>
+  </div>
+  <div class="st-films">
+    <figure>{{ film("christmas-ready-family-wide", "A family in Christmas jumpers cheers under a garland full of bright baubles", "film--wide") }}</figure>
+    <figure>{{ film("christmas-ready-pizzeria-tall", "A restaurant owner throws his arms up under a red and gold garland", "film--tall") }}</figure>
+  </div>
+</section>
 
-{% case_quote "Laura — River Fox Events" %}I'm over the moon with it. The brand finally matches the work I'm doing — I can confidently send the link to higher-end clients now and know it represents the business properly.{% endcase_quote %}
+<section class="st-m st-reel">
+  <div class="st">
+    <div class="st-m__head">
+      <h2>Don’t DIY it.</h2>
+      <p>Seven tiny disasters for Instagram and Facebook, also made with AI. Moral: should have called River Fox.</p>
+    </div>
+  </div>
+  {% reel "Seven short films of homemade garlands going wrong", "cards" %}
+  {%- for d in diy %}
+  <figure class="reel__item">{{ film("diy-" + d.file, d.alt, "") }}<figcaption class="reel__cap">{{ d.cap }}</figcaption></figure>
+  {%- endfor %}
+  {% endreel %}
+</section>
 
-{% case_body "Live is just the start." %}
-  <p>Same approach as <strong>The Skate Farm</strong>. Site went live, Search Console plugged in, every page now earns its place or gets reworked. <strong>Weekly iteration</strong> — what's ranking, what's not, where the demand is, what to build next. Less a launch, more a beginning. Running this one personally for Laura, same way I do for Tom at Skate Farm. Different business, same logic: <strong>ship it fast, sharpen it constantly, follow the data.</strong></p>
-  <p>End-to-end with AI is genuinely possible — brand to live site, by one person, after hours. But the AI won't tell you Google can't read your pages, and it won't write its own rules of engagement. <strong>You still need to know what the job needs.</strong> And a brand uplift, done with care, gives a business permission to compete in a different room. Laura's now quoting on jobs that used to feel out of reach. <em>That's the only success metric that matters.</em></p>
-  <p><a href="skatefarm.html">See how that's playing out at The Skate Farm ↗</a> &nbsp;·&nbsp; <a href="https://riverfoxevents.co.uk/" target="_blank" rel="noopener">Visit River Fox Events →</a></p>
-{% endcase_body %}
+<section class="st st-m">
+  <div class="st-m__head"><h2>Then people asked.</h2></div>
+  <dl class="st-nums">
+    <div><dt>31</dt><dd><strong>Enquiries through the website,</strong> 7&nbsp;to&nbsp;29&nbsp;November. September and October: none.</dd></div>
+    <div><dt>371</dt><dd><strong>Website visits,</strong> up from 66 in the 23 days before. (Google Ads were running too.)</dd></div>
+    <div><dt>5,509</dt><dd><strong>People reached on Instagram.</strong> Same weeks in 2025: 1,897.</dd></div>
+  </dl>
+</section>
 
-{% outcomes %}
-  {% outcome "1", "Week — after hours, start to ship" %}
-  {% outcome "1", "Person — AI throughout" %}
-  {% outcome "∞<em>.</em>", "SEO iterations now begin" %}
-{% endoutcomes %}
+<section class="st st-say st-quote">
+  <blockquote>
+    <p>“I’m over the moon with it. The brand finally matches the work I’m doing.”</p>
+    <footer>Laura, River Fox Events (and my wife)</footer>
+  </blockquote>
+  <a class="st-link" href="https://riverfoxevents.co.uk/" target="_blank" rel="noopener">Visit River Fox Events</a>
+</section>
+
+{% include "partials/film-script.njk" %}
 {% endblock %}

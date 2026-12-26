@@ -1,0 +1,37 @@
+{#- Silent films on a case study (.film, styles in partials/case-story.njk).
+    A film loads and plays while it's on screen. Its button stops it, and it
+    stays stopped. With reduced motion nothing plays until it's asked to. -#}
+<script>
+(() => {
+  const films = [...document.querySelectorAll(".film")];
+  if (!films.length) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const small = matchMedia("(max-width: 760px)").matches;
+  const play = (f) => {
+    const v = f.querySelector("video");
+    if (!v.src) v.src = (small && v.dataset.srcSm) || v.dataset.src;
+    v.play().catch(() => {});
+  };
+  films.forEach((f) => {
+    const v = f.querySelector("video"), b = f.querySelector(".film__btn");
+    if (small && v.dataset.posterSm) v.poster = v.dataset.posterSm;
+    f.dataset.stop = calm ? "1" : "";
+    const mark = () => {
+      f.classList.toggle("is-playing", !v.paused);
+      b.setAttribute("aria-label", (v.paused ? "Play: " : "Pause: ") + v.getAttribute("aria-label"));
+    };
+    v.addEventListener("play", mark); v.addEventListener("pause", mark); mark();
+    b.addEventListener("click", () => {
+      if (v.paused) { f.dataset.stop = ""; play(f); } else { f.dataset.stop = "1"; v.pause(); }
+    });
+  });
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) { if (!e.target.dataset.stop) play(e.target); }
+      else e.target.querySelector("video").pause();
+    }
+  }, { threshold: .45 });
+  films.forEach((f) => io.observe(f));
+})();
+</script>

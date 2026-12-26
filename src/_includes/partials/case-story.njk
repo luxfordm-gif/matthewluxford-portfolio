@@ -1,0 +1,93 @@
+{#- The ten-second case study: styles for a page made of a big result, one
+    photo, a row of facts and a few "moments" (a heading that makes the point,
+    one line, one large picture or film). Include it in a page's pageStyles
+    after super(). First used on River Fox. -#}
+<style>
+/* words sit on plain cream here, no dots */
+.page{background-image:none}
+/* head: a small project name over the result */
+.case__head--story{grid-template-columns:1fr;gap:clamp(1rem,1.8vw,1.5rem);padding-top:clamp(1.5rem,2.5vw,2.25rem);padding-bottom:clamp(2rem,3.4vw,3rem);margin-bottom:0}
+.case__name{margin:0;font-weight:600;font-size:clamp(1rem,.95rem + .3vw,1.2rem);letter-spacing:-.01em}
+.case__head--story .case__title{font-size:clamp(2.7rem,1rem + 6.2vw,7.4rem);line-height:.98}
+.case__head--story .case__lead{margin:0;max-width:34ch;font-size:clamp(1.15rem,1rem + .75vw,1.6rem);line-height:1.35}
+@media (max-width:760px){
+  .page > .back{padding-top:5.75rem}
+}
+
+.st{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad)}
+.st-hero img{width:100%;height:auto;border-radius:clamp(16px,2vw,28px);aspect-ratio:3/2;object-fit:cover}
+@media (max-width:760px){.st-hero{padding:0}.st-hero img{border-radius:0;aspect-ratio:4/5}}
+
+/* facts: plain type, one hairline */
+.st-facts{display:grid;grid-template-columns:repeat(3,auto) 1fr;gap:1rem clamp(2.5rem,6vw,6rem);margin-top:clamp(1.75rem,3vw,2.5rem);margin-bottom:clamp(2.75rem,5vw,4.5rem)}
+.st-facts div{margin:0}
+.st-facts dt{font-size:.85rem;color:var(--muted-strong);margin-bottom:.2rem}
+.st-facts dd{margin:0;font-weight:600;font-size:1.05rem;line-height:1.35}
+@media (max-width:760px){.st-facts{grid-template-columns:1fr 1fr;gap:1.25rem}.st-facts div:first-child{grid-column:1/-1}}
+
+/* one large statement */
+.st-say{padding-top:clamp(5rem,10vw,9.5rem)}
+.st-say p{margin:0;font-weight:600;font-size:clamp(1.75rem,1.1rem + 2.7vw,3.9rem);line-height:1.12;letter-spacing:-.035em;max-width:22ch;text-wrap:balance}
+.st-say span{color:var(--muted-strong)}
+
+/* a moment: the point, one line, one big picture */
+.st-m{padding-top:clamp(5.5rem,11vw,10.5rem)}
+.st-m__head{display:grid;grid-template-columns:1.75fr 1fr;gap:1rem clamp(2rem,6vw,6rem);align-items:end;margin-bottom:clamp(1.75rem,3.2vw,3rem)}
+.st-m h2{margin:0;font-weight:700;font-size:clamp(2.3rem,1.3rem + 3.6vw,5rem);line-height:1;letter-spacing:-.045em}
+.st-m__head p{margin:0;font-size:clamp(1.1rem,1rem + .45vw,1.35rem);line-height:1.5;color:var(--ink-2);max-width:36ch}
+.st-m__head p{padding-bottom:.35em}
+@media (max-width:880px){.st-m__head{grid-template-columns:1fr}}
+
+.st-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.75rem,1.6vw,1.5rem)}
+.st-pair figure,.st-films figure{margin:0}
+.st-door{position:relative;container-type:inline-size;aspect-ratio:4/5;border-radius:clamp(14px,1.6vw,22px);overflow:hidden}
+.st-door > img{width:100%;height:100%;object-fit:cover}
+/* the phone stands where the door is */
+.st-door .phone{--pw:45cqw;--sbg:#03241a;--sfg:#fff;--nbg:#f6f4ef; /* fixed */
+  position:absolute;left:50%;bottom:-7%;transform:translateX(-50%)}
+.st figcaption{margin-top:.85rem;font-size:.95rem;color:var(--muted-strong)}
+@media (max-width:760px){.st-pair{grid-template-columns:1fr;gap:1.75rem}}
+
+/* films: silent, play while on screen; the button stops and starts them */
+.film{position:relative;overflow:hidden;border-radius:clamp(14px,1.6vw,22px);background:#0d0d0d} /* fixed */
+.film video{display:block;width:100%;height:100%;object-fit:cover}
+.film__btn{
+  position:absolute;right:10px;bottom:10px;width:44px;height:44px;padding:0;border:0;border-radius:50%;
+  display:grid;place-items:center;cursor:pointer;
+  background:rgba(0,0,0,.5);color:#fff; /* fixed */
+}
+.film__btn:focus-visible{outline:2px solid #fff;outline-offset:2px} /* fixed */
+.film__btn svg{width:16px;height:16px;fill:currentColor}
+.film__btn .i-pause,.film.is-playing .film__btn .i-play{display:none}
+.film.is-playing .film__btn .i-pause{display:block}
+.st-films{display:grid;grid-template-columns:1.7778fr .5625fr;gap:clamp(.75rem,1.6vw,1.5rem)}
+.st-films .film--wide{aspect-ratio:16/9}
+.st-films .film--tall{aspect-ratio:9/16}
+@media (max-width:760px){
+  .st-films{grid-template-columns:1fr;gap:1.5rem}
+  .st-films .film--tall{aspect-ratio:3/4}
+  .st-films .film--wide{margin-inline:calc(var(--pad) * -1);border-radius:0}
+}
+.st-reel .reel{margin-top:0}
+.reel .film{height:clamp(440px,42vw,620px);aspect-ratio:9/16;width:auto}
+.reel .film video{pointer-events:none}
+.st-reel .reel__cap{font-size:.95rem;color:var(--ink-2)}
+@media (max-width:760px){.reel .film{height:auto;width:min(66vw,290px)}}
+
+.st-wide{width:100%;height:auto;border-radius:clamp(14px,1.6vw,22px);border:1px solid var(--line)}
+.st-say + .st-m{padding-top:clamp(4rem,7vw,6.5rem)}
+
+/* figures: big plain numbers between hairlines */
+.st-nums{margin:0;border-top:1px solid var(--line)}
+.st-nums div{display:grid;grid-template-columns:1.75fr 1fr;gap:.5rem clamp(2rem,6vw,6rem);align-items:center;padding:clamp(1.5rem,2.6vw,2.5rem) 0;border-bottom:1px solid var(--line)}
+.st-nums dt{font-weight:700;font-size:clamp(4rem,2rem + 8.2vw,11rem);line-height:.92;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.st-nums dd{margin:0;font-size:clamp(1.1rem,1rem + .45vw,1.35rem);line-height:1.45;color:var(--ink-2);max-width:32ch}
+.st-nums dd strong{color:var(--ink);font-weight:600}
+@media (max-width:760px){.st-nums div{grid-template-columns:1fr}}
+
+.st-quote{padding-bottom:clamp(5rem,9vw,8.5rem)}
+.st-quote blockquote{margin:0}
+.st-quote p{max-width:24ch}
+.st-quote footer{margin-top:1.25rem;color:var(--muted-strong)}
+.st-link{display:inline-block;margin-top:2rem;font-weight:600;border-bottom:1.5px solid currentColor;padding-bottom:2px}
+</style>
