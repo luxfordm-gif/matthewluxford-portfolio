@@ -1,10 +1,14 @@
 // Dot: a ball of ordered-dither dots with two solid eyes.
 // Drawn on a tiny grid (N x N) and scaled up with hard edges.
+// He is a little physical thing: pick him up, drop him, double tap to jump.
 
 const N = 96;                 // dots across the square
-const R = 27;                 // ball radius, in dots
-const CX = N / 2, CY = 52;    // where it rests
-const FLOOR = CY + R + 5;
+const R = 22;                 // ball radius, in dots
+const CX = N / 2;
+const FLOOR = 83;             // where he stands
+const REST_Y = FLOOR - R;     // his centre when he does
+const GRAVITY = 620;          // dots a second, a second
+const HIGH = FLOOR - 2 * R - 3;  // as high as his feet can go
 const HOLD_MS = 550, WAKE_MS = 3000, NOD_MS = 20000;
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -43,7 +47,7 @@ export default function mount(root, api) {
   canvas.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;border-radius:12px;';
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'button');
-  canvas.setAttribute('aria-label', 'Dot, a ball with two eyes. Space to poke it, hold space to send it to sleep, left and right arrows to stretch it.');
+  canvas.setAttribute('aria-label', 'Dot, a ball with two eyes. Space to poke him, hold space to send him to sleep, J or Enter to make him jump, left and right arrows to move him.');
   canvas.className = 'toy-dot';
   const ringCss = document.createElement('style');
   ringCss.textContent = '.toy-dot:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}';
@@ -66,7 +70,15 @@ export default function mount(root, api) {
   const trail = [];                       // the eyes look where the finger was a moment ago
   let pointerSeen = -1e9, attention = now();
   // body
-  let pull = 0, pullV = 0, pullTo = 0;    // sideways stretch
+  // x is off centre, h is how far his feet are off the floor (both in dots)
+  const body = { x: 0, h: 0, vx: 0, vh: 0, mode: 'rest', tx: 0, th: 0, wait: 0, leap: null, landed: -1e9, bounced: false };
+  // stretch, as a little tensor: (a, b) = amount x (cos 2θ, sin 2θ), so a wobble
+  // through zero turns a stretch into a squash along the same line
+  let sa = 0, sb = 0, sav = 0, sbv = 0, lead = 0;
+  // the eyes ride on their own spring, so they arrive a beat after he does
+  let eyeX = CX, eyeY = REST_Y, eyeVX = 0, eyeVY = 0;
+  let lastTap = -1e9;
+  let cx = CX, cy = REST_Y;               // where he was last drawn
   let squash = 0, squashV = 0;
   let scatter = 0, scatterV = 0;
   let cross = 0, crossUntil = 0;
@@ -145,44 +157,46 @@ export default function mount(root, api) {
       }
     }
 
-    // shape
+    // shape: squash keeps his volume, then any stretch along the direction he's pulled
     const breathe = reduced ? 0 : Math.sin(t / (night || doze > .5 ? 900 : 620)) * (night || doze > .5 ? .03 : .012);
-    const sq = squash + breathe + doze * .07 + dusk * .05;
-    const ap = Math.abs(pull), dir = pull < 0 ? -1 : 1;
-    const front = R * (1 + ap * .62 + sq * .5), back = R * (1 - ap * .04 + sq * .5);
-    const ry = R * (1 - sq * .7) / (1 + ap * .22);
-    const cx = CX + pull * R * .3;
-    const cy = CY + (R - ry) * .9 + (reduced ? 0 : doze * Math.max(0, Math.sin(t / 1400)) * 1.5);
+    const sq = clamp(squash + breathe + doze * .07 + dusk * .05, -.3, .38);
+    const sy = 1 - sq, sx = 1 / sy;
+    const m = Math.min(.5, Math.hypot(sa, sb)), th = Math.atan2(sb, sa) / 2;
+    const k = Math.exp(m), co = Math.cos(th), si = Math.sin(th);
+    const hx = R * sx * Math.hypot(co * k, si / k), hy = R * sy * Math.hypot(si * k, co / k);
+    cx = clamp(CX + body.x, hx * 1.08 + 1, N - hx * 1.08 - 1);
+    cy = FLOOR - body.h - R * sy + (reduced ? 0 : doze * Math.max(0, Math.sin(t / 1400)) * 1.5);
+    cy = clamp(cy, hy + 1, N - hy - 1);
 
-    // contact shadow
-    const sw = (front + back) / 2 * .86;
+    // contact shadow: smaller and fainter the higher he is
+    const up = clamp(body.h / HIGH);
+    const sw = R * sx * (1 - up * .45);
     for (let y = -3; y <= 3; y++) for (let x = -Math.ceil(sw) - 8; x <= sw + 8; x++) {
-      const gx_ = Math.round(cx - lx * 3 + x), gy_ = FLOOR + y;
+      const gx_ = Math.round(cx - lx * 3 + x), gy_ = FLOOR + 5 + y;
       const q = (x / sw) ** 2 + (y / 3.4) ** 2;
-      if (q < 1 && bayer(gx_, gy_) < (1 - q) * (C.darkTheme ? .34 : .42) * (1 - dusk * .6)) put(gx_, gy_, C.darkTheme ? C.muted : C.ink);
+      if (q < 1 && bayer(gx_, gy_) < (1 - q) * (C.darkTheme ? .34 : .42) * (1 - dusk * .6) * (1 - up * .5)) put(gx_, gy_, C.darkTheme ? C.muted : C.ink);
     }
 
     // body: each dot is shaded where it belongs, then thrown outwards when scattered
     const Lx = lerp(lx, .6, dusk) * .78, Ly = lerp(ly, -.6, dusk) * .78;
     const Lz = Math.sqrt(Math.max(.12, 1 - Lx * Lx - Ly * Ly));
-    const x0 = Math.floor(cx - (dir < 0 ? front : back)) - 1, x1 = Math.ceil(cx + (dir < 0 ? back : front)) + 1;
     const lo = dusk > .5 ? C.nightLo : C.lo, hi = dusk > .5 ? C.nightHi : C.hi;
-    for (let y = Math.floor(cy - ry) - 1; y <= cy + ry + 1; y++) for (let x = x0; x <= x1; x++) {
-      const dx = x + .5 - cx;
-      const rx = dx * dir > 0 ? front : back;
-      const u = dx / rx;
-      // the stretched side necks in a little, like toffee
-      const neck = dx * dir > 0 ? 1 - ap * .2 * Math.sin(Math.min(1, Math.abs(u)) * Math.PI) : 1;
-      const v = (y + .5 - cy) / (ry * neck);
-      const q = u * u + v * v;
+    const ex_ = Math.ceil(hx * 1.3) + 1, ey_ = Math.ceil(hy * 1.3) + 1;
+    for (let y = Math.floor(cy) - ey_; y <= cy + ey_; y++) for (let x = Math.floor(cx) - ex_; x <= cx + ex_; x++) {
+      const X = (x + .5 - cx) / sx, Y = (y + .5 - cy) / sy;
+      const a = (X * co + Y * si) / (k * R);
+      // the leading end draws out thinner, like toffee
+      const b = (Y * co - X * si) * k / R * (1 + m * .5 * clamp(a * lead, -.4, 1));
+      const q = a * a + b * b;
       if (q > 1) continue;
+      const u = a * co - b * si, v = a * si + b * co;
       const z = Math.sqrt(1 - q);
       const diff = Math.max(0, u * Lx + v * Ly + z * Lz);
       const spec = Math.pow(diff, 24);
       let light = .06 + diff * diff * .84 + spec * .4;
       light += Math.max(0, -(u * Lx + v * Ly)) * Math.pow(q, 3) * .55; // bounce light on the far rim
       let c = light > bayer(x, y) ? hi : lo;
-      if (q > .885) {                                                    // a clean edge
+      if (q > .86) {                                                     // a clean edge
         const lit = u * Lx + v * Ly > .45;
         if (!C.darkTheme || dusk > .5) c = dusk > .5 ? (lit ? hi : lo) : lo;
         else c = lit ? hi : (bayer(x, y) < .55 ? C.muted : lo);
@@ -191,20 +205,21 @@ export default function mount(root, api) {
       if (Math.abs(scatter) > .01) {
         const i = y * N + x, h = hash(i), h2 = hash(i + 7919);
         const a = Math.atan2(v, u) + (h - .5) * 1.8;
-        const m = scatter * (2 + h2 * h2 * 17);
-        ox += Math.cos(a) * m; oy += Math.sin(a) * m * .8;
+        const far = scatter * (2 + h2 * h2 * 16);
+        ox += Math.cos(a) * far; oy += Math.sin(a) * far * .8;
       }
       put(ox, oy, c);
     }
 
-    // eyes
-    const faceX = cx + gx * 5.5 + pull * R * .24;
-    const faceY = cy - 3 + gy * 4 + doze * 2;
+    // eyes: they squash with him, and trail a little behind
+    const lagX = clamp(eyeX - cx, -4, 4), lagY = clamp(eyeY - cy, -5, 5);
+    const faceX = cx + gx * 4.5 + lagX;
+    const faceY = cy - 2.5 + gy * 3.2 + doze * 2 + lagY - (sq < 0 ? -sq * 6 : -sq * 3);
     const open = lids;
-    const wide = startled > t ? 2 : 0;
-    const H = 14 + wide, W = 10;
+    const wide = startled > t || body.mode === 'held' ? 2 : 0;
+    const H = Math.round((12 + wide) * clamp(sy, .72, 1.18)), W = 8;
     [-1, 1].forEach(side => {
-      const ex = Math.round(faceX + side * (8 + ap * 2) - W / 2);
+      const ex = Math.round(faceX + side * 6.5 * clamp(sx, .9, 1.25) - W / 2);
       const h = Math.max(0, Math.round(H * open));
       const ey = Math.round(faceY - h / 2 + (1 - open) * 3);
       if (h <= 2) {
@@ -221,13 +236,13 @@ export default function mount(root, api) {
       }
       // cross: the lid cuts down towards the middle
       const lid = cross > .05 ? x => cross * (side < 0 ? x : W - 1 - x) / (W - 1) * 6 + cross * 1.5 : null;
-      pill(ex - 1, ey - 1, W + 2, h + 2, 5, C.black, lid && (x => lid(clamp(x - 1, 0, W - 1))));
-      pill(ex, ey, W, h, 4, C.white, lid && (x => lid(x) + 1));
-      const pw = 6, ph = Math.max(1, Math.min(h - 2, 9 + wide));
-      const bx = ex + Math.round((W - pw) / 2 + clamp(gx * 2.4 - side * cross, -2, 2));
-      const by = ey + Math.round((h - ph) / 2 + clamp(gy * 2.4 + cross * 1.5, -2, 2));
-      pill(bx, by, pw, ph, 2.5, C.black, lid && (x => lid(clamp(x + bx - ex, 0, W - 1)) + 1 - (by - ey)));
-      if (h > 7 && dusk < .5) { put(bx + 1, by + 1, C.white); put(bx + 2, by + 1, C.white); put(bx + 1, by + 2, C.white); put(bx + 2, by + 2, C.white); }
+      pill(ex - 1, ey - 1, W + 2, h + 2, 4, C.black, lid && (x => lid(clamp(x - 1, 0, W - 1))));
+      pill(ex, ey, W, h, 3.2, C.white, lid && (x => lid(x) + 1));
+      const pw = 5, ph = Math.max(1, Math.min(h - 2, 8));
+      const bx = ex + Math.round((W - pw) / 2 + clamp(gx * 2 - side * cross + lagX * .25, -1.5, 1.5));
+      const by = ey + Math.round((h - ph) / 2 + clamp(gy * 2 + cross * 1.5 + lagY * .3, -2, 2));
+      pill(bx, by, pw, ph, 2, C.black, lid && (x => lid(clamp(x + bx - ex, 0, W - 1)) + 1 - (by - ey)));
+      if (h > 6 && dusk < .5) { put(bx + 1, by + 1, C.white); put(bx + 2, by + 1, C.white); put(bx + 1, by + 2, C.white); put(bx + 2, by + 2, C.white); }
       // brows slant in
       if (cross > .25) {
         for (let x = -1; x <= W; x++) {
@@ -282,16 +297,8 @@ export default function mount(root, api) {
     if (t > crossUntil && !(press && press.rubbing)) cross += (0 - cross) * (reduced ? 1 : k(.08));
     else cross += (1 - cross) * (reduced ? 1 : k(.3));
 
-    // springs, in small steps so they stay calm on a slow frame
-    for (let left = dt; left > 0; left -= 1 / 120) {
-      const h = Math.min(left, 1 / 120);
-      if (reduced) { pull = pullTo; squash = 0; scatter = 0; break; }
-      if (press) { pull += (pullTo - pull) * Math.min(1, h * 22); pullV = 0; }
-      else { pullV += (-pull * 210 - pullV * 9) * h; pull += pullV * h; }
-      const sqTo = press && !night ? .09 : 0;
-      squashV += ((sqTo - squash) * 320 - squashV * 13) * h; squash += squashV * h;
-      scatterV += (-scatter * 60 - scatterV * (press && press.rubbing ? 6 : 8.5)) * h; scatter += scatterV * h;
-    }
+    // small steps, so he stays calm on a slow frame
+    for (let left = dt; left > 0; left -= 1 / 120) step(Math.min(left, 1 / 120), t);
 
     dusk += ((night ? 1 : 0) - dusk) * (reduced ? 1 : k(.07));
 
@@ -308,11 +315,103 @@ export default function mount(root, api) {
     lids = reduced || (b >= 0 && b < 1) ? want : lids + (want - lids) * k(.28);
   }
 
+  // ---------- the body ----------
+  function launch(height, drift) {
+    const vh = Math.sqrt(2 * GRAVITY * height);
+    body.mode = 'air'; body.vh = vh; body.bounced = false;
+    body.vx = drift / (2 * vh / GRAVITY * 1.08);
+    if (!reduced) { squash = -.24; squashV = -1; }
+  }
+  // a jump starts with a crouch: the anticipation is what sells it
+  function jump(height = HIGH - 4, drift = -body.x, quiet) {
+    if (body.mode !== 'rest' || night) return;
+    attention = now(); doze = 0;
+    if (reduced) { launch(Math.min(height, 7), drift); wake(); return; }
+    body.mode = 'crouch';
+    body.wait = quiet ? .11 : .16;
+    body.leap = { height, drift, quiet };
+    wake();
+  }
+  function land(speed) {
+    const hard = clamp(speed / 190, 0, 1.25);
+    body.h = 0;
+    if (!reduced) {
+      squash += .25 * hard; squashV += 4.4 * hard;
+      eyeVY += speed * .35;
+    }
+    if (!reduced && !body.bounced && speed > 80) {      // one little bounce
+      body.bounced = true; body.vh = speed * .36; body.vx *= .45;
+      tone(150, 90, .09, .05 * hard, 'triangle');
+    } else {
+      body.mode = 'rest'; body.vh = body.vx = 0; body.landed = now();
+    }
+  }
+  function step(h, t) {
+    if (body.mode === 'held') {
+      if (reduced) { body.x = body.tx; body.h = body.th; body.vx = body.vh = 0; }
+      else {                                            // follows the finger on a loose spring
+        body.vx += ((body.tx - body.x) * 240 - body.vx * 19) * h;
+        body.vh += ((body.th - body.h) * 240 - body.vh * 19) * h;
+        body.x += body.vx * h; body.h = Math.max(0, body.h + body.vh * h);
+      }
+    } else if (body.mode === 'air') {
+      // a touch of hang at the top of the arc
+      body.vh -= GRAVITY * (Math.abs(body.vh) < 55 && body.h > 8 ? .55 : 1) * h;
+      body.h += body.vh * h; body.x += body.vx * h;
+      if (body.h > HIGH) { body.h = HIGH; body.vh = Math.min(body.vh, 0); }
+      const wall = CX - R - 3;
+      if (Math.abs(body.x) > wall) { body.x = Math.sign(body.x) * wall; body.vx *= -.4; }
+      if (body.h <= 0 && body.vh < 0) land(-body.vh);
+    } else if (body.mode === 'crouch') {
+      body.wait -= h;
+      if (body.wait <= 0) {
+        const l = body.leap;
+        launch(l.height, l.drift);
+        if (!l.quiet) tone(260, 620, .2, .05, 'triangle');
+      }
+    } else if (!press && !night && Math.abs(body.x) > 3 && t - body.landed > 650) {
+      jump(Math.min(13, 6 + Math.abs(body.x) * .35), -body.x, true);   // hops back to the middle
+    }
+
+    if (reduced) { squash = 0; scatter = 0; sa = sb = 0; eyeX = CX + body.x; eyeY = FLOOR - body.h - R; return; }
+
+    // squash: pushed down to crouch, drawn long while he's moving fast, a wobble otherwise
+    let to = 0, stiff = 420, damp = 13;
+    if (body.mode === 'crouch') { to = .27; stiff = 520; damp = 34; }
+    else if (body.mode === 'air') { to = -clamp(Math.abs(body.vh) / 210) * .17; stiff = 300; damp = 24; }
+    else if (press && !night && body.mode === 'rest') to = .09;
+    squashV += ((to - squash) * stiff - squashV * damp) * h; squash += squashV * h;
+
+    // stretch along the pull
+    let ta = 0, tb = 0;
+    if (body.mode === 'held') {
+      const dx = (body.tx - body.x) * .034 + body.vx * .0017;
+      const dy = -((body.th - body.h) * .034 + body.vh * .0017);
+      const d = Math.hypot(dx, dy);
+      if (d > .01) {
+        const amt = Math.min(.3, d), a2 = 2 * Math.atan2(dy, dx);
+        ta = Math.cos(a2) * amt; tb = Math.sin(a2) * amt;
+        const th = Math.atan2(sb, sa) / 2;
+        lead += ((Math.cos(th) * dx + Math.sin(th) * dy > 0 ? 1 : -1) - lead) * Math.min(1, h * 14);
+      }
+    } else lead += -lead * Math.min(1, h * 5);
+    sav += ((ta - sa) * 300 - sav * 12) * h; sa += sav * h;
+    sbv += ((tb - sb) * 300 - sbv * 12) * h; sb += sbv * h;
+
+    // eyes: follow-through
+    const wantX = CX + body.x, wantY = FLOOR - body.h - R;
+    eyeVX += ((wantX - eyeX) * 520 - eyeVX * 26) * h; eyeX += eyeVX * h;
+    eyeVY += ((wantY - eyeY) * 520 - eyeVY * 26) * h; eyeY += eyeVY * h;
+
+    scatterV += (-scatter * 60 - scatterV * (press && press.rubbing ? 6 : 8.5)) * h; scatter += scatterV * h;
+  }
+  const still = () => body.mode === 'rest' && Math.abs(squash) + Math.abs(squashV) / 20 + Math.abs(sa) + Math.abs(sb) + Math.abs(scatter) < .035;
+
   function frame(t) {
     raf = 0;
     if (dead || !visible || document.hidden) return;
     // left to itself it runs at 30fps; a finger or a moving spring gets every frame
-    const idle = !press && Math.abs(pull) + Math.abs(squash) + Math.abs(scatter) < .03;
+    const idle = !press && still();
     if (idle && last && t - last < 32) { wake(); return; }
     const dt = last ? clamp((t - last) / 1000, 0, .05) : 1 / 60;
     last = t;
@@ -320,7 +419,7 @@ export default function mount(root, api) {
     update(n, dt);
     render(n);
     // with reduced motion nothing idles: stop once settled
-    const busy = !reduced || press || n - blinkFrom < 250 || Math.abs(gx - gtx) + Math.abs(dusk - (night ? 1 : 0)) + trail.length > .01 || n < crossUntil + 100;
+    const busy = !reduced || press || body.mode !== 'rest' || Math.abs(body.x) > 3 || n - blinkFrom < 250 || Math.abs(gx - gtx) + Math.abs(dusk - (night ? 1 : 0)) + trail.length > .01 || n < crossUntil + 100;
     if (busy) wake(); else last = 0;
   }
   function wake() {
@@ -338,7 +437,7 @@ export default function mount(root, api) {
   const pip = () => { tone(660, 700, .09, .07); tone(990, 1040, .13, .06, 'sine', .09); };
   const grumble = () => { tone(150, 92, .22, .05, 'triangle'); tone(128, 80, .26, .045, 'triangle', .14); };
   const lullaby = () => { tone(523, 520, .5, .04); tone(392, 388, .8, .035, 'sine', .28); };
-  const boing = p => tone(190 + p * 90, 380 + p * 60, .2, .045, 'triangle');
+  const boing = () => tone(240, 430, .2, .045, 'triangle');
 
   // ---------- input ----------
   function look(x, y) {
@@ -346,10 +445,16 @@ export default function mount(root, api) {
     pointerSeen = now();
     if (reduced) { gtx = tx; gty = ty; } else trail.push({ t: now(), x: tx, y: ty });
   }
-  function aim(e) {
+  // the pointer, in dots
+  function dot(e) {
     const r = canvas.getBoundingClientRect();
-    if (!r.width) return;
-    look((e.clientX - r.left - r.width * CX / N) / r.width * 1.7, (e.clientY - r.top - r.height * CY / N) / r.height * 1.7);
+    const k = N / (r.width || 1);
+    return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k };
+  }
+  const onHim = p => Math.hypot(p.x - cx, p.y - cy) < R * 1.18;
+  function aim(e) {
+    const p = dot(e);
+    look((p.x - cx) / N * 1.7, (p.y - cy) / N * 1.7);
   }
   function rouse() {
     if (doze > .5) { startled = now() + 500; squashV -= 2.2; blinkFrom = now() + 120; }
@@ -372,28 +477,37 @@ export default function mount(root, api) {
     if (!reduced) squashV -= 2;
     wake();
   }
-  function begin(x) {
-    clearTimeout(wakeTimer); wakeTimer = 0;
+  function poke() {
+    blinkFrom = now(); blinkAt = now() + 2500;
+    if (!reduced) squashV += 4.6;
+    if (now() < crossUntil) grumble(); else pip();
+  }
+  // p is in dots; him says the press started on his body
+  function begin(p, him, when = now()) {
     clearTimeout(holdTimer);
+    if (him) { clearTimeout(wakeTimer); wakeTimer = 0; }
     rouse();
-    press = { x, last: x, moved: false, rubbing: false, at: now() };
+    press = { x: p.x, y: p.y, last: p.x, him, moved: false, rubbing: false, at: when, ox: body.x - p.x, oh: body.h + p.y };
     turns = []; lastDir = 0; swing = 0;
-    holdTimer = setTimeout(sleep, HOLD_MS);
+    if (him) {
+      // catching him mid-air stops him in your hand
+      if (body.mode !== 'rest') { body.mode = 'held'; body.tx = body.x; body.th = body.h; body.vx = body.vh = 0; }
+      holdTimer = setTimeout(sleep, HOLD_MS);
+    }
     wake();
   }
-  // x in ball radii from where the press began
-  function drag(x) {
+  function drag(p) {
     if (!press) return;
-    const d = x - press.last;
-    press.last = x;
-    const off = x - press.x;
-    if (Math.abs(off) > .22 && !press.moved) {
+    const d = (p.x - press.last) / R;
+    press.last = p.x;
+    if (!press.moved && Math.hypot(p.x - press.x, p.y - press.y) > 4) {
       press.moved = true;
       clearTimeout(holdTimer); holdTimer = 0;
-      if (night) wakeUp();
+      if (press.him && night) wakeUp();
+      if (press.him) body.mode = 'held';
     }
-    if (!press.moved) return;
-    // a rub is several quick changes of direction
+    if (!press.moved || !press.him) return;
+    // a rub is several quick changes of direction, side to side
     const dir = Math.sign(d);
     if (dir) {
       if (dir !== lastDir) {
@@ -407,51 +521,60 @@ export default function mount(root, api) {
       if (!press.rubbing) grumble();
       press.rubbing = true;
       crossUntil = now() + 1800;
-      scatterV += Math.min(Math.abs(d), .8) * 5.5;
-      scatterV = Math.min(scatterV, 9);
+      scatterV = Math.min(9, scatterV + Math.min(Math.abs(d), .8) * 5.5);
     }
-    pullTo = clamp(off * .6, -.74, .74) * (press.rubbing ? .3 : 1);
+    const wall = CX - R - 3, give = press.rubbing ? .35 : 1;
+    body.tx = clamp((p.x + press.ox) * give, -wall, wall);
+    body.th = clamp((press.oh - p.y) * give, 0, HIGH);
     attention = now();
     wake();
   }
-  function end(cancelled) {
+  function end(cancelled, when = now()) {
     if (!press) return;
     clearTimeout(holdTimer); holdTimer = 0;
     const p = press; press = null;
-    const stretched = Math.abs(pull);
-    pullTo = 0;
     attention = now();
-    if (night) {
-      if (!cancelled && now() - p.at < 300) { wakeUp(); pip(); }
-      else wakeTimer = setTimeout(wakeUp, WAKE_MS);
-    } else if (!cancelled) {
-      if (!p.moved) {
-        blinkFrom = now(); blinkAt = now() + 2500;
-        if (!reduced) squashV += 4.6;
-        if (now() < crossUntil) grumble(); else pip();
-      } else if (!p.rubbing && stretched > .25) {
-        boing(stretched);
-      }
+    if (body.mode === 'held') {              // let go: gravity takes over, keeping the throw
+      body.mode = 'air'; body.bounced = false;
+      body.vx = clamp(body.vx * .6, -90, 90);
+      body.vh = clamp(body.vh * .6, -240, 190);
+      if (reduced) { body.vx = -body.x * 2; body.vh = 0; }
+      if (!cancelled && !p.rubbing && body.h > 6) boing();
     }
+    const tap = !cancelled && !p.moved && when - p.at < 300;
+    if (night) {
+      if (tap && p.him) { wakeUp(); pip(); }
+      else if (!wakeTimer) wakeTimer = setTimeout(wakeUp, WAKE_MS);
+    } else if (tap) {
+      if (when - lastTap < 380) { lastTap = -1e9; jump(); }
+      else { lastTap = when; if (p.him) poke(); }
+    } else if (!cancelled && !p.moved && p.him) pip();
     wake();
   }
 
   const ac = new AbortController();
   const on = (t, type, fn, opts) => t.addEventListener(type, fn, { signal: ac.signal, ...opts });
   let pid = null;
-  const unit = e => { const r = canvas.getBoundingClientRect(); return (e.clientX - r.left) / (r.width * R / N || 1); };
   on(canvas, 'pointerdown', e => {
     if (e.button > 0 || pid !== null) return;
     pid = e.pointerId;
     try { canvas.setPointerCapture(pid); } catch {}
-    aim(e); begin(unit(e));
+    const p = dot(e);
+    aim(e); begin(p, onHim(p), e.timeStamp);
   });
-  on(canvas, 'pointermove', e => { if (e.pointerId === pid) { aim(e); drag(unit(e)); } });
-  const up = e => { if (e.pointerId !== pid) return; pid = null; end(e.type !== 'pointerup'); };
+  on(canvas, 'pointermove', e => { if (e.pointerId === pid) { aim(e); drag(dot(e)); } });
+  const up = e => { if (e.pointerId !== pid) return; pid = null; end(e.type !== 'pointerup', e.timeStamp); };
   on(canvas, 'pointerup', up);
   on(canvas, 'pointercancel', up);
   on(canvas, 'lostpointercapture', up);
   on(canvas, 'contextmenu', e => e.preventDefault());
+  // a finger that lands on him drags him; one that lands beside him scrolls the page
+  let holding = false;
+  on(canvas, 'touchstart', e => {
+    holding = onHim(dot(e.changedTouches[0]));
+    if (holding && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  on(canvas, 'touchmove', e => { if (holding && e.cancelable) e.preventDefault(); }, { passive: false });
   // a mouse elsewhere on the page: it watches, and the light moves
   on(window, 'pointermove', e => {
     if (!visible || pid !== null || e.pointerType !== 'mouse' || reduced) return;
@@ -467,27 +590,31 @@ export default function mount(root, api) {
     wake();
   }, { passive: true, capture: true });
 
-  // keyboard: space is a finger, arrows are a sideways drag
-  let keyDown = false, keyX = 0;
+  // keyboard: space is a finger, J or Enter jumps, arrows carry him side to side
+  let keyDown = false;
+  const at = () => ({ x: CX + body.x, y: FLOOR - R - body.h });
   on(canvas, 'keydown', e => {
-    if (e.key === ' ' || e.key === 'Enter') {
+    if (e.key === ' ') {
       e.preventDefault();
-      if (!e.repeat && !press) { keyDown = true; begin(0); }
+      if (!e.repeat && !press) { keyDown = true; begin(at(), true); }
+    } else if (e.key === 'Enter' || e.key === 'j' || e.key === 'J') {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (night) wakeUp(); else jump();
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       if (pid !== null || keyDown) return;
       const s = e.key === 'ArrowLeft' ? -1 : 1;
-      if (!press) { begin(0); keyX = 0; }
+      if (!press) begin({ x: CX, y: REST_Y }, true);
       clearTimeout(holdTimer); holdTimer = 0;
       clearTimeout(keyTimer);
-      keyX = s * 1.1;
       look(s, 0);
-      drag(keyX);
+      drag({ x: CX + s * 22, y: REST_Y - 6 });
       keyTimer = setTimeout(() => end(false), 420);
     }
   });
   on(canvas, 'keyup', e => {
-    if ((e.key === ' ' || e.key === 'Enter') && keyDown) { e.preventDefault(); keyDown = false; end(false); }
+    if (e.key === ' ' && keyDown) { e.preventDefault(); keyDown = false; end(false); }
   });
   on(canvas, 'blur', () => { if (keyDown) { keyDown = false; end(true); } });
 
