@@ -15,10 +15,8 @@
 .cs figure:not(.st):not(.reel__item){margin:0}
 /* section heads: the heading across the full width, the words under it */
 .page .cs .st-m__head{grid-template-columns:1fr;gap:var(--g-5)}
-.cs .cs-intro h2{margin:0}
-.cs .cs-intro p{margin:.6rem 0 0;font-size:clamp(1.05rem,1rem + .4vw,1.3rem);color:var(--muted)}
 .cs-big{display:flex;gap:clamp(2rem,7vw,7rem);margin:var(--cs-gap) 0 0}
-.cs-big div{display:flex;flex-direction:column-reverse}
+.cs-big div{display:flex;flex-direction:column-reverse;justify-content:flex-end} /* figures level when the labels wrap differently */
 .cs-big dd{margin:0;font-size:clamp(2.6rem,.5rem + 9vw,8.5rem);font-weight:700;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
 .cs-big dt{margin-top:.75rem;font-size:1rem;line-height:1.45;color:var(--muted)}
 /* the closing "why": ruled points */
@@ -31,12 +29,12 @@
 .cs-sec{margin-top:var(--cs-chapter)}
 .page .cs .cs-visit{margin:var(--cs-gap) 0 0}
 /* one button: the client's colours (--cs-btn, --cs-btn-ink), a tilt on hover */
-.cs-btn{display:inline-block;padding:11px 26px;line-height:1.5;border-radius:999px;border:2px solid var(--cs-btn-ink);background:var(--cs-btn);color:var(--cs-btn-ink);font-weight:600;font-size:var(--fs-lg);text-align:center;text-decoration:none;box-shadow:3px 3px 0 var(--cs-btn-ink);transition:transform .25s cubic-bezier(.2,.72,.22,1)} /* fixed */
+.cs-btn{display:inline-block;padding:11px 26px;line-height:1.5;border-radius:999px;border:2px solid var(--cs-btn-ink);background:var(--cs-btn);color:var(--cs-btn-ink);font-weight:600;font-size:var(--fs-md);text-align:center;text-decoration:none;box-shadow:3px 3px 0 var(--cs-btn-ink);transition:transform .25s cubic-bezier(.2,.72,.22,1)} /* fixed */
 .cs-btn:hover{transform:rotate(-3deg)}
 .cs-btn:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 @media (prefers-reduced-motion:reduce){.cs-btn{transition:none}}
 @media (max-width:760px){
-  .cs-big{gap:0;justify-content:space-between;max-width:30rem}
+  .cs-big{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;column-gap:var(--g-4);max-width:30rem}
   .cs-why{grid-template-columns:1fr 1fr;gap:var(--g-5) var(--g-4)}
 }
 </style>

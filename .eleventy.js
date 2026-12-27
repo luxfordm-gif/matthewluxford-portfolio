@@ -218,6 +218,7 @@ module.exports = function (eleventyConfig) {
     <div class="phone__screen">
       <div class="phone__status" aria-hidden="true"><span>9:41</span><i class="phone__cam"></i>${phoneStatusGlyphs}</div>
       <video class="phone__video" data-src="${src}" poster="${poster}" muted loop playsinline preload="none" aria-label="${alt}"></video>
+      <button class="phone__pause" type="button" aria-pressed="false" aria-label="Pause the recording">Pause</button>
       <i class="phone__nav" aria-hidden="true"></i>
     </div>
   </div>${cap}
