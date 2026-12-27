@@ -1619,6 +1619,8 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   color:#fff;
   background:linear-gradient(to top,rgba(0,0,0,.7),rgba(0,0,0,0));
 }
+/* bright pictures fade into the card's own dark shade, not grey */
+.deck__card[style*="--shade"] .deck__stats{padding-top:3rem;background:linear-gradient(to top,rgba(var(--shade),.97),rgba(var(--shade),.86) 50%,rgba(var(--shade),0))}
 .deck__stat{min-width:0}
 .deck__stat b{
   display:block;white-space:nowrap;
@@ -2702,14 +2704,14 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         </div>
       </a>
 
-      <a class="proj deck__card" href="skatefarm.html" data-year="2025–26" style="--c:#0f4d3a;--on:#fff">
+      <a class="proj deck__card" href="skatefarm.html" data-year="2025–26" style="--shade:8,38,26;--c:#0f4d3a;--on:#fff">
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">SF</span>The Skate Farm <small>Side project</small></span>
           <h3 class="deck__name">How a hard-to-use booking page became the easy bit</h3>
           <span class="deck__cta">Read case study <span>›</span></span>
         </div>
         <div class="deck__media">
-          <img src="assets/skatefarm/card.webp" srcset="assets/skatefarm/card-sm.webp 800w, assets/skatefarm/card.webp 1600w" sizes="(max-width:760px) 74vw, 440px" alt="Two days in The Skate Farm’s new booking calendar, one with spaces and one fully booked" loading="lazy" />
+          <img src="assets/skatefarm/thumb-collection.webp" srcset="assets/skatefarm/thumb-collection-sm.webp 600w, assets/skatefarm/thumb-collection.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="Skate Farm sticker characters above the letters S K A T E" loading="eager" />
           <div class="deck__stats">
             <div class="deck__stat"><b>Price</b><span>and spaces left, before you tap</span></div>
             <div class="deck__stat"><b>3 filters</b><span>who it’s for, wheels and time of day</span></div>
@@ -2717,14 +2719,14 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         </div>
       </a>
 
-      <a class="proj deck__card" href="riverfox.html" data-year="2026" style="--c:#b9846a;--on:#0a0a0a;--mark-bg:#0a0a0a;--mark-ink:#f3e6dc">
+      <a class="proj deck__card" href="riverfox.html" data-year="2026" style="--shade:52,30,20;--c:#b9846a;--on:#0a0a0a;--mark-bg:#0a0a0a;--mark-ink:#f3e6dc">
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">RF</span>River Fox Events <small>Side project</small></span>
           <h3 class="deck__name">How an empty diary got booked out for Christmas</h3>
           <span class="deck__cta">Read case study <span>›</span></span>
         </div>
         <div class="deck__media">
-          <img src="assets/river-fox-events/garland-porch-dusk.webp" srcset="assets/river-fox-events/garland-porch-dusk-sm.webp 1000w, assets/river-fox-events/garland-porch-dusk.webp 1536w" sizes="(max-width:760px) 74vw, 440px" alt="A timber porch at dusk, wrapped in a River Fox garland glowing with fairy lights" loading="lazy" />
+          <img src="assets/river-fox-events/thumb-collection.webp" srcset="assets/river-fox-events/thumb-collection-sm.webp 600w, assets/river-fox-events/thumb-collection.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="Four front doors and shop fronts hung with River Fox garlands" loading="eager" />
           <div class="deck__stats">
             <div class="deck__stat"><b>22</b><span>garlands hung, give or take</span></div>
             <div class="deck__stat"><b>31</b><span>website enquiries in 23 days</span></div>
@@ -2732,14 +2734,14 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         </div>
       </a>
 
-      <a class="proj deck__card" href="reps.html" data-year="2026" style="--c:#a7c1b1;--on:#0a0a0a;--mark-bg:#0d0d0d;--mark-ink:#a7c1b1">
+      <a class="proj deck__card" href="reps.html" data-year="2026" style="--shade:16,30,22;--c:#a7c1b1;--on:#0a0a0a;--mark-bg:#0d0d0d;--mark-ink:#a7c1b1">
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">R</span>Reps <small>Side project</small></span>
           <h3 class="deck__name">How I replaced four years of PDF plans with an app I use every day</h3>
           <span class="deck__cta">Read case study <span>›</span></span>
         </div>
         <div class="deck__media">
-          <img src="assets/reps-thumb.webp" srcset="assets/reps-thumb-sm.webp 800w, assets/reps-thumb.webp 1402w" sizes="(max-width:760px) 74vw, 440px" alt="Reps app and brand mockup" loading="lazy" />
+          <img src="assets/reps/thumb-collection.webp" srcset="assets/reps/thumb-collection-sm.webp 600w, assets/reps/thumb-collection.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="Three Reps screens: legs day, a rest timer and the home screen" loading="eager" />
           <div class="deck__stats">
             <div class="deck__stat"><b>PDF → App</b><span>a coach's plan, trained off the same day</span></div>
             <div class="deck__stat"><b>Daily</b><span>use since day one</span></div>
