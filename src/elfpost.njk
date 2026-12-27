@@ -100,6 +100,9 @@ next:
 .ep-play{padding-bottom:var(--cs-sec)}
 .ep-next{margin:var(--g-5) 0 0;font-size:var(--fs-md);color:var(--muted)}
 .ep-next a{color:inherit}
+.ep-next:not(.ep-play){margin-bottom:var(--cs-gap)}
+/* a real link: underlined, with room for a thumb */
+.ep-play a{display:inline-block;padding:var(--g-3) 0;text-decoration:underline;text-underline-offset:4px}
 .ep-desk{margin-bottom:var(--cs-gap)}
 /* the two letters, side by side, a sheet of paper each */
 .ep-letters{max-width:980px;margin-bottom:var(--cs-gap)}
@@ -112,7 +115,15 @@ next:
 @media (min-width:761px){.ep .cs-t-wide.cs-tile--art{grid-template-rows:80%;gap:1.5%}.ep .cs-t-wide.cs-tile--art{grid-template-columns:repeat(6,14%)}}
 @media (max-width:760px){.ep .cs-tile--art{grid-column:1 / -1;aspect-ratio:3/2;grid-template-columns:repeat(3,30%)}.ep .ep-tile--duo{grid-column:1 / -1;aspect-ratio:3/2}}
 .st p,.st dd,.st figcaption,.reel__cap{text-wrap:pretty}
-.reel .film--reel{aspect-ratio:9/16}
+/* the reel stands as tall as the cards beside it, so the captions share a line */
+.reel.reel--cards .film--reel{aspect-ratio:9/16;width:auto;height:clamp(260px,32vw,440px)}
+/* phones: the emails share one width, not one height, so the tall ones can be read; they sit on one baseline */
+@media (max-width:760px){
+  .reel.reel--cards .film--reel{width:auto;height:min(60vw,280px)}
+  .ep-mail .reel__item{justify-content:flex-end;padding-inline:1.25rem}
+  .ep-mail .reel.reel--shots .reel__card{width:68vw;height:auto}
+  .ep-mail .reel__card img{width:100%;height:auto}
+}
 .cs figure.ep-cover{margin:var(--cs-gap) auto 0}
 .ep-cover img{width:100%;border-radius:clamp(10px,1.1vw,16px);border:1px solid var(--line)}
 /* Meet Bolt: the portrait beside the words, at clean steps of its own pixels */
@@ -252,7 +263,7 @@ next:
   </div>
 </section>
 
-<section class="st-m st-reel cs ep">
+<section class="st-m st-reel cs ep ep-mail">
   <div class="st">
     <div class="st-m__head">
       <h2>Then came the emails.</h2>

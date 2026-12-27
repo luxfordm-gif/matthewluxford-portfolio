@@ -92,6 +92,15 @@ next:
   .lp-labels{inset:7rem 0 15rem}
   .lp-now{height:13rem}
 }
+/* short phones: the whole loop, its steps and their words fit one screen */
+@media (max-width:760px) and (max-height:700px) and (orientation:portrait){
+  .lp{height:max(560px,100svh)}
+  .lp canvas{inset:6rem 0 11.5rem;height:calc(100% - 17.5rem)}
+  .lp-labels{inset:6rem 0 11.5rem}
+  .lp-now{height:11.5rem}
+  .lp-ctl{margin-bottom:var(--g-3)}
+  .lp-label{font-size:var(--fs-sm);padding:var(--g-1)}
+}
 </style>
 {% endblock %}
 

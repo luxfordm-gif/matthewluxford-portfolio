@@ -7,7 +7,8 @@
     const screen = desk.querySelector(".desk__screen"), btn = desk.querySelector(".desk__go");
     let peek = 0, seen = false;
     const stop = () => { cancelAnimationFrame(peek); peek = 0; };
-    const open = () => { stop(); desk.classList.add("is-open"); screen.tabIndex = 0; screen.focus({ preventScroll: true }); if (screen.scrollTop < 40) screen.scrollBy({ top: screen.clientHeight * 0.55, behavior: still ? "auto" : "smooth" }); };
+    const open = () => { stop(); desk.classList.add("is-open"); screen.tabIndex = 0; screen.focus({ preventScroll: true }); /* a tap during the peek still goes all the way */
+      const to = screen.clientHeight * 0.55; if (screen.scrollTop < to) screen.scrollTo({ top: to, behavior: still ? "auto" : "smooth" }); };
     const close = () => { desk.classList.remove("is-open"); screen.tabIndex = -1; };
     btn.addEventListener("click", open);
     screen.addEventListener("click", () => { if (!desk.classList.contains("is-open")) open(); });
