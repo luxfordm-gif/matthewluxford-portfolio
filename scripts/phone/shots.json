@@ -376,5 +376,50 @@
     "base": "#f9f1e6",
     "yaw": 0,
     "pitch": 0
+  },
+  {
+    "id": "elf-web-home-iphone",
+    "page": "scripts/phone/screens/elf-web-home.webp",
+    "top": "#ffffff",
+    "topInk": "#111111",
+    "base": "#f4ede2",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-web-price-iphone",
+    "page": "scripts/phone/screens/elf-web-price.webp",
+    "top": "#ffffff",
+    "topInk": "#111111",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-web-faq-iphone",
+    "page": "scripts/phone/screens/elf-web-faq.webp",
+    "top": "#ffffff",
+    "topInk": "#111111",
+    "base": "#f7f2e6",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-web-welcome-iphone",
+    "page": "scripts/phone/screens/elf-web-welcome.webp",
+    "top": "#ffffff",
+    "topInk": "#111111",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-web-goodbye-iphone",
+    "page": "scripts/phone/screens/elf-web-goodbye.webp",
+    "top": "#ffffff",
+    "topInk": "#111111",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
   }
 ]

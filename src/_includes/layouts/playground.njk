@@ -109,7 +109,7 @@ img,svg{display:block;max-width:100%}
    masked bite slides in to carve the disc into a crescent while the rays
    fold away (partials/theme-icon.njk). */
 .nav__burger{
-  display:none;width:40px;height:40px;margin-right:-8px;
+  display:none;width:44px;height:44px;margin-right:-10px;
   padding:0;border:0;background:none;color:inherit;cursor:pointer;
   flex-direction:column;align-items:center;justify-content:center;gap:5px;
 }
@@ -235,6 +235,8 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   transition:color var(--dur-fast) var(--ease);
 }
 .back a:hover{color:var(--ink)}
+.back a{position:relative}
+.back a::after{content:"";position:absolute;inset:-12px 0} /* 44px to tap */
 
 /* head */
 .case__head{
@@ -460,13 +462,19 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   .reel--cards .reel__card{height:min(60vw,280px)}
   .reel--shots .reel__card{height:min(46vw,220px)}
   .reel--dots{--reel-scale:var(--reel-scale-sm,.5)}
+  /* landscape cards: narrow enough that the next slide peeks in */
+  .reel.reel--cards:has(.reel__card--wide) .reel__item{padding-inline:1.25rem}
+  .reel.reel--cards .reel__card.reel__card--wide{width:min(calc(100vw - 112px),480px);height:auto;aspect-ratio:var(--ar)}
+  .reel.reel--cards .reel__card--wide img{width:100%;height:100%;object-fit:cover}
 }
 /* @end-shared */
 
 /* @shared: terms-footer */
 .terms-footer{padding:clamp(3rem,6vw,5rem) var(--pad) 2rem;border-top:1px solid var(--line);max-width:var(--w-content);margin:0 auto}
 .terms-footer__bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--g-4);font-size:var(--fs-sm);color:var(--muted)}
-@media (max-width:760px){.terms-footer__bottom{justify-content:center;text-align:center;gap:var(--g-1)}}
+.terms-footer__bottom a{position:relative}
+.terms-footer__bottom a::after{content:"";position:absolute;inset:-14px 0} /* 44px to tap */
+@media (max-width:760px){.terms-footer__bottom{justify-content:center;text-align:center;gap:var(--g-5)}}
 /* @end-shared */
 </style>
 {% block styles %}{% endblock %}

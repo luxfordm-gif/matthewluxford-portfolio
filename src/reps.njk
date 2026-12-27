@@ -16,7 +16,7 @@ meta:
   role: "Design &amp; build"
   timeline: "2026"
   scope: "Web app · AI · Supabase"
-tools: ["claude-code", "chatgpt", "supabase", "github"]
+tools: ["claude-code", "chatgpt", "supabase", "github", "netlify"]
 next:
   slug: "elfpost.html"
   title: "Elf Post."
@@ -29,62 +29,79 @@ next:
 {% include "partials/case-pattern.njk" %}
 <style>
 /* Reps only. Spacing, heads, figures, points and the button are the shared pattern. */
-.rp-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:min(94vh,1200px);object-fit:cover}
+.rp-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 @media (max-width:760px){.rp-hero img{aspect-ratio:1}}
 .rp .ruled{margin:0}
 .rp-after{margin-top:var(--cs-sec)}
 .rp .rp-film{aspect-ratio:16/9;margin:0}
+/* phones get the app pane of the recording on its own, big enough to read */
+@media (max-width:760px){.rp .rp-film{aspect-ratio:468/900;width:min(100%,340px);margin-inline:auto}}
 .rp .cs-big dt{max-width:14ch}
-.rp .cs-big div{justify-content:flex-end} /* figures level when the labels wrap differently */
+@media (min-width:761px){.rp .cs-why{grid-template-columns:repeat(3,1fr)}}
 .rp .cs-visit{padding-bottom:var(--cs-sec)} /* room above the next-project rule */
 .rp-hero img{object-position:50% 8%} /* very wide screens keep the logo */
 /* Reps is black and white: the plain black button */
 .page .rp .cs-btn{background:var(--ink);border:2px solid var(--ink);color:var(--bg);box-shadow:none}
-/* phone labels: the same air above (from the phone) as below */
-.page .rp .reel__item:has(.phone){gap:var(--g-6);padding-bottom:var(--g-6)}
+/* as roomy as the Skate Farm’s phone carousel: space above the phone and before its label */
+.page .rp .reel__item:has(.phone){padding-top:clamp(3.5rem,5.5vw,6rem);gap:clamp(3rem,4.5vw,4.5rem);padding-bottom:clamp(2rem,2.5vw,2.5rem)}
 .page .rp .cs-btn:hover{transform:none;opacity:.85}
 /* the loop: a black stage, plain type */
 .lp{position:relative;height:clamp(600px,62vw,840px);background:#000;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none} /* fixed */
 .lp canvas{position:absolute;inset:0 0 14rem;width:100%;height:calc(100% - 14rem);display:block;touch-action:pan-y}
 .lp-labels{position:absolute;inset:0 0 14rem;pointer-events:none}
-.lp-label{position:absolute;left:0;top:0;pointer-events:auto;background:none;border:0;padding:var(--g-2);font:inherit;font-size:var(--fs-md);font-weight:600;color:#fff;opacity:.45;cursor:pointer;white-space:nowrap;transition:opacity .3s}
-.lp-label[aria-current="true"]{opacity:1;text-decoration:underline;text-underline-offset:.45em;text-decoration-thickness:2px}
-.lp-count{position:absolute;left:var(--pad);top:var(--g-6);margin:0;display:flex;flex-direction:column;pointer-events:none}
+.lp-glass{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(84px,12vw,172px);height:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))} /* fixed */
+.lp-label{position:absolute;left:0;top:0;pointer-events:auto;background:none;border:0;min-height:44px;padding:var(--g-2);font:inherit;font-size:var(--fs-md);font-weight:600;color:#fff;opacity:.55;cursor:pointer;white-space:nowrap;transition:opacity .3s}
+.lp-label[aria-current="true"]{opacity:1}
+.lp-count{position:absolute;left:max(var(--pad), calc((100% - var(--w-content)) / 2 + var(--pad)));top:var(--g-6);margin:0;display:flex;flex-direction:column;pointer-events:none}
 .lp-count b{font-size:clamp(3rem,7vw,6.5rem);line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.lp-count span{font-size:var(--fs-sm);opacity:.65;max-width:18ch;line-height:1.4}
-.lp-hint{position:absolute;right:var(--pad);top:var(--g-6);margin:0;font-size:var(--fs-sm);opacity:.55;max-width:18ch;text-align:right;line-height:1.4;pointer-events:none}
+.lp-count span{font-size:var(--fs-sm);opacity:.65;max-width:24ch;line-height:1.4}
+.lp-count .lp-hint-sm{display:none}
+.lp-count .lp-hint{margin-top:var(--g-4);max-width:19ch}
 .lp-tip{position:absolute;margin:0;transform:translate(-50%,-160%);background:#fff;color:#000;font-size:var(--fs-sm);font-weight:600;padding:var(--g-2) var(--g-3);border-radius:var(--r-pill);white-space:nowrap;pointer-events:none} /* fixed */
-.lp-tip[hidden],.lp-ok[hidden]{display:none}
-.lp-now{position:absolute;left:0;right:0;bottom:0;height:14rem;text-align:center;padding:0 var(--pad)}
-.lp-segs{display:flex;justify-content:center;gap:var(--g-2);margin-bottom:var(--g-3)}
-.lp-seg{position:relative;flex:0 1 3.5rem;min-width:0;height:44px;padding:0;background:none;border:0;color:#fff;font:inherit;font-size:var(--fs-sm);font-weight:700;cursor:pointer;opacity:.45}
+.lp-tip[hidden]{display:none}
+.lp-now{position:absolute;left:0;right:0;bottom:0;height:13rem;text-align:center;padding:0 var(--pad)}
+.lp-ctl{display:flex;justify-content:center;align-items:center;gap:var(--g-2);margin-bottom:var(--g-6)}
+.lp-segs{display:flex;justify-content:center;gap:var(--g-2);flex:0 1 24rem;min-width:0}
+.lp-seg{position:relative;flex:0 1 3.5rem;min-width:0;height:44px;padding:0;background:none;border:0;color:#fff;font:inherit;font-size:var(--fs-sm);font-weight:700;cursor:pointer;opacity:.55}
 .lp-seg::before,.lp-seg::after{content:"";position:absolute;left:0;bottom:6px;height:3px;border-radius:var(--r-pill);background:#fff} /* fixed */
 .lp-seg::before{width:100%;opacity:.3}
 .lp-seg::after{width:calc(var(--fill,0) * 100%)}
 .lp-seg[aria-current="true"]{opacity:1}
 .lp-seg:focus-visible{outline:2px solid #fff;outline-offset:2px} /* fixed */
 .lp-step{margin:0;font-size:clamp(1.8rem,3.4vw,2.8rem);font-weight:700;letter-spacing:-.035em;line-height:1.1}
-.lp-line{margin:var(--g-2) 0 var(--g-4);opacity:.65;line-height:1.4}
-.lp-ok{position:relative;overflow:hidden;min-height:48px;padding:0 var(--g-6);border:0;border-radius:var(--r-pill);background:#fff;color:#000;font:inherit;font-weight:700;cursor:pointer} /* fixed */
-.lp-ok-x::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:calc(var(--held,0) * 100%);background:#000;opacity:.35} /* fixed */
-.lp-pause{position:absolute;right:var(--pad);bottom:var(--g-4);min-height:44px;background:none;border:0;color:#fff;opacity:.5;font:inherit;font-size:var(--fs-sm);cursor:pointer}
-.lp-label:focus-visible,.lp-ok:focus-visible,.lp-pause:focus-visible{outline:2px solid #fff;outline-offset:3px} /* fixed */
+.lp-line{margin:var(--g-2) 0 0;opacity:.65;line-height:1.4}
+.lp-pause{position:relative;flex:none;width:44px;height:44px;margin-left:var(--g-3);display:grid;place-items:center;background:none;border:0;padding:0;color:#fff;cursor:pointer}
+.lp-pause::before{content:"";position:absolute;left:-10px;top:12px;bottom:12px;width:1px;background:#fff;opacity:.35} /* fixed */
+.lp-pause svg{fill:currentColor}
+.lp-pause[hidden]{display:none}
+.lp-pause .lp-ico-play,.lp-pause.is-paused .lp-ico-pause{display:none}
+.lp-pause.is-paused .lp-ico-play{display:block}
+.lp-label:focus-visible,.lp-pause:focus-visible{outline:2px solid #fff;outline-offset:3px} /* fixed */
 .lp-list{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .lp.is-off{height:auto;padding:var(--g-6) var(--pad)}
 .lp.is-off > :not(.lp-list){display:none}
 .lp.is-off .lp-list{position:static;width:auto;height:auto;clip-path:none;margin:0}
 @media (max-width:1100px){
   .lp-hint{display:none}
+  .lp-count .lp-hint-sm{display:block}
   .lp canvas{inset:7rem 0 15rem;height:calc(100% - 22rem)}
-  .lp-labels{inset:8rem 0 14rem}
+  .lp-labels{inset:7rem 0 15rem}
   .lp{height:clamp(720px,100vw,900px)}
 }
 @media (max-width:760px){
-  .lp{height:clamp(700px,100svh,860px)} /* the loop and its Approve button on one screen */
+  .lp{height:clamp(780px,100svh,860px)} /* room for the upright loop on a short phone too */
   .lp canvas{inset:7rem 0 15rem;height:calc(100% - 22rem)}
   .lp-labels{inset:7rem 0 15rem}
-  .lp-now{height:14rem}
-  .lp-pause{top:var(--g-6);bottom:auto}
+  .lp-now{height:13rem}
+}
+/* short phones: the whole loop, its steps and their words fit one screen */
+@media (max-width:760px) and (max-height:700px) and (orientation:portrait){
+  .lp{height:max(560px,100svh)}
+  .lp canvas{inset:6rem 0 11.5rem;height:calc(100% - 17.5rem)}
+  .lp-labels{inset:6rem 0 11.5rem}
+  .lp-now{height:11.5rem}
+  .lp-ctl{margin-bottom:var(--g-3)}
+  .lp-label{font-size:var(--fs-sm);padding:var(--g-1)}
 }
 </style>
 {% endblock %}
@@ -120,16 +137,16 @@ next:
   <div class="st">
     <div class="st-m__head">
       <h2 id="rp-upload">Upload the PDF, train the same day.</h2>
-      <p>So I built the fix. Drop in the coach’s PDF or CSV, it splits the weeks into days, then it gets out of the way.</p>
+      <p>So I built the fix. Drop in the coach’s PDF or CSV. It splits the weeks into days, then gets out of the way.</p>
     </div>
   </div>
 {% reel "Reps, from a new account to leg day" %}
   {% reel_phone "assets/reps/onboard-1-account.webp", "Reps sign-up screen: create your account, with an email field", "<strong>Create an account.</strong> Email, then a password", "#fafafa" %}
   {% reel_phone "assets/reps/onboard-2-you.webp", "First question of the setup: what should we call you?", "<strong>Who you are.</strong> One question a screen", "#fafafa" %}
   {% reel_phone "assets/reps/onboard-3-goals.webp", "What are your goals? Build muscle and gain strength ticked, fat loss not", "<strong>Your goals.</strong> Pick one or more", "#fafafa" %}
-  {% reel_phone "assets/reps/onboard-4-upload.webp", "Upload plan screen: tap to choose the PDF from your trainer", "<strong>Upload.</strong> Drop in the coach's PDF", "#fafafa" %}
+  {% reel_phone "assets/reps/onboard-4-upload.webp", "Upload plan screen: tap to choose the PDF from your trainer", "<strong>Upload.</strong> Drop in the coach’s PDF", "#fafafa" %}
   {% reel_phone "assets/reps/onboard-5b-review.webp", "The imported plan for review: 3 days and 16 exercises detected, listed day by day", "<strong>Imported.</strong> Check what it read, then save", "#fafafa" %}
-  {% reel_phone "assets/reps/onboard-6-home.webp", "Reps home screen: good morning Alex, today's workout is Push", "<strong>Home.</strong> The week, and what's up next", "#fafafa" %}
+  {% reel_phone "assets/reps/onboard-6-home.webp", "Reps home screen: good morning Alex, today’s workout is Push", "<strong>Home.</strong> The week, and what’s up next", "#fafafa" %}
   {% reel_phone "assets/reps/onboard-7-legs.webp", "The Legs training day: 6 exercises, 20 sets, with a Start workout button", "<strong>Leg day,</strong> laid out properly", "#080808", "#fafafa" %}
 {% endreel %}
 </section>
@@ -143,7 +160,7 @@ next:
   </div>
 {% reel "Reps app screens — a session" %}
   {% reel_video "assets/reps/reps-walkthrough.mp4", "assets/reps/reps-walkthrough-poster.webp", "Screen recording of a Reps session: home, performance, a training day, logging sets, the rest timer and the barbell calculator", "<strong>A session, start to finish.</strong> Recorded on my phone", "#fafafa" %}
-  {% reel_phone "assets/reps/screen-home.webp", "Reps home screen — good morning Matt, weekly progress 4 of 4 workouts, today's workout Legs up next", "<strong>Home.</strong> The week at a glance, today's session up next", "#fafafa" %}
+  {% reel_phone "assets/reps/screen-home.webp", "Reps home screen — good morning Matt, weekly progress 4 of 4 workouts, today’s workout Legs up next", "<strong>Home.</strong> The week at a glance, today’s session up next", "#fafafa" %}
   {% reel_phone "assets/reps/screen-exercise.webp", "Exercise screen — adductor, target sets, rep range and tempo, two sets logged at 130kg with the rest timer running in the header", "<strong>Sets, reps, tempo,</strong> and the rest timer ticking in the header", "#fafafa" %}
   {% reel_phone "assets/reps/screen-rest.webp", "Rest timer — 59 seconds until the next set, next set flex adductor 130kg by 8, buttons to subtract or add 15 seconds or skip", "<strong>Rest.</strong> Big numbers you can read from the bench", "#0a0a0a" %}
   {% reel_phone "assets/reps/screen-barbell.webp", "Barbell calculator — three plates stacked on an Olympic bar, 165kg with bar", "<strong>Plate stacking.</strong> Tap each plate as you load it", "#818181", "#fafafa" %}
@@ -155,7 +172,7 @@ next:
   <div class="st">
     <div class="st-m__head">
       <h2 id="rp-plates">No more plate maths.</h2>
-      <p>This is the calculator from the app. Tap the plates and it adds them up.</p>
+      <p>This is the calculator from the app.<span class="pc-try">(it works, try <span class="pc-try__touch">tapping</span><span class="pc-try__mouse">clicking</span> a plate)</span></p>
     </div>
   </div>
   <div class="st">
@@ -179,11 +196,11 @@ next:
   </div>
   <div class="rp-after">
 {% reel "Reps app screens — progress and plans" %}
-  {% reel_phone "assets/reps/screen-performance.webp", "Performance screen — week 7 of the plan, 4 of 4 this week, body weight trend over six weeks", "<strong>Performance.</strong> The week in one line, the plan you're on", "#fafafa" %}
+  {% reel_phone "assets/reps/screen-performance.webp", "Performance screen — week 7 of the plan, 4 of 4 this week, body weight trend over six weeks", "<strong>Performance.</strong> The week in one line, the plan you’re on", "#fafafa" %}
   {% reel_phone "assets/reps/screen-volume.webp", "Performance screen scrolled — training volume over 12 weeks, 31,598kg, and the biggest strength gain", "<strong>Volume and strength trends,</strong> twelve weeks back", "#fafafa" %}
   {% reel_phone "assets/reps/screen-deadlift.webp", "Deadlift detail — estimated one rep max 186kg, up 17.5% in six months, with a progression chart and personal records", "<strong>Every lift gets a chart.</strong> Estimated 1RM, records, recent sets", "#fafafa" %}
   {% reel_phone "assets/reps/screen-records.webp", "All-time records — 101 records, 35 set this month, listed by movement", "<strong>All-time records,</strong> by movement", "#fafafa" %}
-  {% reel_phone "assets/reps/screen-weight.webp", "Body weight screen — log today's weight, with a trend chart since May", "<strong>Body weight,</strong> with the trend since May", "#fafafa" %}
+  {% reel_phone "assets/reps/screen-weight.webp", "Body weight screen — log today’s weight, with a trend chart since May", "<strong>Body weight,</strong> with the trend since May", "#fafafa" %}
   {% reel_phone "assets/reps/screen-sleep.webp", "Sleep screen — how long did you sleep last night, with an 8 hour goal", "<strong>Sleep.</strong> One number, logged in a tap", "#fafafa" %}
 {% endreel %}
   </div>
@@ -193,49 +210,29 @@ next:
   <div class="st">
     <div class="st-m__head">
       <h2 id="rp-build">Voice note, Claude, ship.</h2>
-      <p>Train, notice what’s clunky, say it into a voice note. It usually ships the same day.</p>
-    </div>
-  </div>
-  <div class="st">
-    {% ruled "steps" %}
-      {% ruled_row "<span>Claude Plan</span>", "maps the fix from the notes" %}
-      {% ruled_row "<span>Claude Code</span>", "builds it. If it needs design, a quick Figma wireframe and a ChatGPT image pass go in first" %}
-      {% ruled_row "<span>GitHub → Supabase</span>", "reviewed, merged, deployed" %}
-      {% ruled_row "<span>Ship</span>", "usually the same day" %}
-    {% endruled %}
-  </div>
-  <div class="st rp-after">
-    <figure>
-      <div class="film rp-film"><video data-src="assets/reps/reps-claude.mp4" poster="assets/reps/reps-claude-poster.webp" muted loop playsinline preload="none" aria-label="Screen recording of building a Reps feature with Claude Code"></video><button class="film__btn" type="button" aria-label="Play: building a Reps feature with Claude Code"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></div>
-      <figcaption>The first version I actually trained off.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="st-m cs rp" aria-labelledby="rp-loop">
-  <div class="st">
-    <div class="st-m__head">
-      <h2 id="rp-loop">And round again.</h2>
-      <p>Seven steps. The loop stops at each one, and at number five it waits for your approval. Tap any step to jump to it.</p>
+      <p>Train, notice what’s clunky, say it into a voice note. It usually ships the same day, then round again.</p>
     </div>
   </div>
   <div class="lp" data-nav-hold>
     <canvas role="img" aria-label="A figure of eight strung with weight plates, one for each of 128 changes shipped"></canvas>
-    <div class="lp-labels"></div>
-    <p class="lp-count"><b class="lp-n">128</b><span class="lp-when">changes shipped, May to October</span></p>
-    <p class="lp-hint">Each plate is one change. Bigger plate, bigger change.</p>
+    <div class="lp-labels">
+      {#- the app icon, sat over the crossing #}
+      <img class="lp-glass" src="assets/reps/app-icon-gloss.webp" width="420" height="424" alt="" aria-hidden="true" loading="lazy" />
+    </div>
+    <p class="lp-count"><b class="lp-n">128</b><span class="lp-when">changes shipped, May to October</span><span class="lp-hint">Each plate is one change. Bigger plate, bigger change.</span><span class="lp-hint-sm">One plate per change.</span></p>
     <p class="lp-tip" hidden></p>
     <div class="lp-now">
-      <div class="lp-segs" role="group" aria-label="Steps in the loop"></div>
+      <div class="lp-ctl">
+        <div class="lp-segs" role="group" aria-label="Steps in the loop"></div>
+        <button type="button" class="lp-pause" aria-label="Pause the loop"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="lp-ico-pause" d="M2 1h3v12H2zM9 1h3v12H9z"/><path class="lp-ico-play" d="M3 1l10 6-10 6z"/></svg></button>
+      </div>
       <div aria-live="polite">
         <p class="lp-step">1. Train</p>
         <p class="lp-line">Mid-set, with the app in my hand.</p>
       </div>
-      <button type="button" class="lp-ok" hidden>Approve the plan</button>
     </div>
-    <button type="button" class="lp-pause">Pause</button>
     <ol class="lp-list">
-      <li>Train</li><li>Notice what’s clunky</li><li>Say it into a voice note</li><li>Claude plans it</li><li>I approve it</li><li>Claude Code builds it</li><li>Try again</li>
+      <li>Train</li><li>Notice what’s clunky</li><li>Say it into a voice note</li><li>Claude plans it</li><li>I approve it</li><li>Claude Code builds it</li>
     </ol>
   </div>
   <script type="module">
@@ -247,6 +244,12 @@ next:
       import('/assets/playground/reps-loop.js').then((m) => { if (!m.mount(el)) off(); }).catch(off);
     }, { rootMargin: '600px' }).observe(el);
   </script>
+  <div class="st rp-after">
+    <figure>
+      <div class="film rp-film"><video data-src="assets/reps/reps-claude.mp4" poster="assets/reps/reps-claude-poster.webp" data-src-sm="assets/reps/reps-claude-sm.mp4" data-poster-sm="assets/reps/reps-claude-poster-sm.webp" muted loop playsinline preload="none" aria-label="Screen recording of building a Reps feature with Claude Code"></video><button class="film__btn" type="button" aria-label="Play: building a Reps feature with Claude Code"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></div>
+      <figcaption>Claude Code shipping a change, with the app alongside.</figcaption>
+    </figure>
+  </div>
 </section>
 
 <section class="st-m st-reel cs rp" aria-labelledby="rp-brand">
@@ -257,13 +260,13 @@ next:
     </div>
   </div>
 {% reel "Reps brand and merch mockups", "cards" %}
-  {% reel_card "assets/reps/merch-hoodie.webp", "Black Reps hoodie with a small white chest logo", "Hoodie" %}
-  {% reel_card "assets/reps/merch-back.webp", "White tee with a large Reps logo across the back", "Tee, back print" %}
-  {% reel_card "assets/reps/merch-shaker.webp", "Black Reps shaker bottle", "Shaker" %}
-  {% reel_card "assets/reps/merch-range.webp", "The range laid out — hoodies, tees and caps in black, grey, cream and sage", "The range" %}
-  {% reel_card "assets/reps/merch-bag.webp", "Back of a black Reps hoodie and gym bag in a dark gym", "Gym bag" %}
-  {% reel_card "assets/reps/merch-card.webp", "Black business card with the Reps logo and a debossed R", "Card" %}
-  {% reel_card "assets/reps/merch-tee.webp", "Cream tee with a small Reps chest logo", "Tee, chest print" %}
+  {% reel_card "assets/reps/merch-hoodie.webp", "Black Reps hoodie with a small white chest logo", "Hoodie", { width: 1187, height: 995 } %}
+  {% reel_card "assets/reps/merch-back.webp", "White tee with a large Reps logo across the back", "Tee, back print", { width: 443, height: 589 } %}
+  {% reel_card "assets/reps/merch-shaker.webp", "Black Reps shaker bottle", "Shaker", { width: 519, height: 995 } %}
+  {% reel_card "assets/reps/merch-range.webp", "The range laid out — hoodies, tees and caps in black, grey, cream and sage", "The range", { width: 1535, height: 418 } %}
+  {% reel_card "assets/reps/merch-bag.webp", "Back of a black Reps hoodie and gym bag in a dark gym", "Gym bag", { width: 992, height: 1056 } %}
+  {% reel_card "assets/reps/merch-card.webp", "Black business card with the Reps logo and a debossed R", "Card", { width: 715, height: 415 } %}
+  {% reel_card "assets/reps/merch-tee.webp", "Cream tee with a small Reps chest logo", "Tee, chest print", { width: 715, height: 552 } %}
 {% endreel %}
 </section>
 
@@ -275,9 +278,9 @@ next:
     </div>
   </div>
 {% reel "Reps landing page", "shots" %}
-  {% reel_card "assets/reps/site-hero.webp", "getrepsapp.app homepage — Never retype your training plan again, with the app on two phones", "The pitch, and the app on a phone" %}
-  {% reel_card "assets/reps/site-steps.webp", "Three steps to your first logged set — upload the plan, pick a day, log a set", "Three steps to the first logged set" %}
-  {% reel_card "assets/reps/site-calculator.webp", "Stop doing plate maths mid-set — the barbell calculator feature", "Each feature gets a screen and a reason" %}
+  {% reel_card "assets/reps/site-hero.webp", "getrepsapp.app homepage — Never retype your training plan again, with the app on two phones", "The pitch, and the app on a phone", { width: 1600, height: 1000 } %}
+  {% reel_card "assets/reps/site-steps.webp", "Three steps to your first logged set — upload the plan, pick a day, log a set", "Three steps to the first logged set", { width: 1600, height: 1000 } %}
+  {% reel_card "assets/reps/site-calculator.webp", "Stop doing plate maths mid-set — the barbell calculator feature", "Each feature gets a screen and a reason", { width: 1600, height: 1000 } %}
 {% endreel %}
 </section>
 
@@ -294,7 +297,7 @@ next:
   <div class="st">
     <div class="st-m__head cs-why-head">
       <h2 id="rp-next">Next, a login for coaches.</h2>
-      <p>A PT sees all their clients in one place and amends plans directly, which cuts out the back and forth across Google Docs, Excel and PDFs. It earns its keep every time I open it.</p>
+      <p>A PT sees all their clients in one place and amends plans directly, which cuts out the back and forth across Google Docs, Excel and PDFs.</p>
     </div>
   </div>
   <div class="st">

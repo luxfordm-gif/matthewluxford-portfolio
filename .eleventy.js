@@ -218,6 +218,7 @@ module.exports = function (eleventyConfig) {
     <div class="phone__screen">
       <div class="phone__status" aria-hidden="true"><span>9:41</span><i class="phone__cam"></i>${phoneStatusGlyphs}</div>
       <video class="phone__video" data-src="${src}" poster="${poster}" muted loop playsinline preload="none" aria-label="${alt}"></video>
+      <button class="phone__pause" type="button" aria-label="Play the recording"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
       <i class="phone__nav" aria-hidden="true"></i>
     </div>
   </div>${cap}
@@ -247,9 +248,13 @@ module.exports = function (eleventyConfig) {
       o.width && o.height ? ` width="${o.width}" height="${o.height}"` : "",
       o.pixel && o.height ? ` style="--img-dots:${o.height}"` : "",
     ].join("");
-    const cls = o.pixel ? `reel__card reel__card--pixel${o.hd ? " reel__card--hd" : ""}` : "reel__card";
+    // a landscape card (up to 2:1; a panorama already runs off the screen) is
+    // capped on phones so the next slide shows (@shared: reel)
+    const wide = !o.pixel && o.width > o.height && o.width <= o.height * 2;
+    const cls = o.pixel ? `reel__card reel__card--pixel${o.hd ? " reel__card--hd" : ""}` : wide ? "reel__card reel__card--wide" : "reel__card";
+    const ar = wide ? ` style="--ar:${o.width}/${o.height}"` : "";
     return `<figure class="reel__item">
-  <div class="${cls}"><img src="${src}"${attrs} alt="${alt}" loading="lazy" draggable="false" /></div>${cap}
+  <div class="${cls}"${ar}><img src="${src}"${attrs} alt="${alt}" loading="lazy" draggable="false" /></div>${cap}
 </figure>`;
   });
 

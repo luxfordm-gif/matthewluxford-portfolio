@@ -21,6 +21,8 @@
 .tools__icon img{width:100%;height:100%;object-fit:cover}
 .tools__list.is-near .tools__icon{transition-duration:.12s;transition-timing-function:ease-out;will-change:transform}
 .tools__name{font-size:.8rem;line-height:1.3;color:var(--muted-strong)}
+/* five sit in one row on a phone, not four and a stray */
+.tools__list:has(> :nth-child(5):last-child){grid-template-columns:repeat(5,1fr);column-gap:var(--g-1)}
 @media (min-width:761px){
   .tools__list{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--g-6) 1.5rem}
   .tools__icon{width:72px;height:72px}

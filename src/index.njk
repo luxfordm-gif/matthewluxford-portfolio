@@ -180,7 +180,7 @@ p,li{text-wrap:pretty}
    masked bite slides in to carve the disc into a crescent while the rays
    fold away (partials/theme-icon.njk). */
 .nav__burger{
-  display:none;width:40px;height:40px;margin-right:-8px;
+  display:none;width:44px;height:44px;margin-right:-10px;
   padding:0;border:0;background:none;color:inherit;cursor:pointer;
   flex-direction:column;align-items:center;justify-content:center;gap:5px;
 }
@@ -1436,7 +1436,7 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
   padding:clamp(4rem,8vw,7rem) 0 clamp(4rem,8vw,6rem);
   overflow:hidden;
 }
-.deck__head{padding:0 var(--pad) clamp(4.5rem,8.5vw,8.5rem);text-align:center}
+.deck__head{padding:0 var(--pad) clamp(3.5rem,6.5vw,6.5rem);text-align:center;transition:padding .7s var(--ease)}
 /* the nav's Work link lands here now: cancel the section's own top padding
    so the title sits --anchor-gap below the fixed nav (same idea as #hello) */
 .deck#work{scroll-margin-top:calc(var(--nav-h) + var(--anchor-gap) - clamp(4rem,8vw,7rem))}
@@ -1448,11 +1448,6 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
   margin:0 auto;color:var(--ink);
   text-wrap:balance;
 }
-.deck__title .it{
-  display:block;
-  font-family:var(--serif-2);font-style:italic;font-weight:400;
-  letter-spacing:-.015em;
-}
 .deck__cards{
   position:relative;
   /* capped by the screen's height too, so title + card fit a 13" laptop
@@ -1460,14 +1455,15 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
   --deck-h:clamp(380px,min(34vw,55vh),520px);
   height:var(--deck-h);
   transform:rotate(-2.5deg);
+  transition:height .8s var(--ease),transform .8s var(--ease);
   touch-action:pan-y;
   user-select:none;-webkit-user-select:none;
   cursor:grab;
 }
 .deck__cards.is-dragging{cursor:grabbing}
 .deck__card{
-  position:absolute;inset:0;margin:auto;
-  width:min(90vw,860px,calc(var(--deck-h) * 1.66));height:100%;
+  position:absolute;inset:0 0 auto;margin:0 auto;
+  width:min(90vw,860px,calc(var(--deck-h) * 1.66));height:var(--deck-h);
   display:grid;grid-template-columns:1fr 1.08fr;
   gap:16px;padding:16px;
   border-radius:24px;
@@ -1510,15 +1506,63 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
    pointer was still well out to the side. Springy overshoot on the way out so it feels alive; the
    plain .32s ease still drives drag-release and card changes. */
 @media (hover:hover) and (min-width:761px){
-  .deck__cards:not(.is-dragging):has(.deck__card:hover) .deck__card{
+  .deck__cards:not(.is-dragging):not(.is-grid):has(.deck__card:hover) .deck__card{
     --sp:1.5;
     transition:transform .55s cubic-bezier(.3,1.45,.5,1),opacity .32s ease,box-shadow .45s var(--ease);
   }
-  .deck__cards:not(.is-dragging) .deck__card:not(.is-active):hover{--sp:1.85}
-  .deck__cards:not(.is-dragging):has(.deck__card:hover) .deck__card.is-active{
+  .deck__cards:not(.is-dragging):not(.is-grid) .deck__card:not(.is-active):hover{--sp:1.85}
+  .deck__cards:not(.is-dragging):not(.is-grid):has(.deck__card:hover) .deck__card.is-active{
     transform:translateY(-10px) rotate(-.6deg) scale(1.015);
     box-shadow:0 34px 60px -24px rgba(0,0,0,.32),0 8px 18px -8px rgba(0,0,0,.14);
   }
+}
+/* Stack, Grid or List: a segmented control, a white thumb sliding in a grey track */
+.deck__view{position:relative;display:inline-grid;grid-template-columns:repeat(3,1fr);margin-top:var(--g-5);padding:3px;border-radius:var(--r-md);background:var(--line)}
+.deck__view::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:calc(var(--r-md) - 3px);background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.08);transition:transform .35s var(--ease)}
+.deck.is-grid .deck__view::before{transform:translateX(100%)}
+.deck.is-list .deck__view::before{transform:translateX(200%)}
+.deck__view button{position:relative;min-width:5.5rem;min-height:38px;padding:0 var(--g-4);border:0;border-radius:calc(var(--r-md) - 3px);background:none;color:var(--muted-strong);font:600 var(--fs-sm)/1 var(--sans);cursor:pointer;transition:color .35s var(--ease)}
+.deck__view button[aria-pressed="true"]{color:var(--ink)}
+.deck__view button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* grid: the same cards, shrunk as a whole and dealt into rows. JS sets each
+   card's place (--gx, --gy) and the shared size (--gs) */
+.deck.is-grid .deck__head{padding-bottom:var(--g-6)}
+.deck__cards.is-grid{transform:none;cursor:default}
+.deck__cards .deck__card{transition-delay:calc(var(--i,0) * 40ms)}
+.deck__cards.is-grid .deck__card{transform:translate(var(--gx),var(--gy)) scale(var(--gs));opacity:1;cursor:pointer;transition:transform .8s cubic-bezier(.2,.85,.25,1),opacity .4s ease,box-shadow .3s ease;transition-delay:calc(var(--i,0) * 40ms)}
+.deck__cards.is-dealing .deck__card{transition:transform .8s cubic-bezier(.2,.85,.25,1),opacity .4s ease;transition-delay:calc(var(--i,0) * 40ms)}
+.deck__cards:not(.is-grid):not(.is-dealing) .deck__card{transition-delay:0s}
+.deck__cards.is-grid:not(.is-dealing) .deck__card{transition-delay:0s}
+.deck__cards.is-grid:not(.is-dealing) .deck__card:hover,.deck__cards.is-grid .deck__card:focus-visible{transform:translate(var(--gx),calc(var(--gy) - 6px)) scale(var(--gs));box-shadow:0 24px 44px -22px rgba(0,0,0,.32)}
+.deck.is-grid .deck__controls,.deck.is-grid .deck__arrow{display:none}
+/* list: a row a project between hairlines. JS builds the rows from the cards,
+   so the cards stay the one place a project is written down */
+.deck.is-list .deck__head{padding-bottom:var(--g-7,3rem)}
+.deck.is-list .deck__stage,.deck.is-list .deck__controls,.deck__list{display:none}
+.deck.is-list .deck__list{display:block}
+.deck__list{list-style:none;margin:0 auto;padding:0;width:calc(100% - 2 * var(--pad));max-width:1200px;background:var(--bg);box-shadow:0 0 0 var(--g-4) var(--bg);border-top:1px solid var(--line)}
+.deck__list li{border-bottom:1px solid var(--line);animation:deck-row .55s var(--ease) both;animation-delay:calc(var(--i) * 45ms)}
+@keyframes deck-row{from{opacity:0;transform:translateY(14px)}}
+.deck__row{display:grid;grid-template-columns:96px minmax(0,1.3fr) minmax(0,1fr) 7rem;align-items:center;gap:clamp(1rem,3vw,2.5rem);padding:var(--g-4) 0;color:var(--ink);text-decoration:none;transition:opacity .3s ease}
+.deck__thumb{width:96px;height:72px;border-radius:var(--r-sm);object-fit:cover;background:var(--c);transform-origin:0 0}
+.deck__rowname{font-size:clamp(1.25rem,.8rem + 1.6vw,2.1rem);font-weight:500;letter-spacing:-.025em;line-height:1.15}
+.deck__rowrole{color:var(--muted-strong);font-size:var(--fs-sm)}
+.deck__rowyear{display:flex;justify-content:flex-end;gap:var(--g-4);color:var(--muted-strong);font-size:var(--fs-sm);font-variant-numeric:tabular-nums;white-space:nowrap}
+.deck__row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (hover:hover){
+  .deck__list:has(.deck__row:hover) .deck__row:not(:hover){opacity:.35}
+}
+/* the picture that trails the pointer over the list */
+.deck-peek{position:fixed;left:0;top:0;z-index:60;width:clamp(260px,24vw,420px);aspect-ratio:3/2;border-radius:var(--r-md);overflow:hidden;pointer-events:none;box-shadow:0 26px 50px -20px rgba(0,0,0,.35);opacity:0;scale:.94;transition:opacity .25s ease,scale .35s var(--ease)}
+.deck-peek.is-on{opacity:1;scale:1}
+.deck-peek img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (max-width:760px){
+  .deck__row{grid-template-columns:72px minmax(0,1fr) 4.5rem;gap:var(--g-4)}
+  .deck__thumb{width:72px;height:60px;grid-row:span 2}
+  .deck__rowname{align-self:end}
+  .deck__rowrole{grid-column:2;grid-row:2;align-self:start;margin-top:calc(-1 * var(--g-3))}
+  .deck__rowyear{grid-column:3;grid-row:1 / span 2}
+  .deck__rowyear span{display:none}
 }
 .deck__body{
   display:flex;flex-direction:column;
@@ -1619,7 +1663,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
    so the fan reads as a stack of cards with room around it rather than one
    card filling the viewport */
 @media (max-width:760px){
-  .deck__cards{height:clamp(400px,112vw,480px)}
+  .deck__cards{--deck-h:clamp(400px,112vw,480px)}
   .deck__card{
     grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;
     width:min(74vw,330px);border-radius:18px;gap:10px;padding:10px;
@@ -1642,7 +1686,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   .deck__stat span{font-size:.68rem}
 }
 @media (prefers-reduced-motion:reduce){
-  .deck__card,.deck__cards[class*="is-nudging"] .deck__card{transition:none}
+  .deck__head,.deck__cards,.deck__view::before,.deck__cards .deck__card,.deck__cards.is-grid .deck__card,.deck__cards.is-dealing .deck__card,.deck__cards[class*="is-nudging"] .deck__card{transition:none}
 }
 
 /* =========================================================== foot */
@@ -2633,12 +2677,17 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   <!-- CASE STUDY DECK (trial alternative to the rail above) -->
   <section class="deck" id="work" aria-label="Case studies" data-pref-section="Case study deck">
     <header class="deck__head">
-      <h2 class="deck__title">See what shipped, <span class="it">and what it did.</span></h2>
+      <h2 class="deck__title">See what shipped.</h2>
+      <div class="deck__view" role="group" aria-label="Show the case studies as">
+        <button type="button" data-view="stack" aria-pressed="true">Stack</button>
+        <button type="button" data-view="grid" aria-pressed="false">Grid</button>
+        <button type="button" data-view="list" aria-pressed="false">List</button>
+      </div>
     </header>
     <div class="deck__stage">
     <div class="deck__cards" tabindex="0" aria-roledescription="carousel" aria-label="Case study cards — drag, use the arrows, or the arrow keys">
 
-      <a class="proj deck__card" href="elfpost.html" style="--c:#a62836;--on:#fff;--mark-bg:#fff;--mark-ink:#a62836">
+      <a class="proj deck__card" href="elfpost.html" data-year="2026" style="--c:#a62836;--on:#fff;--mark-bg:#fff;--mark-ink:#a62836">
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">EP</span>Elf Post <small>Side project</small></span>
           <h3 class="deck__name">How my wife’s Christmas idea became an app in&nbsp;December</h3>
@@ -2648,12 +2697,12 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
           <img src="assets/elf-post/scene-dinosaur-sleigh.webp" alt="A toy elf in a sleigh pulled by two toy dinosaurs" loading="lazy" />
           <div class="deck__stats">
             <div class="deck__stat"><b>160+</b><span>elf ideas in the app</span></div>
-            <div class="deck__stat"><b>12 days</b><span>from first day to first sale</span></div>
+            <div class="deck__stat"><b>100+</b><span>printables to make</span></div>
           </div>
         </div>
       </a>
 
-      <a class="proj deck__card" href="reps.html" style="--c:#a7c1b1;--on:#0a0a0a;--mark-bg:#0d0d0d;--mark-ink:#a7c1b1">
+      <a class="proj deck__card" href="reps.html" data-year="2026" style="--c:#a7c1b1;--on:#0a0a0a;--mark-bg:#0d0d0d;--mark-ink:#a7c1b1">
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">R</span>Reps <small>Side project</small></span>
           <h3 class="deck__name">How I replaced four years of PDF plans with an app I use every day</h3>
@@ -2668,7 +2717,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         </div>
       </a>
 
-      <a class="proj deck__card" href="riverfox.html" style="--c:#b9846a;--on:#0a0a0a;--mark-bg:#0a0a0a;--mark-ink:#f3e6dc">
+      <a class="proj deck__card" href="riverfox.html" data-year="2026" style="--c:#b9846a;--on:#0a0a0a;--mark-bg:#0a0a0a;--mark-ink:#f3e6dc">
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">RF</span>River Fox Events <small>Side project</small></span>
           <h3 class="deck__name">How an empty diary got booked out for Christmas</h3>
@@ -2683,7 +2732,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         </div>
       </a>
 
-      <a class="proj deck__card" href="jlr.html" style="--c:#2563eb;--on:#fff">
+      <a class="proj deck__card" href="jlr.html" data-year="2020–21" style="--c:#2563eb;--on:#fff">
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">JLR</span>Jaguar Land Rover <small>Lead designer</small></span>
           <h3 class="deck__name">How a ground-up component library cut authoring time by 35% across 27 markets</h3>
@@ -2698,7 +2747,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         </div>
       </a>
 
-      <a class="proj deck__card" href="skatefarm.html" style="--c:#0f4d3a;--on:#fff">
+      <a class="proj deck__card" href="skatefarm.html" data-year="2025–26" style="--c:#0f4d3a;--on:#fff">
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">SF</span>The Skate Farm <small>Side project</small></span>
           <h3 class="deck__name">How a hard-to-use booking page became the easy bit</h3>
@@ -2713,7 +2762,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         </div>
       </a>
 
-      <a class="proj deck__card" href="collective.html" style="--c:#1e293b;--on:#fff">
+      <a class="proj deck__card" href="collective.html" data-year="2020–21" style="--c:#1e293b;--on:#fff">
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">TC</span>The Collective <small>Lead product designer</small></span>
           <h3 class="deck__name">How a rebuilt booking flow lifted enquiries 500% in month one</h3>
@@ -2728,7 +2777,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         </div>
       </a>
 
-      <a class="proj deck__card" href="lifecake.html" style="--c:#dc2626;--on:#fff">
+      <a class="proj deck__card" href="lifecake.html" data-year="2018–20" style="--c:#dc2626;--on:#fff">
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">L</span>Lifecake <small>Lead product designer</small></span>
           <h3 class="deck__name">How a brand and product overhaul earned Apple's Best of 2019</h3>
@@ -3783,7 +3832,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     const cards = [...stack.querySelectorAll(".deck__card")];
     const dotsWrap = deck.querySelector(".deck__dots");
     const n = cards.length;
-    let active = 0;
+    let active = 0, grid = false, list = false;
     const dots = cards.map((c, i) => {
       const d = document.createElement("button");
       d.type = "button";
@@ -3823,8 +3872,8 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         c.style.setProperty("--o", o);
         c.style.zIndex = 10 - Math.abs(o);
         c.classList.toggle("is-active", o === 0);
-        c.setAttribute("aria-hidden", o === 0 ? "false" : "true");
-        c.tabIndex = o === 0 ? 0 : -1;
+        c.setAttribute("aria-hidden", grid || o === 0 ? "false" : "true");
+        c.tabIndex = grid || o === 0 ? 0 : -1;
       });
       dots.forEach((d, i) => {
         d.classList.toggle("is-active", i === active);
@@ -3837,7 +3886,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     const fanHover = matchMedia("(hover:hover) and (min-width:761px)");
     let fanned = false;
     stack.addEventListener("pointerover", (e) => {
-      if (e.pointerType !== "mouse" || fanned || !fanHover.matches || stack.classList.contains("is-dragging") || !e.target.closest(".deck__card")) return;
+      if (grid || e.pointerType !== "mouse" || fanned || !fanHover.matches || stack.classList.contains("is-dragging") || !e.target.closest(".deck__card")) return;
       fanned = true;
       sfx.fan();
     });
@@ -3874,6 +3923,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     prevBtn.addEventListener("click", () => go(active - 1));
     nextBtn.addEventListener("click", () => go(active + 1));
     stack.addEventListener("keydown", (e) => {
+      if (grid) return;
       if (e.key === "ArrowRight") { go(active + 1); e.preventDefault(); }
       if (e.key === "ArrowLeft") { go(active - 1); e.preventDefault(); }
     });
@@ -3885,7 +3935,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     let down = null, dragged = false;
     const width = () => cards[active].offsetWidth || 1;
     stack.addEventListener("pointerdown", (e) => {
-      if (e.button) return;
+      if (e.button || grid) return;
       clearTimeout(riffle);
       stopNudge();
       down = { x: e.clientX, y: e.clientY };
@@ -3928,7 +3978,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     stack.addEventListener("pointercancel", release);
     stack.addEventListener("click", (e) => {
       const card = e.target.closest(".deck__card");
-      if (!card) return;
+      if (!card || grid) return;
       if (dragged) { e.preventDefault(); e.stopPropagation(); return; }
       // a card behind comes to the front instead of opening
       if (!card.classList.contains("is-active")) {
@@ -3960,7 +4010,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
       if (!learned) idle = setTimeout(nudge, ms);
     };
     function nudge() {
-      if (learned || !inView) return;
+      if (grid || list || learned || !inView) return;
       if (down || document.hidden || stack.matches(":has(.deck__card:hover)")) return queue();
       let t = 0;
       SWING.forEach(([shift, cls, ms]) => {
@@ -3986,7 +4036,152 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
       }, { threshold: [0, 0.9, 1] }).observe(stack);
     }
 
+    // Stack or Grid. The cards stay where they are in the page and only their
+    // transforms change, so they shrink and fly out to their places (and back).
+    // In the grid the front card leads, then the rest in deck order.
+    const viewBtns = [...deck.querySelectorAll(".deck__view button")];
+    const still = matchMedia("(prefers-reduced-motion:reduce)");
+    const listEl = document.createElement("ul");
+    listEl.className = "deck__list";
+    const peek = document.createElement("div");
+    peek.className = "deck-peek";
+    peek.setAttribute("aria-hidden", "true");
+    const peeks = [];
+    cards.forEach((c, i) => {
+      const brand = c.querySelector(".deck__brand");
+      const pic = c.querySelector(".deck__media img");
+      const li = document.createElement("li");
+      li.style.setProperty("--i", i);
+      li.innerHTML = '<a class="deck__row"><img class="deck__thumb" alt="" loading="lazy" /><span class="deck__rowname"></span><span class="deck__rowrole"></span><span class="deck__rowyear"><b></b><span aria-hidden="true">↗</span></span></a>';
+      const a = li.firstChild;
+      a.href = c.getAttribute("href");
+      a.style.setProperty("--c", c.style.getPropertyValue("--c"));
+      a.querySelector("img").src = pic.getAttribute("src");
+      a.querySelector(".deck__rowname").textContent = brand.childNodes[1].textContent.trim();
+      a.querySelector(".deck__rowrole").textContent = brand.querySelector("small").textContent;
+      a.querySelector("b").textContent = c.dataset.year;
+      a.querySelector("b").style.fontWeight = "inherit";
+      a.addEventListener("click", () => {
+        if (typeof gtag === "function") gtag("event", "case_study_view", { project: a.getAttribute("href").replace(/\\.html$/, "") });
+      });
+      a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(i, e); });
+      listEl.appendChild(li);
+      const big = document.createElement("img");
+      big.alt = "";
+      big.dataset.src = pic.getAttribute("src");
+      big.hidden = true;
+      peek.appendChild(big);
+      peeks.push(big);
+    });
+    deck.appendChild(listEl);
+    document.body.appendChild(peek);
+
+    // the preview eases after the pointer, off to its right and kept on screen
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const aim = (e) => {
+      const w = peek.offsetWidth, h = peek.offsetHeight;
+      tx = Math.min(innerWidth - w - 16, e.clientX + 28);
+      ty = Math.max(16, Math.min(innerHeight - h - 16, e.clientY - h / 2));
+    };
+    const follow = () => {
+      const k = still.matches ? 1 : 0.16;
+      x += (tx - x) * k; y += (ty - y) * k;
+      // it leans into a sideways move and swings level again as it catches up
+      const lean = still.matches ? 0 : Math.max(-14, Math.min(14, (tx - x) * 0.09));
+      peek.style.rotate = lean + "deg";
+      peek.style.translate = x + "px " + y + "px";
+      raf = peek.classList.contains("is-on") ? requestAnimationFrame(follow) : 0;
+    };
+    const show = (i, e) => {
+      if (innerWidth <= 760) return;
+      peeks.forEach((p, k) => {
+        p.hidden = k !== i;
+        if (k === i && !p.src) p.src = p.dataset.src;
+      });
+      aim(e);
+      if (!peek.classList.contains("is-on")) { x = tx; y = ty; }
+      peek.classList.add("is-on");
+      if (!raf) follow();
+    };
+    const hide = () => peek.classList.remove("is-on");
+    listEl.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") aim(e); });
+    listEl.addEventListener("pointerleave", hide);
+    addEventListener("scroll", hide, { passive: true });
+    addEventListener("pagehide", hide);
+
+    const lay = () => {
+      if (!grid) return;
+      const w = cards[0].offsetWidth, h = cards[0].offsetHeight;
+      const pad = parseFloat(getComputedStyle(deck.querySelector(".deck__head")).paddingLeft);
+      const vw = stack.clientWidth, cols = vw <= 760 ? 1 : vw < 1600 ? 2 : 3;
+      const gap = vw <= 760 ? 16 : 24;
+      const cw = (Math.min(vw - pad * 2, 1760) - gap * (cols - 1)) / cols;
+      const gs = Math.min(1, cw / w), cellW = w * gs, cellH = h * gs;
+      // when the rest fill whole rows without it, the front (latest) card leads on its own row, bigger
+      const lead = cols > 1 && (n - 1) % cols === 0 ? 1 : 0;
+      const big = Math.min(1, (Math.min(vw - pad * 2, 1760)) / w);
+      const top = lead ? h * big + gap : 0;
+      cards.forEach((c, i) => {
+        const k = (i - active + n) % n, first = lead && k === 0, m = k - lead;
+        const col = first ? (cols - 1) / 2 : m % cols, s = first ? big : gs;
+        const y = first ? 0 : top + Math.floor(m / cols) * (cellH + gap);
+        c.style.setProperty("--i", k);
+        c.style.setProperty("--gs", s);
+        c.style.setProperty("--gx", (col - (cols - 1) / 2) * (cellW + gap) + "px");
+        c.style.setProperty("--gy", y - h * (1 - s) / 2 + "px");
+        c.style.zIndex = 1;
+      });
+      const rows = Math.ceil((n - lead) / cols);
+      stack.style.height = top + rows * cellH + (rows - 1) * gap + "px";
+    };
+    let dealt;
+    const view = (to, animate = true) => {
+      if (to === (grid ? "grid" : list ? "list" : "stack")) return;
+      const from = cards[active].getBoundingClientRect(), wasList = list;
+      grid = to === "grid";
+      list = to === "list";
+      hide();
+      clearTimeout(riffle);
+      clearTimeout(idle);
+      stopNudge();
+      learned = true;
+      if (animate && !list && !wasList) {
+        stack.classList.add("is-dealing");
+        clearTimeout(dealt);
+        dealt = setTimeout(() => stack.classList.remove("is-dealing"), 1100);
+      }
+      deck.classList.toggle("is-grid", grid);
+      stack.classList.toggle("is-grid", grid);
+      stack.removeAttribute("aria-roledescription");
+      if (!grid) { stack.style.removeProperty("height"); stack.setAttribute("aria-roledescription", "carousel"); }
+      stack.setAttribute("aria-label", grid ? "Case study cards" : "Case study cards — drag, use the arrows, or the arrow keys");
+      render();
+      deck.classList.toggle("is-list", list);
+      lay();
+      if (animate) sfx.fan();
+      if (animate && !still.matches && stack.animate) {
+        if (list) {
+          listEl.querySelectorAll(".deck__thumb").forEach((t, i) => {
+            const r = t.getBoundingClientRect();
+            t.animate([
+              { transform: `translate(${from.left - r.left}px,${from.top - r.top}px) scale(${from.width / r.width},${from.height / r.height})`, opacity: 0 },
+              { opacity: 1, offset: 0.35 },
+              { transform: "none", opacity: 1 },
+            ], { duration: 650, delay: i * 45, easing: "cubic-bezier(.2,.85,.25,1)", fill: "backwards" });
+          });
+        } else if (wasList) {
+          stack.animate([{ opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1 }], { duration: 500, easing: "cubic-bezier(.2,.85,.25,1)" });
+        }
+      }
+      viewBtns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === to));
+      try { sessionStorage.setItem("deck-view", to); } catch {}
+    };
+    viewBtns.forEach((b) => b.addEventListener("click", () => view(b.dataset.view)));
+    addEventListener("resize", lay);
+
     render();
+    // coming back from a case study keeps the view you left, without a replay
+    try { const kept = sessionStorage.getItem("deck-view"); if (kept === "grid" || kept === "list") view(kept, false); } catch {}
   }
 
   // work-card videos: no autoplay or poster in the markup, since either makes
