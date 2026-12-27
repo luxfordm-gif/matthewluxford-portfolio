@@ -1,0 +1,226 @@
+---
+title: "Elf Post · Case Study — Matthew Luxford"
+description: "My wife had an idea for Christmas. I built it into Elf Post: a phone app that plans the elf for all of December, with a website, printables and emails."
+canonical: "https://matthewluxford.co.uk/elfpost.html"
+ogType: "article"
+ogImage: "https://matthewluxford.co.uk/assets/elf-post/social-share.webp"
+ogImageAlt: "Elf Post: 24 nights, sorted"
+twitterImageAlt: "Elf Post: 24 nights, sorted"
+fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700;800"
+accent: "#a62836"
+accent2: "#a62836"
+headVariant: "split"
+caseTitle: "Elf Post."
+caseLead: "My wife Laura had an idea for Christmas. I turned it into an app that plans the elf for all of December. It missed the app stores, but it’s <strong>live, and it has made its first sale</strong>."
+meta:
+  role: "Design, build and marketing"
+  timeline: "2026"
+  scope: "App · Web · Print · Email · Social"
+tools: ["claude-code", "chatgpt", "higgsfield", "github", "cloudflare", "supabase", "stripe", "resend"]
+scenes:
+  - { file: "dinosaur-sleigh", cap: "The dinosaur sleigh", alt: "A toy elf in a sleigh pulled by two toy dinosaurs" }
+  - { file: "too-much-soap", cap: "Too much soap", alt: "A toy elf on a washing machine overflowing with white balls" }
+  - { file: "marshmallow-snowball-fight", cap: "Snowball fight", alt: "A toy elf behind a wall of marshmallows" }
+  - { file: "shrink-machine", cap: "The shrink machine", alt: "A toy elf on a box labelled Shrink Machine with big and tiny baubles" }
+  - { file: "pants-on-tree", cap: "Pants on the tree", alt: "A toy elf decorating a Christmas tree with pants" }
+  - { file: "googly-eyes-fridge", cap: "Googly eyes", alt: "A toy elf in a fridge where everything has googly eyes" }
+  - { file: "vacuum-ate-elf", cap: "Eaten by the hoover", alt: "A toy elf stuck under a robot vacuum with a note asking for help" }
+  - { file: "snowflake-blizzard", cap: "Paper blizzard", alt: "A toy elf sticking paper snowflakes on a window" }
+screens:
+  - { file: "discover", cap: "Swipe for ideas", alt: "Swiping through elf ideas, with a laser maze on top" }
+  - { file: "calendar", cap: "Plan every night", alt: "A December calendar filled with elf ideas" }
+  - { file: "tonight", cap: "Tonight’s job", alt: "Tonight’s idea with a picture, the story and what you need" }
+  - { file: "steps", cap: "How to set it up", alt: "A shopping list and numbered steps for one idea" }
+  - { file: "shopping", cap: "One shopping list", alt: "This week’s shopping in one list" }
+  - { file: "emergency", cap: "Forgot the elf?", alt: "Two-minute ideas with nothing to buy" }
+  - { file: "saved", cap: "Kept for later", alt: "A grid of saved ideas" }
+prints:
+  - { file: "hello-letter", w: 700, h: 991, cap: "A hello letter", alt: "A printed letter from the elf" }
+  - { file: "christmas-awards", w: 480, h: 679, cap: "Christmas awards", alt: "Printable award certificates to cut out" }
+  - { file: "job-application", w: 480, h: 679, cap: "A job application", alt: "The elf’s job application form" }
+  - { file: "cup-hunt", w: 480, h: 679, cap: "Cup hunt", alt: "A printable note for a game with cups" }
+  - { file: "laser-maze", w: 480, h: 679, cap: "Laser maze", alt: "A printable note for the laser maze" }
+  - { file: "jigsaw-letter", w: 480, h: 679, cap: "A jigsaw letter", alt: "A letter printed to be cut into a jigsaw" }
+  - { file: "word-scramble", w: 480, h: 679, cap: "Word scramble", alt: "A printable word scramble" }
+  - { file: "crayon-toothbrush", w: 496, h: 702, cap: "A crayon note", alt: "A wax crayon drawing of a toothbrush with a note from the elf" }
+flow:
+  - { file: "keep", cap: "Keep an idea first", alt: "An idea kept and added to a weekend night" }
+  - { file: "name", cap: "Then name your elf", alt: "Choosing a name for the elf" }
+  - { file: "paywall", cap: "Then pay, once", alt: "Two one-off prices and a button to continue to payment" }
+emails:
+  - { file: "welcome", w: 900, h: 1225, cap: "Welcome and receipt", alt: "The welcome email with a receipt" }
+  - { file: "code", w: 900, h: 771, cap: "Sign-in code", alt: "An email with an eight digit sign-in code" }
+  - { file: "rating", w: 900, h: 1350, cap: "Rate a night", alt: "An email asking how the last few nights went" }
+  - { file: "january", w: 900, h: 1249, cap: "January thank you", alt: "A thank you email showing the elf’s packed suitcase" }
+  - { file: "reminder", w: 900, h: 1150, cap: "Back next year", alt: "An email saying the elf is back for year two" }
+next:
+  slug: "riverfox.html"
+  title: "River Fox."
+---
+{% extends "layouts/case.njk" %}
+
+{% block pageStyles %}
+{{ super() }}
+{% include "partials/case-story.njk" %}
+<style>
+.st-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:min(94vh,1200px);object-fit:cover}
+@media (max-width:760px){.st-hero img{aspect-ratio:4/5}}
+.st-hero + .tools{padding-top:clamp(2.75rem,5vw,4.5rem)}
+.st p,.st dd,.st figcaption,.reel__cap{text-wrap:pretty}
+.reel .film--reel{aspect-ratio:9/16}
+</style>
+{% endblock %}
+
+{% block caseBody %}
+<div class="st-hero">
+  <picture>
+    <source media="(max-width: 760px)" srcset="assets/elf-post/hero-desk-tall.webp" />
+    <img src="assets/elf-post/hero-desk.webp" srcset="assets/elf-post/hero-desk-sm.webp 1000w, assets/elf-post/hero-desk.webp 2000w" sizes="100vw" width="2000" height="1125" loading="eager" fetchpriority="high" alt="A desk covered in Elf Post: the app on three phones, photos of elf scenes, printed certificates and a waving elf" />
+  </picture>
+</div>
+
+{% include "partials/tool-strip.njk" %}
+
+<section class="st-m st-reel">
+  <div class="st">
+    <div class="st-m__head">
+      <h2>It started at home.</h2>
+      <div>
+        <p>If you have an elf, you know December. Every night, something new, usually remembered at 11pm.</p>
+        <p>Laura’s idea was to plan the lot in one go. The app now holds <strong>more than 160 ideas</strong>, each with its own picture.</p>
+      </div>
+    </div>
+  </div>
+  {% reel "Eight ideas from the app", "cards" %}
+  {%- for p in scenes %}
+  {% reel_card "assets/elf-post/scene-" + p.file + ".webp", p.alt, p.cap, { width: 960, height: 640 } %}
+  {%- endfor %}
+  {% endreel %}
+</section>
+
+<section class="st-m">
+  <div class="st">
+    <div class="st-m__head">
+      <h2>Plan December once.</h2>
+      <p>Swipe, keep, done. The app fills the calendar, writes the shopping list and tells you what to do tonight.</p>
+    </div>
+  </div>
+  <div class="st-screens">
+    {% reel "Seven screens from the app on an iPhone", "cards" %}
+    {%- for p in screens %}
+    <figure class="reel__item"><img class="st-screens__phone" src="assets/elf-post/{{ p.file }}-iphone.webp" width="800" height="1435" loading="lazy" draggable="false" alt="{{ p.alt }}" /><figcaption class="reel__cap">{{ p.cap }}</figcaption></figure>
+    {%- endfor %}
+    {% endreel %}
+  </div>
+</section>
+
+<section class="st-m st-reel">
+  <div class="st">
+    <div class="st-m__head">
+      <h2>The print-offs sell it.</h2>
+      <div>
+        <p>Letters, certificates and notes with your elf’s name and your children’s names on them.</p>
+        <p>Three art styles, so it never feels like the same sheet twice. The crayon ones are drawn in code, so they cost nothing to make.</p>
+      </div>
+    </div>
+  </div>
+  {% reel "Eight printables", "cards" %}
+  {%- for p in prints %}
+  {% reel_card "assets/elf-post/print-" + p.file + ".webp", p.alt, p.cap, { width: p.w, height: p.h } %}
+  {%- endfor %}
+  {% endreel %}
+</section>
+
+<section class="st-m">
+  <div class="st">
+    <div class="st-m__head">
+      <h2>Nobody saw an idea.</h2>
+      <div>
+        <p>At first you signed up before seeing anything. About 190 people opened the app, about 10 signed up and <strong>none paid</strong>.</p>
+        <p>So I turned it round. Play first, pay once.</p>
+      </div>
+    </div>
+  </div>
+  <div class="st-screens">
+    {% reel "The play first flow, three screens", "cards" %}
+    {%- for p in flow %}
+    <figure class="reel__item"><img class="st-screens__phone" src="assets/elf-post/{{ p.file }}-iphone.webp" width="800" height="1435" loading="lazy" draggable="false" alt="{{ p.alt }}" /><figcaption class="reel__cap">{{ p.cap }}</figcaption></figure>
+    {%- endfor %}
+    {% endreel %}
+  </div>
+</section>
+
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>A website to sell it.</h2>
+    <p>The app is for phones, so the website’s job is to explain it, show the price and get you there.</p>
+  </div>
+  <div class="desk" data-scroll>
+    <div class="desk__screen" role="region" aria-label="The Elf Post homepage" tabindex="-1"><img src="assets/elf-post/full-page-site.webp" srcset="assets/elf-post/full-page-site-sm.webp 900w, assets/elf-post/full-page-site.webp 1800w" sizes="(max-width:760px) 92vw, 1180px" width="1800" height="14198" loading="lazy" alt="The whole Elf Post homepage, from the postbox at the top to the questions and prices" /></div>
+    <button class="desk__go" type="button">Scroll the page <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3.5 9.5 8 14l4.5-4.5"/></svg></button>
+  </div>
+</section>
+
+<section class="st-m st-reel">
+  <div class="st">
+    <div class="st-m__head">
+      <h2>Then came the emails.</h2>
+      <p>One look for all of them. The sign-in code landed in Hotmail’s junk folder at first, which took some fixing.</p>
+    </div>
+  </div>
+  {% reel "Five Elf Post emails", "shots" %}
+  {%- for p in emails %}
+  {% reel_card "assets/elf-post/email-" + p.file + ".webp", p.alt, p.cap, { width: p.w, height: p.h } %}
+  {%- endfor %}
+  {% endreel %}
+</section>
+
+<section class="st-m st-reel">
+  <div class="st">
+    <div class="st-m__head">
+      <h2>Then getting seen.</h2>
+      <p>A short reel, Instagram and Facebook posts and a small paid test with four different angles.</p>
+    </div>
+  </div>
+  {% reel "Elf Post on social media", "cards" %}
+  <figure class="reel__item">
+    <div class="film film--reel">
+      <video data-src="assets/elf-post/reel.mp4" poster="assets/elf-post/reel.webp" muted loop playsinline preload="none" aria-label="The Elf Post reel: two minute ideas for when you forget the elf"></video>
+      <button class="film__btn" type="button" aria-label="Play the reel"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+    </div>
+    <figcaption class="reel__cap">The reel</figcaption>
+  </figure>
+  {% reel_card "assets/elf-post/social-laser.webp", "An Instagram post: tonight’s idea, a wool laser maze", "Tonight’s idea", { width: 800, height: 1000 } %}
+  {% reel_card "assets/elf-post/social-sorted.webp", "An Instagram post: the elf’s sorted, you can go to bed", "Go to bed", { width: 800, height: 1000 } %}
+  {% reel_card "assets/elf-post/social-story.webp", "An Instagram story: pick your nights once", "A story", { width: 540, height: 960 } %}
+  {% endreel %}
+</section>
+
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>Scored before it ships.</h2>
+    <div>
+      <p>Every idea gets a showstopper score out of six, and the best ones go to the front. No score, no launch.</p>
+      <p>Every third day an AI scout reads UK parenting sites for new ones. It suggests, I decide.</p>
+    </div>
+  </div>
+</section>
+
+<section class="st st-m">
+  <div class="st-m__head"><h2>Where it ended up.</h2></div>
+  <dl class="st-nums">
+    <div><dt>160+</dt><dd><strong>Elf ideas</strong> in the app, from two-minute rescues to showstoppers.</dd></div>
+    <div><dt>100+</dt><dd><strong>Printables,</strong> each made to carry your family’s names.</dd></div>
+    <div><dt>1st</dt><dd><strong>Real sale on 17&nbsp;December,</strong> twelve days after I started. From America, too.</dd></div>
+  </dl>
+  <p class="st-then st-next">Next year: the app stores, and starting before December.</p>
+</section>
+
+<section class="st st-say st-quote">
+  <a class="st-link" href="https://elfpost.app/" target="_blank" rel="noopener">Visit Elf Post</a><br />
+  <a class="st-link" href="playground/elf-post.html">Play the game on the Playground</a>
+</section>
+
+{% include "partials/film-script.njk" %}
+{% include "partials/desk-script.njk" %}
+{% endblock %}

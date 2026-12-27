@@ -30,5 +30,21 @@
   "google-ads": {
     "name": "Google Ads",
     "icon": "google-ads.svg"
+  },
+  "cloudflare": {
+    "name": "Cloudflare",
+    "icon": "cloudflare.svg"
+  },
+  "supabase": {
+    "name": "Supabase",
+    "icon": "supabase.svg"
+  },
+  "stripe": {
+    "name": "Stripe",
+    "icon": "stripe.svg"
+  },
+  "resend": {
+    "name": "Resend",
+    "icon": "resend.svg"
   }
 }
