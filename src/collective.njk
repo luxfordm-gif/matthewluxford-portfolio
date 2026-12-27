@@ -35,6 +35,9 @@ next:
 /* screen recordings and stills of the site, at their own shape */
 /* the hero never fills more than the screen */
 .case__bleed--top img{max-height:min(94vh,1200px);object-fit:cover}
+/* finished screens, one under the other */
+.st-shots{display:grid;gap:clamp(14px,2vw,28px)}
+.st-m > .st-shot + .st-shot{margin-top:clamp(14px,2vw,28px)}
 .st .film--page{aspect-ratio:1768/1000;width:100%;border:1px solid var(--line);border-radius:clamp(10px,1.1vw,16px)}
 </style>
 {% endblock %}
@@ -52,6 +55,18 @@ next:
 
 <section class="st st-m">
   <div class="st-m__head">
+    <h2>Then a clear way to book.</h2>
+    <p>Pick a few nights or months on the homepage, get to know the building, then compare rooms and prices and enquire.</p>
+  </div>
+  <div class="st-shots">
+    <img class="st-shot" src="assets/collective/screen-home.webp" srcset="assets/collective/screen-home-sm.webp 800w, assets/collective/screen-home.webp 2000w" sizes="(max-width: 760px) 92vw, 1300px" width="2000" height="1500" loading="lazy" alt="The new homepage: Discover a better way of living, with buttons to book for a few nights or stay for months" />
+    <img class="st-shot" src="assets/collective/screen-canary-wharf.webp" srcset="assets/collective/screen-canary-wharf-sm.webp 800w, assets/collective/screen-canary-wharf.webp 2000w" sizes="(max-width: 760px) 92vw, 1300px" width="2000" height="1500" loading="lazy" alt="The Canary Wharf page, with the same two buttons above links to rooms, offers, location and events" />
+    <img class="st-shot" src="assets/collective/screen-rooms.webp" srcset="assets/collective/screen-rooms-sm.webp 800w, assets/collective/screen-rooms.webp 2000w" sizes="(max-width: 760px) 92vw, 1300px" width="2000" height="1500" loading="lazy" alt="Rooms and pricing: short or long stay, room features, and three rooms each with an Enquire button" />
+  </div>
+</section>
+
+<section class="st st-m">
+  <div class="st-m__head">
     <h2>Saying who it’s for.</h2>
     <p>You’re choosing neighbours as much as a room. So the pages say who co-living is for, who you might meet and where you’d be.</p>
   </div>
@@ -61,9 +76,10 @@ next:
 <section class="st st-m">
   <div class="st-m__head">
     <h2>Starting outside the front door.</h2>
-    <p>Area pages open on what’s on the doorstep: the coffee shop, Boxpark, the pool.</p>
+    <p>Area pages open on what’s on the doorstep: the coffee shop, Boxpark, the pool. Then the map and how to get there.</p>
   </div>
   <img class="st-shot" src="assets/collective/page-east-london.webp" srcset="assets/collective/page-east-london-sm.webp 800w, assets/collective/page-east-london.webp 1688w" sizes="(max-width: 760px) 92vw, 1300px" width="1688" height="848" loading="lazy" alt="The East London page: There’s a place for you, over photos of a cafe, Boxpark and a pool" />
+  <img class="st-shot" src="assets/collective/screen-map.webp" srcset="assets/collective/screen-map-sm.webp 800w, assets/collective/screen-map.webp 2000w" sizes="(max-width: 760px) 92vw, 1300px" width="2000" height="1500" loading="lazy" alt="The location section: a map of Canary Wharf with travel directions, over photos of the area" />
 </section>
 
 <section class="st st-m">
@@ -77,7 +93,7 @@ next:
 <section class="st st-m">
   <div class="st-m__head">
     <h2>I redesigned the member app too.</h2>
-    <p>Events, bookings, payments and accounts, rebuilt for iOS and Android with the engineers. I don’t have screens of the app or the enquiry flow to show.</p>
+    <p>Events, bookings, payments and accounts, rebuilt for iOS and Android with the engineers. I don’t have screens of the app to show.</p>
   </div>
 </section>
 
