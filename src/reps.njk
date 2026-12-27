@@ -40,13 +40,17 @@ next:
 .rp-hero img{object-position:50% 8%} /* very wide screens keep the logo */
 /* Reps is black and white: the plain black button */
 .page .rp .cs-btn{background:var(--ink);border:2px solid var(--ink);color:var(--bg);box-shadow:none}
-/* phone labels: the same air above (from the phone) as below */
-.page .rp .reel__item:has(.phone){gap:var(--g-6);padding-bottom:var(--g-6)}
+/* as roomy as the Skate Farm’s phone carousel: space above the phone and before its label */
+.page .rp .reel__item:has(.phone){padding-top:clamp(3.5rem,5.5vw,6rem);gap:clamp(3rem,4.5vw,4.5rem);padding-bottom:clamp(2rem,2.5vw,2.5rem)}
 .page .rp .cs-btn:hover{transform:none;opacity:.85}
 /* the loop: a black stage, plain type */
 .lp{position:relative;height:clamp(600px,62vw,840px);background:#000;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none} /* fixed */
 .lp canvas{position:absolute;inset:0 0 14rem;width:100%;height:calc(100% - 14rem);display:block;touch-action:pan-y}
 .lp-labels{position:absolute;inset:0 0 14rem;pointer-events:none}
+.lp-glass{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(78px,11.5vw,164px);aspect-ratio:1;border-radius:24%;-webkit-backdrop-filter:blur(8px) saturate(1.4) brightness(1.25);backdrop-filter:blur(8px) saturate(1.4) brightness(1.25)}
+.lp-glass{background:linear-gradient(150deg,rgba(255,255,255,.24),rgba(255,255,255,.07) 40%,rgba(255,255,255,.03) 65%,rgba(255,255,255,.15))} /* fixed */
+.lp-glass{box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.18),inset 0 0 26px rgba(255,255,255,.12),0 18px 44px rgba(0,0,0,.55)} /* fixed */
+.lp-glass svg{display:block;width:100%;height:100%;fill:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))} /* fixed */
 .lp-label{position:absolute;left:0;top:0;pointer-events:auto;background:none;border:0;min-height:44px;padding:var(--g-2);font:inherit;font-size:var(--fs-md);font-weight:600;color:#fff;opacity:.55;cursor:pointer;white-space:nowrap;transition:opacity .3s}
 .lp-label[aria-current="true"]{opacity:1;text-decoration:underline;text-underline-offset:.45em;text-decoration-thickness:2px}
 .lp-count{position:absolute;left:var(--pad);top:var(--g-6);margin:0;display:flex;flex-direction:column;pointer-events:none}
@@ -74,7 +78,7 @@ next:
 @media (max-width:1100px){
   .lp-hint{display:none}
   .lp canvas{inset:7rem 0 15rem;height:calc(100% - 22rem)}
-  .lp-labels{inset:8rem 0 14rem}
+  .lp-labels{inset:7rem 0 15rem}
   .lp{height:clamp(720px,100vw,900px)}
 }
 @media (max-width:760px){
@@ -196,7 +200,10 @@ next:
   </div>
   <div class="lp" data-nav-hold>
     <canvas role="img" aria-label="A figure of eight strung with weight plates, one for each of 128 changes shipped"></canvas>
-    <div class="lp-labels"></div>
+    <div class="lp-labels">
+      {#- the app icon as a pane of glass over the crossing; the R is the app's own shape -#}
+      <div class="lp-glass" aria-hidden="true"><svg viewBox="0 0 1024 1024"><path d="M199 292H525C600 292 700 288 735 300C800 322 828 385 828 443C828 520 780 591 684 593L825 738H660L515 592H395L236 738H199V583C240 540 285 495 318 484C355 472 450 475 525 477C600 479 655 481 674 470C685 462 690 450 690 437C690 420 682 405 662 401C640 396 570 400 525 400L199 399Z"/></svg></div>
+    </div>
     <p class="lp-count"><b class="lp-n">128</b><span class="lp-when">changes shipped, May to October</span></p>
     <p class="lp-hint">Each plate is one change. Bigger plate, bigger change.</p>
     <p class="lp-tip" hidden></p>
@@ -222,12 +229,6 @@ next:
     }, { rootMargin: '600px' }).observe(el);
   </script>
   <div class="st rp-after">
-    {% ruled "steps" %}
-      {% ruled_row "<span>Claude Plan</span>", "maps the fix from the notes" %}
-      {% ruled_row "<span>Claude Code</span>", "builds it. If it needs design, a quick Figma wireframe and a ChatGPT image pass go in first" %}
-      {% ruled_row "<span>GitHub → Supabase</span>", "reviewed, merged, deployed" %}
-      {% ruled_row "<span>Ship</span>", "usually the same day" %}
-    {% endruled %}
   </div>
   <div class="st rp-after">
     <figure>

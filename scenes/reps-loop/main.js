@@ -2,7 +2,6 @@
 // every change shipped (date and size from the app's history). A pulse goes
 // round the six steps, stopping at each.
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import SHIPS from './ships.json';
 
@@ -64,19 +63,6 @@ export function mount(root) {
 
   const items = SHIPS.map(([d, n]) => ({ d, n }));
   const radius = (n) => .32 + .68 * Math.sqrt(Math.min(n, 1600) / 1600);
-
-  // the app, sitting between the two strands
-  const icon = new THREE.Group(); rig.add(icon); // placed each frame, dead centre over the crossing
-  const body = new THREE.Mesh(new RoundedBoxGeometry(2.1, 2.1, .5, 6, .24), new THREE.MeshPhysicalMaterial({ color: 0x0c0c0d, metalness: .4, roughness: .3, clearcoat: 1 }));
-  icon.add(body);
-  new THREE.TextureLoader().load('assets/reps/app-icon.webp', (tex) => {
-    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-    const c = document.createElement('canvas'); c.width = c.height = 512;
-    const g = c.getContext('2d'); g.beginPath(); g.roundRect(0, 0, 512, 512, 112); g.clip(); g.drawImage(tex.image, 0, 0, 512, 512);
-    const face = new THREE.CanvasTexture(c); face.colorSpace = THREE.SRGBColorSpace; face.anisotropy = 8;
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 2.05), new THREE.MeshBasicMaterial({ map: face, transparent: true, toneMapped: false }));
-    p.position.z = .256; icon.add(p); dirty = true;
-  });
 
   // step names, set in the page's own type around the loop
   const labels = STEPS.map((s, i) => {
@@ -217,9 +203,6 @@ export function mount(root) {
     dirty = false;
     const sway = calm || paused ? 0 : Math.sin(clock * .25) * .06;
     rig.rotation.set((tall ? -.12 : -.34) - lean.y * .12, sway + lean.x * .18 + (tall ? -.22 : 0), 0);
-    icon.scale.setScalar(tall ? 1 : 1.3); icon.rotation.set(-rig.rotation.x * .6, -rig.rotation.y * .6, 0);
-    // undo the loop's tilt for the icon's place: on the camera's axis it sits on the crossing
-    icon.position.set(0, 0, D + 1.7).applyQuaternion(q.copy(rig.quaternion).invert());
     rig.updateMatrixWorld();
     camera.updateMatrixWorld(); place(); names(); renderer.render(scene, camera);
   };
