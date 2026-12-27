@@ -50,23 +50,22 @@ characters:
 social:
   - { file: "eve-story", story: true, cap: "Christmas Eve story", alt: "A story reading Free elf goodbye pack, with a goodbye letter and a Nice List certificate" }
   - { file: "nice-list", cap: "Nice List", alt: "A post reading Official North Pole Nice List, with a certificate" }
-  - { file: "last-note", cap: "Carousel", alt: "A carousel cover reading One last note from your elf, with two goodbye letters" }
+  - { file: "last-note", cap: "One last note", alt: "A carousel cover reading One last note from your elf, with two goodbye letters" }
   - { file: "app", cap: "The app", alt: "A post reading Tonight’s elf idea? Sorted, with the girl elf beside the app on a phone" }
-  - { file: "shrink", cap: "Tonight’s idea", alt: "A post reading Well, that came out smaller, with the elf leaning on a shrink machine box" }
-  - { file: "laser", cap: "Tonight’s idea", alt: "A post reading Mission: don’t touch the lasers, with the elf crawling under red tape" }
-  - { file: "weekend-cover", cap: "Carousel", alt: "A carousel cover reading 3 free elf ideas for this weekend" }
-  - { file: "weekend-shrink", cap: "Carousel", alt: "A slide reading The Shrink Machine, with how to set it up" }
-  - { file: "weekend-letter", cap: "Carousel", alt: "A slide reading The invisible letter, with the elf painting over a hidden message" }
-  - { file: "weekend-biscuit", cap: "Carousel", alt: "A slide reading Who stole the biscuit, with the elf inspecting three toy suspects" }
-  - { file: "ideas-start", cap: "Carousel", alt: "A carousel cover reading 18 elf ideas to get you started" }
-  - { file: "ideas-quick", cap: "Carousel", alt: "A slide reading Quick wins for busy nights, with six elf set-ups" }
-  - { file: "ideas-clever", cap: "Carousel", alt: "A slide reading Clever mischief for curious kids, with six puzzles" }
-  - { file: "pants", cap: "Tonight’s idea", alt: "A post reading The baubles have been replaced, with the elf hanging pants on the tree" }
-  - { file: "back", cap: "Tonight’s idea", alt: "A post reading Your elf hitched a lift, with the elf on a grown-up’s back" }
-  - { file: "story-calendar", story: true, cap: "Story", alt: "A story reading Your whole elf month, planned, with the elf marking a desk calendar" }
-  - { file: "story-cereal", story: true, cap: "Story", alt: "A story reading He’s made breakfast. Sort of, with cereal in the loo" }
-  - { file: "story-letter", story: true, cap: "Story", alt: "A story reading A letter from the North Pole, with the elf beside a printed letter" }
-  - { file: "story-ideas", story: true, cap: "Story", alt: "A story reading Out of elf ideas? Try Elf Post, with the elf beside the app" }
+  - { file: "shrink", cap: "The shrink machine", alt: "A post reading Well, that came out smaller, with the elf leaning on a shrink machine box" }
+  - { file: "laser", cap: "Laser mission", alt: "A post reading Mission: don’t touch the lasers, with the elf crawling under red tape" }
+  - { file: "weekend-cover", cap: "Weekend ideas, 1 of 4", alt: "A carousel cover reading 3 free elf ideas for this weekend" }
+  - { file: "weekend-shrink", cap: "Weekend ideas, 2 of 4", alt: "A slide reading The Shrink Machine, with how to set it up" }
+  - { file: "weekend-letter", cap: "Weekend ideas, 3 of 4", alt: "A slide reading The invisible letter, with the elf painting over a hidden message" }
+  - { file: "weekend-biscuit", cap: "Weekend ideas, 4 of 4", alt: "A slide reading Who stole the biscuit, with the elf inspecting three toy suspects" }
+  - { file: "ideas-start", cap: "Starter ideas, 1 of 3", alt: "A carousel cover reading 18 elf ideas to get you started" }
+  - { file: "ideas-quick", cap: "Starter ideas, 2 of 3", alt: "A slide reading Quick wins for busy nights, with six elf set-ups" }
+  - { file: "ideas-clever", cap: "Starter ideas, 3 of 3", alt: "A slide reading Clever mischief for curious kids, with six puzzles" }
+  - { file: "pants", cap: "Pants on the tree", alt: "A post reading The baubles have been replaced, with the elf hanging pants on the tree" }
+  - { file: "back", cap: "Hitching a lift", alt: "A post reading Your elf hitched a lift, with the elf on a grown-up’s back" }
+  - { file: "story-calendar", story: true, cap: "Story: the month planned", alt: "A story reading Your whole elf month, planned, with the elf marking a desk calendar" }
+  - { file: "story-cereal", story: true, cap: "Story: breakfast", alt: "A story reading He’s made breakfast. Sort of, with cereal in the loo" }
+  - { file: "story-letter", story: true, cap: "Story: the letter", alt: "A story reading A letter from the North Pole, with the elf beside a printed letter" }
 flow:
   - { file: "keep", cap: "Keep an idea first", alt: "An idea kept and added to a weekend night" }
   - { file: "name", cap: "Then name your elf", alt: "Choosing a name for the elf" }
@@ -89,6 +88,8 @@ next:
 {% include "partials/case-pattern.njk" %}
 {% include "partials/case-tiles.njk" %}
 <style>
+/* the phone mosaic runs long: three of the plainer desktop shots are laptop only */
+@media (max-width:760px){.ep .cs-tiles .ep-wide-only{display:none}}
 /* Elf Post only. Spacing, heads, the screen grid, carousels, points and the
    button are the shared pattern. */
 :root{--cs-btn:#a62836;--cs-btn-ink:#3d0c13} /* fixed */
@@ -244,15 +245,15 @@ next:
       <figure class="cs-tile cs-tile--pair">{{ ph("home", "The homepage on an iPhone.") }}{{ ph("price", "The price on an iPhone.") }}</figure>
       <figure class="cs-t-scr cs-tile">{{ dk("inapp", "What’s in the app, four cards on a desktop.") }}</figure>
       {{ elves(characters[0]) }}
-      <figure class="cs-t-scr cs-tile">{{ dk("forgot", "Forgot to move it: a two-minute rescue.") }}</figure>
+      <figure class="cs-t-scr cs-tile ep-wide-only">{{ dk("forgot", "Forgot to move it: a two-minute rescue.") }}</figure>
       <figure class="cs-t-tall cs-tile cs-tile--big">{{ ph("faq", "Questions about your elf, on an iPhone.") }}</figure>
-      <figure class="cs-t-scr cs-tile">{{ dk("grow", "Ideas sorted by age, with the boy elf.") }}</figure>
+      <figure class="cs-t-scr cs-tile ep-wide-only">{{ dk("grow", "Ideas sorted by age, with the boy elf.") }}</figure>
       <figure class="cs-t-scr cs-tile">{{ dk("print", "Print it, leave it out, and let them find it.") }}</figure>
       {{ elves(characters[2]) }}
       <figure class="cs-tile ep-tile--one ep-tile--duo"><img src="assets/elf-post/characters/duo.webp" width="800" height="643" alt="The boy and girl elves waving together" loading="lazy" decoding="async"></figure>
       <figure class="cs-t-scr cs-tile">{{ dk("welcome-letter", "The free welcome letter maker on a desktop.") }}</figure>
       <figure class="cs-t-scr cs-tile">{{ dk("goodbye-letter", "The free goodbye letter maker on a desktop.") }}</figure>
-      <figure class="cs-t-scr cs-tile">{{ dk("nudge", "A nudge each evening on your home screen, coming soon.") }}</figure>
+      <figure class="cs-t-scr cs-tile ep-wide-only">{{ dk("nudge", "A nudge each evening on your home screen, coming soon.") }}</figure>
       {{ elves(characters[1]) }}
       <figure class="cs-tile cs-tile--pair">{{ ph("welcome", "The free welcome letter maker on an iPhone.") }}{{ ph("goodbye", "The free goodbye letter maker on an iPhone.") }}</figure>
       {{ elves(characters[3]) }}
@@ -323,7 +324,7 @@ next:
   <dl class="st-nums">
     <div><dt>160+</dt><dd><strong>Elf ideas</strong> in the app, from two-minute rescues to showstoppers.</dd></div>
     <div><dt>100+</dt><dd><strong>Printables,</strong> each made to carry your family’s names.</dd></div>
-    <div><dt>1st</dt><dd><strong>Real sale on 17&nbsp;December,</strong> twelve days after I started. From America, too.</dd></div>
+    <div><dt>1st</dt><dd><strong>Real sale on 17&nbsp;December.</strong> From America, too.</dd></div>
   </dl>
 </section>
 

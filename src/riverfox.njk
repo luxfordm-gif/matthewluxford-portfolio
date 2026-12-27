@@ -72,6 +72,12 @@ next:
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400&text=Be%20Christmas%20ready.Garlands%20so%20good%20your%20neighbours%20will%20take%20it%20personally.&display=swap" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Great+Vibes&text=BChristmaedyHRISTMAEDY.%20&display=swap" />
 {% include "partials/case-story.njk" %}
+{% include "partials/case-pattern.njk" %}
+<style>
+/* River Fox's green and gold on the shared button */
+:root{--cs-btn:#d8bc7e; --cs-btn-ink:#17321f} /* fixed */
+.rf-visit{margin:2rem 0 0}
+</style>
 {% endblock %}
 
 {% block caseBody %}
@@ -168,7 +174,7 @@ next:
   <div class="st">
     <div class="st-m__head">
       <h2>Then came Christmas.</h2>
-      <p>Laura nearly skipped garlands this year. She ended up hanging 22.</p>
+      <p>Laura nearly skipped garlands this year. Then the bookings came in.</p>
     </div>
   </div>
   <div class="st-bleed"><img src="assets/river-fox-events/garland-porch-dusk.webp" srcset="assets/river-fox-events/garland-porch-dusk-sm.webp 1000w, assets/river-fox-events/garland-porch-dusk.webp 1536w" sizes="100vw" width="1536" height="1024" loading="lazy" alt="One of Laura’s garlands at dusk: a timber porch wrapped in spruce, gold baubles and fairy lights" /></div>
@@ -228,7 +234,7 @@ next:
 
 <section class="st st-m">
   <div class="st-m__head">
-    <h2>We made the adverts too.</h2>
+    <h2>I made the adverts too.</h2>
     <p>One for homes and one for shops and restaurants. Everyone in them is made up, dog included, and it was all done in Higgsfield.</p>
   </div>
   <div class="st-pair">
@@ -257,7 +263,8 @@ next:
   {% endreel %}
 </section>
 
-<section class="st st-m">
+<section class="st-m st-reel">
+  <div class="st">
   <div class="st-m__head">
     <h2>Checked daily, changed often.</h2>
     <div>
@@ -265,11 +272,12 @@ next:
       <p>Then I changed the site to match.</p>
     </div>
   </div>
-  <div class="st-trio">
-    <figure><img src="assets/river-fox-events/learned-reviews.webp" width="960" height="1200" loading="lazy" alt="Five stars and a Google reviews link right under the main button" /><figcaption><strong>Reviews under the headline.</strong> People see the five stars before they scroll.</figcaption></figure>
-    <figure><img src="assets/river-fox-events/learned-whatsapp.webp" width="960" height="1200" loading="lazy" alt="A WhatsApp Laura now button under the Enquire now button on a phone" /><figcaption><strong>A WhatsApp button.</strong> It brought in 15 of November’s 31 enquiries, more than the form did.</figcaption></figure>
-    <figure><img src="assets/river-fox-events/learned-form.webp" width="960" height="1200" loading="lazy" alt="The short booking form: name, email, phone, postcode and a message" /><figcaption><strong>A shorter form.</strong> People were starting it and leaving, so the photo upload and the extra questions went.</figcaption></figure>
   </div>
+  {% reel "Three changes made from the numbers", "shots" %}
+  {% reel_card "assets/river-fox-events/learned-reviews.webp", "Five stars and a Google reviews link right under the main button", "<strong>Reviews under the headline.</strong> People see the five stars before they scroll.", { width: 960, height: 1200 } %}
+  {% reel_card "assets/river-fox-events/learned-whatsapp.webp", "A WhatsApp Laura now button under the Enquire now button on a phone", "<strong>A WhatsApp button.</strong> It brought in 15 of November’s 31 enquiries, more than the form did.", { width: 960, height: 1200 } %}
+  {% reel_card "assets/river-fox-events/learned-form.webp", "The short booking form: name, email, phone, postcode and a message", "<strong>A shorter form.</strong> People were starting it and leaving, so the photo upload and the extra questions went.", { width: 960, height: 1200 } %}
+  {% endreel %}
 </section>
 
 <section class="st st-m">
@@ -287,7 +295,7 @@ next:
     <p>“I’m over the moon with it. The brand finally matches the work I’m doing.”</p>
     <footer>Laura, River Fox Events (and my wife)</footer>
   </blockquote>
-  <a class="st-link" href="https://riverfoxevents.co.uk/" target="_blank" rel="noopener">Visit River Fox Events</a>
+  <div class="rf-visit"><a class="cs-btn" href="https://riverfoxevents.co.uk/" target="_blank" rel="noopener">Visit River Fox Events</a></div>
 </section>
 
 {% include "partials/film-script.njk" %}
