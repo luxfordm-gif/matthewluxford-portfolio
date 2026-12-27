@@ -133,6 +133,8 @@ next:
 
 /* website screens in a carousel */
 .sf-wide .sf-desk{width:clamp(290px,54vw,860px);box-shadow:none}
+/* phones: narrow enough that the next page peeks in */
+@media (max-width:760px){.sf-wide .reel__item{padding-inline:1.25rem}.sf-wide .sf-desk{width:min(calc(100vw - 112px),480px)}}
 
 /* the grid: one quiet tile per picture */
 .sf-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.4vw,24px)}

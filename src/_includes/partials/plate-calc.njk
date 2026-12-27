@@ -23,6 +23,8 @@
 .pc-bars{display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding-bottom:4px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .pc-sheet .pc-tile{position:relative;flex:none;width:88px;height:90px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px;border:2px solid var(--a-line6);border-radius:16px;background:var(--a-card);scroll-snap-align:start;line-height:1.25}
 .pc-sheet .pc-tile[aria-pressed=true]{border-color:var(--a-ink)}
+/* a mouse can't swipe the row: the five tiles share it instead */
+@media (pointer:fine){.pc-bars{gap:6px}.pc-sheet .pc-tile{flex:1 1 0;width:auto;min-width:0;height:auto;min-height:96px;padding:8px 2px}.pc-sheet .pc-tile b{white-space:normal}.pc-sheet .pc-tile .pc-ico svg{max-width:100%}}
 .pc-tick{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;display:none;align-items:center;justify-content:center;background:var(--a-ink)}
 [aria-pressed=true]>.pc-tick{display:flex}
 .pc-ico{display:flex;align-items:center;justify-content:center;height:40px}

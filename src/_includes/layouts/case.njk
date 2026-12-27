@@ -228,6 +228,8 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   transition:color var(--dur-fast) var(--ease);
 }
 .back a:hover{color:var(--ink)}
+.back a{position:relative}
+.back a::after{content:"";position:absolute;inset:-12px 0} /* 44px to tap */
 
 /* head */
 .case__head{
@@ -615,6 +617,10 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   .reel--cards .reel__card{height:min(60vw,280px)}
   .reel--shots .reel__card{height:min(46vw,220px)}
   .reel--dots{--reel-scale:var(--reel-scale-sm,.5)}
+  /* landscape cards: narrow enough that the next slide peeks in */
+  .reel.reel--cards:has(.reel__card--wide) .reel__item{padding-inline:1.25rem}
+  .reel.reel--cards .reel__card.reel__card--wide{width:min(calc(100vw - 112px),480px);height:auto;aspect-ratio:var(--ar)}
+  .reel.reel--cards .reel__card--wide img{width:100%;height:100%;object-fit:cover}
 }
 /* @end-shared */
 
@@ -681,7 +687,11 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   border-radius:999px;background:var(--nfg,#111);opacity:.75;
 }
 /* @end-shared */
-.phone__pause{position:absolute;right:var(--g-2);top:2.75rem;z-index:2;min-width:44px;min-height:44px;padding:0 var(--g-3);border:0;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:var(--fs-sm);font-weight:600;cursor:pointer} /* fixed */
+.phone__pause{position:absolute;right:var(--g-2);bottom:calc(var(--pw) * .34);z-index:2;width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.5);color:#fff;cursor:pointer} /* fixed */
+.phone__pause:focus-visible{outline:2px solid #fff;outline-offset:2px} /* fixed */
+.phone__pause svg{width:16px;height:16px;fill:currentColor}
+.phone__pause .i-pause,.phone__pause.is-playing .i-play{display:none}
+.phone__pause.is-playing .i-pause{display:block}
 @media (max-width:760px){.phone{--pw:min(54vw,240px)}}
 
 /* ruled rows — facts, steps or figures as plain type between hairlines.
@@ -803,6 +813,8 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 /* @shared: terms-footer */
 .terms-footer{padding:clamp(3rem,6vw,5rem) var(--pad) 2rem;border-top:1px solid var(--line);max-width:var(--w-content);margin:0 auto}
 .terms-footer__bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--g-4);font-size:var(--fs-sm);color:var(--muted)}
+.terms-footer__bottom a{position:relative}
+.terms-footer__bottom a::after{content:"";position:absolute;inset:-14px 0} /* 44px to tap */
 @media (max-width:760px){.terms-footer__bottom{justify-content:center;text-align:center;gap:var(--g-5)}}
 /* @end-shared */
 
@@ -1130,23 +1142,26 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   // phone is on screen, and paused again when it scrolls away.
   const vids = document.querySelectorAll(".phone__video[data-src]");
   if (!vids.length) return;
-  // a visitor's pause sticks
-  vids.forEach((v) => {
-    const b = v.parentNode.querySelector(".phone__pause");
-    if (b) b.addEventListener("click", () => {
-      const stop = !v.dataset.stopped;
-      v.dataset.stopped = stop ? "1" : "";
-      stop ? v.pause() : v.play().catch(() => {});
-      b.textContent = stop ? "Play" : "Pause";
-      b.setAttribute("aria-pressed", String(stop));
-      b.setAttribute("aria-label", stop ? "Play the recording" : "Pause the recording");
-    });
-  });
   const start = (v) => {
     if (v.dataset.stopped) return;
     if (!v.src) { v.src = v.dataset.src; v.load(); }
     v.play().catch(() => {});
   };
+  // a visitor's pause sticks; with reduced motion it waits to be asked
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  vids.forEach((v) => {
+    if (calm) v.dataset.stopped = "1";
+    const b = v.parentNode.querySelector(".phone__pause");
+    if (!b) return;
+    const mark = () => {
+      b.classList.toggle("is-playing", !v.paused);
+      b.setAttribute("aria-label", v.paused ? "Play the recording" : "Pause the recording");
+    };
+    v.addEventListener("play", mark); v.addEventListener("pause", mark);
+    b.addEventListener("click", () => {
+      if (v.paused) { v.dataset.stopped = ""; start(v); } else { v.dataset.stopped = "1"; v.pause(); }
+    });
+  });
   if (!("IntersectionObserver" in window)) { vids.forEach(start); return; }
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {

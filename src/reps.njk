@@ -34,6 +34,8 @@ next:
 .rp .ruled{margin:0}
 .rp-after{margin-top:var(--cs-sec)}
 .rp .rp-film{aspect-ratio:16/9;margin:0}
+/* phones get the app pane of the recording on its own, big enough to read */
+@media (max-width:760px){.rp .rp-film{aspect-ratio:468/900;width:min(100%,340px);margin-inline:auto}}
 .rp .cs-big dt{max-width:14ch}
 @media (min-width:761px){.rp .cs-why{grid-template-columns:repeat(3,1fr)}}
 .rp .cs-visit{padding-bottom:var(--cs-sec)} /* room above the next-project rule */
@@ -50,7 +52,7 @@ next:
 .lp-glass{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(84px,12vw,172px);height:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))} /* fixed */
 .lp-label{position:absolute;left:0;top:0;pointer-events:auto;background:none;border:0;min-height:44px;padding:var(--g-2);font:inherit;font-size:var(--fs-md);font-weight:600;color:#fff;opacity:.55;cursor:pointer;white-space:nowrap;transition:opacity .3s}
 .lp-label[aria-current="true"]{opacity:1}
-.lp-count{position:absolute;left:var(--pad);top:var(--g-6);margin:0;display:flex;flex-direction:column;pointer-events:none}
+.lp-count{position:absolute;left:max(var(--pad), calc((100% - var(--w-content)) / 2 + var(--pad)));top:var(--g-6);margin:0;display:flex;flex-direction:column;pointer-events:none}
 .lp-count b{font-size:clamp(3rem,7vw,6.5rem);line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .lp-count span{font-size:var(--fs-sm);opacity:.65;max-width:24ch;line-height:1.4}
 .lp-count .lp-hint{margin-top:var(--g-4);max-width:19ch}
@@ -85,7 +87,7 @@ next:
   .lp{height:clamp(720px,100vw,900px)}
 }
 @media (max-width:760px){
-  .lp{height:clamp(700px,100svh,860px)} /* the loop and its caption on one screen */
+  .lp{height:clamp(780px,100svh,860px)} /* room for the upright loop on a short phone too */
   .lp canvas{inset:7rem 0 15rem;height:calc(100% - 22rem)}
   .lp-labels{inset:7rem 0 15rem}
   .lp-now{height:13rem}
@@ -233,7 +235,7 @@ next:
   </script>
   <div class="st rp-after">
     <figure>
-      <div class="film rp-film"><video data-src="assets/reps/reps-claude.mp4" poster="assets/reps/reps-claude-poster.webp" muted loop playsinline preload="none" aria-label="Screen recording of building a Reps feature with Claude Code"></video><button class="film__btn" type="button" aria-label="Play: building a Reps feature with Claude Code"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></div>
+      <div class="film rp-film"><video data-src="assets/reps/reps-claude.mp4" poster="assets/reps/reps-claude-poster.webp" data-src-sm="assets/reps/reps-claude-sm.mp4" data-poster-sm="assets/reps/reps-claude-poster-sm.webp" muted loop playsinline preload="none" aria-label="Screen recording of building a Reps feature with Claude Code"></video><button class="film__btn" type="button" aria-label="Play: building a Reps feature with Claude Code"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></div>
       <figcaption>The first version I actually trained off.</figcaption>
     </figure>
   </div>
@@ -247,13 +249,13 @@ next:
     </div>
   </div>
 {% reel "Reps brand and merch mockups", "cards" %}
-  {% reel_card "assets/reps/merch-hoodie.webp", "Black Reps hoodie with a small white chest logo", "Hoodie" %}
-  {% reel_card "assets/reps/merch-back.webp", "White tee with a large Reps logo across the back", "Tee, back print" %}
-  {% reel_card "assets/reps/merch-shaker.webp", "Black Reps shaker bottle", "Shaker" %}
-  {% reel_card "assets/reps/merch-range.webp", "The range laid out — hoodies, tees and caps in black, grey, cream and sage", "The range" %}
-  {% reel_card "assets/reps/merch-bag.webp", "Back of a black Reps hoodie and gym bag in a dark gym", "Gym bag" %}
-  {% reel_card "assets/reps/merch-card.webp", "Black business card with the Reps logo and a debossed R", "Card" %}
-  {% reel_card "assets/reps/merch-tee.webp", "Cream tee with a small Reps chest logo", "Tee, chest print" %}
+  {% reel_card "assets/reps/merch-hoodie.webp", "Black Reps hoodie with a small white chest logo", "Hoodie", { width: 1187, height: 995 } %}
+  {% reel_card "assets/reps/merch-back.webp", "White tee with a large Reps logo across the back", "Tee, back print", { width: 443, height: 589 } %}
+  {% reel_card "assets/reps/merch-shaker.webp", "Black Reps shaker bottle", "Shaker", { width: 519, height: 995 } %}
+  {% reel_card "assets/reps/merch-range.webp", "The range laid out — hoodies, tees and caps in black, grey, cream and sage", "The range", { width: 1535, height: 418 } %}
+  {% reel_card "assets/reps/merch-bag.webp", "Back of a black Reps hoodie and gym bag in a dark gym", "Gym bag", { width: 992, height: 1056 } %}
+  {% reel_card "assets/reps/merch-card.webp", "Black business card with the Reps logo and a debossed R", "Card", { width: 715, height: 415 } %}
+  {% reel_card "assets/reps/merch-tee.webp", "Cream tee with a small Reps chest logo", "Tee, chest print", { width: 715, height: 552 } %}
 {% endreel %}
 </section>
 
@@ -265,9 +267,9 @@ next:
     </div>
   </div>
 {% reel "Reps landing page", "shots" %}
-  {% reel_card "assets/reps/site-hero.webp", "getrepsapp.app homepage — Never retype your training plan again, with the app on two phones", "The pitch, and the app on a phone" %}
-  {% reel_card "assets/reps/site-steps.webp", "Three steps to your first logged set — upload the plan, pick a day, log a set", "Three steps to the first logged set" %}
-  {% reel_card "assets/reps/site-calculator.webp", "Stop doing plate maths mid-set — the barbell calculator feature", "Each feature gets a screen and a reason" %}
+  {% reel_card "assets/reps/site-hero.webp", "getrepsapp.app homepage — Never retype your training plan again, with the app on two phones", "The pitch, and the app on a phone", { width: 1600, height: 1000 } %}
+  {% reel_card "assets/reps/site-steps.webp", "Three steps to your first logged set — upload the plan, pick a day, log a set", "Three steps to the first logged set", { width: 1600, height: 1000 } %}
+  {% reel_card "assets/reps/site-calculator.webp", "Stop doing plate maths mid-set — the barbell calculator feature", "Each feature gets a screen and a reason", { width: 1600, height: 1000 } %}
 {% endreel %}
 </section>
 

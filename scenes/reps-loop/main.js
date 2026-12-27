@@ -56,7 +56,7 @@ export function mount(root) {
   const plateGeo = new THREE.LatheGeometry(prof, 48).toNonIndexed(); plateGeo.computeVertexNormals();
   const ringGeo = new THREE.TorusGeometry(.89, .014, 6, 64); ringGeo.rotateX(Math.PI / 2);
   const MAX = SHIPS.length;
-  const plates = new THREE.InstancedMesh(plateGeo, new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: .65, roughness: .34, clearcoat: .6, clearcoatRoughness: .25 }), MAX);
+  const plates = new THREE.InstancedMesh(plateGeo, new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: .65, roughness: .55, clearcoat: .15, clearcoatRoughness: .4 }), MAX);
   const rimMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: .25 });
   const rimA = new THREE.InstancedMesh(ringGeo, rimMat, MAX), rimB = new THREE.InstancedMesh(ringGeo, rimMat, MAX);
   for (const m of [plates, rimA, rimB]) { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; rig.add(m); }
@@ -137,7 +137,7 @@ export function mount(root) {
   const size = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || (w === W && h === H)) return;
-    W = w; H = h; tall = w / h < 1;
+    W = w; H = h; tall = w < 600 || w / h < 1; // a narrow phone takes the upright loop however short it is
     renderer.setSize(w, h, false); camera.aspect = w / h;
     // fit the loop, with room round it for the names
     const hw = tall ? B * .82 + 2.5 : A + 2.2, hh = tall ? A * 1.12 + 3.2 : B + 2.2, k = Math.tan(camera.fov * Math.PI / 360);
@@ -153,7 +153,7 @@ export function mount(root) {
   new ResizeObserver(size).observe(canvas);
 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), tan = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), off = new THREE.Vector3(), col = new THREE.Color();
-  const DARK = new THREE.Color(0x2b2c30), LIT = new THREE.Color(0xc4c7ce);
+  const DARK = new THREE.Color(0x2b2c30), LIT = new THREE.Color(0xc4c7ce), RIM = new THREE.Color(0xffffff);
   const place = () => {
     const n = items.length, th = .17;
     plates.count = rimA.count = rimB.count = n;
@@ -178,12 +178,14 @@ export function mount(root) {
       }
       m.compose(p, q, s.set(r, th, r)); plates.setMatrixAt(i, m);
       plates.setColorAt(i, col.copy(DARK).lerp(LIT, w * w));
+      // the rims take their plate's shade, a touch lighter: only the marker reads white
+      col.lerp(RIM, .12); rimA.setColorAt(i, col); rimB.setColorAt(i, col);
       off.copy(tan).multiplyScalar(th * .49);
       m.compose(p.add(off), q, s.set(r, r, r)); rimA.setMatrixAt(i, m);
       m.compose(p.addScaledVector(off, -2), q, s); rimB.setMatrixAt(i, m);
     }
     plates.instanceMatrix.needsUpdate = rimA.instanceMatrix.needsUpdate = rimB.instanceMatrix.needsUpdate = true;
-    if (plates.instanceColor) plates.instanceColor.needsUpdate = true;
+    for (const im of [plates, rimA, rimB]) if (im.instanceColor) im.instanceColor.needsUpdate = true;
   };
 
   const project = (v) => { v.applyMatrix4(rig.matrixWorld).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
@@ -194,7 +196,7 @@ export function mount(root) {
         // push the name out from the middle of its own lobe
         const lobe = at(st.u < .5 ? .25 : .75, off).multiplyScalar(.5);
         anchor.add(tan.copy(anchor).sub(lobe).setZ(0).normalize().multiplyScalar(tall ? 2.45 : 2.05));
-        if (tall && (i === 0 || i === 2 || i === 5)) anchor.x += Math.sign(anchor.x) * (i === 0 ? .75 : 1.5);
+        if (tall && (i === 0 || i === 2 || i === 5)) anchor.x += Math.sign(anchor.x) * (i === 0 ? .75 : i === 2 ? 1.9 : 1.5);
       }
       const [x, y] = project(anchor), l = labels[i], w = l.offsetWidth / 2;
       l.style.transform = `translate(${clamp(x - w, 4, W - 2 * w - 4)}px,${y - l.offsetHeight / 2}px)`;

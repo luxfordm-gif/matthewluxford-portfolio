@@ -63,7 +63,9 @@
 .desk.is-open .desk__go{opacity:0;visibility:hidden}
 /* the Christmas homepage with its pop-up */
 .st-takeover__card{position:absolute;right:2.2%;bottom:3.6%;width:19%;height:auto;border-radius:clamp(5px,.9vw,13px);box-shadow:0 10px 26px rgba(10,20,16,.32)} /* fixed */
-@media (max-width:760px){.st-takeover .desk__screen{aspect-ratio:4/4.4}.st-takeover__card{width:34%}.st-takeover .desk__go{left:14px;transform:none}}
+@media (max-width:760px){.st-takeover .desk__screen{aspect-ratio:4/4.4}.st-takeover__card{width:34%}
+  /* the button sits under the screen, not over the page it shows */
+  .desk[data-scroll]{margin-bottom:58px}.desk__go{top:calc(100% + 12px);bottom:auto}}
 /* a website screenshot, and three close-ups in a row */
 .st-shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:clamp(10px,1.1vw,16px)}
 .st-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.75rem,1.6vw,1.5rem)}
@@ -73,7 +75,8 @@
 .st-trio strong{display:block;color:var(--ink)}
 @media (max-width:760px){.st-trio{grid-template-columns:repeat(3,74vw);margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);scrollbar-width:none}.st-trio::-webkit-scrollbar{display:none}.st-trio figure{scroll-snap-align:start}}
 .film--snow{aspect-ratio:1680/814}
-@media (max-width:760px){.film--snow{aspect-ratio:1}.film--snow video{object-position:88% 50%}}
+/* phones get their own capture, taken at phone width */
+@media (max-width:760px){.film--snow{aspect-ratio:780/1120;width:min(100%,400px);margin-inline:auto}}
 /* the brand, two pictures side by side */
 .st-brand{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.75rem,1.6vw,1.5rem)}
 .st-brand img{display:block;width:100%;height:auto;aspect-ratio:5/4;object-fit:cover;border-radius:clamp(14px,1.6vw,22px)}
