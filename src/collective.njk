@@ -9,7 +9,7 @@ fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@1,300..500&family=Inter:wg
 accent: "#1e293b"
 headVariant: "split"
 caseTitle: "The<br>Collective."
-caseLead: "A short contract turned into all of it. <strong>I took the booking enquiry from 18 clicks to 4</strong>, and enquiries rose 500% in the first month."
+caseLead: "A short contract became the whole job. <strong>I took the long-stay enquiry from 18 clicks to 4</strong>, and booking enquiries rose 500% in the first month."
 meta:
   role: "Sole web designer"
   timeline: "2020 – 2021"
@@ -38,18 +38,20 @@ tools: ["figma", "principle", "jira", "slack"]
 .case__bleed--top img{max-height:min(94vh,1200px);object-fit:cover}
 .st-m > .st-shot + .st-shot{margin-top:clamp(14px,2vw,28px)}
 .st .film--page{aspect-ratio:16/10;width:100%;border:1px solid var(--line);border-radius:clamp(10px,1.1vw,16px);background:var(--paper)}
-.tools{padding-top:clamp(2.75rem,5vw,4.5rem)}
+section.tools{padding-top:clamp(2.75rem,5vw,4.5rem)}
+.st-m__head:last-child{margin-bottom:0}
 .st-pair{align-items:start}
 .st-pair img{width:100%;height:auto}
-.st-pair .st-shot[src$="old-flow.webp"]{aspect-ratio:4/5;object-fit:cover;object-position:top}
+.st-pair .st-shot[src$="old-flow.webp"]{aspect-ratio:4/5;object-fit:cover;object-position:bottom}
 /* the booking, tapped through */
 .tap{display:flex;flex-direction:column;align-items:center;gap:var(--g-5)}
-.tap__phone{position:relative;width:min(100%,360px);aspect-ratio:900/1520;border-radius:28px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.tap__phone{cursor:pointer;position:relative;width:min(100%,360px);aspect-ratio:900/1520;border-radius:28px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
 .tap__phone img{display:block;width:100%;height:100%}
 .tap__phone img[hidden]{display:none}
-.tap__spot{position:absolute;padding:0;border:2px solid var(--accent);border-radius:999px;background:transparent;cursor:pointer;animation:tap-pulse 1.8s ease-out infinite}
+.tap__spot{position:absolute;padding:0;border:3px solid #ff8a65; /* fixed */
+  border-radius:999px;background:transparent;cursor:pointer;animation:tap-pulse 1.8s ease-out infinite}
 .tap__spot.is-done{left:0;top:0;width:100%;height:100%;border:0;border-radius:0;animation:none}
-@keyframes tap-pulse{0%{box-shadow:0 0 0 0 rgba(30,41,59,.45)}100%{box-shadow:0 0 0 14px rgba(30,41,59,0)}} /* fixed */
+@keyframes tap-pulse{0%{box-shadow:0 0 0 0 rgba(255,138,101,.7)}100%{box-shadow:0 0 0 16px rgba(255,138,101,0)}} /* fixed */
 @media (prefers-reduced-motion:reduce){.tap__spot{animation:none}}
 .tap__now{margin:0;font-weight:600}
 .tap__strip{overflow-x:auto;margin-top:clamp(14px,2vw,28px);border:1px solid var(--line);border-radius:clamp(10px,1.1vw,16px);background:#fff} /* fixed */
@@ -88,58 +90,56 @@ tools: ["figma", "principle", "jira", "slack"]
   </div>
   <div class="st-pair">
     <figure><img class="st-shot" src="assets/collective/old-flow.webp" width="2217" height="5580" loading="lazy" alt="The old booking page, with a red note: at least 18 clicks to submit" /><figcaption>The booking page, with my note on it</figcaption></figure>
-    <figure><img class="st-shot" src="assets/collective/old-tour.webp" width="2560" height="2294" loading="lazy" alt="The old Book a tour form: date, time, name, phone, email and terms" /><figcaption>The older tour form, from the Wayback Machine</figcaption></figure>
+    <figure><img class="st-shot" src="assets/collective/old-tour.webp" srcset="assets/collective/old-tour-sm.webp 800w, assets/collective/old-tour.webp 2560w" sizes="(max-width: 760px) 92vw, 650px" width="2560" height="2294" loading="lazy" alt="The old Book a tour form: date, time, name, phone, email and terms" /><figcaption>The older tour form, from the Wayback Machine</figcaption></figure>
   </div>
 </section>
 <section class="st st-m">
   <div class="st-m__head">
     <h2>The new way takes 4. Try it.</h2>
-    <p>For a long stay: one panel over the page you are on. Ask only for what the team needs to get back to you. Tap the phone to go through it.</p>
+    <p>For a long stay: one panel over the page you are on. Type your name, number and email, and the rest is four clicks. Tap the phone to go through them.</p>
   </div>
   <div class="tap" data-tap>
-    <div class="tap__phone"><img src="assets/collective/step-0.webp" width="900" height="1520" loading="lazy" alt="Step 0: The homepage with a Stay for months button" /><img src="assets/collective/step-1.webp" width="900" height="1520" loading="lazy" alt="Step 1: The Stay for months form in a panel" hidden /><img src="assets/collective/step-2.webp" width="900" height="1520" loading="lazy" alt="Step 2: The list of buildings, open" hidden /><img src="assets/collective/step-3.webp" width="900" height="1520" loading="lazy" alt="Step 3: The form with Canary Wharf chosen" hidden /><img src="assets/collective/step-4.webp" width="900" height="1520" loading="lazy" alt="Step 4: A thank you, with a call to book or a 360 tour to take" hidden /><button type="button" class="tap__spot" aria-label="Next step"></button></div>
+    <div class="tap__phone"><img src="assets/collective/step-0.webp" width="900" height="1520" loading="lazy" alt="Start: The homepage with a Stay for months button" /><img src="assets/collective/step-1.webp" width="900" height="1520" loading="lazy" alt="Step 1: The Stay for months form in a panel" hidden /><img src="assets/collective/step-2.webp" width="900" height="1520" loading="lazy" alt="Step 2: The list of buildings, open" hidden /><img src="assets/collective/step-3.webp" width="900" height="1520" loading="lazy" alt="Step 3: The form with Canary Wharf chosen" hidden /><img src="assets/collective/step-4.webp" width="900" height="1520" loading="lazy" alt="Step 4: A thank you, with a call to book or a 360 tour to take" hidden /><button type="button" class="tap__spot" aria-label="Next step"></button></div>
     <p class="tap__now" aria-live="polite"></p>
   </div>
 </section>
 <section class="st st-m">
   <div class="st-m__head">
     <h2>Working out what to ask.</h2>
-    <p>Before the screens, the questions. Why someone would live like this, what it is, how it works, who it is for and where. Flowcharts for every enquiry route, so each one reached the right team.</p>
+    <p>I started with what each block of a page had to answer, in grey boxes with sticky notes: why someone would live like this, and what they would get.</p>
   </div>
-  <img class="st-shot" src="assets/collective/wire-about.webp" width="1600" height="1266" loading="lazy" alt="Wireframe of the About page with sticky notes: why, what, how, who and where" />
-  <div class="tap__strip" tabindex="0" aria-label="Contact form flowchart, scroll sideways"><img src="assets/collective/flowchart.webp" alt="Flowchart of the enquiry routes from the contact form" loading="lazy" /></div>
+  <img class="st-shot" src="assets/collective/wire-about.webp" srcset="assets/collective/wire-about-sm.webp 800w, assets/collective/wire-about.webp 1600w" sizes="(max-width: 760px) 92vw, 650px" width="1600" height="1266" loading="lazy" alt="Grey wireframe of the About page with sticky notes on why and what" />
 </section>
 <section class="st st-m">
   <div class="st-m__head">
-    <h2>Then a place that looks like home.</h2>
+    <h2>A site that looks like home.</h2>
     <p>Bigger type, more space, big photography, and sections that move as you scroll. It reads like somewhere to live, not a property listing.</p>
   </div>
   {{ film("home", "The new homepage scrolling from the welcome to the journal") }}
 </section>
 <section class="st st-m">
   <div class="st-m__head">
-    <h2>Each building got its own page.</h2>
-    <p>Rooms and prices, what is included, what is on, and what is on the doorstep.</p>
+    <h2>A page for each building.</h2>
+    <p>Rooms and prices, what is included and how to find it. This is Canary Wharf.</p>
   </div>
   {{ film("canary", "The Canary Wharf page scrolling from rooms to events and location") }}
 </section>
 <section class="st st-m">
   <div class="st-m__head">
     <h2>Built to move.</h2>
-    <p>I prototyped the interactions in Principle, so developers could see exactly how things should move. These are the originals.</p>
+    <p>I prototyped the interactions in Principle, so developers could see how things should move.</p>
   </div>
   <div class="st-proto">
     {{ film("look-around", "Look around: photos of the building sliding past") }}
     <div class="st-proto__wide">
       {{ film("essentials", "Places to eat nearby, in a carousel") }}
-      {{ film("members", "Members’ top picks, moving along") }}
     </div>
   </div>
 </section>
 <section class="st st-m">
   <div class="st-m__head">
     <h2>The member app, iOS and Android.</h2>
-    <p>Events, payments and your home in one place, rebuilt with the engineers. Empty screens and errors were designed too.</p>
+    <p>Events, announcements and your home in one place, rebuilt with the engineers.</p>
   </div>
   {{ film("app", "Six screens of the member app moving past: welcome, home, events and profile") }}
 </section>
@@ -160,13 +160,13 @@ tools: ["figma", "principle", "jira", "slack"]
     <p>When the buildings could not gather, the events went online. I designed Virtual Experiences: the week’s programme and the emails that sent people to it.</p>
   </div>
   <div class="st-pair st-pair--mail">
-    <figure><img class="st-shot" src="assets/collective/poster.webp" width="1574" height="2810" loading="lazy" alt="Virtual Experiences programme: a week of online events from 1 to 5 April" /></figure>
+    <figure><img class="st-shot" src="assets/collective/poster.webp" srcset="assets/collective/poster-sm.webp 800w, assets/collective/poster.webp 1574w" sizes="(max-width: 760px) 92vw, 650px" width="1574" height="2810" loading="lazy" alt="Virtual Experiences programme: a week of online events from 1 to 5 April" /></figure>
     <figure class="tap__mail" tabindex="0" aria-label="The email, scroll to read it"><img class="st-shot" src="assets/collective/email.webp" width="900" height="3281" loading="lazy" alt="Virtual Experiences email with the week’s highlights" /></figure>
   </div>
 </section>
 <section class="st st-m">
   <div class="st-m__head">
-    <h2>And Instagram, from our kitchens.</h2>
+    <h2>And Instagram, from home.</h2>
     <p>Story templates for working from home, filled by the team and members.</p>
   </div>
   {{ film("stories", "Instagram story templates sliding past") }}
@@ -174,12 +174,12 @@ tools: ["figma", "principle", "jira", "slack"]
 <section class="st-m st-reel">
   <div class="st"><div class="st-m__head"><h2>The templates.</h2><p>Made so anyone on the team could drop a photo in and post.</p></div></div>
   {% reel "Instagram story templates", "cards" %}
-  {% reel_card "assets/collective/story-1.webp", "Instagram story template 1", "", { width: 720, height: 1280 } %}
-  {% reel_card "assets/collective/story-2.webp", "Instagram story template 2", "", { width: 720, height: 1280 } %}
-  {% reel_card "assets/collective/story-3.webp", "Instagram story template 3", "", { width: 720, height: 1280 } %}
-  {% reel_card "assets/collective/story-4.webp", "Instagram story template 4", "", { width: 720, height: 1280 } %}
-  {% reel_card "assets/collective/story-5.webp", "Instagram story template 5", "", { width: 720, height: 1280 } %}
-  {% reel_card "assets/collective/story-6.webp", "Instagram story template 6", "", { width: 720, height: 1280 } %}
+  {% reel_card "assets/collective/story-1.webp", "A work from home intro card", "", { width: 720, height: 1280 } %}
+  {% reel_card "assets/collective/story-2.webp", "A card asking people to share their setup", "", { width: 720, height: 1280 } %}
+  {% reel_card "assets/collective/story-3.webp", "Joe working from home", "", { width: 720, height: 1280 } %}
+  {% reel_card "assets/collective/story-4.webp", "Jack working from home", "", { width: 720, height: 1280 } %}
+  {% reel_card "assets/collective/story-5.webp", "Oli working from home", "", { width: 720, height: 1280 } %}
+  {% reel_card "assets/collective/story-6.webp", "Two work from home photos with the hashtag", "", { width: 720, height: 1280 } %}
   {% endreel %}
 </section>
 <section class="st st-m">
@@ -207,7 +207,7 @@ tools: ["figma", "principle", "jira", "slack"]
     spot.style.cssText = h ? `left:${h.x * 100}%;top:${h.y * 100}%;width:${h.w * 100}%;height:${h.h * 100}%` : "";
     now.textContent = i ? (h ? `Click ${i + 1} of 4: ${labels[i].toLowerCase()}` : "Done in 4. Tap to start again.") : "Click 1 of 4: start on the homepage";
   };
-  spot.addEventListener("click", () => { i = (i + 1) % imgs.length; if (imgs[i].loading === "lazy") imgs[i].loading = "eager"; show(); });
+  box.querySelector(".tap__phone").addEventListener("click", () => { i = (i + 1) % imgs.length; if (imgs[i].loading === "lazy") imgs[i].loading = "eager"; show(); });
   show();
 })();
 </script>
