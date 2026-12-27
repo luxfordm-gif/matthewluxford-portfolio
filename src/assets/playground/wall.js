@@ -102,6 +102,7 @@
     muted = !muted;
     try { localStorage.setItem(MUTE, muted ? '1' : '0'); } catch (e) {}
     paintSound();
+    if (live && live.sound) live.sound();
     if (!muted) context();
   });
   paintSound();
@@ -125,6 +126,15 @@
     stage.textContent = '';
     d.classList.remove('is-closing');
     d.style.transform = '';
+    var film = btn.dataset.video;
+    var src = film && (phone() && btn.dataset.videoPhone || film);
+    var ratio = 1;
+    if (film) {
+      var wh = btn.dataset.ratio.split('/');
+      ratio = src === film ? wh[0] / wh[1] : 9 / 16;
+    }
+    d.style.setProperty('--ar', ratio);
+    sound.hidden = !!film && !btn.dataset.sound;
     name.textContent = btn.dataset.name;
     line.textContent = btn.dataset.line;
     stage.setAttribute('aria-label', btn.dataset.label);
@@ -136,10 +146,28 @@
     root.style.cssText = 'position:absolute;inset:0';
     stage.appendChild(root);
     d.focus({ preventScroll: true });
+    /* a film starts inside the tap, so a phone lets it play with sound */
+    if (film) { live = player(root, src, !!btn.dataset.sound); return; }
     load(id).then(function (m) {
       if (mine !== token || !d.open) return;
       live = m.default(root, api('play'));
     }).catch(function (e) { console.error(id, e); });
+  }
+  function player(root, src, hasSound) {
+    var v = document.createElement('video');
+    v.src = src + '.mp4';
+    v.poster = src + '.webp';
+    v.loop = true;
+    v.playsInline = true;
+    v.muted = !hasSound || muted;
+    v.controls = reduced;
+    root.appendChild(v);
+    if (!reduced) v.play().catch(function () { v.muted = true; v.play().catch(function () {}); });
+    v.addEventListener('click', function () { if (!v.controls) { if (v.paused) v.play(); else v.pause(); } });
+    return {
+      sound: function () { if (hasSound) v.muted = muted; },
+      destroy: function () { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }
+    };
   }
   function hide(fast) {
     if (!d.open || d.classList.contains('is-closing')) return;
@@ -183,7 +211,7 @@
   wall.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-open]');
     if (!btn) return;
-    if (!muted) context();
+    if (!muted && !btn.dataset.video) context();
     open(btn);
   });
   d.querySelector('.pg-modal__x').addEventListener('click', function () { dismiss(); });
