@@ -1,6 +1,6 @@
 ---
 title: "The Collective · Case Study — Matthew Luxford"
-description: "How I reworked the booking flow and brand for The Collective, a co-living operator. Booking enquiries rose 500% in the first month."
+description: "Sole web designer at The Collective, a co-living company, through COVID: website, booking, app, emails and Instagram."
 canonical: "https://matthewluxford.co.uk/collective.html"
 ogType: "article"
 ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
@@ -9,14 +9,15 @@ fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@1,300..500&family=Inter:wg
 accent: "#1e293b"
 headVariant: "split"
 caseTitle: "The<br>Collective."
-caseLead: "Most people didn’t know what co-living was. I reworked the booking flow and the brand for The Collective. <strong>Booking enquiries rose 500% in the first month.</strong>"
+caseLead: "A short contract turned into all of it. <strong>I took the booking enquiry from 18 clicks to 4</strong>, and enquiries rose 500% in the first month."
 meta:
-  role: "Lead Product Designer"
+  role: "Sole web designer"
   timeline: "2020 – 2021"
   scope: "UX · UI · Brand · iOS · Android"
 next:
   slug: "lifecake.html"
   title: "Lifecake."
+tools: ["figma", "principle", "jira", "slack"]
 ---
 {% extends "layouts/case.njk" %}
 
@@ -35,76 +36,179 @@ next:
 /* screen recordings and stills of the site, at their own shape */
 /* the hero never fills more than the screen */
 .case__bleed--top img{max-height:min(94vh,1200px);object-fit:cover}
-/* finished screens, one under the other */
-.st-shots{display:grid;gap:clamp(14px,2vw,28px)}
 .st-m > .st-shot + .st-shot{margin-top:clamp(14px,2vw,28px)}
-.st .film--page{aspect-ratio:1768/1000;width:100%;border:1px solid var(--line);border-radius:clamp(10px,1.1vw,16px)}
-/* the parallax clip has its own shape */
-.st .film--page:has(video[data-src$="scroll.mp4"]){aspect-ratio:1224/702}
+.st .film--page{aspect-ratio:16/10;width:100%;border:1px solid var(--line);border-radius:clamp(10px,1.1vw,16px);background:var(--paper)}
+.tools{padding-top:clamp(2.75rem,5vw,4.5rem)}
+.st-pair{align-items:start}
+.st-pair img{width:100%;height:auto}
+.st-pair .st-shot[src$="old-flow.webp"]{aspect-ratio:4/5;object-fit:cover;object-position:top}
+/* the booking, tapped through */
+.tap{display:flex;flex-direction:column;align-items:center;gap:var(--g-5)}
+.tap__phone{position:relative;width:min(100%,360px);aspect-ratio:900/1520;border-radius:28px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.tap__phone img{display:block;width:100%;height:100%}
+.tap__phone img[hidden]{display:none}
+.tap__spot{position:absolute;padding:0;border:2px solid var(--accent);border-radius:999px;background:transparent;cursor:pointer;animation:tap-pulse 1.8s ease-out infinite}
+.tap__spot.is-done{left:0;top:0;width:100%;height:100%;border:0;border-radius:0;animation:none}
+@keyframes tap-pulse{0%{box-shadow:0 0 0 0 rgba(30,41,59,.45)}100%{box-shadow:0 0 0 14px rgba(30,41,59,0)}} /* fixed */
+@media (prefers-reduced-motion:reduce){.tap__spot{animation:none}}
+.tap__now{margin:0;font-weight:600}
+.tap__strip{overflow-x:auto;margin-top:clamp(14px,2vw,28px);border:1px solid var(--line);border-radius:clamp(10px,1.1vw,16px);background:#fff} /* fixed */
+.tap__strip img{display:block;height:clamp(240px,34vw,460px);width:auto;max-width:none}
+.tap__mail{margin:0;aspect-ratio:1574/2810;overflow-y:auto;border:1px solid var(--line);border-radius:clamp(10px,1.1vw,16px)}
+.tap__mail img{display:block}
+.st-pair--mail .st-shot{aspect-ratio:auto}
+@media (max-width:760px){.tap__mail{max-height:75vh}}
+/* his Principle prototypes, each at its own shape */
+.st-proto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:clamp(14px,2vw,28px);align-items:center}
+.st-proto__wide{display:grid;gap:clamp(14px,2vw,28px)}
+.st .st-proto .film--page:has(video[data-src$="look-around.mp4"]){aspect-ratio:374/698}
+.st .st-proto .film--page:has(video[data-src$="essentials.mp4"]){aspect-ratio:1200/706}
+.st .st-proto .film--page:has(video[data-src$="members.mp4"]){aspect-ratio:1600/284}
+.st-proto .film--page:has(video[data-src$="members.mp4"]) .film__btn{display:none}
+@media (max-width:760px){.st-proto{grid-template-columns:1fr}.st-proto > .film{max-width:300px;margin-inline:auto}}
 </style>
 {% endblock %}
 
 {% block caseBody %}
 {% case_hero_image "assets/collective/hero.webp", "Three pages from The Collective’s redesigned website" %}
 
-<section class="st st-m">
-  <div class="st-m__head">
-    <h2>People left before they got it.</h2>
-    <p>The analytics showed people leaving early. We were asking them to decide before they understood what was on offer. So the story came first, and the enquiry asked only for what it needed.</p>
-  </div>
-  {{ film("co-living", "The What is co-living? page scrolling from its introduction down to photos of residents") }}
-</section>
+{% include "partials/tool-strip.njk" %}
 
 <section class="st st-m">
   <div class="st-m__head">
-    <h2>Then a clear way to book.</h2>
-    <p>Pick a few nights or months on the homepage, get to know the building, then compare rooms and prices and enquire.</p>
+    <h2>A short contract. Then everyone left.</h2>
+    <p>I joined The Collective on a short contract. Then COVID hit and the designers went. I was brought back as the only web designer, to look after the website, the booking flow, the app, the emails and Instagram.</p><p>All remote: a project manager, developers to hand over to, Jira and Slack, and prototypes in Principle.</p>
   </div>
-  <div class="st-shots">
-    <img class="st-shot" src="assets/collective/screen-home.webp" srcset="assets/collective/screen-home-sm.webp 800w, assets/collective/screen-home.webp 2000w" sizes="(max-width: 760px) 92vw, 1300px" width="2000" height="1500" loading="lazy" alt="The new homepage: Discover a better way of living, with buttons to book for a few nights or stay for months" />
-    <img class="st-shot" src="assets/collective/screen-canary-wharf.webp" srcset="assets/collective/screen-canary-wharf-sm.webp 800w, assets/collective/screen-canary-wharf.webp 2000w" sizes="(max-width: 760px) 92vw, 1300px" width="2000" height="1500" loading="lazy" alt="The Canary Wharf page, with the same two buttons above links to rooms, offers, location and events" />
-    <img class="st-shot" src="assets/collective/screen-rooms.webp" srcset="assets/collective/screen-rooms-sm.webp 800w, assets/collective/screen-rooms.webp 2000w" sizes="(max-width: 760px) 92vw, 1300px" width="2000" height="1500" loading="lazy" alt="Rooms and pricing: short or long stay, room features, and three rooms each with an Enquire button" />
-  </div>
+  
 </section>
-
 <section class="st st-m">
   <div class="st-m__head">
-    <h2>Saying who it’s for.</h2>
-    <p>You’re choosing neighbours as much as a room. So the pages say who co-living is for, who you might meet and where you’d be.</p>
+    <h2>The old way took 18 clicks.</h2>
+    <p>Pick a room, pick a length of stay, say whether you want a tour, then fill in eight fields. I counted the clicks from the homepage to Submit: at least 18.</p>
   </div>
-  <img class="st-shot" src="assets/collective/page-who-its-for.webp" srcset="assets/collective/page-who-its-for-sm.webp 800w, assets/collective/page-who-its-for.webp 1768w" sizes="(max-width: 760px) 92vw, 1300px" width="1768" height="680" loading="lazy" alt="A group of residents beside a section headed Who is co-living for?" />
+  <div class="st-pair">
+    <figure><img class="st-shot" src="assets/collective/old-flow.webp" width="2217" height="5580" loading="lazy" alt="The old booking page, with a red note: at least 18 clicks to submit" /><figcaption>The booking page, with my note on it</figcaption></figure>
+    <figure><img class="st-shot" src="assets/collective/old-tour.webp" width="2560" height="2294" loading="lazy" alt="The old Book a tour form: date, time, name, phone, email and terms" /><figcaption>The older tour form, from the Wayback Machine</figcaption></figure>
+  </div>
 </section>
-
 <section class="st st-m">
   <div class="st-m__head">
-    <h2>Starting outside the front door.</h2>
-    <p>Area pages open on what’s on the doorstep: the coffee shop, Boxpark, the pool. Then the map and how to get there.</p>
+    <h2>The new way takes 4. Try it.</h2>
+    <p>For a long stay: one panel over the page you are on. Ask only for what the team needs to get back to you. Tap the phone to go through it.</p>
   </div>
-  <img class="st-shot" src="assets/collective/page-east-london.webp" srcset="assets/collective/page-east-london-sm.webp 800w, assets/collective/page-east-london.webp 1688w" sizes="(max-width: 760px) 92vw, 1300px" width="1688" height="848" loading="lazy" alt="The East London page: There’s a place for you, over photos of a cafe, Boxpark and a pool" />
-  <img class="st-shot" src="assets/collective/screen-map.webp" srcset="assets/collective/screen-map-sm.webp 800w, assets/collective/screen-map.webp 2000w" sizes="(max-width: 760px) 92vw, 1300px" width="2000" height="1500" loading="lazy" alt="The location section: a map of Canary Wharf with travel directions, over photos of the area" />
+  <div class="tap" data-tap>
+    <div class="tap__phone"><img src="assets/collective/step-0.webp" width="900" height="1520" loading="lazy" alt="Step 0: The homepage with a Stay for months button" /><img src="assets/collective/step-1.webp" width="900" height="1520" loading="lazy" alt="Step 1: The Stay for months form in a panel" hidden /><img src="assets/collective/step-2.webp" width="900" height="1520" loading="lazy" alt="Step 2: The list of buildings, open" hidden /><img src="assets/collective/step-3.webp" width="900" height="1520" loading="lazy" alt="Step 3: The form with Canary Wharf chosen" hidden /><img src="assets/collective/step-4.webp" width="900" height="1520" loading="lazy" alt="Step 4: A thank you, with a call to book or a 360 tour to take" hidden /><button type="button" class="tap__spot" aria-label="Next step"></button></div>
+    <p class="tap__now" aria-live="polite"></p>
+  </div>
 </section>
-
 <section class="st st-m">
   <div class="st-m__head">
-    <h2>A brand with room to breathe.</h2>
-    <p>Bigger type, more space, big photography and layouts that move as you scroll. It reads like somewhere to live, not a property listing.</p>
+    <h2>Working out what to ask.</h2>
+    <p>Before the screens, the questions. Why someone would live like this, what it is, how it works, who it is for and where. Flowcharts for every enquiry route, so each one reached the right team.</p>
   </div>
-  {{ film("scroll", "The new homepage scrolling: sections sliding over each other from the welcome to three of the buildings") }}
+  <img class="st-shot" src="assets/collective/wire-about.webp" width="1600" height="1266" loading="lazy" alt="Wireframe of the About page with sticky notes: why, what, how, who and where" />
+  <div class="tap__strip" tabindex="0" aria-label="Contact form flowchart, scroll sideways"><img src="assets/collective/flowchart.webp" alt="Flowchart of the enquiry routes from the contact form" loading="lazy" /></div>
 </section>
-
 <section class="st st-m">
   <div class="st-m__head">
-    <h2>I redesigned the member app too.</h2>
-    <p>Events, bookings, payments and accounts, rebuilt for iOS and Android with the engineers. I don’t have screens of the app to show.</p>
+    <h2>Then a place that looks like home.</h2>
+    <p>Bigger type, more space, big photography, and sections that move as you scroll. It reads like somewhere to live, not a property listing.</p>
+  </div>
+  {{ film("home", "The new homepage scrolling from the welcome to the journal") }}
+</section>
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>Each building got its own page.</h2>
+    <p>Rooms and prices, what is included, what is on, and what is on the doorstep.</p>
+  </div>
+  {{ film("canary", "The Canary Wharf page scrolling from rooms to events and location") }}
+</section>
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>Built to move.</h2>
+    <p>I prototyped the interactions in Principle, so developers could see exactly how things should move. These are the originals.</p>
+  </div>
+  <div class="st-proto">
+    {{ film("look-around", "Look around: photos of the building sliding past") }}
+    <div class="st-proto__wide">
+      {{ film("essentials", "Places to eat nearby, in a carousel") }}
+      {{ film("members", "Members’ top picks, moving along") }}
+    </div>
   </div>
 </section>
-
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>The member app, iOS and Android.</h2>
+    <p>Events, payments and your home in one place, rebuilt with the engineers. Empty screens and errors were designed too.</p>
+  </div>
+  {{ film("app", "Six screens of the member app moving past: welcome, home, events and profile") }}
+</section>
+<section class="st-m st-reel">
+  <div class="st"><div class="st-m__head"><h2>Screen by screen.</h2><p>Welcome, home, dark mode, events, an announcement and your profile.</p></div></div>
+  {% reel "Screens from the member app", "cards" %}
+  {% reel_card "assets/collective/app-1.webp", "App welcome screen", "Welcome", { width: 750, height: 1624 } %}
+  {% reel_card "assets/collective/app-2.webp", "App home screen", "Home", { width: 750, height: 1624 } %}
+  {% reel_card "assets/collective/app-3.webp", "App home screen, dark", "Dark mode", { width: 750, height: 1624 } %}
+  {% reel_card "assets/collective/app-4.webp", "App events screen", "Events", { width: 750, height: 1624 } %}
+  {% reel_card "assets/collective/app-5.webp", "App announcement screen", "Announcements", { width: 750, height: 1624 } %}
+  {% reel_card "assets/collective/app-6.webp", "App profile screen", "Profile", { width: 750, height: 1624 } %}
+  {% endreel %}
+</section>
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>Then everyone stayed in.</h2>
+    <p>When the buildings could not gather, the events went online. I designed Virtual Experiences: the week’s programme and the emails that sent people to it.</p>
+  </div>
+  <div class="st-pair st-pair--mail">
+    <figure><img class="st-shot" src="assets/collective/poster.webp" width="1574" height="2810" loading="lazy" alt="Virtual Experiences programme: a week of online events from 1 to 5 April" /></figure>
+    <figure class="tap__mail" tabindex="0" aria-label="The email, scroll to read it"><img class="st-shot" src="assets/collective/email.webp" width="900" height="3281" loading="lazy" alt="Virtual Experiences email with the week’s highlights" /></figure>
+  </div>
+</section>
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>And Instagram, from our kitchens.</h2>
+    <p>Story templates for working from home, filled by the team and members.</p>
+  </div>
+  {{ film("stories", "Instagram story templates sliding past") }}
+</section>
+<section class="st-m st-reel">
+  <div class="st"><div class="st-m__head"><h2>The templates.</h2><p>Made so anyone on the team could drop a photo in and post.</p></div></div>
+  {% reel "Instagram story templates", "cards" %}
+  {% reel_card "assets/collective/story-1.webp", "Instagram story template 1", "", { width: 720, height: 1280 } %}
+  {% reel_card "assets/collective/story-2.webp", "Instagram story template 2", "", { width: 720, height: 1280 } %}
+  {% reel_card "assets/collective/story-3.webp", "Instagram story template 3", "", { width: 720, height: 1280 } %}
+  {% reel_card "assets/collective/story-4.webp", "Instagram story template 4", "", { width: 720, height: 1280 } %}
+  {% reel_card "assets/collective/story-5.webp", "Instagram story template 5", "", { width: 720, height: 1280 } %}
+  {% reel_card "assets/collective/story-6.webp", "Instagram story template 6", "", { width: 720, height: 1280 } %}
+  {% endreel %}
+</section>
 <section class="st st-m">
   <div class="st-m__head"><h2>What happened next.</h2></div>
   <dl class="st-nums">
     <div><dt>500%</dt><dd><strong>More booking enquiries.</strong> From the site’s analytics, first month after launch.</dd></div>
+    <div><dt>18→4</dt><dd><strong>Clicks to enquire</strong> about a long stay.</dd></div>
   </dl>
 </section>
 
 {% include "partials/film-script.njk" %}
+<script>
+(() => {
+  const box = document.querySelector("[data-tap]");
+  if (!box) return;
+  const imgs = [...box.querySelectorAll("img")], spot = box.querySelector(".tap__spot"), now = box.querySelector(".tap__now");
+  const spots = [{"x": 0.224, "y": 0.7272, "w": 0.5514, "h": 0.0757}, {"x": 0.2147, "y": 0.6694, "w": 0.7197, "h": 0.0706}, {"x": 0.2286, "y": 0.7482, "w": 0.6925, "h": 0.0529}, {"x": 0.2147, "y": 0.8918, "w": 0.2684, "h": 0.0753}, null];
+  const labels = ["Start on the homepage", "Open Location", "Pick a building", "Request information", "Done"];
+  let i = 0;
+  const show = () => {
+    imgs.forEach((el, k) => { el.hidden = k !== i; });
+    const h = spots[i];
+    spot.classList.toggle("is-done", !h);
+    spot.setAttribute("aria-label", h ? labels[i] : "Start again");
+    spot.style.cssText = h ? `left:${h.x * 100}%;top:${h.y * 100}%;width:${h.w * 100}%;height:${h.h * 100}%` : "";
+    now.textContent = i ? (h ? `Click ${i + 1} of 4: ${labels[i].toLowerCase()}` : "Done in 4. Tap to start again.") : "Click 1 of 4: start on the homepage";
+  };
+  spot.addEventListener("click", () => { i = (i + 1) % imgs.length; if (imgs[i].loading === "lazy") imgs[i].loading = "eager"; show(); });
+  show();
+})();
+</script>
 {% endblock %}

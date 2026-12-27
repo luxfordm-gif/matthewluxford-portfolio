@@ -66,5 +66,21 @@
   "resend": {
     "name": "Resend",
     "icon": "resend.svg"
+  },
+  "figma": {
+    "name": "Figma",
+    "icon": "figma.webp"
+  },
+  "principle": {
+    "name": "Principle",
+    "icon": "principle.webp"
+  },
+  "jira": {
+    "name": "Jira",
+    "icon": "jira.svg"
+  },
+  "slack": {
+    "name": "Slack",
+    "icon": "slack.webp"
   }
 }
