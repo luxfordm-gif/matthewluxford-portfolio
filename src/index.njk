@@ -4017,16 +4017,22 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
       const gap = vw <= 760 ? 16 : 24;
       const cw = (Math.min(vw - pad * 2, 1760) - gap * (cols - 1)) / cols;
       const gs = Math.min(1, cw / w), cellW = w * gs, cellH = h * gs;
+      // when the rest fill whole rows without it, the front (latest) card leads on its own row, bigger
+      const lead = cols > 1 && (n - 1) % cols === 0 ? 1 : 0;
+      const big = Math.min(1, (Math.min(vw - pad * 2, 1760)) / w);
+      const top = lead ? h * big + gap : 0;
       cards.forEach((c, i) => {
-        const k = (i - active + n) % n, col = k % cols, row = Math.floor(k / cols);
+        const k = (i - active + n) % n, first = lead && k === 0, m = k - lead;
+        const col = first ? (cols - 1) / 2 : m % cols, s = first ? big : gs;
+        const y = first ? 0 : top + Math.floor(m / cols) * (cellH + gap);
         c.style.setProperty("--i", k);
-        c.style.setProperty("--gs", gs);
+        c.style.setProperty("--gs", s);
         c.style.setProperty("--gx", (col - (cols - 1) / 2) * (cellW + gap) + "px");
-        c.style.setProperty("--gy", row * (cellH + gap) - h * (1 - gs) / 2 + "px");
+        c.style.setProperty("--gy", y - h * (1 - s) / 2 + "px");
         c.style.zIndex = 1;
       });
-      const rows = Math.ceil(n / cols);
-      stack.style.height = rows * cellH + (rows - 1) * gap + "px";
+      const rows = Math.ceil((n - lead) / cols);
+      stack.style.height = top + rows * cellH + (rows - 1) * gap + "px";
     };
     let dealt;
     const view = (to, animate = true) => {
