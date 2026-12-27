@@ -1517,12 +1517,12 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
   }
 }
 /* Stack, Grid or List: a segmented control, a white thumb sliding in a grey track */
-.deck__view{position:relative;display:inline-grid;grid-template-columns:repeat(3,1fr);margin-top:var(--g-5);padding:3px;border-radius:var(--r-md);background:var(--line)}
-.deck__view::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:calc(var(--r-md) - 3px);background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.08);transition:transform .35s var(--ease)}
+.deck__view{position:relative;display:inline-grid;grid-template-columns:repeat(3,1fr);margin-top:var(--g-5);padding:3px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--paper)}
+.deck__view::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:var(--r-pill);background:var(--ink);transition:transform .35s var(--ease)}
 .deck.is-grid .deck__view::before{transform:translateX(100%)}
 .deck.is-list .deck__view::before{transform:translateX(200%)}
-.deck__view button{position:relative;min-width:5.5rem;min-height:38px;padding:0 var(--g-4);border:0;border-radius:calc(var(--r-md) - 3px);background:none;color:var(--muted-strong);font:600 var(--fs-sm)/1 var(--sans);cursor:pointer;transition:color .35s var(--ease)}
-.deck__view button[aria-pressed="true"]{color:var(--ink)}
+.deck__view button{position:relative;min-width:5.5rem;min-height:38px;padding:0 var(--g-4);border:0;border-radius:var(--r-pill);background:none;color:var(--muted-strong);font:600 var(--fs-sm)/1 var(--sans);cursor:pointer;transition:color .35s var(--ease)}
+.deck__view button[aria-pressed="true"]{color:var(--bg)}
 .deck__view button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* grid: the same cards, shrunk as a whole and dealt into rows. JS sets each
    card's place (--gx, --gy) and the shared size (--gs) */
@@ -1535,6 +1535,8 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
 .deck__cards.is-grid:not(.is-dealing) .deck__card{transition-delay:0s}
 .deck__cards.is-grid:not(.is-dealing) .deck__card:hover,.deck__cards.is-grid .deck__card:focus-visible{transform:translate(var(--gx),calc(var(--gy) - 6px)) scale(var(--gs));box-shadow:0 24px 44px -22px rgba(0,0,0,.32)}
 .deck.is-grid .deck__controls,.deck.is-grid .deck__arrow{display:none}
+/* room for the next section's fade, so the last row isn't washed out */
+.deck.is-grid{padding-bottom:calc(clamp(4rem,8vw,6rem) + 90px)}
 /* list: a row a project between hairlines. JS builds the rows from the cards,
    so the cards stay the one place a project is written down */
 .deck.is-list .deck__head{padding-bottom:var(--g-7,3rem)}
@@ -1543,6 +1545,7 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
 .deck__list{list-style:none;margin:0 auto;padding:0;width:calc(100% - 2 * var(--pad));max-width:1200px;background:var(--bg);box-shadow:0 0 0 var(--g-4) var(--bg);border-top:1px solid var(--line)}
 .deck__list li{border-bottom:1px solid var(--line);animation:deck-row .55s var(--ease) both;animation-delay:calc(var(--i) * 45ms)}
 @keyframes deck-row{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.deck__list li{animation:none}}
 .deck__row{display:grid;grid-template-columns:96px minmax(0,1.3fr) minmax(0,1fr) 7rem;align-items:center;gap:clamp(1rem,3vw,2.5rem);padding:var(--g-4) 0;color:var(--ink);text-decoration:none;transition:opacity .3s ease}
 .deck__thumb{width:96px;height:72px;border-radius:var(--r-sm);object-fit:cover;background:var(--c);transform-origin:0 0}
 .deck__rowname{font-size:clamp(1.25rem,.8rem + 1.6vw,2.1rem);font-weight:500;letter-spacing:-.025em;line-height:1.15}
@@ -1619,11 +1622,13 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   color:#fff;
   background:linear-gradient(to top,rgba(0,0,0,.7),rgba(0,0,0,0));
 }
+/* bright pictures fade into the card's own dark shade, not grey */
+.deck__card[style*="--shade"] .deck__stats{padding-top:3rem;background:linear-gradient(to top,rgba(var(--shade),.97),rgba(var(--shade),.86) 50%,rgba(var(--shade),0))}
 .deck__stat{min-width:0}
 .deck__stat b{
   display:block;white-space:nowrap;
   font-family:var(--serif-2);font-weight:400;
-  font-size:clamp(1.5rem,1rem + 1.8vw,3rem);line-height:.95;
+  font-size:clamp(1.5rem,1rem + 1.8vw,3rem);line-height:1.05;height:1.05em;
   letter-spacing:-.01em;
 }
 .deck__stat span{display:block;margin-top:.45em;font-size:.76rem;line-height:1.25;opacity:.88;max-width:14ch}
@@ -2702,14 +2707,14 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         </div>
       </a>
 
-      <a class="proj deck__card" href="skatefarm.html" data-year="2025–26" style="--c:#0f4d3a;--on:#fff">
+      <a class="proj deck__card" href="skatefarm.html" data-year="2025–26" style="--shade:8,38,26;--c:#0f4d3a;--on:#fff">
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">SF</span>The Skate Farm <small>Side project</small></span>
           <h3 class="deck__name">How a hard-to-use booking page became the easy bit</h3>
           <span class="deck__cta">Read case study <span>›</span></span>
         </div>
         <div class="deck__media">
-          <img src="assets/skatefarm/card.webp" srcset="assets/skatefarm/card-sm.webp 800w, assets/skatefarm/card.webp 1600w" sizes="(max-width:760px) 74vw, 440px" alt="Two days in The Skate Farm’s new booking calendar, one with spaces and one fully booked" loading="lazy" />
+          <img src="assets/skatefarm/thumb-collection.webp" data-wide="assets/skatefarm/thumb-collection-wide.webp" srcset="assets/skatefarm/thumb-collection-sm.webp 600w, assets/skatefarm/thumb-collection.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="Skate Farm sticker characters above the letters S K A T E" loading="eager" />
           <div class="deck__stats">
             <div class="deck__stat"><b>Price</b><span>and spaces left, before you tap</span></div>
             <div class="deck__stat"><b>3 filters</b><span>who it’s for, wheels and time of day</span></div>
@@ -2717,14 +2722,14 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         </div>
       </a>
 
-      <a class="proj deck__card" href="riverfox.html" data-year="2026" style="--c:#b9846a;--on:#0a0a0a;--mark-bg:#0a0a0a;--mark-ink:#f3e6dc">
+      <a class="proj deck__card" href="riverfox.html" data-year="2026" style="--shade:52,30,20;--c:#b9846a;--on:#0a0a0a;--mark-bg:#0a0a0a;--mark-ink:#f3e6dc">
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">RF</span>River Fox Events <small>Side project</small></span>
           <h3 class="deck__name">How an empty diary got booked out for Christmas</h3>
           <span class="deck__cta">Read case study <span>›</span></span>
         </div>
         <div class="deck__media">
-          <img src="assets/river-fox-events/garland-porch-dusk.webp" srcset="assets/river-fox-events/garland-porch-dusk-sm.webp 1000w, assets/river-fox-events/garland-porch-dusk.webp 1536w" sizes="(max-width:760px) 74vw, 440px" alt="A timber porch at dusk, wrapped in a River Fox garland glowing with fairy lights" loading="lazy" />
+          <img src="assets/river-fox-events/thumb-collection.webp" data-wide="assets/river-fox-events/thumb-collection-wide.webp" srcset="assets/river-fox-events/thumb-collection-sm.webp 600w, assets/river-fox-events/thumb-collection.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="Four front doors and shop fronts hung with River Fox garlands" loading="eager" />
           <div class="deck__stats">
             <div class="deck__stat"><b>22</b><span>garlands hung, give or take</span></div>
             <div class="deck__stat"><b>31</b><span>website enquiries in 23 days</span></div>
@@ -2732,14 +2737,14 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         </div>
       </a>
 
-      <a class="proj deck__card" href="reps.html" data-year="2026" style="--c:#a7c1b1;--on:#0a0a0a;--mark-bg:#0d0d0d;--mark-ink:#a7c1b1">
+      <a class="proj deck__card" href="reps.html" data-year="2026" style="--shade:16,30,22;--c:#a7c1b1;--on:#0a0a0a;--mark-bg:#0d0d0d;--mark-ink:#a7c1b1">
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">R</span>Reps <small>Side project</small></span>
           <h3 class="deck__name">How I replaced four years of PDF plans with an app I use every day</h3>
           <span class="deck__cta">Read case study <span>›</span></span>
         </div>
         <div class="deck__media">
-          <img src="assets/reps-thumb.webp" srcset="assets/reps-thumb-sm.webp 800w, assets/reps-thumb.webp 1402w" sizes="(max-width:760px) 74vw, 440px" alt="Reps app and brand mockup" loading="lazy" />
+          <img src="assets/reps/thumb-collection.webp" data-wide="assets/reps/thumb-collection-wide.webp" srcset="assets/reps/thumb-collection-sm.webp 600w, assets/reps/thumb-collection.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="Two Reps screens: a rest timer and a legs day workout" loading="eager" />
           <div class="deck__stats">
             <div class="deck__stat"><b>PDF → App</b><span>a coach's plan, trained off the same day</span></div>
             <div class="deck__stat"><b>Daily</b><span>use since day one</span></div>
@@ -4056,7 +4061,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
       const a = li.firstChild;
       a.href = c.getAttribute("href");
       a.style.setProperty("--c", c.style.getPropertyValue("--c"));
-      a.querySelector("img").src = pic.getAttribute("src");
+      a.querySelector("img").src = pic.dataset.wide || pic.getAttribute("src");
       a.querySelector(".deck__rowname").textContent = brand.childNodes[1].textContent.trim();
       a.querySelector(".deck__rowrole").textContent = brand.querySelector("small").textContent;
       a.querySelector("b").textContent = c.dataset.year;
@@ -4068,7 +4073,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
       listEl.appendChild(li);
       const big = document.createElement("img");
       big.alt = "";
-      big.dataset.src = pic.getAttribute("src");
+      big.dataset.src = pic.dataset.wide || pic.getAttribute("src");
       big.hidden = true;
       peek.appendChild(big);
       peeks.push(big);
