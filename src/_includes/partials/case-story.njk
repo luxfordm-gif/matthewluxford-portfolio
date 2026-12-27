@@ -36,14 +36,13 @@
 
 /* a moment: the point, one line, one big picture */
 .st-m{padding-top:clamp(5.5rem,11vw,10.5rem)}
-/* the same grid, heading and copy sizes as .case__body in layouts/case.njk */
-.st-m__head{display:grid;grid-template-columns:1fr 2fr;gap:1.25rem clamp(2rem,5vw,5rem);align-items:start;margin-bottom:clamp(2.25rem,4vw,3.5rem)}
+/* the heading with its copy under it; heading and copy sizes as .case__body in layouts/case.njk */
+.st-m__head{display:grid;grid-template-columns:1fr;gap:var(--g-5);margin-bottom:clamp(2.25rem,4vw,3.5rem)}
 .st-m h2{margin:0;font-weight:700;font-size:var(--fs-h2);line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
 .st-m__head p{margin:0;font-size:clamp(1.05rem,1rem + .35vw,1.2rem);line-height:1.6;color:var(--ink-2);max-width:var(--w-prose)}
 .st-m__head p + p{margin-top:1.25rem}
 .cs .st-m__head p + p{margin-top:0} /* the case grid already spaces them */
 .st-m__head strong{color:var(--ink);font-weight:600}
-@media (max-width:880px){.st-m__head{grid-template-columns:1fr}}
 
 .st-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.75rem,1.6vw,1.5rem)}
 .st-pair figure{margin:0}
