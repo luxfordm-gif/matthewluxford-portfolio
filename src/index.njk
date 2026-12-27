@@ -4098,8 +4098,10 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
       const lead = cols > 1 && (n - 1) % cols === 0 ? 1 : 0;
       const big = Math.min(1, (Math.min(vw - pad * 2, 1760)) / w);
       const top = lead ? h * big + gap : 0;
-      cards.forEach((c, i) => {
-        const k = (i - active + n) % n, first = lead && k === 0, m = k - lead;
+      // the grid always reads in the written order (as List does), whatever
+      // card the stack was left on
+      cards.forEach((c, k) => {
+        const first = lead && k === 0, m = k - lead;
         const col = first ? (cols - 1) / 2 : m % cols, s = first ? big : gs;
         const y = first ? 0 : top + Math.floor(m / cols) * (cellH + gap);
         c.style.setProperty("--i", k);
