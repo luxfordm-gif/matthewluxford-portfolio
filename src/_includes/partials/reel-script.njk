@@ -51,41 +51,61 @@
     reels.forEach((el) => io.observe(el));
   }
 
-  // On phones every strip drifts along slowly, to show there's more. Scrolling
-  // the page past it only pauses it; swiping the strip itself stops it for good.
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (matchMedia("(max-width:760px)").matches && !still && "IntersectionObserver" in window) {
-    document.querySelectorAll(".reel__track").forEach((t) => {
-      let raf = 0, last = 0, x = 0, done = false, seen = false, held = false, from = null, wait = 0;
-      const step = (now) => {
-        if (last) {
-          x += Math.min(now - last, 100) * .022; // 22px a second
-          t.scrollLeft = x;
-          if (x >= t.scrollWidth - t.clientWidth) return stop();
-        }
-        last = now; raf = requestAnimationFrame(step);
-      };
-      const pause = () => { cancelAnimationFrame(raf); clearTimeout(wait); raf = 0; last = 0; };
-      const go = () => {
-        if (done || held || !seen || raf) return;
-        x = t.scrollLeft; t.style.scrollSnapType = "none"; // snapping would fight the drift
-        raf = requestAnimationFrame(step);
-      };
-      const stop = () => { done = true; pause(); };
-      const taken = () => { stop(); t.style.scrollSnapType = ""; };
-      t.addEventListener("touchstart", (e) => { held = true; pause(); from = e.touches[0]; }, { passive: true });
-      t.addEventListener("touchmove", (e) => {
-        const p = e.touches[0], dx = Math.abs(p.clientX - from.clientX);
-        if (!done && dx > 8 && dx > Math.abs(p.clientY - from.clientY)) taken();
-      }, { passive: true });
-      const let_go = () => { held = false; wait = setTimeout(go, 600); };
-      t.addEventListener("touchend", let_go, { passive: true });
-      t.addEventListener("touchcancel", let_go, { passive: true });
-      t.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) taken(); }, { passive: true });
-      ["mousedown", "keydown"].forEach((n) => t.addEventListener(n, taken, { passive: true }));
-      new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) go(); else pause(); }, { threshold: .25 }).observe(t);
+  // Always a bit of the next card or phone in view, so it's plain there's
+  // more. Phones: a slide is never so wide that its neighbour is off screen.
+  // Wider screens: nudge the slide padding until the right edge cuts a card.
+  const fit = (track) => {
+    const items = [...track.querySelectorAll(".reel__item")];
+    const kids = items.map((it) => it.firstElementChild);
+    items.forEach((it) => { it.style.paddingInline = ""; it.style.width = ""; });
+    kids.forEach((k) => { k.style.zoom = ""; });
+    if (!items.length || track.scrollWidth <= track.clientWidth + 4) return;
+    const all = track.clientWidth;
+    const width = (el) => el.getBoundingClientRect().width;
+    const small = matchMedia("(max-width:760px)").matches;
+    const cut = () => {
+      const edge = Math.min(track.getBoundingClientRect().right, innerWidth) + track.scrollLeft;
+      const inside = small ? 24 : 40;
+      return kids.some((k) => { const r = k.getBoundingClientRect(); return r.left <= edge - inside && r.right >= edge + (small ? 8 : 24); });
+    };
+    let sized = [];
+    const space = (pad) => items.forEach((it, i) => {
+      it.style.paddingInline = pad + "px";
+      if (sized[i]) it.style.width = sized[i] + 2 * pad + "px";
     });
-  }
+    let base = parseFloat(getComputedStyle(items[0]).paddingLeft) || 32;
+    if (small) {
+      const dots = track.parentElement.classList.contains("reel--dots");
+      base = dots ? 10 : 20;
+      const room = all - 4 * base - (dots ? 40 : 56);
+      sized = items.map((it, i) => {
+        let w = width(kids[i]);
+        // pixel art keeps its size (a fraction of a dot smears it)
+        if (!dots && w > room) { kids[i].style.zoom = room / w; w = room; }
+        return w <= room ? w : 0;
+      });
+      space(base);
+    }
+    for (let n = small ? 1 : 0; n <= 24; n++) {
+      if (small && cut()) return;
+      const pad = base + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * (small ? 4 : 8);
+      if (pad < (small ? 8 : 16)) continue;
+      space(pad);
+      if (cut()) return;
+    }
+    if (small) space(base);
+    else items.forEach((it) => { it.style.paddingInline = ""; });
+  };
+  const tracks = [...document.querySelectorAll(".reel__track")];
+  const fitAll = () => tracks.forEach(fit);
+  let wide = innerWidth, later;
+  fitAll();
+  addEventListener("load", fitAll);
+  document.addEventListener("dusk:live", fitAll);
+  addEventListener("resize", () => {
+    if (innerWidth === wide) return; // a phone's address bar, not a new width
+    wide = innerWidth; clearTimeout(later); later = setTimeout(fitAll, 150);
+  });
 
   // Drag with a mouse on desktop (touch scrolls natively). Snap is switched
   // off while dragging so the strip follows the pointer, then back on so it
