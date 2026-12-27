@@ -101,7 +101,7 @@ export function mount(root) {
       : 'changes shipped, May to October';
   };
 
-  const toggle = () => { paused = !paused; $('.lp-pause').textContent = paused ? 'Play' : 'Pause'; dirty = true; };
+  const toggle = () => { paused = !paused; $('.lp-pause').classList.toggle('is-paused', paused); $('.lp-pause').setAttribute('aria-label', paused ? 'Play the loop' : 'Pause the loop'); dirty = true; };
   $('.lp-pause').addEventListener('click', toggle);
   if (calm) $('.lp-pause').hidden = true;
 
