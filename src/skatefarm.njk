@@ -591,33 +591,6 @@ next:
 })();
 </script>
 <script>
-// on phones the calendar strip drifts along slowly, to show there's more;
-// the first touch stops it for good
-(() => {
-  const t = document.querySelector(".sf-sun .reel__track");
-  if (!t || !matchMedia("(max-width:760px)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-  let raf = 0, last = 0, x = 0, done = false;
-  const step = (now) => {
-    if (last) {
-      x += Math.min(now - last, 100) * .022; // 22px a second
-      t.scrollLeft = x;
-      if (x >= t.scrollWidth - t.clientWidth) return stop();
-    }
-    last = now; raf = requestAnimationFrame(step);
-  };
-  const pause = () => { cancelAnimationFrame(raf); raf = 0; last = 0; };
-  const stop = () => { done = true; pause(); };
-  ["pointerdown", "touchstart", "wheel", "keydown", "focusin"].forEach((e) => t.addEventListener(e, stop, { once: true, passive: true }));
-  ["touchmove", "wheel", "keydown"].forEach((e) => t.addEventListener(e, () => { t.style.scrollSnapType = ""; }, { once: true, passive: true }));
-  new IntersectionObserver(([e]) => {
-    if (done) return;
-    if (!e.isIntersecting) return pause();
-    x = t.scrollLeft; t.style.scrollSnapType = "none"; // snapping would fight the drift
-    if (!raf) raf = requestAnimationFrame(step);
-  }, { threshold: .5 }).observe(t);
-})();
-</script>
-<script>
 // film clips: each plays while it's on screen and stays stopped if stopped
 (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;

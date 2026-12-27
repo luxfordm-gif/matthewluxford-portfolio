@@ -39,7 +39,9 @@ next:
 .rp .cs-visit{padding-bottom:var(--cs-sec)} /* room above the next-project rule */
 .rp-hero img{object-position:50% 8%} /* very wide screens keep the logo */
 /* Reps is black and white: the plain black button */
-.page .rp .cs-btn{background:var(--ink);border-color:var(--ink);color:var(--bg);box-shadow:none;font-weight:600;font-size:var(--fs-lg)}
+.page .rp .cs-btn{background:var(--ink);border-color:var(--ink);color:var(--bg);box-shadow:none}
+/* phone labels: the same air above (from the phone) as below */
+.page .rp .reel__item:has(.phone){gap:var(--g-6);padding-bottom:var(--g-6)}
 .page .rp .cs-btn:hover{transform:none;opacity:.85}
 </style>
 {% endblock %}
