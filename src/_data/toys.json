@@ -4,5 +4,5 @@
   {"id": "fairy-lights", "name": "Fairy lights", "line": "Flick the strings and they chime.", "label": "Sagging strings of coloured bulbs", "about": "Four strings over the rooftops, chiming as they swing."},
   {"id": "paint-row", "name": "Paint the row", "line": "Turn the dial, repaint the street.", "label": "A row of snowy painted houses and a dial", "about": "A London row in the snow. One full turn and it's evening."},
   {"id": "load-the-bar", "name": "Load the bar", "line": "Hit the target weight.", "label": "A barbell with weight plates", "about": "Borrowed from Reps, my training app. Make the number with the plates."},
-  {"id": "design-feed", "name": "Magpie: Death to doomscrolling", "label": "Magpie, a design feed app", "about": "I swapped social media for a design feed that keeps me inspired and up to date with AI news. It's a web app, installed on my phone.", "app": true}
+  {"id": "design-feed", "name": "Magpie: Death to doomscrolling", "label": "Magpie, a design feed app", "about": "I swapped social media for a design feed that keeps me inspired and up to date with AI news. It’s a web app, installed on my phone.", "app": true}
 ]
