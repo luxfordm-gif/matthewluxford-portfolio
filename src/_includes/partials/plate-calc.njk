@@ -3,7 +3,7 @@
     themes: change them in the app first, then here. -#}
 <style>
 .pc{display:flex;justify-content:center;padding:clamp(1rem,4vw,3rem) clamp(.5rem,2vw,2rem);border-radius:var(--r-lg);background:color-mix(in srgb,var(--ink) 3%,var(--bg))}
-@media (max-width:760px){.pc{padding:var(--g-6) var(--g-5)}.pc .pc-sheet .pc-tile{width:72px;padding:var(--g-2) var(--g-1)}} /* leave grey either side, so it reads as a thing on the page */
+@media (max-width:760px){.pc{margin-inline:calc(50% - 50vw);border-radius:0;padding:var(--g-6) var(--g-5)}.pc .pc-sheet .pc-tile{width:72px;padding:var(--g-2) var(--g-1)}} /* phones: the grey runs edge to edge, square, with the sheet inset on it */
 .pc-sheet{--a-ink:#0A0A0A;--a-paper:#FAFAFA;--a-card:#FFFFFF;--a-muted:#8E8E93;--a-line:#E5E5EA;--a-line6:rgba(229,229,234,.6)} /* fixed */
 .pc-sheet{width:100%;max-width:350px;overflow:hidden;border-radius:40px;background:var(--a-paper);color:var(--a-ink);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;text-align:left;line-height:1.5;-webkit-user-select:none;user-select:none;box-shadow:0 8px 24px rgba(0,0,0,.08)} /* fixed */
 .pc-sheet *{box-sizing:border-box}
