@@ -1,6 +1,6 @@
 ---
 title: "The Collective · Case Study — Matthew Luxford"
-description: "Strategic redesign of The Collective's booking flow plus brand refresh and native app overhaul. +500% booking enquiries in the first month."
+description: "How I reworked the booking flow and brand for The Collective, a co-living operator. Booking enquiries rose 500% in the first month."
 canonical: "https://matthewluxford.co.uk/collective.html"
 ogType: "article"
 ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
@@ -9,7 +9,7 @@ fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@1,300..500&family=Inter:wg
 accent: "#1e293b"
 headVariant: "split"
 caseTitle: "The<br>Collective."
-caseLead: "Strategic redesign of the booking flow for the world's largest co-living operator, plus a refreshed brand positioning and native iOS / Android app overhaul. Within the first month post-launch, analytics showed a <strong>500% increase in booking enquiries</strong>."
+caseLead: "The world’s largest co-living operator wanted more people to enquire. I reworked the booking flow and the brand around it. <strong>Enquiries rose 500% in the first month.</strong>"
 meta:
   role: "Lead Product Designer"
   timeline: "2020 – 2021"
@@ -23,28 +23,72 @@ next:
 ---
 {% extends "layouts/case.njk" %}
 
+{% macro film(file, alt) -%}
+<div class="film film--page">
+  <video data-src="assets/collective/video/{{ file }}.mp4" poster="assets/collective/video/{{ file }}.webp" muted loop playsinline preload="none" aria-label="{{ alt }}"></video>
+  <button class="film__btn" type="button" aria-label="Play: {{ alt }}"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+</div>
+{%- endmacro %}
+
+{% block pageStyles %}
+{{ super() }}
+{% include "partials/case-story.njk" %}
+{% include "partials/case-pattern.njk" %}
+<style>
+/* screen recordings and stills of the site, at their own shape */
+.st .film--page{aspect-ratio:1400/856;width:100%;border:1px solid var(--line);border-radius:clamp(10px,1.1vw,16px)}
+</style>
+{% endblock %}
+
 {% block caseBody %}
-{% case_hero_image "assets/collective/hero.webp", "The Collective — co-living booking flow redesign" %}
+{% case_hero_image "assets/collective/hero.webp", "Three pages from The Collective’s redesigned website" %}
 
-{% case_body "The brief." %}
-  <p>The Collective ran the world's largest co-living operations — multiple locations, thousands of members, an active events programme and a complex booking journey from "I'm interested" through to "I've moved in." The booking flow was leaking enquiries at every step, the brand positioning needed a refresh, and the native member app — events, payments, account management — needed a full overhaul.</p>
-  <p>The brief: <strong>strategically rework the booking flow</strong>, refresh the brand visually and verbally, and rebuild the native app for both iOS and Android.</p>
-{% endcase_body %}
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>Explain it before you ask.</h2>
+    <p>The analytics showed people leaving early. We were asking them to decide before they understood what was on offer. So the story came first, and the enquiry asked only for what it needed.</p>
+  </div>
+  {{ film("co-living", "The What is co-living? page scrolling from its introduction into photos of residents") }}
+</section>
 
-{% case_body "The approach." %}
-  <p>Started with the analytics. The booking flow had clear drop-off points — too many decisions before the user understood what The Collective actually offered. The redesign collapsed early-stage enquiry friction (asking only what was strictly needed), pushed location and lifestyle storytelling earlier in the journey, and made the "Book a viewing" CTA unmissable.</p>
-  <p>The brand refresh leaned into <strong>parallax-driven editorial layouts</strong>, generous typography, and richer location-led storytelling — making the experience match the lifestyle being sold rather than reading like a real-estate spreadsheet.</p>
-  <p>The native app overhaul rebuilt the events tab, the booking section, the account management flows and the payments path. Worked closely with iOS and Android engineers to keep the experience feeling native on each platform while staying brand-coherent.</p>
-{% endcase_body %}
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>Show who you’d live with.</h2>
+    <p>You’re choosing neighbours as much as a room. So the pages say who co-living is for, who you might meet and where you’d be.</p>
+  </div>
+  <img class="st-shot" src="assets/collective/page-who-its-for.webp" srcset="assets/collective/page-who-its-for-sm.webp 800w, assets/collective/page-who-its-for.webp 1600w" sizes="(max-width: 760px) 92vw, 1200px" width="1600" height="669" loading="lazy" alt="A group of residents beside a section headed Who is co-living for?" />
+</section>
 
-{% case_body "The result." %}
-  <p>Within the first month post-launch, analytics showed a <strong>500% increase in booking enquiries</strong>. The booking flow was doing the heavy lifting it was always supposed to do.</p>
-  <p>The brand refresh and app overhaul shipped alongside, both reinforcing the same lifestyle-first positioning. The Collective went from a co-living operator with a website to a co-living brand with a digital experience.</p>
-{% endcase_body %}
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>Sell the neighbourhood too.</h2>
+    <p>Area pages lead with what’s on the doorstep, then how long it takes to get into town.</p>
+  </div>
+  <img class="st-shot" src="assets/collective/page-east-london.webp" srcset="assets/collective/page-east-london-sm.webp 800w, assets/collective/page-east-london.webp 1600w" sizes="(max-width: 760px) 92vw, 1200px" width="1600" height="882" loading="lazy" alt="The East London page: There’s a place for you, over photos of a cafe, Boxpark and a pool" />
+</section>
 
-{% outcomes %}
-  {% outcome "<em>↑</em> 500%", "Booking enquiries in the first month post-launch", "featured" %}
-  {% outcome "2", "Native apps shipped (iOS &amp; Android)" %}
-  {% outcome "<em>1</em>", "Brand refresh delivered alongside the rebuild" %}
-{% endoutcomes %}
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>A brand with room to breathe.</h2>
+    <p>Bigger type, more space, big photography and layouts that move as you scroll. It reads like somewhere to live, not a property listing.</p>
+  </div>
+  {{ film("about", "The About page, Urban living redefined, scrolling past a wall of bookshelves to what The Collective does") }}
+</section>
+
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>And the member app.</h2>
+    <p>Events, bookings, payments and accounts, rebuilt for iOS and Android with the engineers, so it felt at home on both.</p>
+  </div>
+</section>
+
+<section class="st st-m">
+  <div class="st-m__head"><h2>What happened next.</h2></div>
+  <dl class="st-nums">
+    <div><dt>500%</dt><dd><strong>More booking enquiries</strong> in the first month after launch.</dd></div>
+    <div><dt>2</dt><dd><strong>Native apps rebuilt,</strong> on iOS and Android.</dd></div>
+  </dl>
+</section>
+
+{% include "partials/film-script.njk" %}
 {% endblock %}
