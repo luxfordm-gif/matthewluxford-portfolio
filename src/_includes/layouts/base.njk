@@ -123,6 +123,14 @@ input, select, textarea,
   background:var(--ink);color:var(--bg);font:600 var(--fs-md)/1.2 system-ui,sans-serif;transform:translateY(-200%)}
 .skip:focus{transform:none}
 #main:focus{outline:none}
+
+/* touch: small controls get a 44px area to hit; nothing visible changes */
+@media (pointer:coarse){
+  :is(.nav__brand,.back a,.me__connect,.tcard__btn,.deck__bar){position:relative}
+  :is(.nav__brand,.back a,.me__connect,.tcard__btn,.deck__bar,.idf__mute)::after{
+    content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);translate:-50% -50%}
+  .deck__bar::after{width:calc(100% + 5px)} /* no wider than its share, or neighbours overlap */
+}
 </style>
 {% block pageStyles %}{% endblock %}
 </head>
