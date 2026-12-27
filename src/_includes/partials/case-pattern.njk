@@ -1,0 +1,42 @@
+{#- The approved case-study pattern (first Skate Farm, then Reps): the three
+    spacing steps, full-width section heads, big figures, the closing "why"
+    points and one button. Add class "cs" to each section. Include after
+    partials/case-story.njk. -#}
+<style>
+:root{
+  --cs-gap:clamp(2.25rem,4vw,3.5rem);     /* picture to picture, the same as .st-m__head to picture */
+  --cs-sec:clamp(4.5rem,7vw,7rem);        /* block to block, inside one section */
+  --cs-chapter:clamp(6rem,10vw,9rem);     /* section to section: a step up, so a new one is obvious */
+}
+.cs-gap{margin-top:var(--cs-gap)}
+.cs img{display:block;height:auto}
+/* the lead and Role/Timeline/Scope show at once: waiting on the fade left a blank gap */
+.page .case__head .case__lead,.page .case__head .case__meta{opacity:1;transform:none;transition:none}
+.cs figure:not(.st):not(.reel__item){margin:0}
+/* section heads: the heading across the full width, the words under it */
+.page .cs .st-m__head{grid-template-columns:1fr;gap:var(--g-5)}
+.cs .cs-intro h2{margin:0}
+.cs .cs-intro p{margin:.6rem 0 0;font-size:clamp(1.05rem,1rem + .4vw,1.3rem);color:var(--muted)}
+.cs-big{display:flex;gap:clamp(2rem,7vw,7rem);margin:var(--cs-gap) 0 0}
+.cs-big div{display:flex;flex-direction:column-reverse}
+.cs-big dd{margin:0;font-size:clamp(2.6rem,.5rem + 9vw,8.5rem);font-weight:700;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
+.cs-big dt{margin-top:.75rem;font-size:clamp(1.05rem,1rem + .4vw,1.3rem);color:var(--muted)}
+/* the closing "why": ruled points */
+.page .cs .st-m__head.cs-why-head{margin-bottom:calc(1.75rem + 20px)}
+.cs-why{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem clamp(1rem,2.4vw,2.5rem)}
+.cs-why li{border-top:1px solid var(--line);padding-top:1rem;line-height:1.5;color:var(--ink-2)}
+.cs-why strong{display:block;color:var(--ink);margin-bottom:.25rem}
+/* one gap between sections, and round any heading inside one */
+.page .cs.st-m{padding-top:var(--cs-chapter)}
+.cs-sec{margin-top:var(--cs-chapter)}
+.page .cs .cs-visit{margin:var(--cs-gap) 0 0}
+/* one button: the client's colours (--cs-btn, --cs-btn-ink), a tilt on hover */
+.cs-btn{display:inline-block;padding:11px 26px;line-height:1.5;border-radius:999px;border:2px solid var(--cs-btn-ink);background:var(--cs-btn);color:var(--cs-btn-ink);font-weight:600;font-size:var(--fs-lg);text-align:center;text-decoration:none;box-shadow:3px 3px 0 var(--cs-btn-ink);transition:transform .25s cubic-bezier(.2,.72,.22,1)} /* fixed */
+.cs-btn:hover{transform:rotate(-3deg)}
+.cs-btn:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){.cs-btn{transition:none}}
+@media (max-width:760px){
+  .cs-big{gap:0;justify-content:space-between;max-width:30rem}
+  .cs-why{grid-template-columns:1fr 1fr;gap:var(--g-5) var(--g-4)}
+}
+</style>

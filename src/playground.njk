@@ -32,13 +32,13 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 .pg-side .case__head{display:block;margin:0;max-width:none;padding-bottom:var(--sp-md)}
 .pg-side .case__lead{margin:1.25rem 0 0}
 /* how many there are, big, at the foot of the column */
-.pg-count{--n:clamp(6rem,11vw,13rem);display:flex;align-items:flex-end;gap:1rem;margin:0;padding:1.5rem var(--pad) 0;color:var(--ink)}
+.pg-count{--n:clamp(6rem,11vw,13rem);display:flex;align-items:flex-end;gap:var(--g-4);margin:0;padding:1.5rem var(--pad) 0;color:var(--ink)}
 .pg-count b{display:flex;font-size:var(--n);font-weight:600;letter-spacing:-.06em;line-height:.8;font-variant-numeric:tabular-nums}
 .pg-count i{display:block;overflow:hidden;font-style:normal;padding:.04em .03em}
 .pg-count i span{display:block;animation:pg-roll .9s var(--out) both}
 .pg-count i+i span{animation-delay:.09s}
 @keyframes pg-roll{from{transform:translateY(105%)}}
-.pg-count small{font-size:.95rem;font-weight:500;color:var(--muted-strong);line-height:1;
+.pg-count small{font-size:var(--fs-md);font-weight:500;color:var(--muted-strong);line-height:1;
   /* its baseline sits on the foot of the figures */
   margin-bottom:calc(var(--n) * .076 - .14em)}
 .pg-work{container-type:inline-size;padding:0 var(--pad) var(--sp-md)}
@@ -58,16 +58,16 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
    moves; the small print goes under the grid instead */
 @media (min-width:1100px) and (min-height:641px){
   .terms-footer{display:none}
-  .pg-end{display:flex;justify-content:space-between;gap:1rem;margin:0;padding:1.25rem 0 .75rem;font-size:.85rem;color:var(--muted)}
+  .pg-end{display:flex;justify-content:space-between;gap:var(--g-4);margin:0;padding:1.25rem 0 .75rem;font-size:var(--fs-sm);color:var(--muted)}
 }
 @media (min-width:1100px) and (max-height:640px){ .pg-side{position:static;height:auto} .pg-work{padding-top:6rem} }
 
 /* ============================================================== wall
    A bento: big, tall (the upright films) and wide cards among squares, tight.
    15 tiles with these shapes fill 8 full rows three across. */
-.pg-wall{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;grid-auto-flow:row dense}
+.pg-wall{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--g-2);grid-auto-flow:row dense}
 .pg-item{display:block;position:relative;min-width:0;border:0;padding:0;margin:0;background:none;font:inherit;color:inherit;width:100%}
-.pg-media{display:block;position:relative;overflow:hidden;aspect-ratio:1;border-radius:10px;background:var(--bar);transition:transform .16s var(--out)}
+.pg-media{display:block;position:relative;overflow:hidden;aspect-ratio:1;border-radius:var(--r-sm);background:var(--bar);transition:transform var(--dur-fast) var(--out)}
 .pg-tile .pg-media{background:var(--dark)}
 @media (max-width:760px){ .is-tall .pg-media{aspect-ratio:9 / 16} }
 @media (min-width:761px){
@@ -86,32 +86,41 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 
 /* ============================================================== tiles */
 .pg-item.is-wait{opacity:0;transform:translateY(24px) scale(.97)}
-.pg-item.is-moving{transition:opacity .6s var(--out),transform .6s var(--out)}
+.pg-item.is-moving{transition:opacity var(--dur-slow) var(--out),transform var(--dur-slow) var(--out)}
 @media (max-width:760px){
   .pg-item.is-wait{transform:translateY(16px) scale(.97)}
   .pg-item.is-moving{transition-duration:.48s}
 }
 .pg-media img,.pg-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pg-media img{transition:transform .6s var(--ease)}
-.pg-media video{opacity:0;transition:opacity .6s var(--ease);pointer-events:none}
+.pg-media img{transition:transform var(--dur-slow) var(--ease)}
+.pg-media video{opacity:0;transition:opacity var(--dur-slow) var(--ease);pointer-events:none}
 .pg-media video.is-on{opacity:1}
 /* a dithered still stays crisp when it's scaled up */
 @media (min-resolution:1.5dppx){.pg-media img.is-pixel{image-rendering:pixelated}}
 .pg-toy{display:block;position:absolute;inset:0}
 /* the name, only when you point at it or tab to it */
-.pg-name{position:absolute;left:10px;bottom:10px;padding:.35rem .6rem;border-radius:4px;background:var(--paper);color:var(--ink);font-size:.85rem;font-weight:600;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s var(--out),transform .2s var(--out)}
+.pg-name{position:absolute;left:10px;bottom:10px;padding:.35rem .6rem;border-radius:var(--r-xs);background:var(--paper);color:var(--ink);font-size:var(--fs-sm);font-weight:600;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity var(--dur-fast) var(--out),transform var(--dur-fast) var(--out)}
 @media (hover:hover){
   .pg-item:hover .pg-name{opacity:1;transform:none}
   .pg-tile:hover .pg-media img{transform:scale(1.02)}
 }
 .pg-item:focus-visible .pg-name{opacity:1;transform:none}
 button.pg-item{cursor:pointer}
+/* the films' own buttons and headline, drawn over the picture */
+.pg-sound{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;align-items:center;gap:var(--g-2);min-height:44px;padding:0 1rem 0 .85rem;border:0;border-radius:var(--r-pill);background:rgba(0,0,0,.66);color:#fff;font:600 var(--fs-sm)/1 'Inter',sans-serif;cursor:pointer} /* fixed: sits on film */
+.pg-sound svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+{% include "partials/flick-style.njk" %}
+.pg-modal .flick{z-index:1;gap:var(--g-3)}
+.pg-modal .flick p{color:#fff} /* fixed */
+.pg-modal .flick__faces{font-size:13cqw}
+.pg-modal .flick__sub{font-size:max(var(--fs-md),2.4cqw)}
+@container (max-width:460px){.pg-modal .flick__sub{display:none}}
 .pg-modal__stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pg-board :focus-visible,.pg-modal :focus-visible{outline-color:var(--ink)}
 .pg-modal:focus{outline:none}
 a.pg-item,button.pg-item{-webkit-tap-highlight-color:transparent}
 a.pg-item:active .pg-media,button.pg-item:active .pg-media{transform:scale(.98)}
-.pg-item:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:10px}
+.pg-item:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:var(--r-sm)}
 
 /* ============================================================== overlay
    A sheet from the bottom on a phone; a card that grows out of its tile on
@@ -121,36 +130,51 @@ html.is-toy{overflow:hidden}
   --side:min(100vw, calc(92vh - 190px));
   --side:min(100vw, calc(92svh - 190px));
   border:0;padding:0;margin:auto auto 0;width:100%;max-width:100%;max-height:92vh;max-height:92svh;
-  background:var(--paper);color:var(--ink);border-radius:18px 18px 0 0;overflow:hidden;overscroll-behavior:contain;
+  background:var(--paper);color:var(--ink);border-radius:var(--r-lg) var(--r-lg) 0 0;overflow:hidden;overscroll-behavior:contain;
 }
 .pg-modal::backdrop{background:rgba(10,10,10,.45);transition:opacity .22s} /* fixed */
 .pg-modal.is-closing::backdrop{opacity:0}
 .pg-modal__in{padding:0 16px calc(16px + env(safe-area-inset-bottom))}
-.pg-modal__bar{display:flex;align-items:center;gap:.5rem;padding:8px 0;touch-action:none}
+.pg-modal__bar{display:flex;align-items:center;gap:var(--g-2);padding:8px 0;touch-action:none}
 .pg-modal__bar h2{margin:0 auto 0 4px;font-size:var(--fs-h4);font-weight:600;letter-spacing:-.015em}
-.pg-modal__bar button{height:44px;min-width:44px;border:0;background:none;color:var(--muted-strong);font:inherit;font-size:.9rem;cursor:pointer;border-radius:8px}
+.pg-modal__bar button{height:44px;min-width:44px;border:0;background:none;color:var(--muted-strong);font:inherit;font-size:.9rem;cursor:pointer;border-radius:var(--r-sm)}
 .pg-modal__bar .pg-modal__x{font-size:1.6rem;line-height:1;color:var(--ink)}
-.pg-modal__stage{position:relative;width:calc(var(--side) * min(1, var(--ar, 1)));max-width:100%;aspect-ratio:var(--ar, 1);margin:0 auto;border-radius:14px;overflow:hidden;background:var(--bar)}
+.pg-modal__stage{container-type:inline-size;position:relative;width:calc(var(--side) * min(1, var(--ar, 1)));max-width:100%;aspect-ratio:var(--ar, 1);margin:0 auto;border-radius:var(--r-md);overflow:hidden;background:var(--bar)}
 .pg-modal p{margin:12px 4px 0;color:var(--muted-strong);touch-action:none}
 @media (min-width:761px){
-  .pg-modal{--side:min(640px, calc(100vw - 128px), calc(100svh - 230px));margin:auto;width:calc(var(--side) + 32px);max-height:none;border-radius:18px}
+  .pg-modal{--side:min(640px, calc(100vw - 128px), calc(100svh - 230px));margin:auto;width:calc(var(--side) + 32px);max-height:none;border-radius:var(--r-lg)}
+}
+
+/* an app (Magpie) wants a phone's shape, not a square: the whole sheet on a
+   phone, a phone-sized card on a laptop */
+.pg-modal--app .pg-modal__stage{aspect-ratio:auto;width:100%;border:1px solid var(--line)}
+@media (max-width:760px){
+  .pg-modal--app{height:92vh;height:92svh}
+  .pg-modal--app .pg-modal__in{display:flex;flex-direction:column;height:100%;padding:0 8px env(safe-area-inset-bottom)}
+  .pg-modal--app .pg-modal__stage{flex:1;min-height:0}
+  .pg-modal--app p{margin:8px 4px 10px;font-size:.9rem;line-height:1.4}
+}
+@media (min-width:761px) and (min-height:501px){
+  .pg-modal--app{width:452px}
+  .pg-modal--app .pg-modal__stage{height:min(780px, calc(100vh - 170px));height:min(780px, calc(100svh - 170px))}
 }
 
 /* a short screen (a phone on its side): the toy takes the height, the words
    sit beside it */
 @media (max-height:500px){
-  .pg-modal{--side:calc(100vh - 56px);--side:calc(100svh - 56px);margin:auto;width:min(100vw - 24px, var(--side) + 280px);max-height:none;border-radius:18px}
-  .pg-modal__in{display:grid;grid-template-columns:var(--side) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px;padding:12px}
+  .pg-modal{--side:calc(100vh - 56px);--side:calc(100svh - 56px);margin:auto;width:min(100vw - 24px, var(--side) + 280px);max-height:none;border-radius:var(--r-lg)}
+  .pg-modal__in{display:grid;grid-template-columns:var(--side) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:var(--g-3);padding:12px}
   .pg-modal__stage{grid-column:1;grid-row:1 / -1;align-self:center;width:calc(var(--side) * min(1, var(--ar, 1)))}
-  .pg-modal__bar{grid-column:2;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) auto;padding:0;column-gap:4px}
+  .pg-modal__bar{grid-column:2;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) auto;padding:0;column-gap:var(--g-1)}
   .pg-modal__bar h2{grid-column:1;grid-row:1;align-self:center;margin:0 0 0 4px}
   .pg-modal__x{grid-column:2;grid-row:1}
   .pg-modal__sound{grid-column:1;grid-row:2;justify-self:start;padding-left:4px}
   .pg-modal p{grid-column:2;grid-row:2;margin-top:4px}
+  .pg-modal--app .pg-modal__stage{width:var(--side);height:var(--side)}
 }
 @media (prefers-reduced-motion: reduce){
   .pg-item.is-wait{transform:none}
-  .pg-item.is-moving{transition:opacity .2s}
+  .pg-item.is-moving{transition:opacity var(--dur-fast)}
   .pg-media,.pg-media img{transition:none}
   .pg-name{transform:none}
   .pg-count i span{animation:none}
@@ -177,7 +201,7 @@ html.is-toy{overflow:hidden}
         <span class="pg-media"><span class="pg-toy" data-toy="{{ t.id }}"></span></span>
       </div>
 {%- else %}
-      <button class="pg-item pg-play" data-kind="toy" type="button" data-open="{{ t.id }}" data-name="{{ t.name }}" data-line="{{ t.about }}" data-label="{{ t.label }}" aria-haspopup="dialog">
+      <button class="pg-item pg-play" data-kind="toy" type="button" data-open="{{ t.id }}" data-name="{{ t.name }}" data-line="{{ t.about }}"{% if t.app %} data-app{% endif %} data-label="{{ t.label }}" aria-haspopup="dialog">
         <span class="pg-media"><span class="pg-toy" data-toy="{{ t.id }}" aria-hidden="true"></span><span class="pg-name" aria-hidden="true">{{ t.name }}</span></span>
       </button>
 {%- endif %}
@@ -187,7 +211,7 @@ html.is-toy{overflow:hidden}
 {#- a film plays quietly in its tile and opens in the overlay -#}
 {% macro film(v, cls) -%}
 {%- set base = "/assets/river-fox-events/video/" %}
-      <button class="pg-item pg-film {{ cls }}" data-kind="film" type="button" data-open="{{ v.id }}" data-name="{{ v.name }}" data-line="{{ v.line }}" data-label="{{ v.name }}, film" data-video="{{ base }}{{ v.file }}" data-video-phone="{% if v.phone %}{{ base }}{{ v.phone }}{% endif %}" data-ratio="{{ v.w }}/{{ v.h }}" data-sound="{{ '1' if v.sound }}" aria-label="{{ v.name }}" aria-haspopup="dialog">
+      <button class="pg-item pg-film {{ cls }}" data-kind="film" type="button" data-open="{{ v.id }}" data-name="{{ v.name }}" data-line="{{ v.line }}" data-label="{{ v.name }}, film" data-video="{{ base }}{{ v.file }}" data-video-phone="{% if v.phone %}{{ base }}{{ v.phone }}{% endif %}" data-ratio="{{ v.w }}/{{ v.h }}" data-sound="{{ '1' if v.sound }}" data-sub="{{ v.sub }}" aria-label="{{ v.name }}" aria-haspopup="dialog">
         <span class="pg-media"><img src="{{ base }}{{ v.file }}.webp" alt="" loading="lazy" draggable="false" /><video data-tile-video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="{{ base }}{{ v.file }}.mp4"></video><span class="pg-name" aria-hidden="true">{{ v.name }}</span></span>
       </button>
 {%- endmacro %}
@@ -212,7 +236,7 @@ html.is-toy{overflow:hidden}
         falls in after them -#}
     <div class="pg-wall">
       {{- page(exps[0], "is-big", true) }}
-      {{- toy(toys[0]) }}
+      {{- toy(toys[5]) }}
       {{- page(exps[1], "", true) }}
       {{- toy(toys[1]) }}
       {{- film(videos[2], "is-tall") }}
@@ -221,13 +245,14 @@ html.is-toy{overflow:hidden}
       {{- page(exps[3]) }}
       {{- toy(toys[3]) }}
       {{- film(videos[0], "is-big") }}
+      {{- toy(toys[0]) }}
       {{- film(videos[1]) }}
       {{- film(videos[3], "is-tall") }}
       {{- page(exps[4]) }}
       {{- toy(toys[4]) }}
-      {{- page(exps[5], "is-wide") }}
+      {{- page(exps[5]) }}
       {%- for e in exps %}{% if loop.index0 > 5 %}{{ page(e) }}{% endif %}{% endfor %}
-      {%- for t in toys %}{% if loop.index0 > 4 %}{{ toy(t) }}{% endif %}{% endfor %}
+      {%- for t in toys %}{% if loop.index0 > 5 %}{{ toy(t) }}{% endif %}{% endfor %}
     </div>
     <p class="pg-end"><span>© 2026 Matthew Luxford</span><a href="#top">↑ Top of page</a></p>
   </div>

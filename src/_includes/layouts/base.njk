@@ -28,8 +28,8 @@
   --paper:#ffffff;
   --ink:#0a0a0a;
   --ink-2:#27272a;
-  --muted:#9a958d;
-  --muted-strong:#736e66;      /* --muted darkened enough for small text (5:1) */
+  --muted:#736e66;             /* quiet text: 4.8:1 on --bg, so it can be read */
+  --muted-strong:#736e66;
   --line:#eae6dd;
   --dot:#c9c4b9;               /* homepage dot grid */
   --dot-soft:rgba(201,196,185,.3); /* case-study / CV dot grid */
@@ -64,6 +64,14 @@
   --fs-body:clamp(.95rem,.9rem + .25vw,1.05rem);
   --fs-body-sm:14px;
   --fs-caption:12px;
+  /* small type: the steps under --fs-body */
+  --fs-2xs:.7rem; --fs-xs:.78rem; --fs-sm:.85rem; --fs-md:.95rem; --fs-lg:1.05rem; --fs-xl:1.15rem;
+  /* corners */
+  --r-xs:4px; --r-sm:8px; --r-md:14px; --r-lg:20px; --r-pill:999px;
+  /* small fixed gaps (the --sp- scale is for space that grows with the screen) */
+  --g-1:4px; --g-2:8px; --g-3:12px; --g-4:1rem; --g-5:1.25rem; --g-6:2rem;
+  /* motion */
+  --dur-fast:.2s; --dur:.35s; --dur-slow:.55s;
 }
 
 {%- if not noTheme %}
@@ -109,10 +117,25 @@ input, select, textarea,
 [role="button"], [tabindex]{
   -webkit-tap-highlight-color:transparent;
 }
+
+/* skip to the page's content: off screen until it takes keyboard focus */
+.skip{position:fixed;left:var(--g-3);top:var(--g-3);z-index:400;padding:var(--g-3) var(--g-4);border-radius:var(--r-sm);
+  background:var(--ink);color:var(--bg);font:600 var(--fs-md)/1.2 system-ui,sans-serif;transform:translateY(-200%)}
+.skip:focus{transform:none}
+#main:focus{outline:none}
+
+/* touch: small controls get a 44px area to hit; nothing visible changes */
+@media (pointer:coarse){
+  :is(.nav__brand,.back a,.me__connect,.tcard__btn,.deck__bar){position:relative}
+  :is(.nav__brand,.back a,.me__connect,.tcard__btn,.deck__bar,.idf__mute)::after{
+    content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);translate:-50% -50%}
+  .deck__bar::after{width:calc(100% + 5px)} /* no wider than its share, or neighbours overlap */
+}
 </style>
 {% block pageStyles %}{% endblock %}
 </head>
 <body id="top">
+<a class="skip" href="#main">Skip to content</a>
 {# delete this one line to remove the page transition entirely #}
 {% include "partials/page-transition.njk" %}
 {% block content %}{% endblock %}

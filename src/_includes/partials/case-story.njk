@@ -10,9 +10,6 @@
 .case__name{margin:0;font-weight:600;font-size:clamp(1rem,.95rem + .3vw,1.2rem);letter-spacing:-.01em}
 .case__head--story .case__title{font-size:clamp(2.7rem,1rem + 6.2vw,7.4rem);line-height:.98}
 .case__head--story .case__lead{margin:0;max-width:34ch;font-size:clamp(1.15rem,1rem + .75vw,1.6rem);line-height:1.35}
-@media (max-width:760px){
-  .page > .back{padding-top:5.75rem}
-}
 
 .st{max-width:var(--w-content);margin:0 auto;padding:0 var(--pad)}
 /* the hero film runs edge to edge, like the other case studies' heroes */
@@ -24,36 +21,13 @@
 .st-bleed.st-bleed--site img{aspect-ratio:16/9}
 .st-bleed + .reel{margin-top:0;border-top:0}
 .st-hero .film img,.st-hero .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.st-hero .film video{opacity:0;transition:opacity .5s ease}
+.st-hero .film video{opacity:0;transition:opacity var(--dur-slow) ease}
 .st-hero .film.has-played video{opacity:1}
 @media (max-width:760px){.st-hero .film{aspect-ratio:8/9}.st-hero .film img,.st-hero .film video{object-position:50% 62%}}
-.st-photo{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:clamp(14px,1.6vw,22px)}
-.st-say .st-fig{margin-top:clamp(2rem,4vw,3.5rem)}
-@media (max-width:760px){.st-photo{aspect-ratio:1;object-position:50% 20%}}
 
-/* a line over the hero film that cuts between typefaces */
-.flick{position:absolute;inset:0;container-type:inline-size;display:grid;place-content:center;justify-items:center;gap:clamp(1.25rem,2.6cqw,2.25rem);text-align:center;pointer-events:none;
-  color:#fff;background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(20,30,24,.42),transparent 75%),rgba(20,30,24,.3); /* fixed */
-}
-.flick p{margin:0}
-.flick__say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.flick__faces{display:grid;place-items:center;font-size:clamp(3.2rem,11.5cqw,9.5rem);line-height:.96}
-.flick__faces > span{grid-area:1/1;visibility:hidden;white-space:nowrap}
-.flick__faces[data-face="0"] > :nth-child(1),.flick__faces[data-face="1"] > :nth-child(2),.flick__faces[data-face="2"] > :nth-child(3),.flick__faces[data-face="3"] > :nth-child(4),.flick__faces[data-face="4"] > :nth-child(5),.flick__faces[data-face="5"] > :nth-child(6){visibility:visible}
-.flick__serif,.flick__italic{font-family:"Fraunces",serif;font-weight:400;letter-spacing:-.03em}
-.flick__italic{font-style:italic;font-size:1.04em}
-.flick__poster{font-family:"Anton",sans-serif;text-transform:uppercase;font-size:.94em}
-.flick__script{font-family:"Great Vibes",cursive;font-size:1.14em;line-height:.85}
-.flick__sans{font-weight:700;letter-spacing:-.04em;font-size:.83em}
-.flick__fat{font-family:"Abril Fatface",serif;font-size:.82em;line-height:1}
-.flick__sub{font-family:"Fraunces",serif;font-size:clamp(1.1rem,2.1cqw,1.7rem);line-height:1.25;max-width:24ch;text-wrap:balance}
+{% include "partials/flick-style.njk" %}
 
 /* facts: plain type, one hairline */
-.st-facts{display:grid;grid-template-columns:repeat(3,auto) 1fr;gap:1rem clamp(2.5rem,6vw,6rem);margin-top:clamp(1.75rem,3vw,2.5rem);margin-bottom:clamp(2.75rem,5vw,4.5rem)}
-.st-facts div{margin:0}
-.st-facts dt{font-size:.85rem;color:var(--muted-strong);margin-bottom:.2rem}
-.st-facts dd{margin:0;font-weight:600;font-size:1.05rem;line-height:1.35}
-@media (max-width:760px){.st-facts{grid-template-columns:1fr 1fr;gap:1.25rem}.st-facts div:first-child{grid-column:1/-1}}
 
 /* one large statement */
 .st-say{padding-top:clamp(5rem,10vw,9.5rem)}
@@ -71,18 +45,15 @@
 @media (max-width:880px){.st-m__head{grid-template-columns:1fr}}
 
 .st-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.75rem,1.6vw,1.5rem)}
-.st-pair figure,.st-films figure,.st-fig{margin:0}
-.st-door{position:relative;container-type:inline-size;aspect-ratio:4/5;border-radius:clamp(14px,1.6vw,22px);overflow:hidden}
-.st-door > img{width:100%;height:100%;object-fit:cover}
+.st-pair figure{margin:0}
 /* a rendered iPhone (scripts/phone), face on, big, cut off by the frame */
-.st-door > .st-iphone{position:absolute;left:50%;top:27%;width:88%;height:auto;max-width:none;transform:translateX(-50%)}
 .st-screens .reel{margin-top:clamp(5rem,9vw,8rem)}
 .st-screens__phone{display:block;height:clamp(500px,50vw,760px);width:auto;max-width:none;margin:-1.2rem -1rem -2.4rem;pointer-events:none}
 /* a desktop screen: thin black glass in a metal rim */
 .desk{position:relative;border-radius:clamp(10px,1.5vw,20px);padding:clamp(5px,.75vw,11px);background:#0b0b0c;box-shadow:0 0 0 1px #3a3a3d,0 0 0 2px #a9a7a3,0 2px 5px rgba(15,14,20,.2),0 18px 36px -10px rgba(15,14,20,.28),0 60px 90px -30px rgba(15,14,20,.38)} /* fixed */
 .desk__screen{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:clamp(6px,.9vw,11px);background:#fdfcfa;scrollbar-width:none} /* fixed */
 .desk__screen::-webkit-scrollbar{display:none}
-.desk__screen img{display:block;width:100%;height:auto;transition:opacity .35s ease}
+.desk__screen img{display:block;width:100%;height:auto;transition:opacity var(--dur) ease}
 .desk[data-scroll] .desk__screen{cursor:pointer}
 .desk.is-open .desk__screen{overflow-y:auto;cursor:auto}
 .desk__screen:focus-visible{outline:2px solid #fff;outline-offset:-4px} /* fixed */
@@ -110,10 +81,10 @@
 /* website pages in a carousel, bigger than the stock reel */
 .st-sites .reel--shots .reel__card{height:clamp(200px,36vw,520px)}
 /* a run of names, big */
-.st-names{list-style:none;margin:1.75rem 0 0;padding:0;max-width:var(--w-prose);columns:3;column-gap:2rem;font-size:1rem;line-height:1.35;color:var(--ink)}
+.st-names{list-style:none;margin:1.75rem 0 0;padding:0;max-width:var(--w-prose);columns:3;column-gap:var(--g-6);font-size:1rem;line-height:1.35;color:var(--ink)}
 .st-names li{break-inside:avoid;padding:.6rem 0;border-top:1px solid var(--line)}
-@media (max-width:480px){.st-names{columns:2;column-gap:1.25rem}}
-.st figcaption{margin-top:.85rem;font-size:.95rem;color:var(--muted-strong)}
+@media (max-width:480px){.st-names{columns:2;column-gap:var(--g-5)}}
+.st figcaption{margin-top:.85rem;font-size:var(--fs-md);color:var(--muted-strong)}
 @media (max-width:760px){.st-pair{grid-template-columns:1fr;gap:1.75rem}}
 
 /* films: silent, play while on screen; the button stops and starts them */
@@ -128,18 +99,10 @@
 .film__btn svg{width:16px;height:16px;fill:currentColor}
 .film__btn .i-pause,.film.is-playing .film__btn .i-play{display:none}
 .film.is-playing .film__btn .i-pause{display:block}
-.st-films{display:grid;grid-template-columns:1.7778fr .5625fr;gap:clamp(.75rem,1.6vw,1.5rem)}
-.st-films .film--wide{aspect-ratio:16/9}
-.st-films .film--tall{aspect-ratio:9/16}
-@media (max-width:760px){
-  .st-films{grid-template-columns:1fr;gap:1.5rem}
-  .st-films .film--tall{aspect-ratio:3/4}
-  .st-films .film--wide{margin-inline:calc(var(--pad) * -1);border-radius:0}
-}
 .st-reel .reel{margin-top:0}
 .reel .film{height:clamp(440px,42vw,620px);aspect-ratio:9/16;width:auto}
 .reel .film video{pointer-events:none}
-.st-reel .reel__cap{font-size:.95rem;color:var(--ink-2)}
+.st-reel .reel__cap{font-size:var(--fs-md);color:var(--ink-2)}
 @media (max-width:760px){.reel .film{height:auto;width:min(66vw,290px)}}
 
 /* what happened next: one mid-size line inside a moment */
@@ -149,7 +112,6 @@
 
 .film--solo{aspect-ratio:16/9}
 
-.st-wide{width:100%;height:auto;border-radius:clamp(14px,1.6vw,22px);border:1px solid var(--line)}
 .st-say + .st-m{padding-top:clamp(4rem,7vw,6.5rem)}
 
 /* figures: big plain numbers between hairlines */

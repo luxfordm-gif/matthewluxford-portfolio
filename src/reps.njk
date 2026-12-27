@@ -9,45 +9,175 @@ twitterImageAlt: "Reps — a training app I designed and built for myself"
 fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700;800"
 accent: "#0d0d0d"
 accent2: "#a7c1b1"
-caseTitle: "Reps."
-caseLead: "A training app I designed and built for <strong>myself</strong>. A fix for my own broken workflow that became the thing I <strong>open every session</strong>."
+headVariant: "split"
+caseTitle: "Reps"
+caseLead: "Reps is a training app I designed and built for myself. It turns my coach’s PDF into days I can train from, and it’s become <strong>the thing I open every session</strong>."
 meta:
   role: "Design &amp; build"
   timeline: "2026"
   scope: "Web app · AI · Supabase"
+tools: ["claude-code", "chatgpt", "supabase", "github"]
 next:
   slug: "elfpost.html"
   title: "Elf Post."
 ---
 {% extends "layouts/case.njk" %}
 
+{% block pageStyles %}
+{{ super() }}
+{% include "partials/case-story.njk" %}
+{% include "partials/case-pattern.njk" %}
+<style>
+/* Reps only. Spacing, heads, figures, points and the button are the shared pattern. */
+.rp-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:min(94vh,1200px);object-fit:cover}
+@media (max-width:760px){.rp-hero img{aspect-ratio:1}}
+.rp .ruled{margin:0}
+.rp-after{margin-top:var(--cs-sec)}
+.rp .rp-film{aspect-ratio:16/9;margin:0}
+.rp .cs-big dt{max-width:14ch}
+.rp .cs-big div{justify-content:flex-end} /* figures level when the labels wrap differently */
+.rp .cs-visit{padding-bottom:var(--cs-sec)} /* room above the next-project rule */
+.rp-hero img{object-position:50% 8%} /* very wide screens keep the logo */
+/* Reps is black and white: the plain black button */
+.page .rp .cs-btn{background:var(--ink);border:2px solid var(--ink);color:var(--bg);box-shadow:none}
+/* phone labels: the same air above (from the phone) as below */
+.page .rp .reel__item:has(.phone){gap:var(--g-6);padding-bottom:var(--g-6)}
+.page .rp .cs-btn:hover{transform:none;opacity:.85}
+/* the loop: a black stage, plain type */
+.lp{position:relative;height:clamp(600px,62vw,840px);background:#000;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none} /* fixed */
+.lp canvas{position:absolute;inset:0 0 14rem;width:100%;height:calc(100% - 14rem);display:block;touch-action:pan-y}
+.lp-labels{position:absolute;inset:0 0 14rem;pointer-events:none}
+.lp-label{position:absolute;left:0;top:0;pointer-events:auto;background:none;border:0;padding:var(--g-2);font:inherit;font-size:var(--fs-md);font-weight:600;color:#fff;opacity:.45;cursor:pointer;white-space:nowrap;transition:opacity .3s}
+.lp-label[aria-current="true"]{opacity:1;text-decoration:underline;text-underline-offset:.45em;text-decoration-thickness:2px}
+.lp-count{position:absolute;left:var(--pad);top:var(--g-6);margin:0;display:flex;flex-direction:column;pointer-events:none}
+.lp-count b{font-size:clamp(3rem,7vw,6.5rem);line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.lp-count span{font-size:var(--fs-sm);opacity:.65;max-width:18ch;line-height:1.4}
+.lp-hint{position:absolute;right:var(--pad);top:var(--g-6);margin:0;font-size:var(--fs-sm);opacity:.55;max-width:18ch;text-align:right;line-height:1.4;pointer-events:none}
+.lp-tip{position:absolute;margin:0;transform:translate(-50%,-160%);background:#fff;color:#000;font-size:var(--fs-sm);font-weight:600;padding:var(--g-2) var(--g-3);border-radius:var(--r-pill);white-space:nowrap;pointer-events:none} /* fixed */
+.lp-tip[hidden],.lp-ok[hidden]{display:none}
+.lp-now{position:absolute;left:0;right:0;bottom:0;height:14rem;text-align:center;padding:0 var(--pad)}
+.lp-segs{display:flex;justify-content:center;gap:var(--g-2);margin-bottom:var(--g-3)}
+.lp-seg{position:relative;flex:0 1 3.5rem;min-width:0;height:44px;padding:0;background:none;border:0;color:#fff;font:inherit;font-size:var(--fs-sm);font-weight:700;cursor:pointer;opacity:.45}
+.lp-seg::before,.lp-seg::after{content:"";position:absolute;left:0;bottom:6px;height:3px;border-radius:var(--r-pill);background:#fff} /* fixed */
+.lp-seg::before{width:100%;opacity:.3}
+.lp-seg::after{width:calc(var(--fill,0) * 100%)}
+.lp-seg[aria-current="true"]{opacity:1}
+.lp-seg:focus-visible{outline:2px solid #fff;outline-offset:2px} /* fixed */
+.lp-step{margin:0;font-size:clamp(1.8rem,3.4vw,2.8rem);font-weight:700;letter-spacing:-.035em;line-height:1.1}
+.lp-line{margin:var(--g-2) 0 var(--g-4);opacity:.65;line-height:1.4}
+.lp-ok{position:relative;overflow:hidden;min-height:48px;padding:0 var(--g-6);border:0;border-radius:var(--r-pill);background:#fff;color:#000;font:inherit;font-weight:700;cursor:pointer} /* fixed */
+.lp-ok-x::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:calc(var(--held,0) * 100%);background:#000;opacity:.35} /* fixed */
+.lp-pause{position:absolute;right:var(--pad);bottom:var(--g-4);min-height:44px;background:none;border:0;color:#fff;opacity:.5;font:inherit;font-size:var(--fs-sm);cursor:pointer}
+.lp-label:focus-visible,.lp-ok:focus-visible,.lp-pause:focus-visible{outline:2px solid #fff;outline-offset:3px} /* fixed */
+.lp-list{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.lp.is-off{height:auto;padding:var(--g-6) var(--pad)}
+.lp.is-off > :not(.lp-list){display:none}
+.lp.is-off .lp-list{position:static;width:auto;height:auto;clip-path:none;margin:0}
+@media (max-width:1100px){
+  .lp-hint{display:none}
+  .lp canvas{inset:7rem 0 15rem;height:calc(100% - 22rem)}
+  .lp-labels{inset:8rem 0 14rem}
+  .lp{height:clamp(720px,100vw,900px)}
+}
+@media (max-width:760px){
+  .lp{height:clamp(700px,100svh,860px)} /* the loop and its Approve button on one screen */
+  .lp canvas{inset:7rem 0 15rem;height:calc(100% - 22rem)}
+  .lp-labels{inset:7rem 0 15rem}
+  .lp-now{height:14rem}
+  .lp-pause{top:var(--g-6);bottom:auto}
+}
+</style>
+{% endblock %}
+
 {% block caseBody %}
-{% case_hero_image "assets/reps/reps-hero.webp", "Reps app shown on iPhone — today's workout screen with exercises, sets and reps", "assets/reps/reps-hero-mobile.webp" %}
+<section class="st st-hero cs rp rp-hero" aria-label="The Reps app and brand">
+  <picture>
+    <source media="(max-width:760px)" srcset="assets/reps/reps-hero-mobile.webp" width="2484" height="2458">
+    <img src="assets/reps/reps-hero.webp" width="2880" height="1621" alt="Reps app shown on iPhone, today’s workout screen with exercises, sets and reps, with the logo and merchandise" fetchpriority="high">
+  </picture>
+</section>
 
-{% case_body "The backbone." %}
-  <p>Four years with a personal trainer. Every block starts the same way: a PDF lands, gets pasted into a Google Doc, tidied, dated, then updated set by set for twelve weeks. New plan, start again. <strong>Consistency and tracking</strong> are the whole game, and the tooling was the weak link. So I <em>built the fix</em>.</p>
-{% endcase_body %}
+{% include "partials/tool-strip.njk" %}
 
+<section class="st-m cs rp" aria-labelledby="rp-story">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="rp-story">The tooling was the weak link.</h2>
+      <p>Four years with a personal trainer, and consistency and tracking are the whole game. Every block ran the same way.</p>
+    </div>
+  </div>
+  <div class="st">
+    {% ruled "steps" %}
+      {% ruled_row "<span>A PDF lands</span>", "the coach’s new plan" %}
+      {% ruled_row "<span>Paste and tidy</span>", "into a Google Doc, then date it" %}
+      {% ruled_row "<span>Twelve weeks</span>", "updated set by set" %}
+      {% ruled_row "<span>Start again</span>", "new plan, same dance" %}
+    {% endruled %}
+  </div>
+</section>
+
+<section class="st-m st-reel cs rp" aria-labelledby="rp-upload">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="rp-upload">Upload the PDF, train the same day.</h2>
+      <p>So I built the fix. Drop in the coach’s PDF or CSV, it splits the weeks into days, then it gets out of the way.</p>
+    </div>
+  </div>
+{% reel "Reps, from a new account to leg day" %}
+  {% reel_phone "assets/reps/onboard-1-account.webp", "Reps sign-up screen: create your account, with an email field", "<strong>Create an account.</strong> Email, then a password", "#fafafa" %}
+  {% reel_phone "assets/reps/onboard-2-you.webp", "First question of the setup: what should we call you?", "<strong>Who you are.</strong> One question a screen", "#fafafa" %}
+  {% reel_phone "assets/reps/onboard-3-goals.webp", "What are your goals? Build muscle and gain strength ticked, fat loss not", "<strong>Your goals.</strong> Pick one or more", "#fafafa" %}
+  {% reel_phone "assets/reps/onboard-4-upload.webp", "Upload plan screen: tap to choose the PDF from your trainer", "<strong>Upload.</strong> Drop in the coach's PDF", "#fafafa" %}
+  {% reel_phone "assets/reps/onboard-5b-review.webp", "The imported plan for review: 3 days and 16 exercises detected, listed day by day", "<strong>Imported.</strong> Check what it read, then save", "#fafafa" %}
+  {% reel_phone "assets/reps/onboard-6-home.webp", "Reps home screen: good morning Alex, today's workout is Push", "<strong>Home.</strong> The week, and what's up next", "#fafafa" %}
+  {% reel_phone "assets/reps/onboard-7-legs.webp", "The Legs training day: 6 exercises, 20 sets, with a Start workout button", "<strong>Leg day,</strong> laid out properly", "#080808", "#fafafa" %}
+{% endreel %}
+</section>
+
+<section class="st-m st-reel cs rp" aria-labelledby="rp-session">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="rp-session">Built for a phone, mid-set.</h2>
+      <p>Most gym apps feel like they were built by someone who’s never used one. Too rigid, supersets buried. So I built every flexibility I’ve ever missed, and nothing I haven’t.</p>
+    </div>
+  </div>
 {% reel "Reps app screens — a session" %}
   {% reel_video "assets/reps/reps-walkthrough.mp4", "assets/reps/reps-walkthrough-poster.webp", "Screen recording of a Reps session: home, performance, a training day, logging sets, the rest timer and the barbell calculator", "<strong>A session, start to finish.</strong> Recorded on my phone", "#fafafa" %}
   {% reel_phone "assets/reps/screen-home.webp", "Reps home screen — good morning Matt, weekly progress 4 of 4 workouts, today's workout Legs up next", "<strong>Home.</strong> The week at a glance, today's session up next", "#fafafa" %}
-  {% reel_phone "assets/reps/screen-legs.webp", "A Legs training day — seven exercises, 16 sets, about 40 minutes, with a Start workout button and the exercise plan below", "<strong>A training day,</strong> laid out properly", "#080808", "#fafafa" %}
   {% reel_phone "assets/reps/screen-exercise.webp", "Exercise screen — adductor, target sets, rep range and tempo, two sets logged at 130kg with the rest timer running in the header", "<strong>Sets, reps, tempo,</strong> and the rest timer ticking in the header", "#fafafa" %}
   {% reel_phone "assets/reps/screen-rest.webp", "Rest timer — 59 seconds until the next set, next set flex adductor 130kg by 8, buttons to subtract or add 15 seconds or skip", "<strong>Rest.</strong> Big numbers you can read from the bench", "#0a0a0a" %}
   {% reel_phone "assets/reps/screen-barbell.webp", "Barbell calculator — three plates stacked on an Olympic bar, 165kg with bar", "<strong>Plate stacking.</strong> Tap each plate as you load it", "#818181", "#fafafa" %}
   {% reel_phone "assets/reps/screen-end.webp", "End workout dialog — save and end, discard, or keep going", "<strong>Done.</strong> Save it, bin it, or keep going", "#818181" %}
 {% endreel %}
+</section>
 
-{% case_body "Design it.<br>Build it.<br>Train with it." %}
-  <p>No brief. No client. Just the app I always wished existed, built around how I actually train. A web app that lives on my phone like a native one: upload the coach's <strong>PDF or CSV</strong>, it splits the weeks into days, then it gets out of the way.</p>
-  <p>Most gym apps feel like they were built by someone who's <em>never used one</em>. Too rigid. Supersets buried. So I built every flexibility I've ever missed, and nothing I haven't.</p>
-  {% ruled %}
-    {% ruled_row "PDF → app", "Upload a coach's plan, train off it the same day" %}
-    {% ruled_row "Daily use", "Replaced the Google Doc on day one" %}
-    {% ruled_row "Built with AI", "Voice note → Claude → ship. Repeat." %}
-  {% endruled %}
-{% endcase_body %}
+<section class="st-m cs rp" aria-labelledby="rp-plates">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="rp-plates">No more plate maths.</h2>
+      <p>This is the calculator from the app. Tap the plates and it adds them up.</p>
+    </div>
+  </div>
+  <div class="st">
+    {% include "partials/plate-calc.njk" %}
+  </div>
+</section>
 
+<section class="st-m st-reel cs rp" aria-labelledby="rp-proof">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="rp-proof">It replaced the Google Doc on day one.</h2>
+      <p>No brief and no client, just the app I always wished existed. Now other people are testing it.</p>
+    </div>
+  </div>
+  <div class="st">
+    <dl class="cs-big">
+      <div><dt>People beta testing it</dt><dd>10</dd></div>
+      <div><dt>Daily user from day one: me</dt><dd>1</dd></div>
+      <div><dt>Google Docs harmed since</dt><dd>0</dd></div>
+    </dl>
+  </div>
+  <div class="rp-after">
 {% reel "Reps app screens — progress and plans" %}
   {% reel_phone "assets/reps/screen-performance.webp", "Performance screen — week 7 of the plan, 4 of 4 this week, body weight trend over six weeks", "<strong>Performance.</strong> The week in one line, the plan you're on", "#fafafa" %}
   {% reel_phone "assets/reps/screen-volume.webp", "Performance screen scrolled — training volume over 12 weeks, 31,598kg, and the biggest strength gain", "<strong>Volume and strength trends,</strong> twelve weeks back", "#fafafa" %}
@@ -55,29 +185,77 @@ next:
   {% reel_phone "assets/reps/screen-records.webp", "All-time records — 101 records, 35 set this month, listed by movement", "<strong>All-time records,</strong> by movement", "#fafafa" %}
   {% reel_phone "assets/reps/screen-weight.webp", "Body weight screen — log today's weight, with a trend chart since May", "<strong>Body weight,</strong> with the trend since May", "#fafafa" %}
   {% reel_phone "assets/reps/screen-sleep.webp", "Sleep screen — how long did you sleep last night, with an 8 hour goal", "<strong>Sleep.</strong> One number, logged in a tap", "#fafafa" %}
-  {% reel_phone "assets/reps/screen-upload.webp", "Upload plan screen — drop in the PDF from your trainer", "<strong>New plan?</strong> Upload the coach's PDF, train off it the same day", "#fafafa" %}
-  {% reel_phone "assets/reps/screen-plan.webp", "Exercise plan for Legs — four groups, seven exercises, with drop sets marked", "<strong>The plan,</strong> read straight out of the PDF", "#fafafa" %}
 {% endreel %}
+  </div>
+</section>
 
-<figure class="case__bleed case__bleed--flat">
-  <video src="assets/reps/reps-claude.mp4" poster="assets/reps/reps-claude-poster.webp" autoplay muted loop playsinline preload="metadata" aria-label="Screen recording of building a Reps feature with Claude Code"></video>
-  <figcaption>The first version I actually trained off.</figcaption>
-</figure>
+<section class="st-m st-reel cs rp" aria-labelledby="rp-build">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="rp-build">Voice note, Claude, ship.</h2>
+      <p>Train, notice what’s clunky, say it into a voice note. It usually ships the same day.</p>
+    </div>
+  </div>
+  <div class="st">
+    {% ruled "steps" %}
+      {% ruled_row "<span>Claude Plan</span>", "maps the fix from the notes" %}
+      {% ruled_row "<span>Claude Code</span>", "builds it. If it needs design, a quick Figma wireframe and a ChatGPT image pass go in first" %}
+      {% ruled_row "<span>GitHub → Supabase</span>", "reviewed, merged, deployed" %}
+      {% ruled_row "<span>Ship</span>", "usually the same day" %}
+    {% endruled %}
+  </div>
+  <div class="st rp-after">
+    <figure>
+      <div class="film rp-film"><video data-src="assets/reps/reps-claude.mp4" poster="assets/reps/reps-claude-poster.webp" muted loop playsinline preload="none" aria-label="Screen recording of building a Reps feature with Claude Code"></video><button class="film__btn" type="button" aria-label="Play: building a Reps feature with Claude Code"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></div>
+      <figcaption>The first version I actually trained off.</figcaption>
+    </figure>
+  </div>
+</section>
 
-{% case_body "How I build it." %}
-  <p>Train, notice what's clunky, say it into a <strong>voice note</strong>. Then:</p>
-  {% ruled "steps" %}
-    {% ruled_row "<span>Claude Plan</span>", "maps the fix from the notes" %}
-    {% ruled_row "<span>Claude Code</span>", "builds it. If it needs design, a quick Figma wireframe and a ChatGPT image pass go in first" %}
-    {% ruled_row "<span>GitHub → Supabase</span>", "reviewed, merged, deployed" %}
-    {% ruled_row "<span>Ship</span>", "usually the same day" %}
-  {% endruled %}
-{% endcase_body %}
+<section class="st-m cs rp" aria-labelledby="rp-loop">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="rp-loop">And round again.</h2>
+      <p>Seven steps. The loop stops at each one, and at number five it waits for your approval. Tap any step to jump to it.</p>
+    </div>
+  </div>
+  <div class="lp" data-nav-hold>
+    <canvas role="img" aria-label="A figure of eight strung with weight plates, one for each of 128 changes shipped"></canvas>
+    <div class="lp-labels"></div>
+    <p class="lp-count"><b class="lp-n">128</b><span class="lp-when">changes shipped, May to October</span></p>
+    <p class="lp-hint">Each plate is one change. Bigger plate, bigger change.</p>
+    <p class="lp-tip" hidden></p>
+    <div class="lp-now">
+      <div class="lp-segs" role="group" aria-label="Steps in the loop"></div>
+      <div aria-live="polite">
+        <p class="lp-step">1. Train</p>
+        <p class="lp-line">Mid-set, with the app in my hand.</p>
+      </div>
+      <button type="button" class="lp-ok" hidden>Approve the plan</button>
+    </div>
+    <button type="button" class="lp-pause">Pause</button>
+    <ol class="lp-list">
+      <li>Train</li><li>Notice what’s clunky</li><li>Say it into a voice note</li><li>Claude plans it</li><li>I approve it</li><li>Claude Code builds it</li><li>Try again</li>
+    </ol>
+  </div>
+  <script type="module">
+    const el = document.querySelector('.lp');
+    const off = () => el.classList.add('is-off');
+    new IntersectionObserver((entries, io) => {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      import('/assets/playground/reps-loop.js').then((m) => { if (!m.mount(el)) off(); }).catch(off);
+    }, { rootMargin: '600px' }).observe(el);
+  </script>
+</section>
 
-{% case_body "The brand." %}
-  <p>Then I got carried away and made a brand for an app with one user. Hoodies, tees, a shaker. None of it exists. <em>Yet.</em></p>
-{% endcase_body %}
-
+<section class="st-m st-reel cs rp" aria-labelledby="rp-brand">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="rp-brand">Then I got carried away.</h2>
+      <p>A brand for my own app: hoodies, tees, a shaker. None of it exists. Yet.</p>
+    </div>
+  </div>
 {% reel "Reps brand and merch mockups", "cards" %}
   {% reel_card "assets/reps/merch-hoodie.webp", "Black Reps hoodie with a small white chest logo", "Hoodie" %}
   {% reel_card "assets/reps/merch-back.webp", "White tee with a large Reps logo across the back", "Tee, back print" %}
@@ -87,27 +265,50 @@ next:
   {% reel_card "assets/reps/merch-card.webp", "Black business card with the Reps logo and a debossed R", "Card" %}
   {% reel_card "assets/reps/merch-tee.webp", "Cream tee with a small Reps chest logo", "Tee, chest print" %}
 {% endreel %}
+</section>
 
-{% case_body "The site." %}
-  <p>A small landing page for the beta: what it does, how it works, and a form to ask for access. <a href="https://getrepsapp.app/" target="_blank" rel="noopener"><strong>See it here ↗</strong></a></p>
-{% endcase_body %}
-
+<section class="st-m st-reel cs rp" aria-labelledby="rp-site">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="rp-site">A page for the beta.</h2>
+      <p>What it does, how it works, and a form to ask for access.</p>
+    </div>
+  </div>
 {% reel "Reps landing page", "shots" %}
   {% reel_card "assets/reps/site-hero.webp", "getrepsapp.app homepage — Never retype your training plan again, with the app on two phones", "The pitch, and the app on a phone" %}
   {% reel_card "assets/reps/site-steps.webp", "Three steps to your first logged set — upload the plan, pick a day, log a set", "Three steps to the first logged set" %}
   {% reel_card "assets/reps/site-calculator.webp", "Stop doing plate maths mid-set — the barbell calculator feature", "Each feature gets a screen and a reason" %}
 {% endreel %}
+</section>
 
-{% case_body "Where it's going." %}
-  <p>Right now I'm building a <strong>coach login</strong>. A PT sees all their clients in one place and amends plans directly, which cuts out the back and forth across Google Docs, Excel and PDFs. Then <strong>open it up</strong>: a free tier for the basics, a paid one for PDF import, custom set structures and long-term progress. No timeline. It earns its keep every time I open it.</p>
-{% endcase_body %}
+<section class="st-m cs rp" aria-labelledby="rp-now">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="rp-now">Four months on, they’re still using it.</h2>
+      <p>I’ve tested it with friends. They really like it, and they still use it after four months and counting. I’ve built the site but haven’t pushed it much further. I could release it as an app for anyone.</p>
+    </div>
+  </div>
+</section>
 
-{% case_body "So far." %}
-  {% ruled "big" %}
-    {% ruled_row "10", "People beta testing the app" %}
-    {% ruled_row "1", "Daily user from day one. Me, every session." %}
-    {% ruled_row "0", "Google Docs harmed in the making of this app" %}
-    {% ruled_row "∞", "Voice notes still queued for the next build" %}
-  {% endruled %}
-{% endcase_body %}
+<section class="st-m cs rp" aria-labelledby="rp-next">
+  <div class="st">
+    <div class="st-m__head cs-why-head">
+      <h2 id="rp-next">Next, a login for coaches.</h2>
+      <p>A PT sees all their clients in one place and amends plans directly, which cuts out the back and forth across Google Docs, Excel and PDFs. It earns its keep every time I open it.</p>
+    </div>
+  </div>
+  <div class="st">
+    <ul class="cs-why">
+      <li><strong>Coach login</strong>Building it now.</li>
+      <li><strong>AI on your training</strong>Analysing your performance.</li>
+      <li><strong>Closer to your PT</strong>So they get better feedback from you.</li>
+      <li><strong>A free tier</strong>The basics, once it opens up.</li>
+      <li><strong>A paid tier</strong>PDF import, custom set structures and long-term progress.</li>
+      <li><strong>When</strong>No timeline yet.</li>
+    </ul>
+    <p class="cs-visit"><a class="cs-btn" href="https://getrepsapp.app/" target="_blank" rel="noopener">Visit the Reps site</a></p>
+  </div>
+</section>
+
+{% include "partials/film-script.njk" %}
 {% endblock %}

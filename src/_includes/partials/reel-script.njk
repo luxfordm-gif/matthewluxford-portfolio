@@ -51,6 +51,42 @@
     reels.forEach((el) => io.observe(el));
   }
 
+  // On phones every strip drifts along slowly, to show there's more. Scrolling
+  // the page past it only pauses it; swiping the strip itself stops it for good.
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (matchMedia("(max-width:760px)").matches && !still && "IntersectionObserver" in window) {
+    document.querySelectorAll(".reel__track").forEach((t) => {
+      let raf = 0, last = 0, x = 0, done = false, seen = false, held = false, from = null, wait = 0;
+      const step = (now) => {
+        if (last) {
+          x += Math.min(now - last, 100) * .022; // 22px a second
+          t.scrollLeft = x;
+          if (x >= t.scrollWidth - t.clientWidth) return stop();
+        }
+        last = now; raf = requestAnimationFrame(step);
+      };
+      const pause = () => { cancelAnimationFrame(raf); clearTimeout(wait); raf = 0; last = 0; };
+      const go = () => {
+        if (done || held || !seen || raf) return;
+        x = t.scrollLeft; t.style.scrollSnapType = "none"; // snapping would fight the drift
+        raf = requestAnimationFrame(step);
+      };
+      const stop = () => { done = true; pause(); };
+      const taken = () => { stop(); t.style.scrollSnapType = ""; };
+      t.addEventListener("touchstart", (e) => { held = true; pause(); from = e.touches[0]; }, { passive: true });
+      t.addEventListener("touchmove", (e) => {
+        const p = e.touches[0], dx = Math.abs(p.clientX - from.clientX);
+        if (!done && dx > 8 && dx > Math.abs(p.clientY - from.clientY)) taken();
+      }, { passive: true });
+      const let_go = () => { held = false; wait = setTimeout(go, 600); };
+      t.addEventListener("touchend", let_go, { passive: true });
+      t.addEventListener("touchcancel", let_go, { passive: true });
+      t.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) taken(); }, { passive: true });
+      ["mousedown", "keydown"].forEach((n) => t.addEventListener(n, taken, { passive: true }));
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) go(); else pause(); }, { threshold: .25 }).observe(t);
+    });
+  }
+
   // Drag with a mouse on desktop (touch scrolls natively). Snap is switched
   // off while dragging so the strip follows the pointer, then back on so it
   // settles on a slide. A real drag swallows the click that ends it.
