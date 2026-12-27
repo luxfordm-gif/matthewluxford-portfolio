@@ -46,11 +46,13 @@ for (const file of walk(SRC)) {
   });
 }
 
-// Size tokens (base.njk): in the files already moved over, a literal that equals
-// a token has to use it. One-off sizes are still allowed. index.njk and cv.njk
-// are not moved over yet.
+// Size tokens (base.njk): a literal that equals a token has to use it. One-off
+// sizes are still allowed, as are game and scene artwork (not listed here).
 const SIZED = ["_includes/layouts/case.njk", "_includes/layouts/playground.njk",
-  "_includes/partials/case-story.njk", "skatefarm.njk", "playground.njk"];
+  "_includes/partials/case-story.njk", "_includes/partials/case-pattern.njk",
+  "_includes/partials/tool-strip.njk", "index.njk", "cv.njk", "work-with-me.njk",
+  "skatefarm.njk", "reps.njk", "riverfox.njk", "playground.njk",
+  ...fs.readdirSync(path.join(SRC, "playground")).filter((f) => f.endsWith(".njk")).map((f) => "playground/" + f)];
 const TOKENS = {
   "font-size": [".7rem", ".78rem", ".85rem", ".95rem", "1.05rem", "1.15rem"],
   "border-radius": ["4px", "8px", "14px", "20px", "999px"],
@@ -58,9 +60,9 @@ const TOKENS = {
 };
 for (const name of SIZED) {
   const file = path.join(SRC, name);
-  let skip = false; // blocks shared with index/cv, and the drawn phone
+  let skip = false; // the drawn phone is artwork
   fs.readFileSync(file, "utf8").split("\n").forEach((line, i) => {
-    if (/@shared: (nav-menu|secret-footer|phone)\b/.test(line)) skip = true;
+    if (/@shared: phone\b/.test(line)) skip = true;
     if (/@end-shared/.test(line)) skip = false;
     if (skip || /@media print|\/\*\s*fixed\s*\*\//.test(line)) return;
     for (const [prop, values] of Object.entries(TOKENS)) {

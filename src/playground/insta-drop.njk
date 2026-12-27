@@ -36,7 +36,7 @@ dusk:
 #insta-drop .dusk{background:#04060a}  /* fixed */
 #insta-drop .dusk canvas{width:100%;height:100%;image-rendering:auto}
 /* the panel card and the boss fight over the stage */
-.ship__card{position:absolute;z-index:3;display:grid;gap:2px;padding:.55rem .75rem .6rem;border-radius:4px;
+.ship__card{position:absolute;z-index:3;display:grid;gap:2px;padding:.55rem .75rem .6rem;border-radius:var(--r-xs);
   background:rgba(7,8,20,.88);color:#eef0ff;font:500 .85rem/1.3 Inter,system-ui,sans-serif;pointer-events:none;  /* fixed */
   box-shadow:0 0 0 1px rgba(94,231,255,.35);white-space:nowrap}  /* fixed */
 .ship__card b{font-weight:700}
@@ -44,7 +44,7 @@ dusk:
 .ship__card .ship__handle{color:#feda75}  /* fixed */
 /* Spin: bottom right, level with Zoom; on, the camera turns round the ship */
 .ship__spin{position:absolute;right:clamp(1rem,3vw,2.5rem);bottom:clamp(1.5rem,5vh,3rem);z-index:2;
-  display:flex;align-items:center;gap:.45rem;height:44px;padding:0 1rem 0 .8rem;border-radius:999px;cursor:pointer;
+  display:flex;align-items:center;gap:.45rem;height:44px;padding:0 1rem 0 .8rem;border-radius:var(--r-pill);cursor:pointer;
   border:1px solid rgba(255,255,255,.22);background:rgba(8,9,20,.55);color:rgba(255,255,255,.85);  /* fixed */
   font:500 .72rem/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;
   transition:background .3s ease,color .3s ease,border-color .3s ease}
@@ -61,7 +61,7 @@ dusk:
 /* the fight's canvases are dots: the stage's smooth-canvas rule above must not blur them */
 #insta-drop .ship__finale canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 /* the look-around hint: the page's one fully 3D scene, so the prompt sits dead centre and is big */
-#insta-drop .dusk__hint{top:50%;bottom:auto;left:50%;transform:translate(-50%,calc(-50% + 6px));padding:.5rem 1rem;border-radius:999px;
+#insta-drop .dusk__hint{top:50%;bottom:auto;left:50%;transform:translate(-50%,calc(-50% + 6px));padding:.5rem 1rem;border-radius:var(--r-pill);
   font-size:clamp(.72rem,.85vw,.8rem);line-height:1.6;letter-spacing:.14em;text-align:center;background:rgba(8,9,20,.55);color:rgba(255,255,255,.9)}  /* fixed */
 @media (max-width:760px){ #insta-drop .dusk__hint{border-radius:1rem;white-space:normal;max-width:92%;font-size:.66rem;letter-spacing:.1em;padding:.5rem .9rem}}
 #insta-drop .dusk__hint.is-on{transform:translate(-50%,-50%)}
@@ -104,7 +104,7 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
 .ship-bar .i-play,.ship-bar .i-pause{fill:currentColor}
 .ship-bar .is-off,.ship-sound .is-off{display:none}
 /* the sound button: top right, always there, named, and pulsing until it's first used */
-.ship-sound{position:absolute;top:clamp(1.4rem,3vw,2.2rem);right:clamp(1.2rem,2.4vw,1.8rem);z-index:2;grid-auto-flow:column;gap:.55rem;height:48px;padding:0 1rem 0 .85rem;border-radius:999px;
+.ship-sound{position:absolute;top:clamp(1.4rem,3vw,2.2rem);right:clamp(1.2rem,2.4vw,1.8rem);z-index:2;grid-auto-flow:column;gap:.55rem;height:48px;padding:0 1rem 0 .85rem;border-radius:var(--r-pill);
   background:rgba(255,255,255,.95);color:#0b0d1c;box-shadow:0 2px 12px rgba(0,0,0,.4);font:700 .8rem/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;  /* fixed */
   transition:background .25s ease}
 .ship-sound:hover{background:#fff}  /* fixed */
