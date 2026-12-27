@@ -39,6 +39,8 @@ next:
 .st-shots{display:grid;gap:clamp(14px,2vw,28px)}
 .st-m > .st-shot + .st-shot{margin-top:clamp(14px,2vw,28px)}
 .st .film--page{aspect-ratio:1768/1000;width:100%;border:1px solid var(--line);border-radius:clamp(10px,1.1vw,16px)}
+/* the parallax clip has its own shape */
+.st .film--page:has(video[data-src$="scroll.mp4"]){aspect-ratio:1224/702}
 </style>
 {% endblock %}
 
@@ -87,7 +89,7 @@ next:
     <h2>A brand with room to breathe.</h2>
     <p>Bigger type, more space, big photography and layouts that move as you scroll. It reads like somewhere to live, not a property listing.</p>
   </div>
-  {{ film("about", "The About page, Urban living redefined, scrolling past a wall of bookshelves to what The Collective does") }}
+  {{ film("scroll", "The new homepage scrolling: sections sliding over each other from the welcome to the three London buildings") }}
 </section>
 
 <section class="st st-m">
