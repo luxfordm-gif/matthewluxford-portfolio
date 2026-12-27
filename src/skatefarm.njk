@@ -51,7 +51,8 @@ next:
 :root{
   --sf-sun:#ffe02e;                       /* the park's own yellow */
   --sf-gap:clamp(2.25rem,4vw,3.5rem);     /* picture to picture, the same as .st-m__head to picture */
-  --sf-sec:clamp(4.5rem,7vw,7rem);        /* section to section */
+  --sf-sec:clamp(4.5rem,7vw,7rem);        /* block to block, inside one section */
+  --sf-chapter:clamp(6rem,10vw,9rem);     /* section to section: a step up, so a new one is obvious */
   --sf-r:clamp(14px,1.6vw,22px);
 }
 .sf-gap{margin-top:var(--sf-gap)}
@@ -89,7 +90,7 @@ next:
 /* the figures: two big totals, then a titled block each for the listing and the visits */
 .sf .sf-intro h2{margin:0}
 .sf .sf-intro p{margin:.6rem 0 0;font-size:clamp(1.05rem,1rem + .4vw,1.3rem);color:var(--muted)}
-.sf-big{display:flex;gap:clamp(2rem,7vw,7rem);margin:clamp(1.75rem,3vw,2.75rem) 0 0}
+.sf-big{display:flex;gap:clamp(2rem,7vw,7rem);margin:var(--sf-gap) 0 0}
 .sf-big div{display:flex;flex-direction:column-reverse}
 .sf-big dd{margin:0;font-size:clamp(2.6rem,.5rem + 9vw,8.5rem);font-weight:700;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
 .sf-big dt{margin-top:.75rem;font-size:clamp(1.05rem,1rem + .4vw,1.3rem);color:var(--muted)}
@@ -197,10 +198,9 @@ next:
 .sf-ph > video{position:absolute;left:15.7%;width:68.6%;top:10.37%;height:77.8%;object-fit:cover;border-radius:0 0 13% 13%/0 0 6.4% 6.4%}
 .sf-ph .film__btn{right:6%;bottom:14%;background:#102d1a} /* fixed */
 .sf-why.sf-why--eight{row-gap:1.5rem}
-.sf-dec{margin-bottom:var(--sf-sec)}
 /* one gap between sections, and round any heading inside one */
-.page .sf.st-m{padding-top:var(--sf-sec)}
-.sf-sec{margin-top:var(--sf-sec)}
+.page .sf.st-m{padding-top:var(--sf-chapter)}
+.sf-sec{margin-top:var(--sf-chapter)}
 .sf-torn{margin-top:0}
 .page .sf .sf-visit{margin:var(--sf-gap) 0 0}
 .sf-sun + .sf-torn{display:block;line-height:0}
