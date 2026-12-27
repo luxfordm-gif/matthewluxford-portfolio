@@ -41,22 +41,13 @@ export default function mount(root, api) {
   };
 }
 
-/* two drafts while Matt picks: a tilted wall of cards (default) or ?tile=b, the feed on a phone */
+/* a tilted wall of the feed's cards, drifting */
 function tile(root, api) {
-  const phone = new URLSearchParams(location.search).get('tile') === 'b';
   const box = document.createElement('div');
-  box.style.cssText = 'position:absolute;inset:0;overflow:hidden;container-type:size';
+  box.style.cssText = 'position:absolute;inset:0;overflow:hidden;container-type:size;background:#10121a';
   const some = from => [0, 1, 2].map(i => COVERS[(from + i) % COVERS.length]);
-  if (!phone) {
-    box.style.background = '#10121a';
-    box.innerHTML = '<div style="position:absolute;left:-18%;right:-18%;top:-30%;display:flex;gap:2.4cqi;transform:rotate(-8deg);--t:6.4cqi">' +
-      [0, 3, 6].map((f, i) => `<div style="flex:1;min-width:0;margin-top:${[0, -18, -6][i]}cqi">${run(some(f))}</div>`).join('') + '</div>';
-  } else {
-    box.style.background = '#2247ff';
-    box.innerHTML = '<div style="position:absolute;left:20%;right:20%;top:9%;height:110%;background:#fff;border:2.2cqi solid #08090d;border-radius:10cqi;overflow:hidden;--t:8.6cqi">' +
-      '<div style="position:relative;z-index:1;background:#fff;color:#08090d;padding:5cqi 4cqi 3cqi;font:800 8cqi/1 Inter,system-ui,sans-serif;letter-spacing:-.05em">Magpie</div>' +
-      `<div style="padding:0 2.4cqi">${run(some(0))}</div></div>`;
-  }
+  box.innerHTML = '<div style="position:absolute;left:-18%;right:-18%;top:-30%;display:flex;gap:2.4cqi;transform:rotate(-8deg);--t:6.4cqi">' +
+    [0, 3, 6].map((f, i) => `<div style="flex:1;min-width:0;margin-top:${[0, -18, -6][i]}cqi">${run(some(f))}</div>`).join('') + '</div>';
   root.appendChild(box);
   const runs = api.reduced || !box.animate ? [] : [...box.querySelectorAll('.run')].map((el, i) =>
     el.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-50%)' }],
