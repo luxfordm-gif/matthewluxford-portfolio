@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Magpie design feed</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800;900&family=Anton&family=Caveat:wght@700&family=Cherry+Bomb+One&family=Familjen+Grotesk:wght@700&family=Fraunces:opsz,wght@144,700&family=Geist:wght@600;800&family=Host+Grotesk:wght@800&family=Instrument+Serif&family=Khand:wght@700&family=Oswald:wght@600&family=Syne:wght@800&family=Unbounded:wght@800&family=VT323&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#08090d);--ink:light-dark(#08090d,#f4f6fa);--soft:light-dark(#565b66,#a6adba);--wing:light-dark(#0b4fd6,#7fb0ff);--line:light-dark(#dfe2e8,#252934)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
+header svg{width:46px;height:34px;flex:none}
+h1{font-size:30px;font-weight:900;letter-spacing:-.04em;line-height:1;margin:0;flex:1}
+header p{margin:0;color:var(--soft);font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;overflow-x:auto;padding:0 8px;border-bottom:1px solid var(--line);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 10px;color:var(--soft);font-weight:500;text-decoration:none;border-bottom:4px solid transparent}
+nav a[aria-current]{color:var(--ink);font-weight:800;border-color:var(--wing)}
+:focus-visible{outline:3px solid var(--wing);outline-offset:3px}
+#feed{display:flex;align-items:flex-start;gap:28px;max-width:1360px;margin:auto}
+.col{flex:1;display:grid;gap:52px}
+article{content-visibility:auto;contain-intrinsic-size:auto 680px}
+.cover{display:flex;flex-direction:column;text-decoration:none;overflow:hidden;container-type:inline-size;line-height:.92}
+.tall{aspect-ratio:4/5}.square{aspect-ratio:1}.wide{aspect-ratio:5/4}
+.cover h2{margin:0;padding:5cqi 5cqi 3cqi;font-weight:800;letter-spacing:-.025em;overflow-wrap:normal;text-wrap:balance}
+.cover svg{flex:1;width:100%;min-height:0;display:block}
+.cover.real{padding-bottom:5cqi}
+.shot{display:block;width:90cqi;height:auto;max-height:125cqi;margin:1cqi auto 0;object-fit:cover;object-position:top;background:#fff}
+.gap{display:grid;place-items:center;width:90cqi;aspect-ratio:4/3;margin:1cqi auto 0;border:3px dashed;font-size:16px;line-height:1.4}
+.cover:focus-visible{outline-offset:-6px}
+.text{padding:12px 16px 0;display:grid;grid-template-columns:1fr auto;column-gap:12px}
+.meta{margin:0;color:var(--soft);font-size:14px;align-self:center}
+.meta b{color:var(--ink)}
+.meta a{color:inherit;text-underline-offset:3px}
+.text>p:not(.meta){grid-column:1/-1;margin:4px 0 0;max-width:62ch}
+.text .take{font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer}
+.save{width:48px;height:48px;margin-right:-10px;border:0;background:none;display:grid;place-items:center}
+.save svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;transition:transform .16s ease-out}
+.save[aria-pressed=true]{color:var(--wing)}.save[aria-pressed=true] svg{fill:currentColor}
+.save:active svg{transform:scale(.82)}
+.mark{background:var(--ink);color:var(--bg);padding:28px 16px}
+.mark h2{font-size:32px;line-height:1.05;letter-spacing:-.03em;margin:0 0 6px;font-weight:900}
+.mark p{margin:0;max-width:56ch}
+#end{padding:40px 16px 90px;color:var(--soft);text-align:center;max-width:60ch;margin:auto}
+#note{position:fixed;left:16px;right:16px;bottom:20px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:12px 18px;font-weight:600;z-index:9}
+@media(min-width:680px){header{padding:22px 28px 8px}h1{font-size:38px}nav{padding:0 18px}#feed{padding:28px}.text{padding-inline:0}.mark{padding:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.more{grid-column:1/-1;justify-self:start;min-height:48px;margin-top:8px;padding:0 18px;border:2px solid currentColor;background:none;font-weight:800}
+.text,.cover{cursor:pointer}
+#read{position:fixed;inset:0;z-index:8;overflow-y:auto;overscroll-behavior:contain;background:var(--bg)}
+#read[hidden]{display:none}
+.sheet{max-width:720px;margin:auto}
+.bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:6px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.back{min-height:48px;padding:0;border:0;background:none;font-weight:800}
+.cover.hero{aspect-ratio:auto;cursor:auto}
+.cover.hero svg{flex:none;height:56cqi}
+.cover.hero .shot{margin-bottom:5cqi}.cover.whole{padding-top:4cqi}.cover.hero.whole .shot{max-height:none}
+.body{padding:4px 16px 24px}
+.body h3{font-size:20px;line-height:1.2;margin:24px 0 6px;font-weight:900;letter-spacing:-.02em}
+.body p,.body ul{margin:0;max-width:62ch}
+.body ul{padding-left:20px}.body li{margin-bottom:8px}
+.body .meta{margin-top:16px}
+.body .take{font-weight:700;margin-top:14px}
+.act{position:sticky;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.go{display:flex;justify-content:center;align-items:center;min-height:56px;background:var(--ink);color:var(--bg);font-weight:800;font-size:18px;text-decoration:none}
+.cover{touch-action:manipulation;position:relative;border:1px solid var(--line)}
+article{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+h1{font-size:38px}
+nav a{font-weight:800;font-size:17px}nav a[aria-current]{font-weight:900}
+.mark h2{font-size:42px}
+.body h3{font-size:27px;letter-spacing:-.035em;margin-top:30px}
+.body .take{font-size:25px;line-height:1.15;font-weight:900;letter-spacing:-.025em}
+.go{font-size:21px;font-weight:900}
+.pop{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;animation:pop .75s ease-out forwards}
+.pop svg{width:96px;height:96px;fill:#fff;stroke:#000;stroke-width:1.4}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.15)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+#note{bottom:96px}
+.cover h2{padding:18px 18px 14px}
+.shot{width:calc(100cqi - 36px);margin:0 auto}.cover.real{padding-bottom:18px}
+.text,.mark{padding-inline:18px}
+.text{grid-template-columns:1fr auto;align-items:center;padding-top:6px;column-gap:8px}
+.text>p{grid-column:1/-1}
+.text>p.tag{grid-column:1;margin:0}
+.tag span{display:inline-block;padding:5px 10px;font-weight:900;font-size:14px;line-height:1.3}
+.text .save{margin-right:-11px}
+.text>p.take{margin:2px 0 0;font-weight:900;font-size:23px;line-height:1.17;letter-spacing:-.025em}
+.text>p.blurb{margin:8px 0 0;font-size:16px}
+.text>p.meta{margin:4px 0 0;font-size:14px;color:var(--soft)}
+.meta a{display:inline-block;padding:11px 0;color:inherit}
+.save[aria-pressed=true]{color:#e8174a}
+.pop svg{width:120px;height:120px;fill:#ff2d63;stroke:#fff;stroke-width:1.6;filter:drop-shadow(0 4px 14px #0007)}
+.cover{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+@media(min-width:680px){.text,.mark{padding-inline:18px}}
+#read.fresh a,#read.fresh button{pointer-events:none}
+.thumb{margin:0}.thumb img{display:block;width:100%;height:auto}.thumb figcaption{padding:6px 18px 0;font-size:14px;color:var(--soft)}
+.text{grid-template-columns:1fr auto auto}
+.nope{min-height:48px;padding:0 6px;border:0;background:none;color:var(--soft);font-size:14px;font-weight:700}
+.gone{padding:20px 18px;border-block:1px solid var(--line)}
+.gone p{margin:0 0 10px}.gone b{display:block;font-size:23px;font-weight:900;letter-spacing:-.025em}
+.gone button{min-height:48px;margin:0 8px 8px 0;padding:0 14px;border:2px solid var(--line);background:none;font-weight:800}
+.gone button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gone .undo{border-color:currentColor}
+.gone.fresh button{pointer-events:none}
+</style></head><body>
+<header>
+<h1>Magpie</h1><p id="date"></p></header>
+<nav aria-label="Show"></nav>
+<main id="feed"></main>
+<div id="end">Loading the feed…</div>
+<div id="read" role="dialog" aria-modal="true" tabindex="-1" hidden></div>
+<div id="note" role="status" hidden></div>
+<script type="module">
+import { art, bleed } from './art.js';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => `&#${m.charCodeAt()};`);
+const web = u => /^https:\/\//.test(u) ? esc(u) : '#';
+const hex = v => /^#[0-9a-f]{3,8}$/i.test(v) ? v : '#888';
+const day = d => d ? new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+const kinds = [['all', 'Everything'], ['learn', 'Claude & ChatGPT'], ['sites', 'Sites'], ['framer', 'Framer'], ['templates', 'Other templates'], ['saas', 'SaaS'], ['news', 'AI news'], ['trends', 'Trends'], ['tools', 'Tools'], ['saved', 'Saved'], ['hidden', 'Hidden']];
+const label = { learn: 'Tip', sites: 'Site', framer: 'Framer template', templates: 'Template', saas: 'SaaS', news: 'AI news', trends: 'Trend', tools: 'Tool' };
+const PAGE = 8, MAX = 260;
+let items = [], cols = [], queue = [], shown = 0, lap = 0, view = 'all', noteTimer;
+const saved = new Map(), hidden = new Map();
+const say = t => { const e = $('#note'); e.textContent = t; e.hidden = false; clearTimeout(noteTimer); noteTimer = setTimeout(() => e.hidden = true, 3200); };
+
+// Size each title so its longest word fills the cover. Rerun once the real fonts arrive.
+const pen = document.createElement('canvas').getContext('2d');
+function fit(h) {
+  const s = getComputedStyle(h), long = h.textContent.length > 30;
+  pen.font = `${s.fontWeight} 100px ${s.fontFamily}`;
+  const widest = Math.max(...h.textContent.split(/\s+/).map(w => pen.measureText(w).width));
+  const all = pen.measureText(h.textContent).width, cap = long ? (all > 3000 ? 9.4 : 11) : 30;
+  h.style.lineHeight = long ? 1 : '';
+  h.style.fontSize = Math.min(cap, 8800 / widest, long ? 99 : 17000 / all).toFixed(2) + 'cqi';
+  const text = document.createRange(); text.selectNodeContents(h);
+  for (let n = 0; n < 4; n++) {
+    const box = getComputedStyle(h), room = h.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
+    const wide = Math.max(0, ...[...text.getClientRects()].map(r => r.width));
+    if (room <= 0 || wide <= room) break;
+    h.style.fontSize = (parseFloat(h.style.fontSize) * room / wide * .98).toFixed(2) + 'cqi';
+  }
+}
+const DESIGNS = new Set(['sites', 'framer', 'templates', 'saas']);
+const pictured = x => DESIGNS.has(x.kind) && !!x.shot;
+const credit = x => !pictured(x) ? '' : x.shot.by == 'site' ? 'The site’s own share image. Found on ' : 'Picture via ';
+const kindName = x => x.tag || label[x.kind] || x.kind;
+const art4 = (x, co) => `<svg viewBox="0 0 400 300" preserveAspectRatio="${bleed.has(x.art) ? 'xMidYMax slice' : 'xMidYMid meet'}" aria-hidden="true">${(Object.hasOwn(art, x.art) ? art[x.art] : art.shapes)(co)}</svg>`;
+const heart = '<svg viewBox="0 0 24 24"><path d="M12 20.5C5 15.5 3 12 3 8.8 3 6.2 5 4.2 7.6 4.2c1.8 0 3.400 1 4.400 2.6 1-1.6 2.6-2.6 4.400-2.6C19 4.2 21 6.2 21 8.8c0 3.2-2 6.700-9 11.700z" stroke-linejoin="round"/></svg>';
+const setFont = (h, x) => h.style.fontFamily = `"${String(x.font).replace(/["\\;{}]/g, '')}","Schibsted Grotesk",sans-serif`;
+// Only pictures shipped with the page can load. A missing one says so; it never falls back to a drawing.
+const shot = x => x.shot && /^shots\/[\w-]+\.(webp|jpg|png)$/.test(x.shot.src)
+  ? `<img class="shot" src="${x.shot.src}" width="${+x.shot.w}" height="${+x.shot.h}" alt="The ${esc(x.name)} design" decoding="async">`
+  : '<span class="gap">Picture of the real design missing</span>';
+function like(x, el) {
+  if (!saved.has(x.id)) toggle(x); else say('Already saved');
+  navigator.vibrate?.(30);
+  const cover = el.querySelector('.cover'), pop = document.createElement('span');
+  pop.className = 'pop'; pop.innerHTML = heart; cover.append(pop); setTimeout(() => pop.remove(), 750);
+}
+function card(x, i) {
+  const co = (x.colours || []).map(hex), el = document.createElement('article');
+  const on = saved.has(x.id), shape = ['tall', 'square', 'wide'].includes(x.shape) ? x.shape : 'square';
+  el.innerHTML = `<div class="cover ${pictured(x) ? 'real' : shape}" role="button" tabindex="0" style="background:${co[0]};color:${co[1]}"><h2>${esc(x.name)}</h2>${pictured(x) ? shot(x) : art4(x, co)}</div>
+<div class="text"><p class="tag"><span style="background:${co[0]};color:${co[1]}">${esc(kindName(x))}${x.price ? ', ' + esc(x.price) : ''}</span></p>
+${view == 'saved' ? '<span></span>' : `<button class="nope">${view == 'hidden' ? 'Bring back' : 'Not for me'}</button>`}
+<button class="save" aria-pressed="${on}" aria-label="Like and save ${esc(x.name)}">${heart}</button>
+<p class="take">${esc(x.take)}</p><p class="blurb">${esc(x.blurb)}</p>
+<p class="meta">${credit(x)}${esc(x.source)}${x.date ? ', ' + day(x.date) : ''}</p></div>`;
+  const cover = el.querySelector('.cover');
+  cover.setAttribute('aria-label', `${x.name}. Open`);
+  cover.addEventListener('keydown', e => { if (e.key == 'Enter' || e.key == ' ') { e.preventDefault(); openRead(x); } });
+  const h = el.querySelector('h2');
+  setFont(h, x);
+  let wait = 0, second = false, pressed = 0;
+  const own = e => !e.target.closest('.save, .nope, .meta a');
+  el.addEventListener('pointerdown', e => {
+    if (!own(e)) return;
+    pressed = Date.now(); second = !!wait; clearTimeout(wait); wait = 0;
+  });
+  el.addEventListener('pointercancel', () => second = false);
+  el.addEventListener('click', e => {
+    if (!own(e)) return;
+    if (Date.now() - pressed > 2000) return openRead(x); // screen reader: no finger went down
+    pressed = 0;
+    if (second) { second = false; return like(x, el); }
+    const at = view;
+    wait = setTimeout(() => { wait = 0; if (el.isConnected && reader.hidden && view === at) openRead(x); }, 350);
+  });
+  const b = el.querySelector('.save'); b.dataset.id = x.id; b.onclick = () => toggle(x);
+  const no = el.querySelector('.nope'); if (no) no.onclick = () => { clearTimeout(wait); wait = 0; view == 'hidden' ? unhide(x, el) : hide(x, el); };
+  el.dataset.id = x.id;
+  return el;
+}
+const shortest = () => cols.reduce((a, b) => b.offsetHeight < a.offsetHeight ? b : a);
+function more() {
+  if (!queue.length) {
+    const pool = pick();
+    if (view == 'saved' || view == 'hidden' || pool.length < 6 || shown >= MAX) return done();
+    lap++;
+    const m = document.createElement('div'); m.className = 'mark'; m.dataset.n = shown - .5;
+    m.innerHTML = lap == 1 ? `<h2>You’re up to date</h2><p>That was everything new. Keep scrolling and I’ll reshuffle what you’ve just seen.</p>` : `<h2>Round again</h2><p>Same picks, new order.</p>`;
+    shortest().append(m);
+    queue = pool.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  }
+  for (const x of queue.splice(0, PAGE)) { const n = shown++, e = card(x, n); e.dataset.n = n; shortest().append(e); fit(e.querySelector('h2')); }
+}
+const pick = () => view == 'saved' ? [...saved.values()].sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0)).map(x => items.find(i => i.id == x.id) || x)
+  : view == 'hidden' ? [...hidden.values()].sort((a, b) => b.hiddenAt - a.hiddenAt).map(x => items.find(i => i.id == x.id)).filter(Boolean)
+  : items.filter(x => !hidden.has(x.id) && (view == 'all' || x.kind == view));
+function done() {
+  $('#end').textContent = view == 'hidden' ? (hidden.size ? 'That’s everything you’ve hidden.' : 'Nothing hidden.') : view == 'saved' ? (saved.size ? 'That’s everything you’ve saved.' : 'Nothing saved yet. Double tap anything you like and it will be kept here.') : 'That’s the lot. Try another tab, or come back after the next update.';
+}
+function start(h = 'all') {
+  view = kinds.some(k => k[0] == h) ? h : 'all';
+  $('nav').innerHTML = kinds.map(([k, t]) => `<a href="#${k}" ${k == view ? 'aria-current="page"' : ''}>${t}</a>`).join('');
+  const cur = $('nav [aria-current]'); $('nav').scrollLeft = cur.offsetLeft - innerWidth / 2 + cur.offsetWidth / 2;
+  build(); scrollTo(0, 0);
+}
+function build() {
+  const count = innerWidth < 680 ? 1 : innerWidth < 1080 ? 2 : 3;
+  $('#feed').innerHTML = '<div class="col"></div>'.repeat(count); cols = [...document.querySelectorAll('.col')];
+  queue = pick(); shown = lap = 0; $('#end').textContent = 'Tap any card to read more.';
+  queue.length ? more() : done(); watch();
+}
+function reflow(count) {
+  const cards = [...document.querySelectorAll('#feed article, #feed .mark')].sort((a, b) => (a.dataset.n || 0) - (b.dataset.n || 0));
+  const at = lastSeen && cards.includes(lastSeen) ? lastSeen : null;
+  $('#feed').innerHTML = '<div class="col"></div>'.repeat(count); cols = [...document.querySelectorAll('.col')];
+  for (const e of cards) shortest().append(e);
+  document.querySelectorAll('#feed .cover h2').forEach(fit);
+  if (at) scrollTo(0, at.getBoundingClientRect().top + scrollY - 52);
+}
+// Remember the card at the top of the screen. By the time a resize arrives the layout has already moved.
+let lastSeen = null;
+addEventListener('scroll', () => {
+  if (innerWidth == wide) lastSeen = [...document.querySelectorAll('#feed article')].map(e => [e.getBoundingClientRect(), e]).filter(([r]) => r.bottom > 140).sort((a, b) => a[0].top - b[0].top)[0]?.[1] || null;
+}, { passive: true });
+const seen = new IntersectionObserver(e => { if (e[0].isIntersecting && items.length) { more(); watch(); } }, { rootMargin: '1400px' });
+function watch() { seen.unobserve($('#end')); if (queue.length || (view != 'saved' && view != 'hidden' && pick().length >= 6 && shown < MAX)) seen.observe($('#end')); else done(); }
+
+// The fuller read. It takes a history entry, so the phone's back button closes it and the feed stays put.
+const reader = $('#read'), behind = () => document.querySelectorAll('header, nav, #feed, #end');
+let opener = null, settle;
+// The article's own preview picture, in the detail view only. The feed keeps its bright drawn covers.
+const thumb = x => x.thumb && /^shots\/thumb-[\w-]+\.webp$/.test(x.thumb.src)
+  ? `<figure class="thumb"><img src="${x.thumb.src}" width="${+x.thumb.w}" height="${+x.thumb.h}" alt="Preview picture for ${esc(x.name)}"><figcaption>Picture from the article</figcaption></figure>` : '';
+function showRead(x) {
+  const co = (x.colours || []).map(hex), real = pictured(x), s = x.shot;
+  const long = s && /^shots\/[\w-]+\.webp$/.test(s.full || '') ? { ...x, shot: { src: s.full, w: s.fw, h: s.fh } } : x;
+  const go = x.kind == 'learn' ? 'Open the source' : x.kind == 'framer' ? 'Open on Framer' : x.kind == 'templates' ? 'Open the template' : real ? 'Visit the site' : 'Open the original';
+  reader.innerHTML = `<div class="sheet"><div class="bar"><button class="back">\u2190 Back to the feed</button><span style="display:flex;align-items:center;gap:8px">${view == 'saved' ? '' : `<button class="nope">${hidden.has(x.id) ? 'Bring back' : 'Not for me'}</button>`}<button class="save" aria-pressed="${saved.has(x.id)}" aria-label="Save ${esc(x.name)}">${heart}</button></span></div>
+<div class="cover hero${real ? ' real' : ''}" style="background:${co[0]};color:${co[1]}"><h2>${esc(x.name)}</h2>${real ? shot(x) : art4(x, co)}</div>
+${thumb(x)}<div class="body"><p class="meta"><b>${esc(kindName(x))}${x.price ? ', ' + esc(x.price) : ''}</b><br>${credit(x)}<a href="${web(x.sourceUrl)}" target="_blank" rel="noopener">${esc(x.source)}</a>${x.date ? ', ' + day(x.date) : ''}</p>
+<p class="take">${esc(x.take)}</p><h3>In short</h3><p>${esc(x.blurb)}</p>${(x.more || []).map(([t, v]) => `<h3>${esc(t)}</h3>` + (Array.isArray(v) ? `<ul>${v.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : `<p>${esc(v)}</p>`)).join('')}${long !== x ? '<h3>The whole page</h3>' : ''}</div>
+${long !== x ? `<div class="cover hero real whole" style="background:${co[0]};color:${co[1]}">${shot(long)}</div>` : ''}
+<div class="act"><a class="go" href="${web(x.url)}" target="_blank" rel="noopener">${go} \u2197</a></div></div>`;
+  const b = reader.querySelector('.save'); b.dataset.id = x.id; b.onclick = () => toggle(x);
+  reader.querySelector('.back').onclick = () => history.state?.read ? history.back() : hideRead();
+  const no = reader.querySelector('.nope');
+  if (no) no.onclick = () => {
+    const el = [...document.querySelectorAll('#feed article')].find(e => e.dataset.id == x.id);
+    hidden.has(x.id) ? unhide(x, el) : hide(x, el);
+    reader.querySelector('.back').click();
+  };
+  if (reader.hidden) opener = document.activeElement;
+  reader.setAttribute('aria-label', x.name); reader.hidden = false; reader.scrollTop = 0; reader.classList.add('fresh'); clearTimeout(settle); settle = setTimeout(() => reader.classList.remove('fresh'), 700); document.documentElement.style.overflow = 'hidden';
+  behind().forEach(e => e.inert = true);
+  const h = reader.querySelector('h2'); setFont(h, x); fit(h); h.style.fontSize = `min(${h.style.fontSize}, 16vh)`; reader.focus({ preventScroll: true });
+}
+function openRead(x) {
+  try { history.pushState({ read: x.id }, ''); } catch {}
+  showRead(x);
+}
+function hideRead() {
+  if (reader.hidden) return;
+  reader.hidden = true; reader.innerHTML = ''; document.documentElement.style.overflow = '';
+  behind().forEach(e => e.inert = false);
+  opener?.focus?.({ preventScroll: true });
+}
+const fromHistory = () => { const id = history.state?.read, x = id && (items.find(i => i.id == id) || saved.get(id)); x ? showRead(x) : hideRead(); };
+history.scrollRestoration = 'manual';
+addEventListener('popstate', fromHistory);
+addEventListener('keydown', e => { if (e.key == 'Escape' && !reader.hidden) reader.querySelector('.back').click(); });
+// One list kept on the device and, when the page can reach its store, across devices.
+function list(map, mapKey, pendingKey, syncedKey, changed) {
+  let pending = {}, store = null, flushing = false, retry, delay = 4000;
+  try { for (const x of JSON.parse(localStorage[mapKey] || '[]')) map.set(x.id, x); } catch {}
+  try { pending = JSON.parse(localStorage[pendingKey] || '{}'); } catch {}
+  const keep = () => { try { localStorage[mapKey] = JSON.stringify([...map.values()]); localStorage[pendingKey] = JSON.stringify(pending); } catch {} };
+  async function flush() {
+    if (!store || flushing) return;
+    flushing = true; clearTimeout(retry);
+    let failed = false;
+    for (const [id, op] of Object.entries(pending)) {
+      try {
+        if (op == 'del') await store.doc(id).delete(); else if (map.has(id)) await store.doc(id).set(map.get(id));
+        if (pending[id] == op) delete pending[id];
+      } catch { failed = true; }
+    }
+    keep(); flushing = false;
+    if (failed) { retry = setTimeout(flush, delay); delay = Math.min(delay * 2, 300000); }
+    else { delay = 4000; if (Object.keys(pending).length) flush(); }
+  }
+  addEventListener('online', flush); document.addEventListener('visibilitychange', () => { if (!document.hidden) flush(); });
+  return {
+    put(id, value) { value ? map.set(id, value) : map.delete(id); pending[id] = value ? 'set' : 'del'; keep(); flush(); },
+    connect(col) {
+      col.onSnapshot(snap => {
+        if (snap.metadata?.fromCache) return;
+        const remote = new Map(snap.docs.map(d => [d.id, { ...d.data(), id: d.id }]));
+        let synced = []; try { synced = JSON.parse(localStorage[syncedKey] || '[]'); } catch {}
+        // First look: upload what this device has that the store has never had.
+        const first = !store, before = [...map.keys()].sort().join();
+        if (first) for (const id of map.keys()) if (!remote.has(id) && !synced.includes(id) && !pending[id]) pending[id] = 'set';
+        for (const [id, op] of Object.entries(pending)) {
+          if (op == 'del') remote.delete(id); else if (map.has(id)) remote.set(id, map.get(id));
+        }
+        map.clear(); for (const [id, x] of remote) map.set(id, x);
+        store = col; keep();
+        try { localStorage[syncedKey] = JSON.stringify([...map.keys()]); } catch {}
+        changed(before != [...map.keys()].sort().join());
+        if (first) flush();
+      });
+    }
+  };
+}
+const rebuild = () => { const y = scrollY; build(); while (queue.length && document.body.scrollHeight < y + innerHeight * 2) more(); scrollTo(0, y); };
+const saves = list(saved, 'magpieDemoSaved', 'magpieDemoPending', 'magpieDemoSynced', moved => { paint(); if (view == 'saved' && moved) rebuild(); });
+const hides = list(hidden, 'magpieDemoHidden', 'magpieDemoPendingHidden', 'magpieDemoSyncedHidden', moved => {
+  if (!moved) return;
+  if (view == 'hidden') rebuild(); else if (view != 'saved') { queue = queue.filter(x => !hidden.has(x.id)); document.querySelectorAll('#feed article').forEach(e => hidden.has(e.dataset.id) && e.remove()); }
+});
+function toggle(x, quiet) {
+  const was = saved.get(x.id);
+  if (!was && hidden.has(x.id)) hides.put(x.id, null); // liking something brings it back
+  saves.put(x.id, was ? null : { ...x, savedAt: Date.now() });
+  paint(); if (!quiet) say(was ? 'Removed from Saved' : 'Liked and saved');
+}
+const paint = () => document.querySelectorAll('.save').forEach(b => b.setAttribute('aria-pressed', saved.has(b.dataset.id)));
+// "Not for me": the card goes, with an undo and an optional reason for the next top-up to learn from.
+function hide(x, el) {
+  const was = saved.get(x.id);
+  if (was) toggle(x, true);
+  const record = { id: x.id, kind: x.kind, name: x.name, source: x.source || '', url: x.url || '', tag: x.tag || '', reason: '', hiddenAt: Date.now() };
+  hides.put(x.id, record);
+  queue = queue.filter(q => q.id != x.id);
+  document.querySelectorAll('#feed article').forEach(e => { if (e != el && e.dataset.id == x.id) e.remove(); });
+  if (!el?.isConnected) return say('Hidden. Find it in the Hidden tab.');
+  const box = document.createElement('div');
+  box.className = 'gone fresh'; box.dataset.n = el.dataset.n;
+  box.innerHTML = `<p role="status"><b>Hidden.</b>Why? Only if you like.</p>${[['style', 'Not my style'], ['topic', 'Not my topic'], ['seen', 'Seen it']].map(([k, t]) => `<button data-why="${k}" aria-pressed="false">${t}</button>`).join('')}<button class="undo">Undo</button>`;
+  box.querySelectorAll('[data-why]').forEach(b => b.onclick = () => {
+    if (!hidden.has(x.id)) return;
+    const reason = hidden.get(x.id).reason == b.dataset.why ? '' : b.dataset.why;
+    hides.put(x.id, { ...hidden.get(x.id), reason });
+    box.querySelectorAll('[data-why]').forEach(o => o.setAttribute('aria-pressed', o.dataset.why == reason));
+  });
+  box.querySelector('.undo').onclick = () => {
+    hides.put(x.id, null);
+    if (was) { saves.put(x.id, was); }
+    const back = card(x, +box.dataset.n); back.dataset.n = box.dataset.n; box.replaceWith(back); fit(back.querySelector('h2'));
+  };
+  el.replaceWith(box);
+  setTimeout(() => box.classList.remove('fresh'), 500);
+  // The card was tall, so bring the undo to where it can be seen.
+  const top = box.getBoundingClientRect().top, under = $('nav').offsetHeight + 8;
+  if (top < under || top > innerHeight - 220) scrollBy(0, top - under);
+}
+function unhide(x, el) {
+  hides.put(x.id, null); say('Back in the feed');
+  if (view == 'hidden') { el?.remove(); queue = queue.filter(q => q.id != x.id); if (!hidden.size) done(); }
+}
+$('nav').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); start(a.hash.slice(1)); });
+let wide = innerWidth; addEventListener('resize', () => { const g = w => w < 680 ? 1 : w < 1080 ? 2 : 3; if (g(wide) != g(innerWidth)) reflow(g(innerWidth)); wide = innerWidth; });
+const refit = () => document.querySelectorAll('.cover h2').forEach(h => { fit(h); if (h.closest('#read')) h.style.fontSize = `min(${h.style.fontSize}, 16vh)`; });
+document.fonts.addEventListener('loadingdone', refit); document.fonts.ready.then(refit); addEventListener('load', refit); addEventListener('resize', refit);
+try {
+  const d = await (await fetch('./items.json')).json(); items = d.items.filter(x => x && typeof x.id == 'string' && x.name);
+  $('#date').textContent = 'Updated ' + day(d.updated); start(); fromHistory(); try { if (!localStorage.magpieDemoHint) { localStorage.magpieDemoHint = 1; say('Tap a picture to open it. Double tap to save.'); } } catch {}
+} catch { $('#end').textContent = 'The feed didn’t load. Check your connection and refresh.'; }
+</script></body></html>

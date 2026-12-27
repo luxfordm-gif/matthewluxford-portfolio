@@ -136,6 +136,20 @@ html.is-toy{overflow:hidden}
   .pg-modal{--side:min(640px, calc(100vw - 128px), calc(100svh - 230px));margin:auto;width:calc(var(--side) + 32px);max-height:none;border-radius:18px}
 }
 
+/* an app (Magpie) wants a phone's shape, not a square: the whole sheet on a
+   phone, a phone-sized card on a laptop */
+.pg-modal--app .pg-modal__stage{aspect-ratio:auto;width:100%;border:1px solid var(--line)}
+@media (max-width:760px){
+  .pg-modal--app{height:92vh;height:92svh}
+  .pg-modal--app .pg-modal__in{display:flex;flex-direction:column;height:100%;padding:0 8px env(safe-area-inset-bottom)}
+  .pg-modal--app .pg-modal__stage{flex:1;min-height:0}
+  .pg-modal--app p{margin:8px 4px 10px;font-size:.9rem;line-height:1.4}
+}
+@media (min-width:761px) and (min-height:501px){
+  .pg-modal--app{width:452px}
+  .pg-modal--app .pg-modal__stage{height:min(780px, calc(100vh - 170px));height:min(780px, calc(100svh - 170px))}
+}
+
 /* a short screen (a phone on its side): the toy takes the height, the words
    sit beside it */
 @media (max-height:500px){
@@ -147,6 +161,7 @@ html.is-toy{overflow:hidden}
   .pg-modal__x{grid-column:2;grid-row:1}
   .pg-modal__sound{grid-column:1;grid-row:2;justify-self:start;padding-left:4px}
   .pg-modal p{grid-column:2;grid-row:2;margin-top:4px}
+  .pg-modal--app .pg-modal__stage{width:var(--side);height:var(--side)}
 }
 @media (prefers-reduced-motion: reduce){
   .pg-item.is-wait{transform:none}
@@ -177,7 +192,7 @@ html.is-toy{overflow:hidden}
         <span class="pg-media"><span class="pg-toy" data-toy="{{ t.id }}"></span></span>
       </div>
 {%- else %}
-      <button class="pg-item pg-play" data-kind="toy" type="button" data-open="{{ t.id }}" data-name="{{ t.name }}" data-line="{{ t.about }}" data-label="{{ t.label }}" aria-haspopup="dialog">
+      <button class="pg-item pg-play" data-kind="toy" type="button" data-open="{{ t.id }}" data-name="{{ t.name }}" data-line="{{ t.about }}"{% if t.app %} data-app{% endif %} data-label="{{ t.label }}" aria-haspopup="dialog">
         <span class="pg-media"><span class="pg-toy" data-toy="{{ t.id }}" aria-hidden="true"></span><span class="pg-name" aria-hidden="true">{{ t.name }}</span></span>
       </button>
 {%- endif %}
@@ -212,7 +227,7 @@ html.is-toy{overflow:hidden}
         falls in after them -#}
     <div class="pg-wall">
       {{- page(exps[0], "is-big", true) }}
-      {{- toy(toys[0]) }}
+      {{- toy(toys[5]) }}
       {{- page(exps[1], "", true) }}
       {{- toy(toys[1]) }}
       {{- film(videos[2], "is-tall") }}
@@ -221,13 +236,14 @@ html.is-toy{overflow:hidden}
       {{- page(exps[3]) }}
       {{- toy(toys[3]) }}
       {{- film(videos[0], "is-big") }}
+      {{- toy(toys[0]) }}
       {{- film(videos[1]) }}
       {{- film(videos[3], "is-tall") }}
       {{- page(exps[4]) }}
       {{- toy(toys[4]) }}
-      {{- page(exps[5], "is-wide") }}
+      {{- page(exps[5]) }}
       {%- for e in exps %}{% if loop.index0 > 5 %}{{ page(e) }}{% endif %}{% endfor %}
-      {%- for t in toys %}{% if loop.index0 > 4 %}{{ toy(t) }}{% endif %}{% endfor %}
+      {%- for t in toys %}{% if loop.index0 > 5 %}{{ toy(t) }}{% endif %}{% endfor %}
     </div>
     <p class="pg-end"><span>© 2026 Matthew Luxford</span><a href="#top">↑ Top of page</a></p>
   </div>
