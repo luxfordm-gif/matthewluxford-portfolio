@@ -126,7 +126,8 @@
     stage.textContent = '';
     d.classList.remove('is-closing');
     d.style.transform = '';
-    var film = btn.dataset.video;
+    var film = btn.dataset.video, app = 'app' in btn.dataset;
+    d.classList.toggle('pg-modal--app', app);
     var src = film && (phone() && btn.dataset.videoPhone || film);
     var ratio = 1;
     if (film) {
@@ -134,7 +135,7 @@
       ratio = src === film ? wh[0] / wh[1] : 9 / 16;
     }
     d.style.setProperty('--ar', ratio);
-    sound.hidden = false;
+    sound.hidden = app; /* a film hides it below: its own button is on the video */
     name.textContent = btn.dataset.name;
     line.textContent = btn.dataset.line;
     stage.setAttribute('aria-label', btn.dataset.label);
@@ -231,7 +232,7 @@
   var fastClose = false;
   function dismiss(fast) {
     fastClose = !!fast;
-    if (pushed) { pushed = false; history.back(); }
+    if (pushed) { pushed = false; history.go(-1 - (live && live.depth ? live.depth() : 0)); }
     else { history.replaceState(null, '', location.pathname + location.search); hide(fast); }
   }
   addEventListener('popstate', function () {
@@ -241,7 +242,7 @@
   wall.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-open]');
     if (!btn) return;
-    if (!muted && !btn.dataset.video) context();
+    if (!muted && !btn.dataset.video && !('app' in btn.dataset)) context();
     open(btn);
   });
   d.querySelector('.pg-modal__x').addEventListener('click', function () { dismiss(); });
