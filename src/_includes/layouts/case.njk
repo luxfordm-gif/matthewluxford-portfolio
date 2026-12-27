@@ -1026,6 +1026,7 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 
 {% include "partials/nav.njk" %}
 
+<main id="main" tabindex="-1">
 <nav class="back" aria-label="Back navigation">
   <a href="index.html#work">← Back to work</a>
 </nav>
@@ -1072,6 +1073,8 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 </section>
 {%- endif %}
 {% endif %}
+
+</main>
 
 {% include "partials/terms-footer.njk" %}
 </div><!-- /.page -->

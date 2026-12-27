@@ -117,10 +117,17 @@ input, select, textarea,
 [role="button"], [tabindex]{
   -webkit-tap-highlight-color:transparent;
 }
+
+/* skip to the page's content: off screen until it takes keyboard focus */
+.skip{position:fixed;left:var(--g-3);top:var(--g-3);z-index:400;padding:var(--g-3) var(--g-4);border-radius:var(--r-sm);
+  background:var(--ink);color:var(--bg);font:600 var(--fs-md)/1.2 system-ui,sans-serif;transform:translateY(-200%)}
+.skip:focus{transform:none}
+#main:focus{outline:none}
 </style>
 {% block pageStyles %}{% endblock %}
 </head>
 <body id="top">
+<a class="skip" href="#main">Skip to content</a>
 {# delete this one line to remove the page transition entirely #}
 {% include "partials/page-transition.njk" %}
 {% block content %}{% endblock %}

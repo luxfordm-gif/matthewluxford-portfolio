@@ -476,7 +476,7 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 {%- set navRoot = "/" %}
 {% include "partials/nav.njk" %}
 
-<main class="page">
+<main class="page" id="main" tabindex="-1">
 {#- the head: an experiment's is its expTitle with a full stop and its lead,
     under "← Back to playground"; the wall sets headTitle and lead -#}
 {%- set headText = headTitle or ((expTitle + ".") if expTitle) %}
