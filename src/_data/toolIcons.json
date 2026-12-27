@@ -54,5 +54,17 @@
   "supabase": {
     "name": "Supabase",
     "icon": "supabase.svg"
+  },
+  "cloudflare": {
+    "name": "Cloudflare",
+    "icon": "cloudflare.svg"
+  },
+  "stripe": {
+    "name": "Stripe",
+    "icon": "stripe.svg"
+  },
+  "resend": {
+    "name": "Resend",
+    "icon": "resend.svg"
   }
 }
