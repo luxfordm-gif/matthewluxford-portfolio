@@ -1,7 +1,7 @@
 // Magpie: my design feed. The tile is a little stack of its drawn covers
 // drifting up; opened, it is the app itself in a frame (a demo copy in
-// ../magpie/, which keeps its saves in this browser only).
-import { art, bleed } from '../magpie/art.js';
+// ../design-feed/, which keeps its saves in this browser only).
+import { art, bleed } from '../design-feed/art.js';
 
 const COVERS = [
   ['round', ['#d9f27a', '#10140a', '#ffffff'], 'Peridot'], ['cards', ['#ff6b4a', '#1c0500', '#ffffff'], 'New portfolios'],
@@ -21,7 +21,7 @@ export default function mount(root, api) {
   if (api.mode !== 'play') return tile(root, api);
 
   const frame = document.createElement('iframe');
-  frame.src = '/assets/playground/magpie/index.html';
+  frame.src = '/assets/playground/design-feed/index.html';
   frame.title = 'Magpie, a design feed';
   frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff';
   const theme = document.documentElement.getAttribute('data-theme');
