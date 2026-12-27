@@ -24,9 +24,6 @@
 .st-hero .film video{opacity:0;transition:opacity var(--dur-slow) ease}
 .st-hero .film.has-played video{opacity:1}
 @media (max-width:760px){.st-hero .film{aspect-ratio:8/9}.st-hero .film img,.st-hero .film video{object-position:50% 62%}}
-.st-photo{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:clamp(14px,1.6vw,22px)}
-.st-say .st-fig{margin-top:clamp(2rem,4vw,3.5rem)}
-@media (max-width:760px){.st-photo{aspect-ratio:1;object-position:50% 20%}}
 
 /* a line over the hero film that cuts between typefaces */
 .flick{position:absolute;inset:0;container-type:inline-size;display:grid;place-content:center;justify-items:center;gap:clamp(1.25rem,2.6cqw,2.25rem);text-align:center;pointer-events:none;
@@ -46,11 +43,6 @@
 .flick__sub{font-family:"Fraunces",serif;font-size:clamp(1.1rem,2.1cqw,1.7rem);line-height:1.25;max-width:24ch;text-wrap:balance}
 
 /* facts: plain type, one hairline */
-.st-facts{display:grid;grid-template-columns:repeat(3,auto) 1fr;gap:1rem clamp(2.5rem,6vw,6rem);margin-top:clamp(1.75rem,3vw,2.5rem);margin-bottom:clamp(2.75rem,5vw,4.5rem)}
-.st-facts div{margin:0}
-.st-facts dt{font-size:var(--fs-sm);color:var(--muted-strong);margin-bottom:.2rem}
-.st-facts dd{margin:0;font-weight:600;font-size:var(--fs-lg);line-height:1.35}
-@media (max-width:760px){.st-facts{grid-template-columns:1fr 1fr;gap:var(--g-5)}.st-facts div:first-child{grid-column:1/-1}}
 
 /* one large statement */
 .st-say{padding-top:clamp(5rem,10vw,9.5rem)}
@@ -68,11 +60,8 @@
 @media (max-width:880px){.st-m__head{grid-template-columns:1fr}}
 
 .st-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.75rem,1.6vw,1.5rem)}
-.st-pair figure,.st-films figure,.st-fig{margin:0}
-.st-door{position:relative;container-type:inline-size;aspect-ratio:4/5;border-radius:clamp(14px,1.6vw,22px);overflow:hidden}
-.st-door > img{width:100%;height:100%;object-fit:cover}
+.st-pair figure{margin:0}
 /* a rendered iPhone (scripts/phone), face on, big, cut off by the frame */
-.st-door > .st-iphone{position:absolute;left:50%;top:27%;width:88%;height:auto;max-width:none;transform:translateX(-50%)}
 .st-screens .reel{margin-top:clamp(5rem,9vw,8rem)}
 .st-screens__phone{display:block;height:clamp(500px,50vw,760px);width:auto;max-width:none;margin:-1.2rem -1rem -2.4rem;pointer-events:none}
 /* a desktop screen: thin black glass in a metal rim */
@@ -125,14 +114,6 @@
 .film__btn svg{width:16px;height:16px;fill:currentColor}
 .film__btn .i-pause,.film.is-playing .film__btn .i-play{display:none}
 .film.is-playing .film__btn .i-pause{display:block}
-.st-films{display:grid;grid-template-columns:1.7778fr .5625fr;gap:clamp(.75rem,1.6vw,1.5rem)}
-.st-films .film--wide{aspect-ratio:16/9}
-.st-films .film--tall{aspect-ratio:9/16}
-@media (max-width:760px){
-  .st-films{grid-template-columns:1fr;gap:1.5rem}
-  .st-films .film--tall{aspect-ratio:3/4}
-  .st-films .film--wide{margin-inline:calc(var(--pad) * -1);border-radius:0}
-}
 .st-reel .reel{margin-top:0}
 .reel .film{height:clamp(440px,42vw,620px);aspect-ratio:9/16;width:auto}
 .reel .film video{pointer-events:none}
@@ -146,7 +127,6 @@
 
 .film--solo{aspect-ratio:16/9}
 
-.st-wide{width:100%;height:auto;border-radius:clamp(14px,1.6vw,22px);border:1px solid var(--line)}
 .st-say + .st-m{padding-top:clamp(4rem,7vw,6.5rem)}
 
 /* figures: big plain numbers between hairlines */
