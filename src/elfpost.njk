@@ -35,7 +35,6 @@ screens:
   - { file: "emergency", cap: "Forgot the elf?", alt: "Two-minute ideas with nothing to buy" }
   - { file: "saved", cap: "Kept for later", alt: "A grid of saved ideas" }
 prints:
-  - { file: "hello-letter", w: 700, h: 991, cap: "A hello letter", alt: "A printed letter from the elf" }
   - { file: "christmas-awards", w: 480, h: 679, cap: "Christmas awards", alt: "Printable award certificates to cut out" }
   - { file: "job-application", w: 480, h: 679, cap: "A job application", alt: "The elf’s job application form" }
   - { file: "cup-hunt", w: 480, h: 679, cap: "Cup hunt", alt: "A printable note for a game with cups" }
@@ -43,6 +42,25 @@ prints:
   - { file: "jigsaw-letter", w: 480, h: 679, cap: "A jigsaw letter", alt: "A letter printed to be cut into a jigsaw" }
   - { file: "word-scramble", w: 480, h: 679, cap: "Word scramble", alt: "A printable word scramble" }
   - { file: "crayon-toothbrush", w: 496, h: 702, cap: "A crayon note", alt: "A wax crayon drawing of a toothbrush with a note from the elf" }
+characters:
+  - ["boy", "The boy elf", ["waving", "celebrate", "peek", "laugh", "reporter", "sleeping"]]
+  - ["boy", "The boy elf", ["envelope", "satchel", "letter", "presents", "tree", "smile"]]
+  - ["girl", "The girl elf", ["waving", "celebrate", "peek", "laugh", "reporter", "door-peek"]]
+  - ["girl", "The girl elf", ["envelope", "photo-frame", "letter", "presents", "tree", "smile"]]
+social:
+  - { file: "laser", cap: "Tonight’s idea", alt: "A post reading Mission: don’t touch the lasers, with the elf crawling under red tape" }
+  - { file: "shrink", cap: "Tonight’s idea", alt: "A post reading Well, that came out smaller, with the elf leaning on a shrink machine box" }
+  - { file: "app", cap: "The app", alt: "A post reading Tonight’s elf idea? Sorted, with the girl elf beside the app on a phone" }
+  - { file: "back", cap: "Tonight’s idea", alt: "A post reading Your elf hitched a lift, with the elf on a grown-up’s back" }
+  - { file: "pants", cap: "Tonight’s idea", alt: "A post reading The baubles have been replaced, with the elf hanging pants on the tree" }
+  - { file: "story-calendar", story: true, cap: "Story", alt: "A story reading Your whole elf month, planned, with the elf marking a desk calendar" }
+  - { file: "story-cereal", story: true, cap: "Story", alt: "A story reading He’s made breakfast. Sort of, with cereal in the loo" }
+  - { file: "story-letter", story: true, cap: "Story", alt: "A story reading A letter from the North Pole, with the elf beside a printed letter" }
+  - { file: "story-ideas", story: true, cap: "Story", alt: "A story reading Out of elf ideas? Try Elf Post, with the elf beside the app" }
+  - { file: "welcome", cap: "Carousel", alt: "A carousel cover reading Welcome to Elf Post" }
+  - { file: "nights", cap: "Carousel", alt: "A carousel slide reading All your nights planned out" }
+  - { file: "printables", cap: "Carousel", alt: "A carousel slide reading Printable materials, with two sheets and crayons" }
+  - { file: "emergency", cap: "Carousel", alt: "A carousel slide reading Emergency elf ideas, with the elf in an envelope" }
 flow:
   - { file: "keep", cap: "Keep an idea first", alt: "An idea kept and added to a weekend night" }
   - { file: "name", cap: "Then name your elf", alt: "Choosing a name for the elf" }
@@ -62,10 +80,31 @@ next:
 {% block pageStyles %}
 {{ super() }}
 {% include "partials/case-story.njk" %}
+{% include "partials/case-pattern.njk" %}
+{% include "partials/case-tiles.njk" %}
 <style>
+/* Elf Post only. Spacing, heads, the screen grid, carousels, points and the
+   button are the shared pattern. */
+:root{--cs-btn:#a62836;--cs-btn-ink:#3d0c13} /* fixed */
 .st-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:min(94vh,1200px);object-fit:cover}
 @media (max-width:760px){.st-hero img{aspect-ratio:4/5}}
 .st-hero + .tools{padding-top:clamp(2.75rem,5vw,4.5rem)}
+.page .ep .cs-btn{color:#fff} /* fixed */
+.ep .ruled{margin:0}
+.ep-play{padding-bottom:var(--cs-sec)}
+.ep-next{margin:var(--g-5) 0 0;font-size:var(--fs-md);color:var(--muted)}
+.ep-next a{color:inherit}
+.ep-desk{margin-bottom:var(--cs-gap)}
+/* the two letters, side by side, a sheet of paper each */
+.ep-letters{max-width:980px;margin-bottom:var(--cs-gap)}
+.st-pair.ep-letters img{display:block;width:100%;height:auto;border-radius:clamp(8px,1vw,14px);box-shadow:0 0 0 1px var(--line),0 24px 40px -28px rgba(0,0,0,.45)} /* fixed */
+.ep-letters figcaption{text-align:center}
+/* the elves in the grid */
+.ep .cs-tile--art img{height:100%;min-height:0;object-fit:contain}
+.ep .cs-tile--art{grid-template-rows:repeat(2,44%)}
+.ep .ep-tile--one img{width:62%;height:auto}
+@media (min-width:761px){.ep .cs-t-wide.cs-tile--art{grid-template-rows:80%;gap:1.5%}.ep .cs-t-wide.cs-tile--art{grid-template-columns:repeat(6,14%)}}
+@media (max-width:760px){.ep .cs-tile--art{grid-column:1 / -1;aspect-ratio:3/2;grid-template-columns:repeat(3,30%)}.ep .ep-tile--duo{grid-column:1 / -1;aspect-ratio:3/2}}
 .st p,.st dd,.st figcaption,.reel__cap{text-wrap:pretty}
 .reel .film--reel{aspect-ratio:9/16}
 </style>
@@ -81,14 +120,12 @@ next:
 
 {% include "partials/tool-strip.njk" %}
 
-<section class="st-m st-reel">
+<section class="st-m st-reel cs ep">
   <div class="st">
     <div class="st-m__head">
       <h2>It started at home.</h2>
-      <div>
-        <p>If you have an elf, you know December. Every night, something new, usually remembered at 11pm.</p>
-        <p>Laura’s idea was to plan the lot in one go. The app now holds <strong>more than 160 ideas</strong>, each with its own picture.</p>
-      </div>
+      <p>If you have an elf, you know December. Every night, something new, usually remembered at 11pm.</p>
+      <p>Laura’s idea was to plan the lot in one go. The app now holds <strong>more than 160 ideas</strong>, each with its own picture.</p>
     </div>
   </div>
   {% reel "Eight ideas from the app", "cards" %}
@@ -98,7 +135,7 @@ next:
   {% endreel %}
 </section>
 
-<section class="st-m">
+<section class="st-m st-reel cs ep">
   <div class="st">
     <div class="st-m__head">
       <h2>Plan December once.</h2>
@@ -114,32 +151,41 @@ next:
   </div>
 </section>
 
-<section class="st-m st-reel">
+<section class="st-m st-reel cs ep">
   <div class="st">
     <div class="st-m__head">
       <h2>The print-offs sell it.</h2>
-      <div>
-        <p>Letters, certificates and notes with your elf’s name and your children’s names on them.</p>
-        <p>Three art styles, so it never feels like the same sheet twice. The crayon ones are drawn in code, so they cost nothing to make.</p>
-      </div>
+      <p>Letters, certificates and notes with your elf’s name and your children’s names on them.</p>
+      <p>Three art styles, so it never feels like the same sheet twice. The crayon ones are drawn in code, so they cost nothing to make.</p>
     </div>
   </div>
-  {% reel "Eight printables", "cards" %}
+  <div class="st st-pair ep-letters">
+    {%- for p in [["welcome", "The welcome letter", "A printable letter from the elf that begins Hello from the North Pole"], ["goodbye", "The goodbye letter", "A printable letter from the elf that begins Goodbye for now"]] %}
+    <figure><img src="assets/elf-post/letter-{{ p[0] }}.webp" srcset="assets/elf-post/letter-{{ p[0] }}-sm.webp 600w, assets/elf-post/letter-{{ p[0] }}.webp 1200w" sizes="(max-width:760px) 92vw, 480px" width="1200" height="1698" loading="lazy" alt="{{ p[2] }}" /><figcaption>{{ p[1] }}</figcaption></figure>
+    {%- endfor %}
+  </div>
+  {% reel "More printables", "cards" %}
   {%- for p in prints %}
   {% reel_card "assets/elf-post/print-" + p.file + ".webp", p.alt, p.cap, { width: p.w, height: p.h } %}
   {%- endfor %}
   {% endreel %}
 </section>
 
-<section class="st-m">
+<section class="st-m st-reel cs ep">
   <div class="st">
     <div class="st-m__head">
-      <h2>Nobody saw an idea.</h2>
-      <div>
-        <p>At first you signed up before seeing anything. About 190 people opened the app, about 10 signed up and <strong>none paid</strong>.</p>
-        <p>So I turned it round. Play first, pay once.</p>
-      </div>
+      <h2>I had to let people in first.</h2>
+      <p>I followed what people did in PostHog and watched the session videos. Hardly anyone was getting past the front door.</p>
     </div>
+  </div>
+  <div class="st">
+    {% ruled "steps" %}
+      {% ruled_row "<span>Sign up first</span>", "You landed in the app and had to sign up. Nobody was actually getting in." %}
+      {% ruled_row "<span>A welcome first</span>", "Onboarding and a welcome screen, then sign up. People still stopped at the sign-up wall." %}
+      {% ruled_row "<span>Straight in</span>", "No sign-up and nothing personalised, so you could see what it was about." %}
+      {% ruled_row "<span>Then pay</span>", "After more than four minutes, or more than two liked elf ideas, the payment wall asks you to become a member." %}
+    {% endruled %}
+    <p class="ep-next">Before the change, about 190 people opened the app, about 10 signed up and none paid.</p>
   </div>
   <div class="st-screens">
     {% reel "The play first flow, three screens", "cards" %}
@@ -150,18 +196,44 @@ next:
   </div>
 </section>
 
-<section class="st st-m">
-  <div class="st-m__head">
-    <h2>A website to sell it.</h2>
-    <p>The app is for phones, so the website’s job is to explain it, show the price and get you there.</p>
-  </div>
-  <div class="desk" data-scroll>
+{% macro dk(file, alt) %}<span class="cs-desk"><img src="assets/elf-post/web-{{ file }}-sm.webp" srcset="assets/elf-post/web-{{ file }}-sm.webp 900w, assets/elf-post/web-{{ file }}.webp 1600w" sizes="(max-width:760px) 80vw, 55vw" width="1600" height="1000" alt="{{ alt }}" loading="lazy" decoding="async" draggable="false"></span>{% endmacro %}
+{% macro ph(file, alt) %}<img src="assets/elf-post/web-{{ file }}-iphone.webp" width="800" height="1435" alt="{{ alt }}" loading="lazy" decoding="async" draggable="false">{% endmacro %}
+{% macro elves(p) %}<figure class="cs-t-wide cs-tile cs-tile--art">{% for pose in p[2] %}<img src="assets/elf-post/characters/{{ p[0] }}-{{ pose }}.webp" alt="{{ p[1] + ' in six poses' if loop.first else '' }}" loading="lazy" decoding="async">{% endfor %}</figure>{% endmacro %}
+<section class="st-m st-reel cs ep">
+  <div class="st">
+    <div class="st-m__head">
+      <h2>A website to sell it.</h2>
+      <p>The app is for phones, so the website’s job is to explain it, show the price and get you there. I drew up a boy elf and a girl elf to show people round.</p>
+    </div>
+  <div class="desk ep-desk" data-scroll>
     <div class="desk__screen" role="region" aria-label="The Elf Post homepage" tabindex="-1"><img src="assets/elf-post/full-page-site.webp" srcset="assets/elf-post/full-page-site-sm.webp 900w, assets/elf-post/full-page-site.webp 1800w" sizes="(max-width:760px) 92vw, 1180px" width="1800" height="14198" loading="lazy" alt="The whole Elf Post homepage, from the postbox at the top to the questions and prices" /></div>
     <button class="desk__go" type="button">Scroll the page <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3.5 9.5 8 14l4.5-4.5"/></svg></button>
   </div>
+    <div class="cs-tiles">
+      <figure class="cs-t-xl cs-t-scr cs-tile">{{ dk("hero", "The Elf Post homepage on a desktop: Elf ideas for tonight, a plan for December.") }}</figure>
+      <figure class="cs-tile cs-tile--pair">{{ ph("home", "The homepage on an iPhone.") }}{{ ph("price", "The price on an iPhone.") }}</figure>
+      <figure class="cs-t-scr cs-tile">{{ dk("inapp", "What’s in the app, four cards on a desktop.") }}</figure>
+      {{ elves(characters[0]) }}
+      <figure class="cs-t-scr cs-tile">{{ dk("forgot", "Forgot to move it: a two-minute rescue.") }}</figure>
+      <figure class="cs-t-tall cs-tile cs-tile--big">{{ ph("faq", "Questions about your elf, on an iPhone.") }}</figure>
+      <figure class="cs-t-scr cs-tile">{{ dk("grow", "Ideas sorted by age, with the boy elf.") }}</figure>
+      <figure class="cs-t-scr cs-tile">{{ dk("print", "Print it, leave it out, and let them find it.") }}</figure>
+      {{ elves(characters[2]) }}
+      <figure class="cs-tile ep-tile--one ep-tile--duo"><img src="assets/elf-post/characters/duo.webp" width="800" height="643" alt="The boy and girl elves waving together" loading="lazy" decoding="async"></figure>
+      <figure class="cs-t-scr cs-tile">{{ dk("welcome-letter", "The free welcome letter maker on a desktop.") }}</figure>
+      <figure class="cs-t-scr cs-tile">{{ dk("goodbye-letter", "The free goodbye letter maker on a desktop.") }}</figure>
+      <figure class="cs-t-scr cs-tile">{{ dk("nudge", "A nudge each evening on your home screen, coming soon.") }}</figure>
+      {{ elves(characters[1]) }}
+      <figure class="cs-tile cs-tile--pair">{{ ph("welcome", "The free welcome letter maker on an iPhone.") }}{{ ph("goodbye", "The free goodbye letter maker on an iPhone.") }}</figure>
+      {{ elves(characters[3]) }}
+      <figure class="cs-t-scr cs-tile">{{ dk("pricing", "The two prices on a desktop.") }}</figure>
+      <figure class="cs-t-scr cs-tile">{{ dk("faq", "Questions and answers on a desktop.") }}</figure>
+      <figure class="cs-tile ep-tile--one"><img src="assets/elf-post/characters/stamp.webp" width="600" height="451" alt="The Elf Post stamp" loading="lazy" decoding="async"></figure>
+    </div>
+  </div>
 </section>
 
-<section class="st-m st-reel">
+<section class="st-m st-reel cs ep">
   <div class="st">
     <div class="st-m__head">
       <h2>Then came the emails.</h2>
@@ -175,11 +247,11 @@ next:
   {% endreel %}
 </section>
 
-<section class="st-m st-reel">
+<section class="st-m st-reel cs ep">
   <div class="st">
     <div class="st-m__head">
-      <h2>Dot runs the feed.</h2>
-      <p>Dot is ChatGPT, my agent. He makes the artwork and posts it to the channels, and I approve everything. There was also a short reel and a small paid test with four different&nbsp;angles.</p>
+      <h2>ChatGPT and Bolt ran the feed.</h2>
+      <p>The Instagram feed was run completely by ChatGPT and my AI assistant Bolt: the artwork and the posting, with my approval. There was also a short reel and a small paid test with four different&nbsp;angles.</p>
     </div>
   </div>
   {% reel "Elf Post on social media", "cards" %}
@@ -190,35 +262,46 @@ next:
     </div>
     <figcaption class="reel__cap">The reel</figcaption>
   </figure>
-  {% reel_card "assets/elf-post/social-laser.webp", "An Instagram post: tonight’s idea, a wool laser maze", "Tonight’s idea", { width: 800, height: 1000 } %}
-  {% reel_card "assets/elf-post/social-sorted.webp", "An Instagram post: the elf’s sorted, you can go to bed", "Go to bed", { width: 800, height: 1000 } %}
-  {% reel_card "assets/elf-post/social-story.webp", "An Instagram story: pick your nights once", "A story", { width: 540, height: 960 } %}
+  {%- for p in social %}
+  {%- set h = 1920 if p.story else 1350 %}
+  {% reel_card "assets/elf-post/social-" + p.file + ".webp", p.alt, p.cap, { width: 1080, height: h, srcset: "assets/elf-post/social-" + p.file + "-sm.webp 540w, assets/elf-post/social-" + p.file + ".webp 1080w", sizes: "(max-width:760px) 66vw, 500px" } %}
+  {%- endfor %}
   {% endreel %}
 </section>
 
-<section class="st st-m">
+<section class="st st-m cs ep">
   <div class="st-m__head">
     <h2>Scored before it ships.</h2>
-    <div>
-      <p>Every idea gets a showstopper score out of six, and the best ones go to the front. No score, no launch.</p>
-      <p>Every third day an AI scout reads UK parenting sites for new ones. It suggests, I decide.</p>
-    </div>
+    <p>Every idea gets a showstopper score out of six, and the best ones go to the front. No score, no launch. Every third day an AI scout reads UK parenting sites for new ones. It suggests, I decide.</p>
   </div>
 </section>
 
-<section class="st st-m">
+<section class="st st-m cs ep">
   <div class="st-m__head"><h2>Where it ended up.</h2></div>
   <dl class="st-nums">
     <div><dt>160+</dt><dd><strong>Elf ideas</strong> in the app, from two-minute rescues to showstoppers.</dd></div>
     <div><dt>100+</dt><dd><strong>Printables,</strong> each made to carry your family’s names.</dd></div>
     <div><dt>1st</dt><dd><strong>Real sale on 17&nbsp;December,</strong> twelve days after I started. From America, too.</dd></div>
   </dl>
-  <p class="st-then st-next">Next year: the app stores, and starting before December.</p>
 </section>
 
-<section class="st st-say st-quote">
-  <a class="st-link" href="https://elfpost.app/" target="_blank" rel="noopener">Visit Elf Post</a><br />
-  <a class="st-link" href="playground/elf-post.html">Play the game on the Playground</a>
+<section class="st-m cs ep">
+  <div class="st">
+    <div class="st-m__head cs-why-head">
+      <h2>Next year, earlier.</h2>
+      <p>It missed the app stores and most of December. Next time it gets a proper run at both.</p>
+    </div>
+  </div>
+  <div class="st">
+    <ul class="cs-why">
+      <li><strong>The app stores</strong>So it sits on the phone like any other app.</li>
+      <li><strong>An early start</strong>Live before December, when people start planning.</li>
+      <li><strong>An evening nudge</strong>Tonight’s idea after bedtime. Coming soon.</li>
+      <li><strong>Same elf, new mischief</strong>A free letter by email on 1 November.</li>
+    </ul>
+    <p class="cs-visit"><a class="cs-btn" href="https://elfpost.app/" target="_blank" rel="noopener">Visit Elf Post</a></p>
+    <p class="ep-next ep-play"><a href="playground/elf-post.html">Play the game on the Playground</a></p>
+  </div>
 </section>
 
 {% include "partials/film-script.njk" %}
