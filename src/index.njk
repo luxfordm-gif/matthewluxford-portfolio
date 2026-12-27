@@ -1537,6 +1537,21 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
 .deck.is-grid .deck__controls,.deck.is-grid .deck__arrow{display:none}
 /* room for the next section's fade, so the last row isn't washed out */
 .deck.is-grid{padding-bottom:calc(clamp(4rem,8vw,6rem) + 90px)}
+/* phones: a plain two-across grid, the latest project full width, pictures on
+   the shallow side so several projects show at once */
+@media (max-width:760px){
+  .deck__cards.is-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--g-3);width:auto;height:auto;margin:0;padding:0 var(--pad);perspective:none}
+  .deck__cards.is-grid .deck__card{position:static;grid-area:auto;display:flex;flex-direction:column;justify-self:stretch;width:100%;height:auto;min-width:0;margin:0;gap:0;padding:6px;border-radius:var(--r-md);box-shadow:none;transform:none!important;animation:deck-in .45s var(--out) both;animation-delay:calc(var(--i,0) * 40ms)}
+  .deck__cards.is-grid .deck__card:first-child{grid-column:1 / -1}
+  .deck__cards.is-grid .deck__media{order:-1;flex:none;width:100%;aspect-ratio:5 / 4;border-radius:var(--r-sm)}
+  .deck__cards.is-grid .deck__card:first-child .deck__media{aspect-ratio:16 / 9}
+  .deck__cards.is-grid .deck__body{padding:8px 4px 4px}
+  .deck__cards.is-grid .deck__brand{display:block;font-size:var(--fs-xs);line-height:1.25;opacity:.8}
+  .deck__cards.is-grid .deck__brand small,.deck__cards.is-grid .deck__mark,.deck__cards.is-grid .deck__cta{display:none}
+  .deck__cards.is-grid .deck__name{margin:var(--g-1) 0 0;font-size:var(--fs-sm);font-weight:500;line-height:1.25}
+}
+@keyframes deck-in{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){.deck__cards.is-grid .deck__card{animation:none!important}}
 /* list: a row a project between hairlines. JS builds the rows from the cards,
    so the cards stay the one place a project is written down */
 .deck.is-list .deck__head{padding-bottom:var(--g-7,3rem)}
@@ -4086,12 +4101,31 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     addEventListener("scroll", hide, { passive: true });
     addEventListener("pagehide", hide);
 
+    // the phone grid's pictures are shallow, so they take the landscape cut
+    const shots = cards.map((c) => c.querySelector(".deck__media img[data-wide]")).filter(Boolean)
+      .map((img) => ({ img, src: img.getAttribute("src"), set: img.getAttribute("srcset") }));
+    let shallow = false;
+    const cut = (to) => {
+      if (to === shallow) return;
+      shallow = to;
+      shots.forEach(({ img, src, set }) => {
+        if (to) img.removeAttribute("srcset"); else if (set) img.setAttribute("srcset", set);
+        img.src = to ? img.dataset.wide : src;
+      });
+    };
     const lay = () => {
+      const phone = grid && stack.clientWidth <= 760;
+      cut(phone);
       if (!grid) return;
+      if (phone) { // CSS lays it out
+        cards.forEach((c, k) => { c.style.setProperty("--i", k); c.style.zIndex = 1; });
+        stack.style.removeProperty("height");
+        return;
+      }
       const w = cards[0].offsetWidth, h = cards[0].offsetHeight;
       const pad = parseFloat(getComputedStyle(deck.querySelector(".deck__head")).paddingLeft);
-      const vw = stack.clientWidth, cols = vw <= 760 ? 1 : vw < 1600 ? 2 : 3;
-      const gap = vw <= 760 ? 16 : 24;
+      const vw = stack.clientWidth, cols = vw < 1600 ? 2 : 3;
+      const gap = 24;
       const cw = (Math.min(vw - pad * 2, 1760) - gap * (cols - 1)) / cols;
       const gs = Math.min(1, cw / w), cellW = w * gs, cellH = h * gs;
       // when the rest fill whole rows without it, the front (latest) card leads on its own row, bigger
