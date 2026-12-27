@@ -106,6 +106,15 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 }
 .pg-item:focus-visible .pg-name{opacity:1;transform:none}
 button.pg-item{cursor:pointer}
+/* the films' own buttons and headline, drawn over the picture */
+.pg-sound{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;align-items:center;gap:var(--g-2);min-height:44px;padding:0 1rem 0 .85rem;border:0;border-radius:var(--r-pill);background:rgba(0,0,0,.66);color:#fff;font:600 var(--fs-sm)/1 'Inter',sans-serif;cursor:pointer} /* fixed: sits on film */
+.pg-sound svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+{% include "partials/flick-style.njk" %}
+.pg-modal .flick{z-index:1;gap:var(--g-3)}
+.pg-modal .flick p{color:#fff} /* fixed */
+.pg-modal .flick__faces{font-size:13cqw}
+.pg-modal .flick__sub{font-size:max(var(--fs-md),2.4cqw)}
+@container (max-width:460px){.pg-modal .flick__sub{display:none}}
 .pg-modal__stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pg-board :focus-visible,.pg-modal :focus-visible{outline-color:var(--ink)}
 .pg-modal:focus{outline:none}
@@ -130,7 +139,7 @@ html.is-toy{overflow:hidden}
 .pg-modal__bar h2{margin:0 auto 0 4px;font-size:var(--fs-h4);font-weight:600;letter-spacing:-.015em}
 .pg-modal__bar button{height:44px;min-width:44px;border:0;background:none;color:var(--muted-strong);font:inherit;font-size:.9rem;cursor:pointer;border-radius:var(--r-sm)}
 .pg-modal__bar .pg-modal__x{font-size:1.6rem;line-height:1;color:var(--ink)}
-.pg-modal__stage{position:relative;width:calc(var(--side) * min(1, var(--ar, 1)));max-width:100%;aspect-ratio:var(--ar, 1);margin:0 auto;border-radius:var(--r-md);overflow:hidden;background:var(--bar)}
+.pg-modal__stage{container-type:inline-size;position:relative;width:calc(var(--side) * min(1, var(--ar, 1)));max-width:100%;aspect-ratio:var(--ar, 1);margin:0 auto;border-radius:var(--r-md);overflow:hidden;background:var(--bar)}
 .pg-modal p{margin:12px 4px 0;color:var(--muted-strong);touch-action:none}
 @media (min-width:761px){
   .pg-modal{--side:min(640px, calc(100vw - 128px), calc(100svh - 230px));margin:auto;width:calc(var(--side) + 32px);max-height:none;border-radius:var(--r-lg)}
@@ -187,7 +196,7 @@ html.is-toy{overflow:hidden}
 {#- a film plays quietly in its tile and opens in the overlay -#}
 {% macro film(v, cls) -%}
 {%- set base = "/assets/river-fox-events/video/" %}
-      <button class="pg-item pg-film {{ cls }}" data-kind="film" type="button" data-open="{{ v.id }}" data-name="{{ v.name }}" data-line="{{ v.line }}" data-label="{{ v.name }}, film" data-video="{{ base }}{{ v.file }}" data-video-phone="{% if v.phone %}{{ base }}{{ v.phone }}{% endif %}" data-ratio="{{ v.w }}/{{ v.h }}" data-sound="{{ '1' if v.sound }}" aria-label="{{ v.name }}" aria-haspopup="dialog">
+      <button class="pg-item pg-film {{ cls }}" data-kind="film" type="button" data-open="{{ v.id }}" data-name="{{ v.name }}" data-line="{{ v.line }}" data-label="{{ v.name }}, film" data-video="{{ base }}{{ v.file }}" data-video-phone="{% if v.phone %}{{ base }}{{ v.phone }}{% endif %}" data-ratio="{{ v.w }}/{{ v.h }}" data-sound="{{ '1' if v.sound }}" data-sub="{{ v.sub }}" aria-label="{{ v.name }}" aria-haspopup="dialog">
         <span class="pg-media"><img src="{{ base }}{{ v.file }}.webp" alt="" loading="lazy" draggable="false" /><video data-tile-video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="{{ base }}{{ v.file }}.mp4"></video><span class="pg-name" aria-hidden="true">{{ v.name }}</span></span>
       </button>
 {%- endmacro %}

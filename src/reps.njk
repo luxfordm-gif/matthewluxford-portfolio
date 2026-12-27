@@ -29,11 +29,8 @@ next:
 {% include "partials/case-pattern.njk" %}
 <style>
 /* Reps only. Spacing, heads, figures, points and the button are the shared pattern. */
-:root{--cs-btn:#a7c1b1; --cs-btn-ink:#0d0d0d} /* fixed */
 .rp-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:min(94vh,1200px);object-fit:cover}
 @media (max-width:760px){.rp-hero img{aspect-ratio:1}}
-/* the app's screens sit on its sage, the way Skate Farm's sit on the park's yellow */
-.rp-band{background:#a7c1b1;--ink:#0d0d0d;--ink-2:#0d0d0d;--muted:#0d0d0d;--muted-strong:#0d0d0d;--line:rgba(0,0,0,.18)} /* fixed */
 .rp .ruled{margin:0}
 .rp-after{margin-top:var(--cs-sec)}
 .rp .rp-film{aspect-ratio:16/9;margin:0}
@@ -41,6 +38,9 @@ next:
 .rp .cs-big div{justify-content:flex-end} /* figures level when the labels wrap differently */
 .rp .cs-visit{padding-bottom:var(--cs-sec)} /* room above the next-project rule */
 .rp-hero img{object-position:50% 8%} /* very wide screens keep the logo */
+/* Reps is black and white: the plain black button */
+.page .rp .cs-btn{background:var(--ink);border-color:var(--ink);color:var(--bg);box-shadow:none;font-weight:600;font-size:var(--fs-lg)}
+.page .rp .cs-btn:hover{transform:none;opacity:.85}
 </style>
 {% endblock %}
 
@@ -78,13 +78,15 @@ next:
       <p>So I built the fix. Drop in the coach’s PDF or CSV, it splits the weeks into days, then it gets out of the way.</p>
     </div>
   </div>
-  <div class="rp-band">
-{% reel "Reps, from a PDF to a training day" %}
-  {% reel_phone "assets/reps/screen-upload.webp", "Upload plan screen — drop in the PDF from your trainer", "<strong>New plan?</strong> Upload the coach's PDF, train off it the same day", "#fafafa" %}
-  {% reel_phone "assets/reps/screen-plan.webp", "Exercise plan for Legs — four groups, seven exercises, with drop sets marked", "<strong>The plan,</strong> read straight out of the PDF", "#fafafa" %}
-  {% reel_phone "assets/reps/screen-legs.webp", "A Legs training day — seven exercises, 16 sets, about 40 minutes, with a Start workout button and the exercise plan below", "<strong>A training day,</strong> laid out properly", "#080808", "#fafafa" %}
+{% reel "Reps, from a new account to leg day" %}
+  {% reel_phone "assets/reps/onboard-1-account.webp", "Reps sign-up screen: create your account, with an email field", "<strong>Create an account.</strong> Email, then a password", "#fafafa" %}
+  {% reel_phone "assets/reps/onboard-2-you.webp", "First question of the setup: what should we call you?", "<strong>Who you are.</strong> One question a screen", "#fafafa" %}
+  {% reel_phone "assets/reps/onboard-3-goals.webp", "What are your goals? Build muscle and gain strength ticked, fat loss not", "<strong>Your goals.</strong> Pick one or more", "#fafafa" %}
+  {% reel_phone "assets/reps/onboard-4-upload.webp", "Upload plan screen: tap to choose the PDF from your trainer", "<strong>Upload.</strong> Drop in the coach's PDF", "#fafafa" %}
+  {% reel_phone "assets/reps/onboard-5b-review.webp", "The imported plan for review: 3 days and 16 exercises detected, listed day by day", "<strong>Imported.</strong> Check what it read, then save", "#fafafa" %}
+  {% reel_phone "assets/reps/onboard-6-home.webp", "Reps home screen: good morning Alex, today's workout is Push", "<strong>Home.</strong> The week, and what's up next", "#fafafa" %}
+  {% reel_phone "assets/reps/onboard-7-legs.webp", "The Legs training day: 6 exercises, 20 sets, with a Start workout button", "<strong>Leg day,</strong> laid out properly", "#080808", "#fafafa" %}
 {% endreel %}
-  </div>
 </section>
 
 <section class="st-m st-reel cs rp" aria-labelledby="rp-session">
@@ -102,6 +104,18 @@ next:
   {% reel_phone "assets/reps/screen-barbell.webp", "Barbell calculator — three plates stacked on an Olympic bar, 165kg with bar", "<strong>Plate stacking.</strong> Tap each plate as you load it", "#818181", "#fafafa" %}
   {% reel_phone "assets/reps/screen-end.webp", "End workout dialog — save and end, discard, or keep going", "<strong>Done.</strong> Save it, bin it, or keep going", "#818181" %}
 {% endreel %}
+</section>
+
+<section class="st-m cs rp" aria-labelledby="rp-plates">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="rp-plates">No more plate maths.</h2>
+      <p>This is the calculator from the app. Tap the plates and it adds them up.</p>
+    </div>
+  </div>
+  <div class="st">
+    {% include "partials/plate-calc.njk" %}
+  </div>
 </section>
 
 <section class="st-m st-reel cs rp" aria-labelledby="rp-proof">

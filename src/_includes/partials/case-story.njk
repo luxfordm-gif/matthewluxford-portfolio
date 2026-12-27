@@ -25,22 +25,7 @@
 .st-hero .film.has-played video{opacity:1}
 @media (max-width:760px){.st-hero .film{aspect-ratio:8/9}.st-hero .film img,.st-hero .film video{object-position:50% 62%}}
 
-/* a line over the hero film that cuts between typefaces */
-.flick{position:absolute;inset:0;container-type:inline-size;display:grid;place-content:center;justify-items:center;gap:clamp(1.25rem,2.6cqw,2.25rem);text-align:center;pointer-events:none;
-  color:#fff;background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(20,30,24,.42),transparent 75%),rgba(20,30,24,.3); /* fixed */
-}
-.flick p{margin:0}
-.flick__say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.flick__faces{display:grid;place-items:center;font-size:clamp(3.2rem,11.5cqw,9.5rem);line-height:.96}
-.flick__faces > span{grid-area:1/1;visibility:hidden;white-space:nowrap}
-.flick__faces[data-face="0"] > :nth-child(1),.flick__faces[data-face="1"] > :nth-child(2),.flick__faces[data-face="2"] > :nth-child(3),.flick__faces[data-face="3"] > :nth-child(4),.flick__faces[data-face="4"] > :nth-child(5),.flick__faces[data-face="5"] > :nth-child(6){visibility:visible}
-.flick__serif,.flick__italic{font-family:"Fraunces",serif;font-weight:400;letter-spacing:-.03em}
-.flick__italic{font-style:italic;font-size:1.04em}
-.flick__poster{font-family:"Anton",sans-serif;text-transform:uppercase;font-size:.94em}
-.flick__script{font-family:"Great Vibes",cursive;font-size:1.14em;line-height:.85}
-.flick__sans{font-weight:700;letter-spacing:-.04em;font-size:.83em}
-.flick__fat{font-family:"Abril Fatface",serif;font-size:.82em;line-height:1}
-.flick__sub{font-family:"Fraunces",serif;font-size:clamp(1.1rem,2.1cqw,1.7rem);line-height:1.25;max-width:24ch;text-wrap:balance}
+{% include "partials/flick-style.njk" %}
 
 /* facts: plain type, one hairline */
 

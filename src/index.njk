@@ -842,12 +842,12 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
      step, or one flick spins the whole wheel */
   .skills.is-wheel{--step:clamp(100px,15vh,150px)}
   .is-wheel .skills__pin{display:block;padding:0}
-  .is-wheel .skills__title{position:absolute;left:var(--pad);top:13%;z-index:1}
+  .is-wheel .skills__title{position:absolute;left:0;right:0;top:13%;z-index:1;text-align:center}
   .is-wheel .skills__wheel{
     position:absolute;inset:0;
     font-size:clamp(1.5rem,7vw,2.1rem);
   }
-  .is-wheel .skills__word{left:calc(var(--pad) + 2em);top:52%}
+  .is-wheel .skills__word{left:0;right:0;top:52%;text-align:center}
 }
 /* same title as the deck above: a step down from --h2, italic second line */
 .tl__head{max-width:1400px;margin:0 auto;padding:0 var(--pad);text-align:center}
@@ -2751,10 +2751,8 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         <li class="skills__word">UX</li>
         <li class="skills__word">UI</li>
         <li class="skills__word">iOS/Android apps</li>
-        <li class="skills__word">Prototypes</li>
         <li class="skills__word">AI prototypes</li>
         <li class="skills__word">Vibe coding</li>
-        <li class="skills__word">Claude Code</li>
         <li class="skills__word">Design systems</li>
         <li class="skills__word">Micro-interactions</li>
         <li class="skills__word">Figma</li>
@@ -2763,7 +2761,6 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         <li class="skills__word">Landing pages</li>
         <li class="skills__word">Typography</li>
         <li class="skills__word">Responsive</li>
-        <li class="skills__word">Workshops</li>
         <li class="skills__word">Creative direction</li>
         <li class="skills__word">Design direction</li>
       </ul>
@@ -4117,6 +4114,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         on = active();
         card.style.translate = card.style.rotate = card.style.scale = "";
         hello.style.removeProperty("--land");
+        hello.style.scrollMarginTop = "";
         if (!on) return;
         // fan__inner may be scaled (transform-origin top centre), so its top
         // is real but the card's offsets need multiplying by the scale
@@ -4140,6 +4138,11 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         // phones, where the copy starts right under it
         const gap = phone.matches ? 96 : 56;
         hello.style.setProperty("--land", Math.max(0, Math.round(bottom - helloTop + gap)) + "px");
+        // the card lands above the section's top, so About has to stop short
+        // of it, by the same nav allowance as other anchors
+        const cardTop = top + travel - (h * GROW) / 2;
+        const base = parseFloat(getComputedStyle(hello).scrollMarginTop) || 0;
+        hello.style.scrollMarginTop = Math.round(base + Math.max(0, helloTop - cardTop)) + "px";
       };
       const update = () => {
         if (!on) return;
@@ -4154,6 +4157,8 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
       const refresh = () => { measure(); update(); };
       addEventListener("resize", refresh);
       addEventListener("load", refresh);
+      // arriving from another page on /#hello: land again once it's measured
+      addEventListener("load", () => { if (location.hash === "#hello") hello.scrollIntoView({ behavior: "instant" }); });
       new MutationObserver(refresh).observe(html, { attributes: true, attributeFilter: ["data-pref-intro"] });
       refresh();
     }
@@ -4506,7 +4511,9 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
           // halves about every row, gone by the fifth
           const o = Math.exp(-0.75 * a) * Math.min(1, Math.max(0, 4.6 - a));
           w.style.opacity = o.toFixed(3);
-          w.style.transform = `translate3d(${(-CURVE * d * d * fs).toFixed(1)}px,${(d * ROW * fs).toFixed(1)}px,0)`;
+          // centred on phones, so no lean there
+          const lean = matchMedia("(max-width:760px)").matches ? 0 : -CURVE * d * d * fs;
+          w.style.transform = `translate3d(${lean.toFixed(1)}px,${(d * ROW * fs).toFixed(1)}px,0)`;
         });
         const now = Math.round(p);
         if (now !== active) {
