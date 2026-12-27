@@ -47,10 +47,7 @@ next:
 .lp{position:relative;height:clamp(600px,62vw,840px);background:#000;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none} /* fixed */
 .lp canvas{position:absolute;inset:0 0 14rem;width:100%;height:calc(100% - 14rem);display:block;touch-action:pan-y}
 .lp-labels{position:absolute;inset:0 0 14rem;pointer-events:none}
-.lp-glass{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(78px,11.5vw,164px);aspect-ratio:1;border-radius:21%}
-.lp-glass{background:linear-gradient(168deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 34%,rgba(255,255,255,0) 72%,rgba(255,255,255,.1)),#070708} /* fixed */
-.lp-glass{box-shadow:inset 0 2px 1px -1px rgba(255,255,255,.85),inset 0 -2px 1px -1px rgba(255,255,255,.65),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 0 0 5px rgba(255,255,255,.04),inset 0 -10px 18px rgba(255,255,255,.08),0 18px 44px rgba(0,0,0,.6)} /* fixed */
-.lp-glass svg{display:block;width:100%;height:100%;fill:#fff} /* fixed */
+.lp-glass{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(84px,12vw,172px);height:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))} /* fixed */
 .lp-label{position:absolute;left:0;top:0;pointer-events:auto;background:none;border:0;min-height:44px;padding:var(--g-2);font:inherit;font-size:var(--fs-md);font-weight:600;color:#fff;opacity:.55;cursor:pointer;white-space:nowrap;transition:opacity .3s}
 .lp-label[aria-current="true"]{opacity:1}
 .lp-count{position:absolute;left:var(--pad);top:var(--g-6);margin:0;display:flex;flex-direction:column;pointer-events:none}
@@ -206,8 +203,8 @@ next:
   <div class="lp" data-nav-hold>
     <canvas role="img" aria-label="A figure of eight strung with weight plates, one for each of 128 changes shipped"></canvas>
     <div class="lp-labels">
-      {#- the app icon as a pane of glass over the crossing; the R is the app's own shape -#}
-      <div class="lp-glass" aria-hidden="true"><svg viewBox="-80 -80 1184 1184"><path d="M199 292H525C600 292 700 288 735 300C800 322 828 385 828 443C828 520 780 591 684 593L825 738H660L515 592H395L236 738H199V583C240 540 285 495 318 484C355 472 450 475 525 477C600 479 655 481 674 470C685 462 690 450 690 437C690 420 682 405 662 401C640 396 570 400 525 400L199 399Z"/></svg></div>
+      {#- the app icon, sat over the crossing #}
+      <img class="lp-glass" src="assets/reps/app-icon-gloss.webp" width="420" height="424" alt="" aria-hidden="true" loading="lazy" />
     </div>
     <p class="lp-count"><b class="lp-n">128</b><span class="lp-when">changes shipped, May to October</span><span class="lp-hint">Each plate is one change. Bigger plate, bigger change.</span></p>
     <p class="lp-tip" hidden></p>

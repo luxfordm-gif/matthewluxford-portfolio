@@ -61,6 +61,14 @@ export function mount(root) {
   const rimA = new THREE.InstancedMesh(ringGeo, rimMat, MAX), rimB = new THREE.InstancedMesh(ringGeo, rimMat, MAX);
   for (const m of [plates, rimA, rimB]) { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; rig.add(m); }
 
+  // the plate that marks where you are: its own mesh, so it can glow white
+  const head = new THREE.Mesh(plateGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: .5, metalness: .2, roughness: .45, toneMapped: false }));
+  head.frustumCulled = false; rig.add(head);
+  let headAt = -1;
+  // where each step sits along the loop by distance, which is how the plates
+  // are strung: its name is placed by the curve's own parameter, not the same
+  let stops = STEPS.map((st) => st.u);
+
   const items = SHIPS.map(([d, n]) => ({ d, n }));
   const radius = (n) => .32 + .68 * Math.sqrt(Math.min(n, 1600) / 1600);
 
@@ -84,7 +92,7 @@ export function mount(root) {
   const DWELL = 3.4;
   const go = (i) => {
     step = i; held = 0;
-    from = u; to = STEPS[i].u % 1; if (to <= from) to += 1;
+    from = u; to = stops[i]; if (to <= from) to += 1;
     travel = calm ? 1 : 0; if (calm) u = to % 1;
     say(); dirty = true;
   };
@@ -113,8 +121,8 @@ export function mount(root) {
     ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     lean.tx = ptr.x; lean.ty = ptr.y;
     plates.boundingSphere = null; ray.setFromCamera(ptr, camera);
-    const hit = ray.intersectObject(plates)[0];
-    picked = hit ? hit.instanceId : -1;
+    const hit = ray.intersectObjects([head, plates])[0];
+    picked = hit ? (hit.object === head ? headAt : hit.instanceId) : -1;
     const it = items[picked], tip = $('.lp-tip');
     tip.hidden = !it;
     if (it) {
@@ -136,6 +144,9 @@ export function mount(root) {
     camera.position.set(0, 0, Math.max(hh / k, hw / (k * camera.aspect)) + D);
     camera.updateProjectionMatrix();
     curve.updateArcLengths();
+    const len = curve.getLengths();
+    stops = STEPS.map((st) => len[Math.round(st.u * (len.length - 1))] / len[len.length - 1]);
+    if (travel >= 1 && intro === 1) u = to = stops[step];
     bar.geometry.dispose(); bar.geometry = new THREE.TubeGeometry(curve, 400, .085, 10, true);
     dirty = true;
   };
@@ -146,6 +157,8 @@ export function mount(root) {
   const place = () => {
     const n = items.length, th = .17;
     plates.count = rimA.count = rimB.count = n;
+    headAt = intro < 1 ? -1 : clamp(Math.floor(u * n), 0, n - 1);
+    head.visible = headAt >= 0;
     for (let i = 0; i < n; i++) {
       const it = items[i], v = (i + .5) / n;
       // the pulse: bright at its head, fading back along the way it came
@@ -156,7 +169,13 @@ export function mount(root) {
       const e = ease(fly);
       curve.getPointAt(v, p); curve.getTangentAt(v, tan); q.setFromUnitVectors(Y, tan);
       off.copy(p).normalize().multiplyScalar((1 - e) * 5); off.z += (1 - e) * 9; p.add(off);
-      const r = fly <= 0 ? 0 : radius(it.n) * (1 + .16 * w);
+      let r = fly <= 0 ? 0 : radius(it.n) * (1 + .16 * w);
+      if (i === headAt) {
+        // never a small one: the marker has to read at a glance
+        const big = Math.max(radius(it.n), .8) * 1.22;
+        head.position.copy(p); head.quaternion.copy(q); head.scale.set(big, th * 1.7, big);
+        r = 0;
+      }
       m.compose(p, q, s.set(r, th, r)); plates.setMatrixAt(i, m);
       plates.setColorAt(i, col.copy(DARK).lerp(LIT, w * w));
       off.copy(tan).multiplyScalar(th * .49);
@@ -208,6 +227,6 @@ export function mount(root) {
   };
 
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && e.intersectionRatio > .35) started = true; dirty = true; }, { threshold: [0, .36] }).observe(canvas);
-  say(); if (calm) go(0); count(); size(); requestAnimationFrame(frame);
+  count(); size(); say(); if (calm) go(0); requestAnimationFrame(frame);
   return true;
 }
