@@ -50,17 +50,17 @@
 .pc-other span{margin-top:2px;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;line-height:1;color:var(--a-muted)}
 .pc-totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .pc-totals.two{grid-template-columns:repeat(2,1fr)}
-.pc-sheet .pc-tot{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:12px;border:2px solid var(--a-line6);border-radius:16px;background:var(--a-card);text-align:left}
+.pc-sheet .pc-tot{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:12px 10px;border:2px solid var(--a-line6);border-radius:16px;background:var(--a-card);text-align:left}
 .pc-sheet .pc-tot[hidden]{display:none}
-.pc-tot small{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--a-muted);white-space:nowrap}
+.pc-tot small{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--a-muted);white-space:nowrap}
 .pc-tot b{margin-top:4px;font-size:20px;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
 .pc-sheet .pc-tot[aria-pressed=true]{background:var(--a-ink);border-color:var(--a-ink);color:#fff} /* fixed */
 .pc-tot[aria-pressed=true] small{color:rgba(255,255,255,.8)} /* fixed */
-.pc-tot .pc-tick{top:8px;right:8px;width:16px;height:16px;background:#fff} /* fixed */
+.pc-tot .pc-tick{top:-8px;right:-6px;width:18px;height:18px;background:#fff;border:2px solid var(--a-ink)} /* fixed */
 .pc-foot{padding:12px 16px 16px}
 .pc-sheet .pc-ok{width:100%;padding:12px;border:0;border-radius:999px;background:var(--a-ink);color:#fff;font-size:14px;font-weight:600} /* fixed */
-@media (max-width:420px){.pc-sheet .pc-tot{padding:10px 8px}.pc-tot small{letter-spacing:.02em}.pc-sheet .pc-pl,.pc-sheet .pc-other{width:50px;height:50px}.pc-view.has{grid-template-columns:minmax(0,1fr) 92px}}
-@media (max-width:370px){.pc-plates{gap:12px 4px}.pc-sheet .pc-pl,.pc-sheet .pc-other{width:46px;height:46px}.pc-totals{gap:4px}.pc-sheet .pc-tot{padding:10px 6px}.pc-tot small{font-size:9px;letter-spacing:0}.pc-tot .pc-tick{display:none}}
+@media (max-width:420px){.pc-sheet .pc-tot{padding:10px 8px}.pc-tot small{letter-spacing:0}.pc-sheet .pc-pl,.pc-sheet .pc-other{width:50px;height:50px}.pc-view.has{grid-template-columns:minmax(0,1fr) 92px}}
+@media (max-width:370px){.pc-plates{gap:12px 4px}.pc-sheet .pc-pl,.pc-sheet .pc-other{width:46px;height:46px}.pc-totals{gap:4px}.pc-sheet .pc-tot{padding:10px 6px}.pc-tot small{font-size:8.5px}}
 @media (prefers-reduced-motion:reduce){.pc-sheet button{transition:none}}
 </style>
 
