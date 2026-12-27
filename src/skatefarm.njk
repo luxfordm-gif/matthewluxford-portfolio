@@ -45,21 +45,15 @@ next:
 {% block pageStyles %}
 {{ super() }}
 {% include "partials/case-story.njk" %}
+{% include "partials/case-pattern.njk" %}
 <style>
 /* Skate Farm only. The head, icon strip, section heads, spacing, captions and
    carousels are the shared ones (layouts/case.njk, partials/case-story.njk). */
 :root{
   --sf-sun:#ffe02e;                       /* the park's own yellow */
-  --sf-gap:clamp(2.25rem,4vw,3.5rem);     /* picture to picture, the same as .st-m__head to picture */
-  --sf-sec:clamp(4.5rem,7vw,7rem);        /* block to block, inside one section */
-  --sf-chapter:clamp(6rem,10vw,9rem);     /* section to section: a step up, so a new one is obvious */
+  --cs-btn:#ffe02e; --cs-btn-ink:#102d1a;  /* fixed */
   --sf-r:clamp(14px,1.6vw,22px);
 }
-.sf-gap{margin-top:var(--sf-gap)}
-.sf img{display:block;height:auto}
-/* the lead and Role/Timeline/Scope show at once: waiting on the fade left a blank gap */
-.page .case__head .case__lead,.page .case__head .case__meta{opacity:1;transform:none;transition:none}
-.sf figure:not(.st):not(.reel__item){margin:0}
 .sf-nw{white-space:nowrap}
 
 /* icon strip: the long Google names wrap under their icon, so all eight stay evenly spaced on one row */
@@ -84,17 +78,9 @@ next:
 .sf-live.is-playing .film__btn .i-play{display:none}
 .sf-live.is-playing .film__btn .i-pause{display:block}
 
-/* section heads: the heading across the full width, the words under it */
-.page .sf .st-m__head{grid-template-columns:1fr;gap:var(--g-5)}
 
 /* the figures: two big totals, then a titled block each for the listing and the visits */
-.sf .sf-intro h2{margin:0}
-.sf .sf-intro p{margin:.6rem 0 0;font-size:clamp(1.05rem,1rem + .4vw,1.3rem);color:var(--muted)}
-.sf-big{display:flex;gap:clamp(2rem,7vw,7rem);margin:var(--sf-gap) 0 0}
-.sf-big div{display:flex;flex-direction:column-reverse}
-.sf-big dd{margin:0;font-size:clamp(2.6rem,.5rem + 9vw,8.5rem);font-weight:700;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
-.sf-big dt{margin-top:.75rem;font-size:clamp(1.05rem,1rem + .4vw,1.3rem);color:var(--muted)}
-.sf-block{margin-top:var(--sf-sec)} /* each table reads as its own section */
+.sf-block{margin-top:var(--cs-sec)} /* each table reads as its own section */
 .sf-block header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.4rem var(--g-6);padding-bottom:1rem;border-bottom:1px solid var(--ink)}
 .sf .sf-block h3{margin:0;font-size:clamp(1.5rem,1.2rem + 1vw,2.1rem);letter-spacing:-.025em;line-height:1.2}
 .sf .sf-block header p{margin:0;font-size:var(--fs-md);color:var(--muted)}
@@ -126,7 +112,6 @@ next:
   .sf-table tbody td{font-size:1.1rem}
   .sf-table tbody td:nth-child(3){font-size:1.35rem}
   .sf-table tbody td:last-child{font-size:.9rem}
-  .sf-big{gap:0;justify-content:space-between;max-width:30rem}
   .sf-traffic{grid-template-columns:1fr}
   .sf-reviews{border-left:0;border-top:1px solid var(--line);margin-top:1.5rem;padding:1.5rem 0 0}
   .sf-reviews div{display:grid;grid-template-columns:1fr auto;align-items:center}
@@ -142,11 +127,6 @@ next:
 .sf .st-nums dt{font-size:clamp(2.6rem,1rem + 5.4vw,6.5rem)}
 .sf .st-nums dd{margin-top:.75rem}
 
-/* why the calendar is better */
-.page .sf .st-m__head.sf-booking{margin-bottom:calc(1.75rem + 20px)}
-.sf-why{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:0 clamp(1rem,2.4vw,2.5rem)}
-.sf-why li{border-top:1px solid var(--line);padding-top:1rem;line-height:1.5;color:var(--ink-2)}
-.sf-why strong{display:block;color:var(--ink);margin-bottom:.25rem}
 
 /* website screens in a carousel */
 .sf-wide .sf-desk{width:clamp(290px,54vw,860px);box-shadow:none}
@@ -197,20 +177,11 @@ next:
 .sf .sf-ph > img{margin:0}
 .sf-ph > video{position:absolute;left:15.7%;width:68.6%;top:10.37%;height:77.8%;object-fit:cover;border-radius:0 0 13% 13%/0 0 6.4% 6.4%}
 .sf-ph .film__btn{right:6%;bottom:14%;background:#102d1a} /* fixed */
-.sf-why.sf-why--eight{row-gap:1.5rem}
-/* one gap between sections, and round any heading inside one */
-.page .sf.st-m{padding-top:var(--sf-chapter)}
-.sf-sec{margin-top:var(--sf-chapter)}
 .sf-torn{margin-top:0}
-.page .sf .sf-visit{margin:var(--sf-gap) 0 0}
+.page .sf .cs-visit{padding-bottom:var(--cs-sec)}
 .sf-sun + .sf-torn{display:block;line-height:0}
 @media (min-width:1600px){.sf .st-bleed img{object-position:55% 15%}} /* wide crops keep the rider's head */
 .sf .st-screens__phone{height:clamp(440px,40vw,620px)}
-/* the park's own button: yellow, dark edge, a tilt on hover */
-.sf-btn{display:inline-block;padding:1rem 2rem;border-radius:999px;border:2px solid #102d1a;background:#ffe02e;color:#102d1a;font-weight:700;font-size:1.1rem;text-align:center;text-decoration:none;box-shadow:3px 3px 0 #102d1a;transition:transform .25s cubic-bezier(.2,.72,.22,1)} /* fixed */
-.sf-btn:hover{transform:rotate(-3deg)}
-.sf-btn:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
-@media (prefers-reduced-motion:reduce){.sf-btn{transition:none}}
 
 /* the fun */
 .sf-fun .film__btn{background:#102d1a} /* fixed */
@@ -243,7 +214,6 @@ next:
   .sf-set{width:94%;left:3%;top:7%;transform:none}
   .sf-set__phone{width:52%;right:calc(2% + 10px);top:88%}
   .sf-live .film__btn{left:12px;bottom:34px}
-  .sf-why{grid-template-columns:1fr 1fr;gap:var(--g-5) var(--g-4)}
   .sf .st-nums{grid-template-columns:1fr;gap:var(--g-5)}
   .sf .st-bleed img{object-position:55% 50%} /* the rider */
   .sf-two{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--g-3)}
@@ -259,7 +229,7 @@ next:
 {% set tear %}
   {{ paper("") }}
 {% endset %}
-<section class="st st-hero sf sf-hero sf-live" aria-label="The Skate Farm website">
+<section class="st st-hero cs sf sf-hero sf-live" aria-label="The Skate Farm website">
   <div class="sf-set">
     <span class="sf-desk"><span class="sf-screen">
       <img src="assets/skatefarm/desk-home-blank-sm.webp" srcset="assets/skatefarm/desk-home-blank-sm.webp 1000w, assets/skatefarm/desk-home-blank.webp 2000w" sizes="(max-width:760px) 94vw, 72vw" width="2000" height="1250" alt="The Skate Farm home page on a desktop, the word SKATE across a yellow page." fetchpriority="high">
@@ -280,7 +250,7 @@ next:
 
 {% include "partials/tool-strip.njk" %}
 
-<section class="st-m st-reel sf" aria-labelledby="sf-story">
+<section class="st-m st-reel cs sf" aria-labelledby="sf-story">
   <div class="st">
     <div class="st-m__head">
       <h2 id="sf-story">Rebuilding the website.</h2>
@@ -294,7 +264,7 @@ next:
   </div>
 </section>
 
-<section class="st-m st-reel sf" aria-labelledby="sf-cal">
+<section class="st-m st-reel cs sf" aria-labelledby="sf-cal">
   <div class="st">
     <div class="st-m__head">
       <h2 id="sf-cal">Finding a session is easier now.</h2>
@@ -310,12 +280,12 @@ next:
   <div class="st-bleed sf-torn">{{ paper("") }}<img src="assets/skatefarm/park-sm.webp" srcset="assets/skatefarm/park-sm.webp 1200w, assets/skatefarm/park.webp 2400w" sizes="(max-width:760px) 190vw, 100vw" width="2400" height="1600" alt="A rider on a scooter on the park’s rail, with ramps and sponsor banners behind." loading="lazy" decoding="async"></div>
 </section>
 
-<section class="st st-m sf" aria-labelledby="sf-nums">
-  <div class="sf-intro">
+<section class="st st-m cs sf" aria-labelledby="sf-nums">
+  <div class="cs-intro">
     <h2 id="sf-nums">More people are finding it.</h2>
     <p>Google Analytics, June 2025 to December 2026.</p>
   </div>
-  <dl class="sf-big">
+  <dl class="cs-big">
     <div><dt>People</dt><dd>38,000</dd></div>
     <div><dt>Visits</dt><dd>89,000</dd></div>
   </dl>
@@ -350,7 +320,7 @@ next:
   </div>
 </section>
 
-<section class="st-m sf sf-fun" aria-labelledby="sf-fun">
+<section class="st-m cs sf sf-fun" aria-labelledby="sf-fun">
   <div class="st">
     <div class="st-m__head">
       <h2 id="sf-fun">Even the waiting is fun.</h2>
@@ -371,7 +341,7 @@ next:
   </div>
 </section>
 
-<section class="st-m st-reel sf" aria-labelledby="sf-more">
+<section class="st-m st-reel cs sf" aria-labelledby="sf-more">
   <div class="st">
     <div class="st-m__head">
       <h2 id="sf-more">And the rest of the site.</h2>
@@ -392,7 +362,7 @@ next:
       <figure class="sf-tile">{{ scroll("sessions", "The Sessions page scrolling from top to bottom, pausing on each section.") }}</figure>
     </div>
   </div>
-  <div class="sf-gap sf-wide">
+  <div class="cs-gap sf-wide">
     {% reel "Pages of the site on a desktop", "cards" %}
     <figure class="reel__item">{{ scroll("about", "The About us page scrolling from top to bottom.") }}<figcaption class="reel__cap">About us</figcaption></figure>
     {%- for p in [["diff","What makes it different"],["girls","Women and girls"]] %}<figure class="reel__item">{{ dk(p[0], p[1] + " on a desktop.") }}<figcaption class="reel__cap">{{ p[1] }}</figcaption></figure>{% endfor -%}
@@ -400,12 +370,12 @@ next:
     <figure class="reel__item">{{ dk("what", "What we do on a desktop.") }}<figcaption class="reel__cap">What we do</figcaption></figure>
     {% endreel %}
   </div>
-  <div class="st sf-sec sf-dec">
-    <div class="st-m__head sf-booking">
+  <div class="st cs-sec sf-dec">
+    <div class="st-m__head cs-why-head">
       <h2>I do this one for love.</h2>
       <p>It’s a community-run space, and I want it to do well. My attitude is to ship what we have and improve it over time, so I keep going back to the data. In December the location pages were underperforming, so I started there and ended up redoing the whole site. I can now connect Claude straight to Framer, so it works on the site while I get on with other projects.</p>
     </div>
-    <ul class="sf-why sf-why--eight">
+    <ul class="cs-why cs-why--eight">
       <li><strong>The whole site</strong>Redesigned, with one type scale, even spacing and parts built once.</li>
       <li><strong>Navigation</strong>A simpler header, and a new sign-off at the bottom of every page.</li>
       <li><strong>On a phone</strong>A new menu that makes everything easy to get to.</li>
@@ -415,7 +385,7 @@ next:
       <li><strong>Lessons</strong>Redone, with the options and prices up front.</li>
       <li><strong>Parties</strong>Three packages side by side, and a form to ask for a date.</li>
     </ul>
-    <p class="sf-visit"><a class="sf-btn" href="https://theskatefarmcic.co.uk/" target="_blank" rel="noopener">Visit The Skate Farm</a></p>
+    <p class="cs-visit"><a class="cs-btn" href="https://theskatefarmcic.co.uk/" target="_blank" rel="noopener">Visit The Skate Farm</a></p>
   </div>
 </section>
 
