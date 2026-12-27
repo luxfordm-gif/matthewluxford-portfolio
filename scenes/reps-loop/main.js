@@ -1,6 +1,6 @@
 // The Reps loop: a figure of eight strung with weight plates, one plate for
 // every change shipped (date and size from the app's history). A pulse goes
-// round the seven steps and waits at "Approve" for a tap.
+// round the six steps, stopping at each.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -13,9 +13,8 @@ const STEPS = [
   { u: .25, name: 'Notice', line: 'Something is clunky.' },
   { u: .375, name: 'Voice note', line: 'Said out loud, there and then.' },
   { u: .625, name: 'Plan', line: 'Claude turns the note into a plan.' },
-  { u: .75, name: 'Approve', line: 'Nothing gets built until I say yes. Tap to approve it.' },
-  { u: .875, name: 'Build', line: 'Claude Code builds it, and it ships.' },
-  { u: 1, name: 'Try again', line: 'Next session, test it. Round again.' },
+  { u: .75, name: 'Approve', line: 'Nothing gets built until I say yes.' },
+  { u: .875, name: 'Build', line: 'Claude Code builds it and it ships. Then train again.' },
 ];
 const day = (s) => new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 
@@ -57,17 +56,17 @@ export function mount(root) {
     .map(([r, y]) => new THREE.Vector2(r, y));
   const plateGeo = new THREE.LatheGeometry(prof, 48).toNonIndexed(); plateGeo.computeVertexNormals();
   const ringGeo = new THREE.TorusGeometry(.89, .014, 6, 64); ringGeo.rotateX(Math.PI / 2);
-  const MAX = SHIPS.length + 24;
+  const MAX = SHIPS.length;
   const plates = new THREE.InstancedMesh(plateGeo, new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: .65, roughness: .34, clearcoat: .6, clearcoatRoughness: .25 }), MAX);
   const rimMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: .25 });
   const rimA = new THREE.InstancedMesh(ringGeo, rimMat, MAX), rimB = new THREE.InstancedMesh(ringGeo, rimMat, MAX);
   for (const m of [plates, rimA, rimB]) { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; rig.add(m); }
 
-  const items = SHIPS.map(([d, n]) => ({ d, n, land: 1 }));
+  const items = SHIPS.map(([d, n]) => ({ d, n }));
   const radius = (n) => .32 + .68 * Math.sqrt(Math.min(n, 1600) / 1600);
 
   // the app, sitting between the two strands
-  const icon = new THREE.Group(); rig.add(icon); icon.position.z = D + 1.7;
+  const icon = new THREE.Group(); rig.add(icon); // placed each frame, dead centre over the crossing
   const body = new THREE.Mesh(new RoundedBoxGeometry(2.1, 2.1, .5, 6, .24), new THREE.MeshPhysicalMaterial({ color: 0x0c0c0d, metalness: .4, roughness: .3, clearcoat: 1 }));
   icon.add(body);
   new THREE.TextureLoader().load('assets/reps/app-icon.webp', (tex) => {
@@ -87,8 +86,8 @@ export function mount(root) {
     $('.lp-labels').appendChild(b); return b;
   });
 
-  let u = 0, step = 0, from = 0, to = 0, travel = 1, held = 0, approved = false, intro = calm ? 1 : 0, started = calm, paused = calm;
-  let seen = false, dirty = true, last = 0, clock = 0, shown = SHIPS.length, yours = 0, W = 0, H = 0;
+  let u = 0, step = 0, from = 0, to = 0, travel = 1, held = 0, intro = calm ? 1 : 0, started = calm, paused = calm;
+  let seen = false, dirty = true, last = 0, clock = 0, W = 0, H = 0;
   const segs = STEPS.map((st, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'lp-seg'; b.textContent = i + 1; b.setAttribute('aria-label', (i + 1) + ', ' + st.name);
@@ -96,9 +95,9 @@ export function mount(root) {
     $('.lp-segs').appendChild(b); return b;
   });
   // the pulse runs forward round the loop to a step, then holds there
-  const DWELL = 3.4, WAIT = 9;
+  const DWELL = 3.4;
   const go = (i) => {
-    step = i; held = 0; if (i === 4) approved = false;
+    step = i; held = 0;
     from = u; to = STEPS[i].u % 1; if (to <= from) to += 1;
     travel = calm ? 1 : 0; if (calm) u = to % 1;
     say(); dirty = true;
@@ -107,36 +106,15 @@ export function mount(root) {
     const s = STEPS[step];
     segs.forEach((b, i) => { b.setAttribute('aria-current', i === step); b.style.setProperty('--fill', i < step ? 1 : 0); });
     $('.lp-step').textContent = (step + 1) + '. ' + s.name; $('.lp-line').textContent = s.line;
-    $('.lp-ok').hidden = !(step === 4 && !approved);
     labels.forEach((l, i) => l.setAttribute('aria-current', i === step));
   };
   const count = () => {
-    const n = Math.round(intro < 1 ? ease(intro) * SHIPS.length : shown);
-    $('.lp-n').textContent = n + yours;
-    $('.lp-when').textContent = yours ? 'changes shipped, ' + yours + ' of them approved by you'
-      : intro < 1 ? 'changes shipped by ' + day(SHIPS[Math.max(0, n - 1)][0])
+    const n = Math.round(intro < 1 ? ease(intro) * SHIPS.length : SHIPS.length);
+    $('.lp-n').textContent = n;
+    $('.lp-when').textContent = intro < 1 ? 'changes shipped by ' + day(SHIPS[Math.max(0, n - 1)][0])
       : 'changes shipped, May to October';
   };
 
-  let ac;
-  const clank = () => {
-    try {
-      ac ||= new AudioContext(); const t = ac.currentTime;
-      [[523, .12], [1388, .07], [2210, .04]].forEach(([f, v]) => {
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + .35);
-        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .36);
-      });
-    } catch {}
-  };
-  const approve = (byHand) => {
-    if (approved) return;
-    approved = true;
-    if (items.length < MAX) { items.push({ d: null, n: 420, land: calm ? 1 : 0 }); yours += byHand ? 1 : 0; if (!byHand) items.pop(); }
-    if (byHand) clank();
-    held = DWELL - .8; say(); count(); dirty = true;
-  };
-  $('.lp-ok').addEventListener('click', () => { approve(true); if (paused && !calm) toggle(); });
   const toggle = () => { paused = !paused; $('.lp-pause').textContent = paused ? 'Play' : 'Pause'; dirty = true; };
   $('.lp-pause').addEventListener('click', toggle);
   if (calm) $('.lp-pause').hidden = true;
@@ -154,7 +132,7 @@ export function mount(root) {
     const it = items[picked], tip = $('.lp-tip');
     tip.hidden = !it;
     if (it) {
-      tip.textContent = it.d ? day(it.d) + ' · ' + it.n.toLocaleString('en-GB') + ' lines' : 'Yours, just now';
+      tip.textContent = day(it.d) + ' · ' + it.n.toLocaleString('en-GB') + ' lines';
       tip.style.left = clamp(e.clientX - r.left, 80, r.width - 80) + 'px'; tip.style.top = (e.clientY - r.top) + 'px';
     }
     dirty = true;
@@ -188,7 +166,7 @@ export function mount(root) {
       let behind = (u - v + 1) % 1; if (behind > .5) behind -= 1;
       let w = intro < 1 ? 0 : behind >= 0 ? Math.exp(-behind / .055) : Math.exp(behind / .012);
       if (i === picked) w = 1;
-      const fly = calm ? 1 : intro < 1 ? clamp((intro * 1.25 - v) / .25, 0, 1) : it.land;
+      const fly = calm || intro === 1 ? 1 : clamp((intro * 1.25 - v) / .25, 0, 1);
       const e = ease(fly);
       curve.getPointAt(v, p); curve.getTangentAt(v, tan); q.setFromUnitVectors(Y, tan);
       off.copy(p).normalize().multiplyScalar((1 - e) * 5); off.z += (1 - e) * 9; p.add(off);
@@ -206,9 +184,8 @@ export function mount(root) {
   const project = (v) => { v.applyMatrix4(rig.matrixWorld).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
   const names = () => {
     STEPS.forEach((st, i) => {
-      const anchor = at(st.u % 1, p), mid = st.u === 1;
-      if (mid) anchor.set(tall ? 3.3 : 0, tall ? 0 : -2.5, D);
-      else {
+      const anchor = at(st.u, p);
+      {
         // push the name out from the middle of its own lobe
         const lobe = at(st.u < .5 ? .25 : .75, off).multiplyScalar(.5);
         anchor.add(tan.copy(anchor).sub(lobe).setZ(0).normalize().multiplyScalar(tall ? 2.45 : 2.05));
@@ -230,19 +207,19 @@ export function mount(root) {
         travel = Math.min(1, travel + dt / 1.1);
         u = (from + (to - from) * (travel < .5 ? 4 * travel ** 3 : 1 - Math.pow(-2 * travel + 2, 3) / 2)) % 1;
       } else {
-        const waiting = step === 4 && !approved, long = waiting ? WAIT : DWELL;
         held += dt;
-        segs[step].style.setProperty('--fill', Math.min(1, held / long));
-        if (held >= long) { if (waiting) approve(false); go((step + 1) % STEPS.length); }
+        segs[step].style.setProperty('--fill', Math.min(1, held / DWELL));
+        if (held >= DWELL) go((step + 1) % STEPS.length);
       }
     } else if (travel < 1) { travel = 1; u = to % 1; dirty = true; } // paused: a tapped step still shows
-    for (const it of items) if (it.land < 1) { it.land = Math.min(1, it.land + dt / .9); dirty = true; if (it.land === 1) clank(); }
     if (Math.abs(lean.tx - lean.x) > .002 || Math.abs(lean.ty - lean.y) > .002) { lean.x += (lean.tx - lean.x) * .06; lean.y += (lean.ty - lean.y) * .06; dirty = true; }
     if (!dirty) return;
     dirty = false;
     const sway = calm || paused ? 0 : Math.sin(clock * .25) * .06;
     rig.rotation.set((tall ? -.12 : -.34) - lean.y * .12, sway + lean.x * .18 + (tall ? -.22 : 0), 0);
     icon.scale.setScalar(tall ? 1 : 1.3); icon.rotation.set(-rig.rotation.x * .6, -rig.rotation.y * .6, 0);
+    // undo the loop's tilt for the icon's place: on the camera's axis it sits on the crossing
+    icon.position.set(0, 0, D + 1.7).applyQuaternion(q.copy(rig.quaternion).invert());
     rig.updateMatrixWorld();
     camera.updateMatrixWorld(); place(); names(); renderer.render(scene, camera);
   };
