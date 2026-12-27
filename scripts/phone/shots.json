@@ -52,5 +52,239 @@
     "base": "#f4f3f0",
     "yaw": 0,
     "pitch": 0
+  },
+  {
+    "id": "skate-then-before",
+    "page": "scripts/phone/screens/skate-then-before.webp",
+    "top": "#ffffff",
+    "topInk": "#102d1a",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-then-2025",
+    "page": "scripts/phone/screens/skate-then-2025.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#fefbee",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-then-now",
+    "page": "scripts/phone/screens/skate-then-now.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#fefbee",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-cal-bookwhen",
+    "page": "scripts/phone/screens/skate-cal-bookwhen.webp",
+    "top": "#ffffff",
+    "topInk": "#102d1a",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-cal-sunday",
+    "page": "scripts/phone/screens/skate-cal-sunday.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#e2efdd",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-cal-filters",
+    "page": "scripts/phone/screens/skate-cal-filters.webp",
+    "top": "#81897e",
+    "topInk": "#102d1a",
+    "base": "#fcfbf4",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-cal-over30s",
+    "page": "scripts/phone/screens/skate-cal-over30s.webp",
+    "top": "#81897e",
+    "topInk": "#102d1a",
+    "base": "#fcfbf4",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-cal-rats",
+    "page": "scripts/phone/screens/skate-cal-rats.webp",
+    "top": "#81897e",
+    "topInk": "#102d1a",
+    "base": "#fcfbf4",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-cal-go",
+    "page": "scripts/phone/screens/skate-cal-go.webp",
+    "top": "#f5f1e4",
+    "topInk": "#102d1a",
+    "base": "#f5f1e4",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-cal-full",
+    "page": "scripts/phone/screens/skate-cal-full.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#fefbee",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-phone-about",
+    "page": "scripts/phone/screens/skate-phone-about.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#ffe02e",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-phone-sessions",
+    "page": "scripts/phone/screens/skate-phone-sessions.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#fefbee",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-phone-parties",
+    "page": "scripts/phone/screens/skate-phone-parties.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#fefbee",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-phone-lessons",
+    "page": "scripts/phone/screens/skate-phone-lessons.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#fefbee",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-phone-different",
+    "page": "scripts/phone/screens/skate-phone-different.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#fefbee",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-cal-hero",
+    "page": "scripts/phone/screens/skate-cal-hero.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#fefbee",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-page-about",
+    "page": "scripts/phone/screens/skate-page-about.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-page-which",
+    "page": "scripts/phone/screens/skate-page-which.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#ece5f8",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-page-lessons",
+    "page": "scripts/phone/screens/skate-page-lessons.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#fffcfa",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-page-parties",
+    "page": "scripts/phone/screens/skate-page-parties.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#fffcfa",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-page-what",
+    "page": "scripts/phone/screens/skate-page-what.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#fefbee",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-page-people",
+    "page": "scripts/phone/screens/skate-page-people.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#676661",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-page-community",
+    "page": "scripts/phone/screens/skate-page-community.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#f3e8d2",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-page-diff",
+    "page": "scripts/phone/screens/skate-page-diff.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#fefbee",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-page-girls",
+    "page": "scripts/phone/screens/skate-page-girls.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#615660",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "skate-page-blog",
+    "page": "scripts/phone/screens/skate-page-blog.webp",
+    "top": "#fcfaf5",
+    "topInk": "#102d1a",
+    "base": "#fcfaf5",
+    "yaw": 0,
+    "pitch": 0
   }
 ]

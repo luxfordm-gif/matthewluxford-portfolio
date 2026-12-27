@@ -1,3 +1,27 @@
+const fs = require("fs");
+const path = require("path");
+
+// pixel width from a WebP's header (lossy, lossless or extended)
+function webpWidth(file) {
+  const b = fs.readFileSync(file);
+  const kind = b.toString("ascii", 12, 16);
+  if (kind === "VP8 ") return b.readUInt16LE(26) & 0x3fff;
+  if (kind === "VP8L") return (b.readUInt16LE(21) & 0x3fff) + 1;
+  return b.readUIntLE(24, 3) + 1;
+}
+
+// srcset + sizes for a case-study image that has an 800px "-sm" sibling
+function responsive(src, sizes) {
+  if (!src.endsWith(".webp")) return "";
+  const sm = src.replace(/\.webp$/, "-sm.webp");
+  const at = (u) => path.join(__dirname, "src", u);
+  if (!fs.existsSync(at(sm))) return "";
+  return ` srcset="${sm} ${webpWidth(at(sm))}w, ${src} ${webpWidth(at(src))}w" sizes="${sizes}"`;
+}
+
+const WIDE = "(max-width: 1400px) 100vw, 1400px";
+const HALF = "(max-width: 760px) 100vw, 700px";
+
 module.exports = function (eleventyConfig) {
   // copy static assets straight through
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
@@ -31,7 +55,7 @@ module.exports = function (eleventyConfig) {
       : "";
     return `<figure class="case__bleed case__bleed--top">
   <picture>${source}
-    <img src="${src}" alt="${alt}" loading="eager" fetchpriority="high" />
+    <img src="${src}"${responsive(src, "100vw")} alt="${alt}" loading="eager" fetchpriority="high" />
   </picture>
 </figure>`;
   });
@@ -73,22 +97,22 @@ module.exports = function (eleventyConfig) {
       ? `\n  <figcaption class="case__caption">— ${caption}</figcaption>`
       : "";
     return `<figure class="case__feature">
-  <img src="${src}" alt="${alt}" />${cap}
+  <img src="${src}"${responsive(src, WIDE)} alt="${alt}" loading="lazy" />${cap}
 </figure>`;
   });
 
   // Full-bleed featured image (no max-width, no border-radius).
   eleventyConfig.addShortcode("case_feature_full", function (src, alt) {
     return `<figure class="case__feature case__feature--full">
-  <img src="${src}" alt="${alt}" />
+  <img src="${src}"${responsive(src, "100vw")} alt="${alt}" loading="lazy" />
 </figure>`;
   });
 
   // Two-up split image row.
   eleventyConfig.addShortcode("case_split", function (src1, alt1, src2, alt2) {
     return `<div class="case__split">
-  <img src="${src1}" alt="${alt1}" />
-  <img src="${src2}" alt="${alt2}" />
+  <img src="${src1}"${responsive(src1, HALF)} alt="${alt1}" loading="lazy" />
+  <img src="${src2}"${responsive(src2, HALF)} alt="${alt2}" loading="lazy" />
 </div>`;
   });
 

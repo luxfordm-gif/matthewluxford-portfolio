@@ -50,7 +50,7 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
   color:#f5f3ee;
 }
 .nav__brand{
-  font-weight:700;font-size:1.05rem;letter-spacing:-.02em;
+  font-weight:700;font-size:var(--fs-lg);letter-spacing:-.02em;
   color:inherit;display:inline-block;text-decoration:none;
   font-family:var(--mono);
 }
@@ -77,10 +77,10 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
 }
 .nav__links a:hover::after{transform:scaleX(1)}
 .nav__cta{
-  display:inline-flex;align-items:center;gap:8px;
-  padding:11px 22px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:var(--g-2);
+  padding:11px 22px;border-radius:var(--r-pill);
   background:#fff;color:#000;
-  font-weight:500;font-size:.95rem;
+  font-weight:500;font-size:var(--fs-md);
   transition:transform .25s var(--ease);
 }
 .nav__cta:hover{transform:translateY(-2px)}
@@ -129,9 +129,9 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
 
 .hero__ctas{display:flex;flex-wrap:wrap;gap:14px}
 .btn{
-  display:inline-flex;align-items:center;gap:8px;
-  padding:13px 22px;border-radius:999px;
-  font-weight:500;font-size:.95rem;
+  display:inline-flex;align-items:center;gap:var(--g-2);
+  padding:13px 22px;border-radius:var(--r-pill);
+  font-weight:500;font-size:var(--fs-md);
   transition:transform .25s var(--ease), background .25s var(--ease), border-color .25s var(--ease);
 }
 .btn:hover{transform:translateY(-2px)}
@@ -163,7 +163,7 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
   backdrop-filter:saturate(160%) blur(20px);
   -webkit-backdrop-filter:saturate(160%) blur(20px);
   border:1px solid rgba(255,255,255,.08);
-  border-radius:14px;
+  border-radius:var(--r-md);
   padding:12px;
   display:grid;
   grid-template-columns:64px 1fr;
@@ -173,7 +173,7 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
 }
 .tcard__photo{
   width:64px;height:80px;
-  border-radius:8px;overflow:hidden;
+  border-radius:var(--r-sm);overflow:hidden;
   background:
     radial-gradient(120% 80% at 30% 25%, rgba(255,255,255,.06), transparent 60%),
     linear-gradient(160deg,#2a2a26 0%,#151513 100%);
@@ -268,7 +268,7 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
   display:flex;align-items:center;gap:clamp(28px,4vw,56px);
   padding-right:clamp(28px,4vw,56px);
   font-family:var(--mono);
-  font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;
+  font-size:var(--fs-xs);letter-spacing:.14em;text-transform:uppercase;
   color:#dcd7cb;
   white-space:nowrap;
 }
@@ -484,11 +484,11 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
 .svc__chip{
   align-self:flex-start;
   font-family:var(--mono);
-  font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
+  font-size:var(--fs-2xs);letter-spacing:.18em;text-transform:uppercase;
   color:#cfcbc1;
   padding:6px 10px;
   border:1px solid rgba(255,255,255,.12);
-  border-radius:4px;
+  border-radius:var(--r-xs);
 }
 .svc__title{
   margin:0;
@@ -541,7 +541,7 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
 }
 .svc__num{
   font-family:var(--mono);
-  font-size:.78rem;letter-spacing:.14em;
+  font-size:var(--fs-xs);letter-spacing:.14em;
   color:#8a857a;
   margin:0 0 6px;
 }
@@ -579,7 +579,7 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
 .svc__placeholder{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   font-family:var(--mono);
-  font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
+  font-size:var(--fs-2xs);letter-spacing:.18em;text-transform:uppercase;
   color:rgba(255,255,255,.18);
 }
 
@@ -607,11 +607,11 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
 .how__chip{
   align-self:flex-start;
   font-family:var(--mono);
-  font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
+  font-size:var(--fs-2xs);letter-spacing:.18em;text-transform:uppercase;
   color:#cfcbc1;
   padding:6px 10px;
   border:1px solid rgba(255,255,255,.12);
-  border-radius:4px;
+  border-radius:var(--r-xs);
   margin:0 0 clamp(24px,3vw,36px);
 }
 .how__title{
@@ -643,7 +643,7 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
 .how__step.is-active{opacity:1}
 .how__num{
   font-family:var(--mono);
-  font-size:.78rem;letter-spacing:.14em;
+  font-size:var(--fs-xs);letter-spacing:.14em;
   color:#8a857a;
   margin:0;
   align-self:center;
@@ -669,7 +669,7 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
   .how__step{opacity:1;transition:none}
 }
 @media (max-width: 760px){
-  .how__step{grid-template-columns:1fr;gap:8px;padding:18px 0}
+  .how__step{grid-template-columns:1fr;gap:var(--g-2);padding:18px 0}
   .how__num{align-self:start}
 }
 
@@ -693,11 +693,11 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
 .faq__chip{
   align-self:flex-start;
   font-family:var(--mono);
-  font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
+  font-size:var(--fs-2xs);letter-spacing:.18em;text-transform:uppercase;
   color:#cfcbc1;
   padding:6px 10px;
   border:1px solid rgba(255,255,255,.12);
-  border-radius:4px;
+  border-radius:var(--r-xs);
 }
 .faq__chip::before{content:"/ "}
 .faq__title{
@@ -776,10 +776,10 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
 }
 .fin__title em{font-family:var(--serif);font-style:italic;font-weight:400}
 .fin__cta{
-  display:inline-flex;align-items:center;gap:8px;
-  padding:16px 32px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:var(--g-2);
+  padding:16px 32px;border-radius:var(--r-pill);
   background:#fff;color:#000;
-  font-weight:500;font-size:1.05rem;
+  font-weight:500;font-size:var(--fs-lg);
   transition:transform .25s var(--ease);
 }
 .fin__cta:hover{transform:translateY(-2px)}
@@ -802,7 +802,7 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
   </div>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
   <section class="hero">
     <div class="hero__copy">
       <h1 class="hero__title">

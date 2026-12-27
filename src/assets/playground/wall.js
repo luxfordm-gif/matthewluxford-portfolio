@@ -135,7 +135,7 @@
       ratio = src === film ? wh[0] / wh[1] : 9 / 16;
     }
     d.style.setProperty('--ar', ratio);
-    sound.hidden = app || !!film && !btn.dataset.sound;
+    sound.hidden = app; /* a film hides it below: its own button is on the video */
     name.textContent = btn.dataset.name;
     line.textContent = btn.dataset.line;
     stage.setAttribute('aria-label', btn.dataset.label);
@@ -147,28 +147,58 @@
     root.style.cssText = 'position:absolute;inset:0';
     stage.appendChild(root);
     d.focus({ preventScroll: true });
-    /* a film starts inside the tap, so a phone lets it play with sound */
-    if (film) { live = player(root, src, !!btn.dataset.sound); return; }
+    if (film) { sound.hidden = true; live = player(root, src, !!btn.dataset.sound, btn.dataset.sub); return; }
     load(id).then(function (m) {
       if (mine !== token || !d.open) return;
       live = m.default(root, api('play'));
     }).catch(function (e) { console.error(id, e); });
   }
-  function player(root, src, hasSound) {
+  function player(root, src, hasSound, sub) {
     var v = document.createElement('video');
     v.src = src + '.mp4';
     v.poster = src + '.webp';
     v.loop = true;
     v.playsInline = true;
-    v.muted = !hasSound || muted;
+    /* every film starts silent; its own button turns the sound on */
+    v.muted = true;
     v.controls = reduced;
     root.appendChild(v);
-    if (!reduced) v.play().catch(function () { v.muted = true; v.play().catch(function () {}); });
+    if (!reduced) v.play().catch(function () {});
     v.addEventListener('click', function () { if (!v.controls) { if (v.paused) v.play(); else v.pause(); } });
+    if (hasSound) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pg-sound';
+      var icon = function (on) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/>' + (on ? '<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>' : '<path d="m16 9 6 6M22 9l-6 6"/>') + '</svg>'; };
+      var paint = function () { b.innerHTML = icon(!v.muted) + (v.muted ? 'Turn on sound' : 'Turn off sound'); };
+      b.addEventListener('click', function () { v.muted = !v.muted; if (!v.muted && v.paused) v.play().catch(function () {}); paint(); });
+      paint();
+      root.appendChild(b);
+    }
+    var flick = sub ? headline(root, sub) : 0;
     return {
-      sound: function () { if (hasSound) v.muted = muted; },
-      destroy: function () { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }
+      destroy: function () { clearInterval(flick); v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }
     };
+  }
+  /* "Be Christmas ready." cutting between six typefaces, as over the same films
+     on the River Fox site. Its fonts load the first time one is opened. */
+  var FACES = ['serif', 'poster', 'script', 'sans', 'fat', 'italic'], faceFonts = false;
+  function headline(root, sub) {
+    if (!faceFonts) {
+      faceFonts = true;
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = 'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Fraunces:wght@400&family=Great+Vibes&display=swap';
+      document.head.appendChild(l);
+    }
+    var box = document.createElement('div');
+    box.className = 'flick';
+    box.innerHTML = '<p class="flick__line"><span class="flick__say">Be Christmas ready.</span><span class="flick__faces" data-face="0" aria-hidden="true">' +
+      FACES.map(function (f) { return '<span class="flick__' + f + '">Be Christmas<br>ready.</span>'; }).join('') + '</span></p><p class="flick__sub"></p>';
+    box.querySelector('.flick__sub').textContent = sub;
+    root.appendChild(box);
+    var faces = box.querySelector('.flick__faces'), i = 0;
+    return reduced ? 0 : setInterval(function () { faces.dataset.face = i = (i + 1) % 6; }, 600);
   }
   function hide(fast) {
     if (!d.open || d.classList.contains('is-closing')) return;

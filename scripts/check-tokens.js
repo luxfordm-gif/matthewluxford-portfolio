@@ -46,10 +46,40 @@ for (const file of walk(SRC)) {
   });
 }
 
+// Size tokens (base.njk): a literal that equals a token has to use it. One-off
+// sizes are still allowed, as are game and scene artwork (not listed here).
+const SIZED = ["_includes/layouts/case.njk", "_includes/layouts/playground.njk",
+  "_includes/partials/case-story.njk", "_includes/partials/case-pattern.njk",
+  "_includes/partials/tool-strip.njk", "index.njk", "cv.njk", "work-with-me.njk",
+  "skatefarm.njk", "reps.njk", "riverfox.njk", "playground.njk",
+  ...fs.readdirSync(path.join(SRC, "playground")).filter((f) => f.endsWith(".njk")).map((f) => "playground/" + f)];
+const TOKENS = {
+  "font-size": [".7rem", ".78rem", ".85rem", ".95rem", "1.05rem", "1.15rem"],
+  "border-radius": ["4px", "8px", "14px", "20px", "999px"],
+  gap: ["4px", "8px", "12px", "1rem", "1.25rem", "2rem"],
+};
+for (const name of SIZED) {
+  const file = path.join(SRC, name);
+  let skip = false; // the drawn phone is artwork
+  fs.readFileSync(file, "utf8").split("\n").forEach((line, i) => {
+    if (/@shared: phone\b/.test(line)) skip = true;
+    if (/@end-shared/.test(line)) skip = false;
+    if (skip || /@media print|\/\*\s*fixed\s*\*\//.test(line)) return;
+    for (const [prop, values] of Object.entries(TOKENS)) {
+      const re = new RegExp(`(?<![-\\w])(?:row-|column-)?${prop}\\s*:\\s*([^;{}"]+)`, "g");
+      for (const m of line.matchAll(re)) {
+        if (m[1].includes("(")) continue;
+        if (m[1].trim().split(/\s+/).some((v) => values.includes(v.replace("!important", ""))))
+          problems.push(`${path.relative(ROOT, file)}:${i + 1}  ${prop}: ${m[1].trim()} has a size token`);
+      }
+    }
+  });
+}
+
 if (problems.length) {
-  console.error("Palette values hardcoded outside layouts/base.njk — use the tokens:\n");
+  console.error("Values that should be tokens from layouts/base.njk — use the tokens:\n");
   for (const p of problems) console.error("  " + p);
   console.error(`\n${problems.length} problem(s).`);
   process.exit(1);
 }
-console.log("Palette tokens — no hardcoded values outside base.njk.");
+console.log("Palette tokens — no hardcoded values outside base.njk. Size tokens: in use.");
