@@ -2,6 +2,9 @@
     looks and behaves as it does on the phone. App colours and sizes, in both
     themes: change them in the app first, then here. -#}
 <style>
+.cs .st-m__head p.pc-try{margin-top:var(--g-2);font-size:var(--fs-sm);color:var(--muted)}
+.pc-try__touch{display:none}
+@media (pointer:coarse){.pc-try__touch{display:inline}.pc-try__mouse{display:none}}
 .pc{display:flex;justify-content:center;padding:clamp(1rem,4vw,3rem) clamp(.5rem,2vw,2rem);border-radius:var(--r-lg);background:color-mix(in srgb,var(--ink) 3%,var(--bg))}
 @media (max-width:760px){.pc{margin-inline:calc(50% - 50vw);border-radius:0;padding:var(--g-6) var(--g-5)}.pc .pc-sheet .pc-tile{width:72px;padding:var(--g-2) var(--g-1)}} /* phones: the grey runs edge to edge, square, with the sheet inset on it */
 .pc-sheet{--a-ink:#0A0A0A;--a-paper:#FAFAFA;--a-card:#FFFFFF;--a-muted:#8E8E93;--a-line:#E5E5EA;--a-line6:rgba(229,229,234,.6)} /* fixed */
@@ -236,5 +239,22 @@
   $(".pc-x").addEventListener("click", () => { plates = []; draw(); });
   $(".pc-ok").addEventListener("click", () => { $(".pc-ok").textContent = "Logged " + root.querySelector('.pc-tot[aria-pressed="true"] b').textContent; });
   draw();
+
+  // one hop from the 20kg plate when the plates come into view, unless someone has already had a go
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  let timer, touched = false;
+  const seen = new IntersectionObserver(([e]) => {
+    clearTimeout(timer);
+    if (!e.isIntersecting) return;
+    timer = setTimeout(() => {
+      seen.disconnect();
+      if (!touched) root.querySelector('[aria-label="Add 20kg plate"]').animate(
+        [{ translate: "0 0" }, { translate: "0 -12px", offset: .3 }, { translate: "0 0", offset: .55 }, { translate: "0 -5px", offset: .75 }, { translate: "0 0" }],
+        { duration: 800, easing: "cubic-bezier(.23,1,.32,1)" });
+    }, 700);
+  }, { threshold: 1 });
+  seen.observe($(".pc-plates"));
+  root.addEventListener("pointerdown", () => { touched = true; });
+  root.addEventListener("keydown", () => { touched = true; });
 })();
 </script>
