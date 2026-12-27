@@ -67,7 +67,7 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
    15 tiles with these shapes fill 8 full rows three across. */
 .pg-wall{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--g-2);grid-auto-flow:row dense}
 .pg-item{display:block;position:relative;min-width:0;border:0;padding:0;margin:0;background:none;font:inherit;color:inherit;width:100%}
-.pg-media{display:block;position:relative;overflow:hidden;aspect-ratio:1;border-radius:var(--r-sm);background:var(--bar);transition:transform var(--dur-fast) var(--out)}
+.pg-media{display:block;position:relative;overflow:hidden;aspect-ratio:1;border-radius:var(--r-md);background:var(--bar);transition:transform var(--dur-fast) var(--out)}
 .pg-tile .pg-media{background:var(--dark)}
 @media (max-width:760px){ .is-tall .pg-media{aspect-ratio:9 / 16} }
 @media (min-width:761px){
@@ -120,7 +120,7 @@ button.pg-item{cursor:pointer}
 .pg-modal:focus{outline:none}
 a.pg-item,button.pg-item{-webkit-tap-highlight-color:transparent}
 a.pg-item:active .pg-media,button.pg-item:active .pg-media{transform:scale(.98)}
-.pg-item:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:var(--r-sm)}
+.pg-item:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:var(--r-md)}
 
 /* ============================================================== overlay
    A sheet from the bottom on a phone; a card that grows out of its tile on
