@@ -1540,14 +1540,14 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
 .deck.is-list .deck__head{padding-bottom:var(--g-7,3rem)}
 .deck.is-list .deck__stage,.deck.is-list .deck__controls,.deck__list{display:none}
 .deck.is-list .deck__list{display:block}
-.deck__list{list-style:none;margin:0 auto;padding:0;width:calc(100% - 2 * var(--pad));max-width:1200px;border-top:1px solid var(--line)}
+.deck__list{list-style:none;margin:0 auto;padding:0;width:calc(100% - 2 * var(--pad));max-width:1200px;background:var(--bg);box-shadow:0 0 0 var(--g-4) var(--bg);border-top:1px solid var(--line)}
 .deck__list li{border-bottom:1px solid var(--line);animation:deck-row .55s var(--ease) both;animation-delay:calc(var(--i) * 45ms)}
 @keyframes deck-row{from{opacity:0;transform:translateY(14px)}}
-.deck__row{display:grid;grid-template-columns:96px minmax(0,1.3fr) minmax(0,1fr) auto;align-items:center;gap:clamp(1rem,3vw,2.5rem);padding:var(--g-4) 0;color:var(--ink);text-decoration:none;transition:opacity .3s ease}
+.deck__row{display:grid;grid-template-columns:96px minmax(0,1.3fr) minmax(0,1fr) 7rem;align-items:center;gap:clamp(1rem,3vw,2.5rem);padding:var(--g-4) 0;color:var(--ink);text-decoration:none;transition:opacity .3s ease}
 .deck__thumb{width:96px;height:72px;border-radius:var(--r-sm);object-fit:cover;background:var(--c);transform-origin:0 0}
 .deck__rowname{font-size:clamp(1.25rem,.8rem + 1.6vw,2.1rem);font-weight:500;letter-spacing:-.025em;line-height:1.15}
 .deck__rowrole{color:var(--muted-strong);font-size:var(--fs-sm)}
-.deck__rowyear{display:flex;gap:var(--g-4);color:var(--muted-strong);font-size:var(--fs-sm);font-variant-numeric:tabular-nums;white-space:nowrap}
+.deck__rowyear{display:flex;justify-content:flex-end;gap:var(--g-4);color:var(--muted-strong);font-size:var(--fs-sm);font-variant-numeric:tabular-nums;white-space:nowrap}
 .deck__row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (hover:hover){
   .deck__list:has(.deck__row:hover) .deck__row:not(:hover){opacity:.35}
@@ -1557,7 +1557,7 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
 .deck-peek.is-on{opacity:1;scale:1}
 .deck-peek img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @media (max-width:760px){
-  .deck__row{grid-template-columns:72px minmax(0,1fr) auto;gap:var(--g-4)}
+  .deck__row{grid-template-columns:72px minmax(0,1fr) 4.5rem;gap:var(--g-4)}
   .deck__thumb{width:72px;height:60px;grid-row:span 2}
   .deck__rowname{align-self:end}
   .deck__rowrole{grid-column:2;grid-row:2;align-self:start;margin-top:calc(-1 * var(--g-3))}
