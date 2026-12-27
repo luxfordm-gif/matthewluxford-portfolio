@@ -48,19 +48,25 @@ characters:
   - ["girl", "The girl elf", ["waving", "celebrate", "peek", "laugh", "reporter", "door-peek"]]
   - ["girl", "The girl elf", ["envelope", "photo-frame", "letter", "presents", "tree", "smile"]]
 social:
-  - { file: "laser", cap: "Tonight’s idea", alt: "A post reading Mission: don’t touch the lasers, with the elf crawling under red tape" }
-  - { file: "shrink", cap: "Tonight’s idea", alt: "A post reading Well, that came out smaller, with the elf leaning on a shrink machine box" }
+  - { file: "eve-story", story: true, cap: "Christmas Eve story", alt: "A story reading Free elf goodbye pack, with a goodbye letter and a Nice List certificate" }
+  - { file: "nice-list", cap: "Nice List", alt: "A post reading Official North Pole Nice List, with a certificate" }
+  - { file: "last-note", cap: "Carousel", alt: "A carousel cover reading One last note from your elf, with two goodbye letters" }
   - { file: "app", cap: "The app", alt: "A post reading Tonight’s elf idea? Sorted, with the girl elf beside the app on a phone" }
-  - { file: "back", cap: "Tonight’s idea", alt: "A post reading Your elf hitched a lift, with the elf on a grown-up’s back" }
+  - { file: "shrink", cap: "Tonight’s idea", alt: "A post reading Well, that came out smaller, with the elf leaning on a shrink machine box" }
+  - { file: "laser", cap: "Tonight’s idea", alt: "A post reading Mission: don’t touch the lasers, with the elf crawling under red tape" }
+  - { file: "weekend-cover", cap: "Carousel", alt: "A carousel cover reading 3 free elf ideas for this weekend" }
+  - { file: "weekend-shrink", cap: "Carousel", alt: "A slide reading The Shrink Machine, with how to set it up" }
+  - { file: "weekend-letter", cap: "Carousel", alt: "A slide reading The invisible letter, with the elf painting over a hidden message" }
+  - { file: "weekend-biscuit", cap: "Carousel", alt: "A slide reading Who stole the biscuit, with the elf inspecting three toy suspects" }
+  - { file: "ideas-start", cap: "Carousel", alt: "A carousel cover reading 18 elf ideas to get you started" }
+  - { file: "ideas-quick", cap: "Carousel", alt: "A slide reading Quick wins for busy nights, with six elf set-ups" }
+  - { file: "ideas-clever", cap: "Carousel", alt: "A slide reading Clever mischief for curious kids, with six puzzles" }
   - { file: "pants", cap: "Tonight’s idea", alt: "A post reading The baubles have been replaced, with the elf hanging pants on the tree" }
+  - { file: "back", cap: "Tonight’s idea", alt: "A post reading Your elf hitched a lift, with the elf on a grown-up’s back" }
   - { file: "story-calendar", story: true, cap: "Story", alt: "A story reading Your whole elf month, planned, with the elf marking a desk calendar" }
   - { file: "story-cereal", story: true, cap: "Story", alt: "A story reading He’s made breakfast. Sort of, with cereal in the loo" }
   - { file: "story-letter", story: true, cap: "Story", alt: "A story reading A letter from the North Pole, with the elf beside a printed letter" }
   - { file: "story-ideas", story: true, cap: "Story", alt: "A story reading Out of elf ideas? Try Elf Post, with the elf beside the app" }
-  - { file: "welcome", cap: "Carousel", alt: "A carousel cover reading Welcome to Elf Post" }
-  - { file: "nights", cap: "Carousel", alt: "A carousel slide reading All your nights planned out" }
-  - { file: "printables", cap: "Carousel", alt: "A carousel slide reading Printable materials, with two sheets and crayons" }
-  - { file: "emergency", cap: "Carousel", alt: "A carousel slide reading Emergency elf ideas, with the elf in an envelope" }
 flow:
   - { file: "keep", cap: "Keep an idea first", alt: "An idea kept and added to a weekend night" }
   - { file: "name", cap: "Then name your elf", alt: "Choosing a name for the elf" }
@@ -107,6 +113,19 @@ next:
 @media (max-width:760px){.ep .cs-tile--art{grid-column:1 / -1;aspect-ratio:3/2;grid-template-columns:repeat(3,30%)}.ep .ep-tile--duo{grid-column:1 / -1;aspect-ratio:3/2}}
 .st p,.st dd,.st figcaption,.reel__cap{text-wrap:pretty}
 .reel .film--reel{aspect-ratio:9/16}
+.cs figure.ep-cover{margin:var(--cs-gap) auto 0}
+.ep-cover img{width:100%;border-radius:clamp(10px,1.1vw,16px);border:1px solid var(--line)}
+/* Meet Bolt: the portrait beside the words, at clean steps of its own pixels */
+.ep-bolt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--g-5) clamp(2rem,5vw,5rem);align-items:center;margin-bottom:clamp(2.25rem,4vw,3.5rem)}
+.cs .ep-bolt img{width:276px;height:432px;image-rendering:pixelated}
+.ep-bolt h2{text-wrap:balance}
+.ep-bolt p{margin:var(--g-5) 0 0;max-width:var(--w-prose);font-size:clamp(1.05rem,1rem + .35vw,1.2rem);line-height:1.6;color:var(--ink-2)}
+.cs .ep-bolt figure.ep-bolt__quote{margin:var(--g-6) 0 0}
+.ep-bolt blockquote{margin:0}
+.ep-bolt blockquote p{margin:0;font-weight:600;font-size:clamp(1.3rem,1.05rem + 1vw,1.85rem);line-height:1.3;letter-spacing:-.02em;color:var(--ink);max-width:34ch;text-wrap:pretty}
+.ep-bolt figcaption{margin-top:.75rem}
+.ep-bolt p.ep-bolt__note{font-size:var(--fs-md);color:var(--muted)}
+@media (max-width:760px){.ep-bolt{grid-template-columns:1fr}.cs .ep-bolt img{width:138px;height:216px}}
 </style>
 {% endblock %}
 
@@ -249,9 +268,17 @@ next:
 
 <section class="st-m st-reel cs ep">
   <div class="st">
-    <div class="st-m__head">
-      <h2>ChatGPT and Bolt ran the feed.</h2>
-      <p>ChatGPT and Bolt ran the whole Instagram feed. Bolt is my Dot, a ChatGPT agent. Between them: the artwork and the posting, with my approval. There was also a short reel and a small paid test with four different&nbsp;angles.</p>
+    <div class="ep-bolt">
+      <img src="assets/elf-post/bolt.webp" width="276" height="432" loading="lazy" alt="Bolt, a small pixel-art character with a flame on its head, a cream face with rosy cheeks, a red and orange hood and short cream arms and legs">
+      <div>
+        <h2>Meet Bolt, my AI marketing assistant.</h2>
+        <p>While I was building Elf Post, Bolt helped turn the brand into a social content engine: developing campaign ideas, creating visuals, writing captions, scheduling posts and finding relevant communities. I set the creative direction and kept the final say; Bolt helped me move faster.</p>
+        <figure class="ep-bolt__quote">
+          <blockquote><p>“Matt was the creative director. I was the extra pair of hands, and he definitely kept me on my toes about that cream background.” 😄</p></blockquote>
+          <figcaption>Bolt</figcaption>
+        </figure>
+        <p class="ep-bolt__note">Bolt is my Dot, a ChatGPT agent. ChatGPT and Bolt ran the whole Instagram feed, with my approval. There was also a short reel and a small paid test with four different&nbsp;angles.</p>
+      </div>
     </div>
   </div>
   {% reel "Elf Post on social media", "cards" %}
@@ -267,6 +294,10 @@ next:
   {% reel_card "assets/elf-post/social-" + p.file + ".webp", p.alt, p.cap, { width: 1080, height: h, srcset: "assets/elf-post/social-" + p.file + "-sm.webp 540w, assets/elf-post/social-" + p.file + ".webp 1080w", sizes: "(max-width:760px) 66vw, 500px" } %}
   {%- endfor %}
   {% endreel %}
+  <figure class="st ep-cover">
+    <img src="assets/elf-post/social-cover.webp" srcset="assets/elf-post/social-cover-sm.webp 1000w, assets/elf-post/social-cover.webp 2061w" sizes="(max-width:760px) 100vw, 1400px" width="2061" height="837" loading="lazy" alt="The Facebook cover reading 24 nights. Planned, with the elf holding a December calendar">
+    <figcaption>The Facebook cover</figcaption>
+  </figure>
 </section>
 
 <section class="st st-m cs ep">
