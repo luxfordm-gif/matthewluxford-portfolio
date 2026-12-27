@@ -71,7 +71,8 @@ next:
 .sf-desk{--sf-screen-r:clamp(4px,.7vw,12px);display:block;padding:1.1%;border-radius:clamp(8px,1.3vw,22px);background:#0b0b0b;box-shadow:0 40px 70px -35px rgba(0,0,0,.45)} /* fixed */
 .sf-desk > img{display:block;width:100%;height:auto;border-radius:var(--sf-screen-r)}
 .sf-screen{position:relative;display:block}
-.sf-screen > img{display:block;width:100%;height:auto;border-radius:clamp(4px,.7vw,12px)}
+.sf-screen > picture{display:block}
+.sf-screen > picture > img{display:block;width:100%;height:auto;border-radius:clamp(4px,.7vw,12px)}
 .sf-screen .sf-word{position:absolute;left:8.4%;top:13.23%;width:83.25%}
 .sf-live .film__btn{left:14px;right:auto;bottom:40px;background:#102d1a} /* fixed */
 .sf-live.is-playing .film__btn .i-play{display:none}
@@ -95,29 +96,28 @@ next:
 .sf-table tbody td{font-size:1.6rem;color:var(--muted)}
 .sf-table tbody td:nth-child(3){font-size:2rem;font-weight:700;color:var(--ink)}
 .sf-table tbody td:last-child{font-size:var(--fs-xl);font-weight:700;color:var(--ink);white-space:nowrap}
-.sf-traffic{display:grid;grid-template-columns:3fr 1fr;align-items:start;padding-top:1.5rem}
-.sf-months{display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(.5rem,2vw,2rem);margin:0}
-.sf-traffic dt{font-size:var(--fs-md);font-weight:600;color:var(--muted)}
-.sf-traffic dd{margin:0;font-size:clamp(.85rem,.8rem + .25vw,1.05rem);color:var(--muted)}
-.sf-traffic b{display:block;margin:.5rem 0 .75rem;font-size:clamp(1.9rem,1rem + 3.4vw,4rem);font-weight:700;letter-spacing:-.035em;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
-.sf-reviews{margin:0;border-left:1px solid var(--line);padding-left:clamp(1.5rem,3vw,3rem)}
+/* the growth leads; totals and reviews are quieter */
+.sf-grew > div + div{position:relative}
+.sf-grew > div + div::before{content:"→";position:absolute;right:100%;bottom:2.2rem;width:clamp(2rem,7vw,7rem);text-align:center;font-size:clamp(1.2rem,.5rem + 2.5vw,2.8rem);color:var(--muted)}
+.sf .sf-times{margin:var(--g-6) 0 0;font-size:clamp(1.05rem,1rem + .4vw,1.3rem);color:var(--ink-2)}
+.sf-times strong{margin-right:.4rem;font-size:1.6em;letter-spacing:-.02em;color:var(--ink)}
+.sf-totals{display:flex;gap:clamp(2rem,7vw,7rem);margin:var(--cs-gap) 0 0;padding-top:1.25rem;border-top:1px solid var(--line)}
+.sf-totals div{display:flex;flex-direction:column-reverse}
+.sf-totals dd{margin:0;font-size:clamp(1.5rem,1.2rem + 1vw,2.1rem);font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.sf-totals dt{font-size:var(--fs-md);color:var(--muted)}
+.sf .sf-rate{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem var(--g-4);margin:1.5rem 0 0;color:var(--muted)}
+.sf-rate strong{font-size:clamp(2.6rem,1.5rem + 3vw,4rem);letter-spacing:-.035em;line-height:1;color:var(--ink)}
 @media (max-width:760px){
   .sf-table th,.sf-table tbody td{padding-left:.5rem}
   .sf-table tbody th{font-size:.9rem;line-height:1.3}
   .sf-table tbody td,.sf-table thead th{width:1%;white-space:nowrap}
   .sf-table thead th{font-size:.9rem}
-  .sf-months{grid-template-columns:repeat(3,auto);justify-content:space-between}
-  .sf-traffic dt{font-size:var(--fs-sm);white-space:nowrap}
   .sf-table tbody td{font-size:1.1rem}
   .sf-table tbody td:nth-child(3){font-size:1.35rem}
   .sf-table tbody td:last-child{font-size:.9rem}
-  .sf-traffic{grid-template-columns:1fr}
-  .sf-reviews{border-left:0;border-top:1px solid var(--line);margin-top:1.5rem;padding:1.5rem 0 0}
-  .sf-reviews div{display:grid;grid-template-columns:1fr auto;align-items:center}
-  .sf-reviews dt{color:var(--ink);font-size:var(--fs-lg);align-self:end}
-  .sf-reviews dd{display:contents}
-  .sf-reviews b{grid-column:2;grid-row:1 / span 2;margin:0;font-size:3rem}
-  .sf-reviews span{grid-column:1;grid-row:2;align-self:start;font-size:var(--fs-md)}
+  .sf-grew > div + div::before{display:none}
+  .sf-grew dt{font-size:var(--fs-sm)}
+  .sf-grew dd{font-size:clamp(2.4rem,12vw,4rem)}
 }
 
 /* three figures side by side */
@@ -127,12 +127,18 @@ next:
 .sf .st-nums dd{margin-top:.75rem}
 
 
+/* the two totals roll into place, one reel a digit */
+.sf-slot{display:inline-block;height:1em;overflow:hidden;vertical-align:top}
+.sf-slot > span{display:block;transition:transform var(--t) cubic-bezier(.16,.8,.24,1)}
+.sf-slot i{display:block;height:1em;font-style:normal;text-align:center}
+.cs-big dd .sf-char{display:inline-block;height:1em;vertical-align:top}
+
 /* website screens in a carousel */
 .sf-wide .sf-desk{width:clamp(290px,54vw,860px);box-shadow:none}
 
 /* the grid: one quiet tile per picture */
 .sf-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.4vw,24px)}
-.sf .sf-tile{aspect-ratio:3/2;margin:0;display:flex;align-items:center;justify-content:center;gap:4%;overflow:hidden;border-radius:clamp(10px,1vw,16px);background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+.sf .sf-tile{aspect-ratio:3/2;margin:0;display:flex;align-items:center;justify-content:center;gap:4%;overflow:hidden;border-radius:clamp(10px,1vw,16px);background:color-mix(in srgb,var(--ink) 3%,var(--bg))}
 .sf-tile .sf-desk{width:66%;border-radius:clamp(5px,.6vw,10px);box-shadow:0 18px 30px -18px rgba(0,0,0,.4)} /* fixed */
 .sf-tile .sf-desk{--sf-screen-r:clamp(3px,.35vw,6px)}
 .sf-tile--pair img{width:27%;margin-bottom:-3%}
@@ -147,12 +153,27 @@ next:
 @media (prefers-reduced-motion:reduce){.sf-tile--art img{transition:none}}
 .sf .sf-tile--sun{background:var(--sf-sun)}
 .sf-tile--sun img{width:36%}
-@media (max-width:760px){.sf-tiles{grid-template-columns:1fr 1fr}.sf .sf-tile{aspect-ratio:1}.sf-tile .sf-desk{width:84%}.sf-tile--pair img{width:42%}.sf-tile--big img{width:88%}.sf-tile--sun img{width:54%}}
+/* some tiles take more room: one double, one tall, two wide. The single
+   tiles set the row height and the larger ones stretch to fill it. */
+@media (min-width:761px){
+  .sf .sf-t-xl{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+  .sf .sf-t-tall{grid-row:span 2;aspect-ratio:auto}
+  .sf .sf-t-wide{grid-column:span 2;aspect-ratio:auto}
+  .sf-t-xl .sf-desk{width:82%}
+  .sf-t-tall img{width:78%;margin-top:14%}
+  .sf-t-wide .sf-desk{width:46%}
+  .sf .sf-t-wide.sf-tile--art{grid-template-columns:repeat(6,13%)}
+}
+@media (max-width:760px){
+  .sf-tiles{grid-template-columns:1fr 1fr;grid-auto-flow:row dense}.sf .sf-tile{aspect-ratio:1}
+  .sf .sf-t-scr{grid-column:1 / -1;aspect-ratio:3/2} /* desktop screens get the full width */
+  .sf-tile .sf-desk{width:84%}.sf-tile--pair img{width:42%}.sf-tile--big img{width:88%}.sf-tile--sun img{width:54%}
+}
 
 /* before and after, side by side at every size */
 .sf-ba{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.5rem,1.6vw,1.5rem)}
 @media (max-width:760px){.st.sf-ba{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);scrollbar-width:none}.sf-ba figure{scroll-snap-align:start}}
-.sf .sf-ba figure{margin:0;text-align:center;padding:clamp(.5rem,3vw,3rem) 0 1.25rem;border-radius:var(--sf-r);background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+.sf .sf-ba figure{margin:0;text-align:center;padding:clamp(.5rem,3vw,3rem) 0 1.25rem;border-radius:var(--sf-r);background:color-mix(in srgb,var(--ink) 3%,var(--bg))}
 .sf .sf-ba img{width:min(100%,400px);margin:0 auto}
 .sf-ba strong{display:block;color:var(--ink);font-size:var(--fs-xl)}
 
@@ -208,9 +229,10 @@ next:
 
 
 @media (max-width:760px){
-  .sf-hero{aspect-ratio:8/9;max-height:none}
+  .sf-hero{aspect-ratio:4/5;max-height:none}
+  .sf-word{top:9.5%!important} /* same spot on the deeper screenshot */
   .sf-set{width:94%;left:3%;top:7%;transform:none}
-  .sf-set__phone{width:52%;right:calc(2% + 10px);top:88%}
+  .sf-set__phone{width:54%;right:calc(2% + 10px);top:74%}
   .sf-live .film__btn{left:12px;bottom:34px}
   .sf .st-nums{grid-template-columns:1fr;gap:var(--g-5)}
   .sf .st-bleed img{object-position:55% 50%} /* the rider */
@@ -230,7 +252,7 @@ next:
 <section class="st st-hero cs sf sf-hero sf-live" aria-label="The Skate Farm website">
   <div class="sf-set">
     <span class="sf-desk"><span class="sf-screen">
-      <img src="assets/skatefarm/desk-home-blank-sm.webp" srcset="assets/skatefarm/desk-home-blank-sm.webp 1000w, assets/skatefarm/desk-home-blank.webp 2000w" sizes="(max-width:760px) 94vw, 72vw" width="2000" height="1250" alt="The Skate Farm home page on a desktop, the word SKATE across a yellow page." fetchpriority="high">
+      <picture><source media="(max-width:760px)" srcset="assets/skatefarm/desk-home-tall-sm.webp 900w, assets/skatefarm/desk-home-tall.webp 2000w" sizes="94vw" width="2000" height="1740"><img src="assets/skatefarm/desk-home-blank-sm.webp" srcset="assets/skatefarm/desk-home-blank-sm.webp 1000w, assets/skatefarm/desk-home-blank.webp 2000w" sizes="(max-width:760px) 94vw, 72vw" width="2000" height="1250" alt="The Skate Farm home page on a desktop, the word SKATE across a yellow page." fetchpriority="high"></picture>
       <div class="sf-word" role="group" aria-label="The word SKATE, with a drawing behind each letter">
         {%- for l in [["s",0,880,0,1,846,932,"a flaming skateboard"],["k",880,1787,916,28,855,888,"an inline skate"],["a",1787,2785,1803,22,1064,894,"a family of skaters"],["t",2785,3663,2700,28,930,888,"a scooter"],["e",3663,4435,3696,28,739,888,"a quad skate"]] %}{% set lw = l[2] - l[1] %}
         <button class="sf-letter" type="button" aria-pressed="false" aria-label="{{ l[0] | upper }}: {{ l[7] }}" style="left:{{ (l[1] / 44.35) | round(3) }}%;width:{{ (lw / 44.35) | round(3) }}%"><span class="sf-flip">
@@ -252,7 +274,8 @@ next:
   <div class="st">
     <div class="st-m__head">
       <h2 id="sf-story">Rebuilding the website.</h2>
-      <p>Tom runs the Skate Farm, and he coached my son. In June 2025 its website still said “Opening in 2024”, and booking was a bare link. So I started again, on Framer.</p>
+      <p>My son Fox has been skateboarding since he was six. We found Tom, a skateboard coach, and within a year he had set up his own skatepark. The Skate Farm is a community, and I offered to help.</p>
+      <p>By June 2025 its website still said “Opening in 2024”, and booking was a bare link. So I started again, on Framer.</p>
     </div>
   </div>
   <div class="st sf-ba">
@@ -281,12 +304,18 @@ next:
 <section class="st st-m cs sf" aria-labelledby="sf-nums">
   <div class="cs-intro">
     <h2 id="sf-nums">More people are finding it.</h2>
-    <p>Google Analytics, June 2025 to December 2026.</p>
+    <p>Monthly visits, from launch to the busiest month.</p>
   </div>
-  <dl class="cs-big">
-    <div><dt>People</dt><dd>38,000</dd></div>
-    <div><dt>Visits</dt><dd>89,000</dd></div>
+  <dl class="cs-big sf-grew">
+    <div><dt>June 2025, at launch</dt><dd>3,009</dd></div>
+    <div><dt>January 2026, busiest month</dt><dd>6,910</dd></div>
   </dl>
+  <p class="sf-times"><strong>2.3×</strong> the monthly visits</p>
+  <dl class="sf-totals">
+    <div><dt>People since launch</dt><dd>38,000</dd></div>
+    <div><dt>Visits since launch</dt><dd>89,000</dd></div>
+  </dl>
+  <p class="sf-fine">Google Analytics, June 2025 to December 2026. Before the rebuild, in April 2025, Tom counted 934 visits; that may not be counted the same way.</p>
 
   <div class="sf-block">
     <header><h3>From discovery to action.</h3><p>Google Business Profile · per four weeks</p></header>
@@ -305,16 +334,8 @@ next:
   </div>
 
   <div class="sf-block">
-    <header><h3>How site traffic changed.</h3><p>Monthly visits · selected months</p></header>
-    <div class="sf-traffic">
-      <dl class="sf-months">
-        <div><dt>April 2025</dt><dd><b>934</b> Old site</dd></div>
-        <div><dt>June 2025</dt><dd><b>3,009</b> New site launches</dd></div>
-        <div><dt>January 2026</dt><dd><b>6,910</b> Best month</dd></div>
-      </dl>
-      <dl class="sf-reviews"><div><dt>Google reviews</dt><dd><b>343</b> <span>About 20 when I started</span></dd></div></dl>
-    </div>
-    <p class="sf-fine">April 2025 is Tom’s own figure, so it may not be counted the same way. Later months are from Google Analytics.</p>
+    <header><h3>And people rate it.</h3><p>Google reviews</p></header>
+    <p class="sf-rate"><strong>343</strong> <span>reviews, up from about 20 when I started</span></p>
   </div>
 </section>
 
@@ -346,18 +367,18 @@ next:
       <p>New pages for lessons, parties and the team, new photos and drawings, tidier fonts and matching spacing, on a phone first.</p>
     </div>
     <div class="sf-tiles">
-      <figure class="sf-tile">{{ scroll("party", "The birthday parties page scrolling from top to bottom.") }}</figure>
+      <figure class="sf-t-xl sf-t-scr sf-tile">{{ scroll("party", "The birthday parties page scrolling from top to bottom.") }}</figure>
       <figure class="sf-tile sf-tile--pair">{{ iphone("page-about", "The About us page on an iPhone.") }}{{ iphone("page-lessons", "Lesson options and prices on an iPhone.") }}</figure>
-      <figure class="sf-tile">{{ dk("cal", "The week view of the booking calendar on a desktop.") }}</figure>
-      <figure class="sf-tile sf-tile--big">{{ iphone("cal-over30s", "Over 30s skate night in the calendar: £10, all abilities, 20 spaces left.") }}</figure>
-      <figure class="sf-tile sf-tile--art">{% for art in ["over-30s", "park-rats", "girls", "early-bird", "home-ed", "birthday"] %}<img src="assets/skatefarm/art-{{ art }}.webp" alt="{{ 'Drawings made for the session types.' if loop.first else '' }}" loading="lazy" decoding="async">{% endfor %}</figure>
-      <figure class="sf-tile">{{ dk("people", "The people behind the Farm: three coaches and the park dog.") }}</figure>
+      <figure class="sf-t-scr sf-tile">{{ dk("cal", "The week view of the booking calendar on a desktop.") }}</figure>
+      <figure class="sf-t-tall sf-tile sf-tile--big">{{ iphone("cal-over30s", "Over 30s skate night in the calendar: £10, all abilities, 20 spaces left.") }}</figure>
+      <figure class="sf-t-scr sf-tile">{{ dk("community", "A park for the community, by the community.") }}</figure>
+      <figure class="sf-t-scr sf-tile">{{ dk("people", "The people behind the Farm: three coaches and the park dog.") }}</figure>
       <figure class="sf-tile sf-tile--pair">{{ iphone("page-girls", "The women and girls sessions page on an iPhone.") }}{{ iphone("page-diff", "What makes the Skate Farm different, on an iPhone.") }}</figure>
-      <figure class="sf-tile">{{ dk("lessons", "Lesson options and prices on a desktop.") }}</figure>
       <figure class="sf-tile sf-tile--sun"><img src="assets/skatefarm/skate-s-back.webp" width="510" height="503" alt="A drawing of a skateboard with flames coming off it." loading="lazy" decoding="async"></figure>
-      <figure class="sf-tile">{{ dk("community", "A park for the community, by the community.") }}</figure>
       <figure class="sf-tile sf-tile--pair">{{ iphone("page-what", "What we do: sessions, lessons and parties, on an iPhone.") }}{{ iphone("page-parties", "Party packages on an iPhone.") }}</figure>
-      <figure class="sf-tile">{{ scroll("sessions", "The Sessions page scrolling from top to bottom, pausing on each section.") }}</figure>
+      <figure class="sf-t-wide sf-tile sf-tile--art">{% for art in ["over-30s", "park-rats", "girls", "early-bird", "home-ed", "birthday"] %}<img src="assets/skatefarm/art-{{ art }}.webp" alt="{{ 'Drawings made for the session types.' if loop.first else '' }}" loading="lazy" decoding="async">{% endfor %}</figure>
+      <figure class="sf-t-scr sf-tile">{{ dk("lessons", "Lesson options and prices on a desktop.") }}</figure>
+      <figure class="sf-t-wide sf-t-scr sf-tile">{{ scroll("sessions", "The Sessions page scrolling from top to bottom, pausing on each section.") }}</figure>
     </div>
   </div>
   <div class="cs-gap sf-wide">
@@ -534,6 +555,60 @@ next:
     for (const e of entries) { const f = films.find((x) => x.el === e.target); f.seen = e.isIntersecting; sync(f); }
   }, { threshold: .15 });
   films.forEach((f) => io.observe(f.el));
+})();
+</script>
+<script>
+// the big totals spin up like a fruit machine, once, when they're first seen
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const list = document.querySelector(".sf .cs-big");
+  const figures = [...list.querySelectorAll("dd")].map((dd) => {
+    const text = dd.textContent;
+    dd.setAttribute("aria-label", text);
+    let n = 0;
+    dd.innerHTML = [...text].map((c) => {
+      if (!/\d/.test(c)) return '<span class="sf-char" aria-hidden="true">' + c + "</span>";
+      // two or more full turns, each reel a little longer than the one before
+      const end = 20 + +c, i = n++;
+      const strip = Array.from({ length: end + 1 }, (_, k) => "<i>" + (k % 10) + "</i>").join("");
+      return '<span class="sf-slot" aria-hidden="true" style="--t:' + (1.1 + i * .22) + 's"><span data-end="' + end + '">' + strip + "</span></span>";
+    }).join("");
+    return { dd, text };
+  });
+  new IntersectionObserver(([e], io) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    list.querySelectorAll("[data-end]").forEach((r) => { r.style.transform = "translateY(-" + r.dataset.end + "em)"; });
+    // back to plain text once it's landed, so kerning and copying are normal
+    setTimeout(() => figures.forEach(({ dd, text }) => { dd.textContent = text; dd.removeAttribute("aria-label"); }), 2400);
+  }, { threshold: .9 }).observe(list);
+})();
+</script>
+<script>
+// on phones the calendar strip drifts along slowly, to show there's more;
+// the first touch stops it for good
+(() => {
+  const t = document.querySelector(".sf-sun .reel__track");
+  if (!t || !matchMedia("(max-width:760px)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  let raf = 0, last = 0, x = 0, done = false;
+  const step = (now) => {
+    if (last) {
+      x += Math.min(now - last, 100) * .022; // 22px a second
+      t.scrollLeft = x;
+      if (x >= t.scrollWidth - t.clientWidth) return stop();
+    }
+    last = now; raf = requestAnimationFrame(step);
+  };
+  const pause = () => { cancelAnimationFrame(raf); raf = 0; last = 0; };
+  const stop = () => { done = true; pause(); };
+  ["pointerdown", "touchstart", "wheel", "keydown", "focusin"].forEach((e) => t.addEventListener(e, stop, { once: true, passive: true }));
+  ["touchmove", "wheel", "keydown"].forEach((e) => t.addEventListener(e, () => { t.style.scrollSnapType = ""; }, { once: true, passive: true }));
+  new IntersectionObserver(([e]) => {
+    if (done) return;
+    if (!e.isIntersecting) return pause();
+    x = t.scrollLeft; t.style.scrollSnapType = "none"; // snapping would fight the drift
+    if (!raf) raf = requestAnimationFrame(step);
+  }, { threshold: .5 }).observe(t);
 })();
 </script>
 <script>
