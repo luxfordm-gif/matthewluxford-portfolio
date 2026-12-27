@@ -1,72 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 112" role="img" aria-label="Vintage navy enamel and brushed brass torch">
- <defs>
-  <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#111823"/><stop offset=".16" stop-color="#33465b"/><stop offset=".32" stop-color="#1b3049"/><stop offset=".56" stop-color="#0b1e35"/><stop offset=".83" stop-color="#09111c"/><stop offset="1" stop-color="#2d3945"/>
-  </linearGradient>
-  <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#73512c"/><stop offset=".13" stop-color="#b88b4c"/><stop offset=".25" stop-color="#f5ddb0"/><stop offset=".34" stop-color="#d6af72"/><stop offset=".52" stop-color="#957044"/><stop offset=".73" stop-color="#a97a3c"/><stop offset=".89" stop-color="#e9cb91"/><stop offset="1" stop-color="#6d502b"/>
-  </linearGradient>
-  <linearGradient id="brushed" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#f7e7c8"/><stop offset=".37" stop-color="#cba771"/><stop offset=".65" stop-color="#927049"/><stop offset="1" stop-color="#dfc394"/>
-  </linearGradient>
-  <radialGradient id="glass" cx=".33" cy=".31" r=".83">
-    <stop offset="0" stop-color="#f8df9b"/><stop offset=".19" stop-color="#64747e"/><stop offset=".53" stop-color="#9babb0"/><stop offset=".86" stop-color="#d6ded9"/><stop offset="1" stop-color="#3e4c55"/>
-  </radialGradient>
-  <linearGradient id="lens-sheen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity=".38"/><stop offset=".41" stop-color="#dbe9ee" stop-opacity=".07"/><stop offset=".75" stop-color="#ffffff" stop-opacity=".01"/><stop offset="1" stop-color="#aac4d4" stop-opacity=".25"/></linearGradient>
-  <clipPath id="lens-clip"><ellipse cx="29" cy="56" rx="10.6" ry="30.8"/></clipPath>
-  <linearGradient id="switch" x1="0" y1="0" x2="0" y2="1">
-    <stop stop-color="#475665"/><stop offset=".4" stop-color="#1d242a"/><stop offset="1" stop-color="#090f15"/>
-  </linearGradient>
-  <linearGradient id="grip" x1="0" y1="0" x2="0" y2="1">
-    <stop stop-color="#273748"/><stop offset=".5" stop-color="#0b1928"/><stop offset="1" stop-color="#1a2732"/>
-  </linearGradient>
-  <pattern id="knurl" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-    <path d="M0 0V5M2.5 0V5" stroke="#b8c0c8" stroke-opacity=".13" stroke-width=".55"/>
-    <path d="M0 2.5H5" stroke="#000" stroke-opacity=".5" stroke-width=".5"/>
-  </pattern>
- </defs>
- <!-- Main body: shaped like a real manufactured cylinder, not a flat emoji. -->
- <path d="M83 35Q88 32 97 32H207Q224 32 226 45V67Q224 80 207 80H97Q88 80 83 77Z" fill="url(#body)" stroke="#101923" stroke-width="1.6"/>
- <path d="M97 38H201Q212 38 216 41" fill="none" stroke="#b8c8df" stroke-width="1.5" opacity=".4"/>
- <path d="M98 73H204" stroke="#090d15" stroke-width="1.4" opacity=".7"/>
- <!-- Textured grip sleeve -->
- <path d="M142 33H201Q206 33 207 39V73Q206 79 201 79H142Z" fill="url(#grip)" stroke="#122233" stroke-width="1"/>
- <path d="M142 35H201Q204 35 204 39V73Q204 77 201 77H142Z" fill="url(#knurl)"/>
- <path d="M142 34V78M145 34V78M200 34V78" stroke="#708090" stroke-opacity=".42" stroke-width="1"/>
- <!-- Tail cap and machined brass collar -->
- <path d="M205 32H214Q230 32 231 46V66Q230 80 214 80H205Z" fill="url(#body)" stroke="#111922" stroke-width="1.2"/>
- <path d="M205 32H212V80H205Z" fill="url(#brass)" stroke="#6c502d" stroke-width=".7"/>
- <path d="M215 35H219Q225 36 227 42" fill="none" stroke="#a0b1c0" stroke-opacity=".46" stroke-width="1.1"/>
- <path d="M218 77Q226 75 228 68" fill="none" stroke="#030a12" stroke-opacity=".8"/>
- <!-- Tapered head, split into brass rings and dark navy enamel bell -->
- <path d="M40 19H48Q59 19 72 30L92 40V72L72 82Q59 93 48 93H40Z" fill="url(#body)" stroke="#16202a" stroke-width="1.5"/>
- <path d="M49 25Q59 27 70 35L87 44" fill="none" stroke="#c3cee5" stroke-opacity=".42" stroke-width="1.5"/>
- <path d="M49 87Q63 84 85 72" fill="none" stroke="#050b15" stroke-opacity=".68" stroke-width="1.4"/>
- <path d="M82 33L94 37V75L82 79Z" fill="url(#brass)" stroke="#725432" stroke-width=".9"/>
- <path d="M87 37V75" stroke="#f2d5a0" stroke-opacity=".65" stroke-width=".9"/>
- <!-- Machined bezel: side surface matches the exact front ellipse. -->
- <path d="M29 19H44A14.5 37 0 0 1 44 93H29Z" fill="url(#brass)" stroke="#70512f" stroke-width="1"/>
- <path d="M40 20A14.5 36 0 0 1 40 92" fill="none" stroke="#785b35" stroke-width=".95" opacity=".65"/>
- <path d="M43 21A14.2 35 0 0 1 43 91" fill="none" stroke="#f0cf91" stroke-width=".8" opacity=".7"/>
- <!-- Concentric, recessed glass and a metallic reflector; no raised glowing oval. -->
- <ellipse cx="29" cy="56" rx="14.5" ry="37" fill="url(#brushed)" stroke="#5c462e" stroke-width="1.15"/>
- <ellipse cx="29" cy="56" rx="11.9" ry="33.3" fill="#283139" stroke="#765b36" stroke-width=".8"/>
- <ellipse cx="29" cy="56" rx="10.6" ry="30.8" fill="url(#glass)" stroke="#a6ada9" stroke-width=".55"/>
- <g clip-path="url(#lens-clip)">
-   <path d="M29 56L19 40Q19 27 29 25Z" fill="#e9f1f0" opacity=".25"/>
-   <path d="M29 56L39 39V70Z" fill="#35444d" opacity=".32"/>
-   <path d="M29 56L29 87Q20 87 19 71Z" fill="#e4eee8" opacity=".17"/>
-   <ellipse cx="29" cy="56" rx="2.9" ry="7.3" fill="#fff2bd" stroke="#b49e70" stroke-width=".55"/>
-   <ellipse cx="29" cy="56" rx="1.35" ry="3.7" fill="#fffbdf"/>
-   <ellipse cx="29" cy="56" rx="10.6" ry="30.8" fill="url(#lens-sheen)"/>
-   <path d="M19 33L37 26M18 40L37 33" fill="none" stroke="#fff" stroke-opacity=".36" stroke-width="1.7"/>
-   <path d="M23 77Q28 86 33 79" fill="none" stroke="#e5f0ee" stroke-width="1" stroke-opacity=".6" stroke-linecap="round"/>
- </g>
- <path d="M24 22A14.5 36.8 0 0 1 28 19.3" fill="none" stroke="#fff0c8" stroke-width=".9" stroke-linecap="round"/>
- <!-- Discreet mechanical switch -->
- <rect x="108" y="25.5" width="23" height="12" rx="5.5" fill="url(#brass)" stroke="#675135" stroke-width="1"/>
- <rect x="112" y="26" width="15" height="8" rx="3.2" fill="url(#switch)" stroke="#10171d" stroke-width=".65"/>
- <path d="M115 28H124" stroke="#73818b" stroke-width="1" stroke-linecap="round" opacity=".7"/>
- <!-- Tiny seam and bright highlights -->
- <path d="M98 35V77" stroke="#466075" stroke-opacity=".45" stroke-width="1"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 112" role="img" aria-label="02 - Workshop"><defs>
+<linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#111c2a"/><stop offset=".18" stop-color="#42617f"/><stop offset=".33" stop-color="#243e59"/><stop offset=".56" stop-color="#142a40"/><stop offset=".83" stop-color="#0c1a2a"/><stop offset="1" stop-color="#263745"/></linearGradient>
+<linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#654a2d"/><stop offset=".15" stop-color="#b99a68"/><stop offset=".28" stop-color="#eddbb1"/><stop offset=".39" stop-color="#c7a46f"/><stop offset=".59" stop-color="#907047"/><stop offset=".83" stop-color="#ddbc80"/><stop offset="1" stop-color="#795b36"/></linearGradient>
+<linearGradient id="bevel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4e3bc"/><stop offset=".33" stop-color="#b18b53"/><stop offset=".65" stop-color="#84643b"/><stop offset="1" stop-color="#e3c58c"/></linearGradient>
+<linearGradient id="slate" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#131a1d"/><stop offset=".18" stop-color="#65717a"/><stop offset=".34" stop-color="#3d4b55"/><stop offset=".6" stop-color="#222c35"/><stop offset=".85" stop-color="#0f161d"/><stop offset="1" stop-color="#53616b"/></linearGradient>
+<linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#867968"/><stop offset=".18" stop-color="#f7f1df"/><stop offset=".31" stop-color="#e7dfca"/><stop offset=".64" stop-color="#d4c9b2"/><stop offset=".85" stop-color="#b4a78d"/><stop offset="1" stop-color="#ecdfc5"/></linearGradient>
+<linearGradient id="leather" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3c2a20"/><stop offset=".23" stop-color="#895f41"/><stop offset=".47" stop-color="#65452f"/><stop offset=".82" stop-color="#362920"/><stop offset="1" stop-color="#5b4531"/></linearGradient>
+<radialGradient id="glass" cx=".45" cy=".46" r=".67"><stop stop-color="#e7ce8e"/><stop offset=".18" stop-color="#72838b"/><stop offset=".53" stop-color="#aab8bc"/><stop offset=".84" stop-color="#d8ded8"/><stop offset="1" stop-color="#35434d"/></radialGradient>
+<linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="white" stop-opacity=".42"/><stop offset=".45" stop-color="white" stop-opacity=".05"/><stop offset="1" stop-color="#b2d2db" stop-opacity=".16"/></linearGradient>
+<pattern id="grain" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0L6 6M6 0L0 6" stroke="#f6e7c5" stroke-opacity=".11" stroke-width=".5"/><circle cx="3" cy="3" r=".6" fill="#161313" opacity=".5"/></pattern>
+</defs><path d="M88 31H192Q214 31 218 42V70Q214 81 192 81H88Z" fill="url(#slate)" stroke="#17212a" stroke-width="1.1" /><path d="M47 17H65L89 28Q96 32 96 40V72Q96 80 89 84L65 95H47Z" fill="url(#navy)" stroke="#17212a" stroke-width="1.1" /><path d="M57 19H66L87 29V34L66 25H57Z" fill="#54728b" stroke="#1e3246" stroke-width="0.65" /><path d="M89 30H97V82H89Z" fill="url(#brass)" stroke="#705735" stroke-width="0.65" /><path d="M122 31H190V81H122Z" fill="url(#navy)" stroke="#101d2a" stroke-width="1.1" /><path d="M126 32H130V80H126Z" fill="url(#slate)" stroke="#13212c" stroke-width="0.45" /><path d="M127 35V77" fill="none" stroke="#9cabb6" stroke-width="0.6" opacity="0.3" stroke-linecap="round"/><path d="M134 32H138V80H134Z" fill="url(#slate)" stroke="#13212c" stroke-width="0.45" /><path d="M135 35V77" fill="none" stroke="#9cabb6" stroke-width="0.6" opacity="0.3" stroke-linecap="round"/><path d="M142 32H146V80H142Z" fill="url(#slate)" stroke="#13212c" stroke-width="0.45" /><path d="M143 35V77" fill="none" stroke="#9cabb6" stroke-width="0.6" opacity="0.3" stroke-linecap="round"/><path d="M150 32H154V80H150Z" fill="url(#slate)" stroke="#13212c" stroke-width="0.45" /><path d="M151 35V77" fill="none" stroke="#9cabb6" stroke-width="0.6" opacity="0.3" stroke-linecap="round"/><path d="M158 32H162V80H158Z" fill="url(#slate)" stroke="#13212c" stroke-width="0.45" /><path d="M159 35V77" fill="none" stroke="#9cabb6" stroke-width="0.6" opacity="0.3" stroke-linecap="round"/><path d="M166 32H170V80H166Z" fill="url(#slate)" stroke="#13212c" stroke-width="0.45" /><path d="M167 35V77" fill="none" stroke="#9cabb6" stroke-width="0.6" opacity="0.3" stroke-linecap="round"/><path d="M174 32H178V80H174Z" fill="url(#slate)" stroke="#13212c" stroke-width="0.45" /><path d="M175 35V77" fill="none" stroke="#9cabb6" stroke-width="0.6" opacity="0.3" stroke-linecap="round"/><path d="M182 32H186V80H182Z" fill="url(#slate)" stroke="#13212c" stroke-width="0.45" /><path d="M183 35V77" fill="none" stroke="#9cabb6" stroke-width="0.6" opacity="0.3" stroke-linecap="round"/><path d="M192 31H200V81H192Z" fill="url(#brass)" stroke="#705735" stroke-width="0.65" /><path d="M200 31H204Q219 32 220 43V69Q219 80 204 81H200Z" fill="url(#navy)" stroke="#16232e" stroke-width="1.1" /><rect x="101" y="25" width="18" height="10" rx="5" fill="url(#brass)" stroke="#685333" stroke-width=".8"/><rect x="105" y="26" width="10" height="6.5" rx="3" fill="#15232e"/><path d="M108 27.5H113" fill="none" stroke="#90a5b4" stroke-width="0.8" opacity="0.65" stroke-linecap="round"/>
+    <path d="M29 17H50A3.6 39 0 0 1 50 95H29Z" fill="url(#brass)" stroke="#6c5233" stroke-width=".8"/>
+    <path d="M48 19A2.6 37 0 0 1 48 93" fill="none" stroke="#f3ddaa" stroke-width=".8" opacity=".65"/>
+    <ellipse cx="29" cy="56" rx="3.6" ry="39" fill="url(#bevel)" stroke="#604b2f" stroke-width=".8"/>
+    <ellipse cx="29" cy="56" rx="2.7" ry="36" fill="#424c4e" stroke="#927751" stroke-width=".45"/>
+    <ellipse cx="29" cy="56" rx="1.9500000000000002" ry="33.5" fill="url(#glass)" stroke="#d4d4c4" stroke-width=".35"/>
+    <clipPath id="face"><ellipse cx="29" cy="56" rx="1.9500000000000002" ry="33.5"/></clipPath>
+    <g clip-path="url(#face)">
+       <ellipse cx="29" cy="56" rx="0.7215" ry="12" fill="#f7e9ac" opacity=".75"/>
+       <ellipse cx="29" cy="56" rx="0.25350000000000006" ry="4.5" fill="#fff8d6"/>
+       <path d="M27.05 33L30.95 26" fill="none" stroke="#fff" stroke-width="1.1" opacity=".5"/>
+       <ellipse cx="29" cy="56" rx="1.9500000000000002" ry="33.5" fill="url(#shine)"/>
+    </g></svg>
