@@ -1,0 +1,6 @@
+[
+  { "id": "film-family", "name": "Be Christmas ready", "line": "The River Fox advert for homes.", "file": "christmas-ready-family-wide", "phone": "christmas-ready-family-tall", "w": 16, "h": 9, "sound": false },
+  { "id": "film-pizzeria", "name": "Be Christmas ready: businesses", "line": "The River Fox advert for businesses.", "file": "christmas-ready-pizzeria-wide", "w": 16, "h": 9, "sound": false },
+  { "id": "film-carols", "name": "Don't DIY it: the carol singers", "line": "From the River Fox campaign. Carol singers, then no garland.", "file": "diy-carol-singers", "w": 9, "h": 16, "sound": true },
+  { "id": "film-dog", "name": "Don't DIY it: the dog", "line": "From the River Fox campaign. One squirrel, one dog, one garland.", "file": "diy-dog-and-squirrel", "w": 9, "h": 16, "sound": true }
+]
