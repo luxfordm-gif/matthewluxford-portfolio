@@ -36,16 +36,17 @@ next:
 {# One of our own 3D iPhones (scripts/phone). #}
 {% macro iphone(file, alt, cls) %}<img class="{{ cls }}" src="assets/skatefarm/{{ file }}-iphone.webp" width="1000" height="1794" alt="{{ alt }}" loading="lazy" decoding="async" draggable="false">{% endmacro %}
 {% macro paper(mod) %}<svg class="sf-tear {{ mod }}" viewBox="0 0 1440 28" aria-hidden="true"><path d="M 0 10.0 L 13 18.6 L 23 19.3 L 41 13.4 L 49 18.4 L 57 19.5 L 63 16.7 L 78 20.7 L 87 16.0 L 106 14.2 L 119 13.3 L 130 19.3 L 148 15.4 L 161 18.8 L 180 8.7 L 191 14.2 L 197 12.3 L 211 13.8 L 230 9.8 L 242 8.1 L 254 13.4 L 270 7.6 L 281 8.2 L 298 14.6 L 308 6.7 L 326 7.1 L 333 13.5 L 348 16.9 L 359 17.4 L 371 17.0 L 386 12.8 L 392 11.8 L 411 14.0 L 420 14.8 L 436 9.1 L 455 11.4 L 461 7.8 L 473 12.7 L 487 9.6 L 506 7.1 L 522 6.8 L 535 6.1 L 546 7.8 L 563 7.8 L 579 6.8 L 590 11.2 L 610 11.0 L 626 9.3 L 632 8.7 L 649 9.7 L 657 11.2 L 669 12.9 L 685 17.2 L 705 19.6 L 721 13.2 L 731 16.2 L 749 14.2 L 766 15.6 L 774 12.7 L 791 12.0 L 809 15.9 L 825 13.7 L 841 9.7 L 861 10.4 L 881 14.2 L 894 10.0 L 907 14.9 L 916 7.5 L 933 7.5 L 942 13.4 L 952 10.7 L 967 8.7 L 986 15.3 L 1005 17.0 L 1013 12.8 L 1024 16.8 L 1044 13.2 L 1054 16.9 L 1073 14.1 L 1085 10.1 L 1092 17.5 L 1105 16.5 L 1113 8.1 L 1123 13.9 L 1143 13.1 L 1158 12.6 L 1178 3.6 L 1194 10.9 L 1207 5.1 L 1214 2.3 L 1224 2 L 1236 8.6 L 1253 8.4 L 1265 5.0 L 1279 11.0 L 1288 5.2 L 1308 10.7 L 1322 13.4 L 1335 10.9 L 1353 9.9 L 1360 16.5 L 1370 17.3 L 1384 14.2 L 1403 11.1 L 1412 12.0 L 1424 19.2 L 1437 18.0 L 1440 18.0 L 1440 28 L 0 28 Z"/></svg>{% endmacro %}
-{% macro desk(file, alt) %}<span class="sf-desk"><img src="assets/skatefarm/{{ file }}-sm.webp" srcset="assets/skatefarm/{{ file }}-sm.webp 1000w, assets/skatefarm/{{ file }}.webp 2000w" sizes="(max-width:760px) 80vw, 60vw" width="2000" height="1125" alt="{{ alt }}" decoding="async"></span>{% endmacro %}
+{% macro desk(file, alt) %}<span class="cs-desk sf-desk"><img src="assets/skatefarm/{{ file }}-sm.webp" srcset="assets/skatefarm/{{ file }}-sm.webp 1000w, assets/skatefarm/{{ file }}.webp 2000w" sizes="(max-width:760px) 80vw, 60vw" width="2000" height="1125" alt="{{ alt }}" decoding="async"></span>{% endmacro %}
 
-{% macro scroll(file, alt) %}<span class="sf-desk"><span class="film sf-vid"><video data-src="assets/skatefarm/{{ file }}-scroll.mp4" poster="assets/skatefarm/{{ file }}-scroll.webp" width="1200" height="750" muted loop playsinline preload="none" aria-label="{{ alt }}"></video><button class="film__btn" type="button" aria-label="Play: {{ alt }}"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></span></span>{% endmacro %}
+{% macro scroll(file, alt) %}<span class="cs-desk sf-desk"><span class="film sf-vid"><video data-src="assets/skatefarm/{{ file }}-scroll.mp4" poster="assets/skatefarm/{{ file }}-scroll.webp" width="1200" height="750" muted loop playsinline preload="none" aria-label="{{ alt }}"></video><button class="film__btn" type="button" aria-label="Play: {{ alt }}"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></span></span>{% endmacro %}
 
-{% macro dk(file, alt) %}<span class="sf-desk"><img src="assets/skatefarm/d-{{ file }}-sm.webp" srcset="assets/skatefarm/d-{{ file }}-sm.webp 900w, assets/skatefarm/d-{{ file }}.webp 1800w" sizes="(max-width:760px) 80vw, 55vw" width="1800" height="1125" alt="{{ alt }}" loading="lazy" decoding="async" draggable="false"></span>{% endmacro %}
+{% macro dk(file, alt) %}<span class="cs-desk sf-desk"><img src="assets/skatefarm/d-{{ file }}-sm.webp" srcset="assets/skatefarm/d-{{ file }}-sm.webp 900w, assets/skatefarm/d-{{ file }}.webp 1800w" sizes="(max-width:760px) 80vw, 55vw" width="1800" height="1125" alt="{{ alt }}" loading="lazy" decoding="async" draggable="false"></span>{% endmacro %}
 
 {% block pageStyles %}
 {{ super() }}
 {% include "partials/case-story.njk" %}
 {% include "partials/case-pattern.njk" %}
+{% include "partials/case-tiles.njk" %}
 <style>
 /* Skate Farm only. The head, icon strip, section heads, spacing, captions and
    carousels are the shared ones (layouts/case.njk, partials/case-story.njk). */
@@ -68,8 +69,6 @@ next:
 .sf-set{position:absolute;left:50%;top:8%;width:min(72%,142vh);transform:translateX(-56%)}
 .sf-set__phone{position:absolute;right:calc(-20% + 10px);top:25%;width:25%}
 .sf-hero img{display:block;height:auto}
-.sf-desk{--sf-screen-r:clamp(4px,.7vw,12px);display:block;padding:1.1%;border-radius:clamp(8px,1.3vw,22px);background:#0b0b0b;box-shadow:0 40px 70px -35px rgba(0,0,0,.45)} /* fixed */
-.sf-desk > img{display:block;width:100%;height:auto;border-radius:var(--sf-screen-r)}
 .sf-screen{position:relative;display:block}
 .sf-screen > picture{display:block}
 .sf-screen > picture > img{display:block;width:100%;height:auto;border-radius:clamp(4px,.7vw,12px)}
@@ -136,39 +135,10 @@ next:
 /* phones: narrow enough that the next page peeks in */
 @media (max-width:760px){.sf-wide .reel__item{padding-inline:1.25rem}.sf-wide .sf-desk{width:min(calc(100vw - 112px),480px)}}
 
-/* the grid: one quiet tile per picture */
-.sf-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.4vw,24px)}
-.sf .sf-tile{aspect-ratio:3/2;margin:0;display:flex;align-items:center;justify-content:center;gap:4%;overflow:hidden;border-radius:clamp(10px,1vw,16px);background:color-mix(in srgb,var(--ink) 3%,var(--bg))}
-.sf-tile .sf-desk{width:66%;border-radius:clamp(5px,.6vw,10px);box-shadow:0 18px 30px -18px rgba(0,0,0,.4)} /* fixed */
-.sf-tile .sf-desk{--sf-screen-r:clamp(3px,.35vw,6px)}
-.sf-tile--pair img{width:27%;margin-bottom:-3%}
-.sf-tile--big{align-items:flex-start!important}
-.sf-tile--big img{width:62%;margin-top:3%}
-.sf-tile--art{display:grid!important;grid-template-columns:repeat(3,26%);place-content:center}
-.sf-tile--art img{width:100%}
-/* each drawing grows a little under the pointer, or a finger */
-.sf-tile--art img{transition:transform .3s cubic-bezier(.2,.72,.22,1)}
-@media (hover:hover){.sf-tile--art img:hover{transform:scale(1.12)}}
-.sf-tile--art img:active{transform:scale(1.12)}
-@media (prefers-reduced-motion:reduce){.sf-tile--art img{transition:none}}
+/* the one tile in the park's yellow */
 .sf .sf-tile--sun{background:var(--sf-sun)}
 .sf-tile--sun img{width:36%}
-/* some tiles take more room: one double, one tall, two wide. The single
-   tiles set the row height and the larger ones stretch to fill it. */
-@media (min-width:761px){
-  .sf .sf-t-xl{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
-  .sf .sf-t-tall{grid-row:span 2;aspect-ratio:auto}
-  .sf .sf-t-wide{grid-column:span 2;aspect-ratio:auto}
-  .sf-t-xl .sf-desk{width:82%}
-  .sf-t-tall img{width:78%;margin-top:14%}
-  .sf-t-wide .sf-desk{width:46%}
-  .sf .sf-t-wide.sf-tile--art{grid-template-columns:repeat(6,13%)}
-}
-@media (max-width:760px){
-  .sf-tiles{grid-template-columns:1fr 1fr;grid-auto-flow:row dense}.sf .sf-tile{aspect-ratio:1}
-  .sf .sf-t-scr{grid-column:1 / -1;aspect-ratio:3/2} /* desktop screens get the full width */
-  .sf-tile .sf-desk{width:84%}.sf-tile--pair img{width:42%}.sf-tile--big img{width:88%}.sf-tile--sun img{width:54%}
-}
+@media (max-width:760px){.sf-tile--sun img{width:54%}}
 
 /* before and after, side by side at every size */
 .sf-ba{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.5rem,1.6vw,1.5rem)}
@@ -188,11 +158,10 @@ next:
 
 .sf-torn{position:relative;overflow:hidden}
 
-.sf-desk .film,.reel .sf-desk .film{display:block;width:100%;height:auto;min-height:0;aspect-ratio:16/10;border-radius:var(--sf-screen-r);overflow:hidden;isolation:isolate} /* the shared reel makes .film a tall phone video */
+.sf-desk .film,.reel .sf-desk .film{display:block;width:100%;height:auto;min-height:0;aspect-ratio:16/10;border-radius:var(--screen-r);overflow:hidden;isolation:isolate} /* the shared reel makes .film a tall phone video */
 .sf-desk .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1} /* out of flow, so its own 750px cannot stretch the frame */
 .sf-desk .film__btn{width:30px;height:30px;right:8px;bottom:8px}
 .sf-desk .film__btn::after{content:"";position:absolute;inset:-7px} /* 44px to tap */
-.sf-tile .sf-desk .film{border-radius:clamp(3px,.35vw,6px)}
 .sf-vid.is-playing .i-play{display:none}
 .sf-vid.is-playing .i-pause{display:block}
 /* a film on a rendered phone: the figures are the screen's place in the render */
@@ -204,11 +173,6 @@ next:
 .page .sf .cs-visit{padding-bottom:var(--cs-sec)}
 .sf-sun + .sf-torn{display:block;line-height:0}
 @media (min-width:1600px){.sf .st-bleed img{object-position:55% 15%}} /* wide crops keep the rider's head */
-.sf .st-screens__phone{height:clamp(440px,40vw,620px)}
-/* calendar labels: the same air above (from the phone's shadow) as below */
-.sf .reel__item .st-screens__phone{margin-bottom:-1rem}
-.sf .reel__item:has(.st-screens__phone){padding-bottom:clamp(1.5rem,2.5vw,2rem)}
-
 /* the fun */
 .sf-fun .film__btn{background:#102d1a} /* fixed */
 .sf-fun .film__btn:focus-visible{outline-color:#102d1a} /* fixed */
@@ -257,7 +221,7 @@ next:
 {% endset %}
 <section class="st st-hero cs sf sf-hero sf-live" aria-label="The Skate Farm website">
   <div class="sf-set">
-    <span class="sf-desk"><span class="sf-screen">
+    <span class="cs-desk sf-desk"><span class="sf-screen">
       <picture><source media="(max-width:760px)" srcset="assets/skatefarm/desk-home-tall-sm.webp 900w, assets/skatefarm/desk-home-tall.webp 2000w" sizes="94vw" width="2000" height="1740"><img src="assets/skatefarm/desk-home-blank-sm.webp" srcset="assets/skatefarm/desk-home-blank-sm.webp 1000w, assets/skatefarm/desk-home-blank.webp 2000w" sizes="(max-width:760px) 94vw, 72vw" width="2000" height="1250" alt="The Skate Farm home page on a desktop, the word SKATE across a yellow page." fetchpriority="high"></picture>
       <div class="sf-word" role="group" aria-label="The word SKATE, with a drawing behind each letter">
         {%- for l in [["s",0,880,0,1,846,932,"a flaming skateboard"],["k",880,1787,916,28,855,888,"an inline skate"],["a",1787,2785,1803,22,1064,894,"a family of skaters"],["t",2785,3663,2700,28,930,888,"a scooter"],["e",3663,4435,3696,28,739,888,"a quad skate"]] %}{% set lw = l[2] - l[1] %}
@@ -372,19 +336,19 @@ next:
       <h2 id="sf-more">And the rest of the site.</h2>
       <p>New pages for lessons, parties and the team, new photos and drawings, tidier fonts and matching spacing, on a phone first.</p>
     </div>
-    <div class="sf-tiles">
-      <figure class="sf-t-xl sf-t-scr sf-tile">{{ scroll("party", "The birthday parties page scrolling from top to bottom.") }}</figure>
-      <figure class="sf-tile sf-tile--pair">{{ iphone("page-about", "The About us page on an iPhone.") }}{{ iphone("page-lessons", "Lesson options and prices on an iPhone.") }}</figure>
-      <figure class="sf-t-scr sf-tile">{{ dk("cal", "The week view of the booking calendar on a desktop.") }}</figure>
-      <figure class="sf-t-tall sf-tile sf-tile--big">{{ iphone("cal-over30s", "Over 30s skate night in the calendar: £10, all abilities, 20 spaces left.") }}</figure>
-      <figure class="sf-t-scr sf-tile">{{ dk("community", "A park for the community, by the community.") }}</figure>
-      <figure class="sf-t-scr sf-tile">{{ dk("people", "The people behind the Farm: three coaches and the park dog.") }}</figure>
-      <figure class="sf-tile sf-tile--pair">{{ iphone("page-girls", "The women and girls sessions page on an iPhone.") }}{{ iphone("page-diff", "What makes the Skate Farm different, on an iPhone.") }}</figure>
-      <figure class="sf-tile sf-tile--sun"><img src="assets/skatefarm/skate-s-back.webp" width="510" height="503" alt="A drawing of a skateboard with flames coming off it." loading="lazy" decoding="async"></figure>
-      <figure class="sf-tile sf-tile--pair">{{ iphone("page-what", "What we do: sessions, lessons and parties, on an iPhone.") }}{{ iphone("page-parties", "Party packages on an iPhone.") }}</figure>
-      <figure class="sf-t-wide sf-tile sf-tile--art">{% for art in ["over-30s", "park-rats", "girls", "early-bird", "home-ed", "birthday"] %}<img src="assets/skatefarm/art-{{ art }}.webp" alt="{{ 'Drawings made for the session types.' if loop.first else '' }}" loading="lazy" decoding="async">{% endfor %}</figure>
-      <figure class="sf-t-scr sf-tile">{{ dk("lessons", "Lesson options and prices on a desktop.") }}</figure>
-      <figure class="sf-t-wide sf-t-scr sf-tile">{{ scroll("sessions", "The Sessions page scrolling from top to bottom, pausing on each section.") }}</figure>
+    <div class="cs-tiles">
+      <figure class="cs-t-xl cs-t-scr cs-tile">{{ scroll("party", "The birthday parties page scrolling from top to bottom.") }}</figure>
+      <figure class="cs-tile cs-tile--pair">{{ iphone("page-about", "The About us page on an iPhone.") }}{{ iphone("page-lessons", "Lesson options and prices on an iPhone.") }}</figure>
+      <figure class="cs-t-scr cs-tile">{{ dk("cal", "The week view of the booking calendar on a desktop.") }}</figure>
+      <figure class="cs-t-tall cs-tile cs-tile--big">{{ iphone("cal-over30s", "Over 30s skate night in the calendar: £10, all abilities, 20 spaces left.") }}</figure>
+      <figure class="cs-t-scr cs-tile">{{ dk("community", "A park for the community, by the community.") }}</figure>
+      <figure class="cs-t-scr cs-tile">{{ dk("people", "The people behind the Farm: three coaches and the park dog.") }}</figure>
+      <figure class="cs-tile cs-tile--pair">{{ iphone("page-girls", "The women and girls sessions page on an iPhone.") }}{{ iphone("page-diff", "What makes the Skate Farm different, on an iPhone.") }}</figure>
+      <figure class="cs-tile sf-tile--sun"><img src="assets/skatefarm/skate-s-back.webp" width="510" height="503" alt="A drawing of a skateboard with flames coming off it." loading="lazy" decoding="async"></figure>
+      <figure class="cs-tile cs-tile--pair">{{ iphone("page-what", "What we do: sessions, lessons and parties, on an iPhone.") }}{{ iphone("page-parties", "Party packages on an iPhone.") }}</figure>
+      <figure class="cs-t-wide cs-tile cs-tile--art">{% for art in ["over-30s", "park-rats", "girls", "early-bird", "home-ed", "birthday"] %}<img src="assets/skatefarm/art-{{ art }}.webp" alt="{{ 'Drawings made for the session types.' if loop.first else '' }}" loading="lazy" decoding="async">{% endfor %}</figure>
+      <figure class="cs-t-scr cs-tile">{{ dk("lessons", "Lesson options and prices on a desktop.") }}</figure>
+      <figure class="cs-t-wide cs-t-scr cs-tile">{{ scroll("sessions", "The Sessions page scrolling from top to bottom, pausing on each section.") }}</figure>
     </div>
   </div>
   <div class="cs-gap sf-wide">

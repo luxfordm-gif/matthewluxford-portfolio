@@ -286,5 +286,140 @@
     "base": "#fcfaf5",
     "yaw": 0,
     "pitch": 0
+  },
+  {
+    "id": "elf-discover-iphone",
+    "page": "scripts/phone/screens/elf-discover.webp",
+    "top": "#f7f2e6",
+    "topInk": "#111111",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-calendar-iphone",
+    "page": "scripts/phone/screens/elf-calendar.webp",
+    "top": "#f7f2e6",
+    "topInk": "#111111",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-tonight-iphone",
+    "page": "scripts/phone/screens/elf-tonight.webp",
+    "top": "#f7f2e6",
+    "topInk": "#111111",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-steps-iphone",
+    "page": "scripts/phone/screens/elf-steps.webp",
+    "top": "#92968e",
+    "topInk": "#111111",
+    "base": "#f9f1e6",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-shopping-iphone",
+    "page": "scripts/phone/screens/elf-shopping.webp",
+    "top": "#92968e",
+    "topInk": "#111111",
+    "base": "#f9f1e6",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-emergency-iphone",
+    "page": "scripts/phone/screens/elf-emergency.webp",
+    "top": "#92968e",
+    "topInk": "#111111",
+    "base": "#f9f1e6",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-saved-iphone",
+    "page": "scripts/phone/screens/elf-saved.webp",
+    "top": "#f7f2e6",
+    "topInk": "#111111",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-keep-iphone",
+    "page": "scripts/phone/screens/elf-keep.webp",
+    "top": "#f7f2e6",
+    "topInk": "#111111",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-name-iphone",
+    "page": "scripts/phone/screens/elf-name.webp",
+    "top": "#f7f2e6",
+    "topInk": "#111111",
+    "base": "#f9fffc",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-paywall-iphone",
+    "page": "scripts/phone/screens/elf-paywall.webp",
+    "top": "#f7f2e6",
+    "topInk": "#111111",
+    "base": "#f9f1e6",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-web-home-iphone",
+    "page": "scripts/phone/screens/elf-web-home.webp",
+    "top": "#ffffff",
+    "topInk": "#111111",
+    "base": "#f4ede2",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-web-price-iphone",
+    "page": "scripts/phone/screens/elf-web-price.webp",
+    "top": "#ffffff",
+    "topInk": "#111111",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-web-faq-iphone",
+    "page": "scripts/phone/screens/elf-web-faq.webp",
+    "top": "#ffffff",
+    "topInk": "#111111",
+    "base": "#f7f2e6",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-web-welcome-iphone",
+    "page": "scripts/phone/screens/elf-web-welcome.webp",
+    "top": "#ffffff",
+    "topInk": "#111111",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-web-goodbye-iphone",
+    "page": "scripts/phone/screens/elf-web-goodbye.webp",
+    "top": "#ffffff",
+    "topInk": "#111111",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
   }
 ]

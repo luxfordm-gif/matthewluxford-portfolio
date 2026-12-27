@@ -31,6 +31,11 @@
 .cs-btn:hover{transform:rotate(-3deg)}
 .cs-btn:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 @media (prefers-reduced-motion:reduce){.cs-btn{transition:none}}
+/* rendered iPhones in a case carousel */
+.cs .st-screens__phone{height:clamp(440px,40vw,620px)}
+/* labels under them: the same air above (from the phone's shadow) as below */
+.cs .reel__item .st-screens__phone{margin-bottom:-1rem}
+.cs .reel__item:has(.st-screens__phone){padding-bottom:clamp(1.5rem,2.5vw,2rem)}
 @media (max-width:760px){
   .cs-big{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;column-gap:var(--g-4);max-width:30rem}
   .cs-why{grid-template-columns:1fr 1fr;gap:var(--g-5) var(--g-4)}
