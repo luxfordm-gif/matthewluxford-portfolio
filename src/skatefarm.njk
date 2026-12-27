@@ -173,8 +173,11 @@ next:
 /* before and after, side by side at every size */
 .sf-ba{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.5rem,1.6vw,1.5rem)}
 @media (max-width:760px){.st.sf-ba{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);scrollbar-width:none}.sf-ba figure{scroll-snap-align:start}}
-.sf .sf-ba figure{margin:0;text-align:center;padding:clamp(.5rem,3vw,3rem) 0 1.25rem;border-radius:var(--sf-r);background:color-mix(in srgb,var(--ink) 3%,var(--bg))}
+.sf .sf-ba figure{--cap:clamp(1.5rem,2.4vw,2rem);margin:0;text-align:center;padding:clamp(.5rem,3vw,3rem) 0 var(--cap);border-radius:var(--sf-r);background:color-mix(in srgb,var(--ink) 3%,var(--bg))}
 .sf .sf-ba img{width:min(100%,400px);margin:0 auto}
+/* the label sits midway between the phone's shadow and the card's edge; the
+   render carries ~7.5% of its width in see-through shadow tail below that */
+.st.sf-ba figcaption{margin-top:calc(var(--cap) - min(7.5%,30px));line-height:1.4}
 .sf-ba strong{display:block;color:var(--ink);font-size:var(--fs-xl)}
 
 /* the calendar's carousel sits on yellow */
@@ -202,6 +205,9 @@ next:
 .sf-sun + .sf-torn{display:block;line-height:0}
 @media (min-width:1600px){.sf .st-bleed img{object-position:55% 15%}} /* wide crops keep the rider's head */
 .sf .st-screens__phone{height:clamp(440px,40vw,620px)}
+/* calendar labels: the same air above (from the phone's shadow) as below */
+.sf .reel__item .st-screens__phone{margin-bottom:-1rem}
+.sf .reel__item:has(.st-screens__phone){padding-bottom:clamp(1.5rem,2.5vw,2rem)}
 
 /* the fun */
 .sf-fun .film__btn{background:#102d1a} /* fixed */
