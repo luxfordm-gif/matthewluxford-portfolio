@@ -339,7 +339,7 @@
 }
 /* the picture that closes the page */
 .jl-end img{display:block;width:100%;height:auto;max-height:90vh;object-fit:cover}
-@media (max-width:760px){.jl-end img{aspect-ratio:4/5;object-position:62% 50%}}
+@media (max-width:760px){.jl-end img{aspect-ratio:1;object-position:51% 50%}}
 /* £25m+ has to fit half a 360px screen */
 /* a recording inside our iPhone: the screen's place in the render, measured */
 .jl-dev__frame{position:relative;width:100%;max-width:340px;margin-inline:auto}
@@ -416,6 +416,8 @@
 .jl-final .desk__go{top:auto;bottom:clamp(12px,1.8vw,24px);white-space:nowrap}
 .page .jl-final figcaption{margin:2rem 0 0;text-align:center;font-size:var(--fs-md);color:var(--muted-strong)}
 @media (max-width:760px){.jl-final{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad);scroll-padding-inline:var(--pad)}.jl-final figure{flex:0 0 78%;scroll-snap-align:start}}
+/* the sideways scroller clips below the screens, so on phones the shadow has to end above the clip */
+@media (max-width:760px){.page .jl-final .desk{box-shadow:0 0 0 1px #000,0 12px 24px -12px rgba(15,14,20,.34)}} /* fixed */
 /* design system: deep cards, so the sheets can be read */
 .page .jl-ds .reel--shots .reel__card{height:clamp(340px,46vw,680px)}
 @media (max-width:760px){.page .jl-ds .reel--shots .reel__card{height:min(100vw,440px)}}
