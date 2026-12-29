@@ -391,7 +391,7 @@
 .page .jl-match figure:has(> .jl-dev__frame){max-width:none}
 @media (max-width:760px){.page .jl-row figure:has(> .jl-dev__frame),.page .jl-row figure:has(> img[src$="-iphone.webp"]){width:auto;max-width:none}}
 /* closing picture: a full section gap above, and its top fades out of the page */
-.page .jl-end{margin-top:var(--cs-sec)}
+.page .jl-end{margin-top:calc(var(--cs-sec) - 18px)}
 .page .jl-end img{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 45%);mask-image:linear-gradient(to bottom,transparent,#000 45%)} /* fixed */
 /* screen frames: one solid edge. The pale outer rings and tight blur read as fuzz */
 .page .desk{box-shadow:0 0 0 1px #000,0 18px 36px -12px rgba(15,14,20,.3),0 50px 80px -34px rgba(15,14,20,.34)} /* fixed */
