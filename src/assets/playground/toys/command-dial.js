@@ -169,17 +169,20 @@ function measureName(it, size) {
 const needs = (items, nf) => items.map((it) => (it.tw * nf / it.em + 22) / ((R0 + R1) / 2 - it.dir * (STACK + 25) / 2) / RAD);
 
 /* with segment i chosen, each one's [offset from rest, half width] */
-function spreadOf(i, need) {
+/* each place's share of the ring: the short names give room to the long one */
+const SHARE = { Work: 1.15, Contact: 1.05, CV: .75, Life: .8, Skills: .85, About: .95, Playground: 1.45 };
+function spreadOf(i, need, items) {
+  const share_ = items.map((it) => SHARE[it.label] || 1);
   const N = need.length, STEP = 360 / N, c = Math.max(0, i), w = need.map(() => 0);
   const fixed = need.map((_, j) => j === i);
-  let room = 360, left = N;
-  if (i >= 0) { w[i] = SELW; room -= SELW; left--; }
+  let room = 360, left = share_.reduce((n, v) => n + v, 0);
+  if (i >= 0) { w[i] = SELW; room -= SELW; left -= share_[i]; }
   for (let again = true; again;) {
     again = false;
     const share = room / left;
-    need.forEach((n, j) => { if (!fixed[j] && n > share) { w[j] = n; fixed[j] = again = true; room -= n; left--; } });
+    need.forEach((n, j) => { if (!fixed[j] && n > share * share_[j]) { w[j] = n; fixed[j] = again = true; room -= n; left -= share_[j]; } });
   }
-  w.forEach((_, j) => { if (!fixed[j]) w[j] = room / left; });
+  w.forEach((_, j) => { if (!fixed[j]) w[j] = room * share_[j] / left; });
   /* laid clockwise from the chosen one, which stays at its own place */
   const out = [];
   let at = c * STEP - w[c] / 2;
@@ -228,7 +231,7 @@ function tile(host, api) {
   const at = { cx: 0, cy: 0, s: 1 };
   const el = document.createElement('div');
   el.className = 'cdial cdial--tile';
-  el.innerHTML = `<svg viewBox="-215 -215 430 424" aria-hidden="true">
+  el.innerHTML = `<svg viewBox="-236 -235 472 464" aria-hidden="true">
     <defs>
       <radialGradient id="cdialt-shade"><stop offset=".78" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
       <linearGradient id="cdialt-glow" gradientUnits="userSpaceOnUse"><stop offset=".18" style="stop-color:var(--glow-a)"/><stop offset=".5" stop-color="#ffd9b0"/><stop offset=".82" style="stop-color:var(--glow-b)"/></linearGradient>
@@ -321,7 +324,7 @@ function tile(host, api) {
   function choose(i, dir, still) {
     if (i === sel && !still) return;
     sel = i;
-    const lay = spreadOf(i, needs(items, 18));
+    const lay = spreadOf(i, needs(items, 18), items);
     items.forEach((it, j) => {
       it.delta.t = lay[j][0]; it.half.t = lay[j][1]; it.on.t = it.grow.t = j === i ? 1 : 0;
       if (still) [it.delta, it.half, it.on, it.grow].forEach((q) => { q.v = q.t; q.d = 0; });
@@ -476,8 +479,8 @@ export default function mount(host, api) {
     W = root.clientWidth; H = root.clientHeight;
     if (!W || !H) return;
     const room = H >= 380;
-    const R = Math.min(W / 2 - 10, (H - (room ? 58 : 8)) / 2, 290);
-    deep = W < 500 ? 38 : 40;
+    const R = Math.min(W / 2 - 14, (H - (room ? 58 : 8)) / 2, 290);
+    deep = W < 500 ? 52 : 48;
     s = (R - deep) / S0;
     reach = R / s;
     cx = W / 2; cy = room ? (H - 34) / 2 : H / 2;
@@ -502,7 +505,7 @@ export default function mount(host, api) {
      size; and as a last resort straight, along the radius */
   function fit(it, o) {
     o.d = '';
-    const mid = S0 + deep / s / 2, arc = mid * it.step * RAD * s - 12, max = fs * s;
+    const mid = S0 + deep / s / 2, arc = mid * it.step * RAD * s - 22, max = fs * s;
     const set = (lines, px) => {
       o.text.textContent = '';
       o.text.style.fontSize = px / s + 'px';
@@ -519,7 +522,8 @@ export default function mount(host, api) {
     o.a.style.display = '';
     o.radial = false;
     o.text.setAttribute('text-anchor', 'start');
-    const words = o.label.split(' '), two = words.length > 1 ? [words[0], words.slice(1).join(' ')] : null;
+    const words = o.label.split(' '), two = words.length > 1 ? words.slice(1).map((_, n) => [words.slice(0, n + 1).join(' '), words.slice(n + 1).join(' ')])
+      .sort((a, b) => Math.max(a[0].length, a[1].length) - Math.max(b[0].length, b[1].length))[0] : null;
     let done = false;
     for (const px of [max, 13, 12]) {
       if (set([o.label], px) <= arc || (two && set(two, px) <= arc)) { done = true; break; }
@@ -690,7 +694,7 @@ export default function mount(host, api) {
      chips on the far side. Returns [offset from rest, half width] each */
   /* the names' size at rest, in px: never under 12 */
   let nf = 16;
-  const spread = (i) => spreadOf(i, needs(items, nf));
+  const spread = (i) => spreadOf(i, needs(items, nf), items);
   function retarget() {
     var lay = spread(sel);
     items.forEach(function (it, i) {

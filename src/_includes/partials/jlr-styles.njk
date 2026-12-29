@@ -329,7 +329,8 @@
 }
 /* the picture that closes the page */
 .jl-end img{display:block;width:100%;height:auto;max-height:90vh;object-fit:cover}
-@media (max-width:760px){.jl-end img{aspect-ratio:1;object-position:51% 50%}}
+/* the square phone crop centres on the car, which sits right of middle in the Defender picture */
+@media (max-width:760px){.jl-end img{aspect-ratio:1;object-position:51% 50%}.jl-end img[src$="end-defender.webp"]{object-position:77% 50%}}
 /* £25m+ has to fit half a 360px screen */
 /* a recording inside our iPhone: the screen's place in the render, measured */
 .jl-dev__frame{position:relative;width:100%;max-width:340px;margin-inline:auto}
@@ -379,7 +380,9 @@
 .page .jl-row figure:has(> .jl-dev__frame),.page .jl-row figure:has(> img[src$="-iphone.webp"]){width:100%;max-width:340px;justify-self:center}
 .page .jl-row figure > .jl-dev__frame + figcaption,.page .jl-row figure > img[src$="-iphone.webp"] + figcaption{margin-top:calc(var(--jl-cap) - 18.86%)}
 .page .jl-match figure:has(> .jl-dev__frame){max-width:none}
-@media (max-width:760px){.page .jl-row figure:has(> .jl-dev__frame),.page .jl-row figure:has(> img[src$="-iphone.webp"]){width:auto;max-width:none}}
+@media (max-width:760px){.page .jl-row figure:has(> .jl-dev__frame),.page .jl-row figure:has(> img[src$="-iphone.webp"]){width:auto;max-width:none}
+  /* stacked, not swiped: the one phone and its caption sit in the middle */
+  .page .jl-row.jl-row--ev figure.jl-dev{width:min(340px,100%);margin-inline:auto;align-self:center}}
 /* closing picture: a full section gap above, and its top fades out of the page */
 .page .jl-end{margin-top:calc(var(--cs-sec) - 18px)}
 .page .jl-end img{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 45%);mask-image:linear-gradient(to bottom,transparent,#000 45%)} /* fixed */
