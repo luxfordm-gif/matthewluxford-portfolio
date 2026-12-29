@@ -17,7 +17,7 @@ Section gaps are one value on every page: `--cs-chapter` in `partials/case-patte
 - Titles end in a full stop.
 - **Before and after:** only `partials/split-view.njk` (`data-split`): SVG handle, starts in the middle, moves on a sideways drag or a tap on the handle, one sweep on first view.
 - **Carousels on phones:** every slide fits the screen, so it snaps to the middle. Each one nudges left once to show it swipes; no dots, no auto-scroll, never shrink slides to force a peek.
-- **Scroll-inside screens** use `.desk[data-scroll]`: the button sits inside the screen, bottom centre, with the down arrow, on laptop. On phones there is no button and no scrolling inside: the screen is 9:16, showing more of the page. Its one style is in `partials/case-story.njk`; never restyle or move it on a page.
+- **Scroll-inside screens** use `.desk[data-scroll]`: the button sits inside the screen, bottom centre, with the down arrow, at every size. It is the same on phones (Matthew missed it when it was taken away). Its one style is in `partials/case-story.njk`; never restyle or move it on a page.
 
 ## Order of work
 
