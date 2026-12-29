@@ -3749,7 +3749,12 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         d.setAttribute("aria-current", i === active ? "true" : "false");
       });
       dotsWrap.style.setProperty("--active-c", cards[active].style.getPropertyValue("--c") || "");
+      if (d === 0 && kept) remember(cards[active]);
     };
+    // the deck comes back to the card you were on (case pages record themselves too)
+    let kept = false;
+    const remember = (c) => { try { sessionStorage.setItem("deck-card", c.getAttribute("href")); } catch {} };
+    cards.forEach((c) => c.addEventListener("click", () => remember(c)));
     // the first hover on the fan (the CSS breathes it out) gets a riffle;
     // it plays again only once the pointer has left the cards
     const fanHover = matchMedia("(hover:hover) and (min-width:761px)");
@@ -3771,6 +3776,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
       settle(d);
       active = (active + d + n) % n;
       render(d);
+      remember(cards[active]);
     };
     // go to any card the short way round. A jump of more than one deals the
     // cards one at a time in quick succession, so every card still leaves
@@ -4074,9 +4080,21 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     viewBtns.forEach((b) => b.addEventListener("click", () => view(b.dataset.view)));
     addEventListener("resize", lay);
 
+    let last = null;
+    try { last = sessionStorage.getItem("deck-card"); } catch {}
+    const back = cards.findIndex((c) => c.getAttribute("href") === last);
+    if (back > 0) active = back;
     render();
     // coming back from a case study keeps the view you left, without a replay
-    try { const kept = sessionStorage.getItem("deck-view"); if (kept === "grid" || kept === "list") view(kept, false); } catch {}
+    try { const was = sessionStorage.getItem("deck-view"); if (was === "grid" || was === "list") view(was, false); } catch {}
+    kept = true;
+    // in grid and list every project is on the page: "Back to work" lands on yours
+    if (back >= 0 && (grid || list) && location.hash === "#work") {
+      addEventListener("load", () => setTimeout(() => {
+        const el = list ? deck.querySelector('.deck__list a[href="' + last + '"]') : cards[back];
+        if (el) el.scrollIntoView({ block: "center", behavior: "instant" });
+      }, 300));
+    }
   }
 
   // the Playground card: once it is on screen, fetch the page it opens (and

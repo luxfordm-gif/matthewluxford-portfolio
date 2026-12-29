@@ -852,6 +852,8 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 {{ content | safe }}
 {% block caseBody %}{% endblock %}
 
+{%- set around = pager[page.fileSlug + ".html"] %}
+{%- if around %}{% set prev = around.prev %}{% set next = around.next %}{% endif %}
 {% if prev or next %}
 {%- if prev %}
 <section class="next">
@@ -877,6 +879,8 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 {% include "partials/secret-footer.njk" %}
 
 {% include "partials/nav-scroll.njk" %}
+<script>/* the homepage deck comes back to the case study you were last on */
+try { sessionStorage.setItem("deck-card", "{{ page.fileSlug }}.html"); } catch {}</script>
 <script>
 (() => {
   const targets = document.querySelectorAll(".case__bleed:not(.case__bleed--top), .case__body, .case__hero, .case__hero-img, .case__gallery, .case__feature, .case__split, .outcomes, .next");
