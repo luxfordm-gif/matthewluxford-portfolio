@@ -79,6 +79,7 @@
    cream of the light set; type comes down from pure white so it doesn't
    buzz. html[data-theme] is set before paint by the script in <head>. */
 :root{color-scheme:light}
+@media screen{
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#0f0f0e;
@@ -95,6 +96,7 @@
   --paper-rgb:23,23,22;
   --bar:rgba(255,255,255,.08);
   --bar-open:rgba(255,255,255,.14);
+}
 }
 {%- endif %}
 
