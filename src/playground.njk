@@ -64,7 +64,7 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 
 /* ============================================================== wall
    A bento: big, tall (the upright films) and wide cards among squares, tight.
-   15 tiles with these shapes fill 8 full rows three across. */
+   17 tiles with these shapes fill 9 full rows three across. */
 .pg-wall{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--g-2);grid-auto-flow:row dense}
 .pg-item{display:block;position:relative;min-width:0;border:0;padding:0;margin:0;background:none;font:inherit;color:inherit;width:100%}
 .pg-media{display:block;position:relative;overflow:hidden;aspect-ratio:1;border-radius:var(--r-md);background:var(--bar);transition:transform var(--dur-fast) var(--out)}
@@ -246,12 +246,12 @@ html.is-toy{overflow:hidden}
       {{- toy(toys[3]) }}
       {{- film(videos[0], "is-big") }}
       {{- toy(toys[0]) }}
-      {{- film(videos[1]) }}
+      {{- film(videos[1], "is-wide") }}
       {{- film(videos[3], "is-tall") }}
       {{- page(exps[4]) }}
       {{- toy(toys[4]) }}
       {{- page(exps[5]) }}
-      {%- for e in exps %}{% if loop.index0 > 5 %}{{ page(e) }}{% endif %}{% endfor %}
+      {%- for e in exps %}{% if loop.index0 > 5 %}{{ page(e, "is-wide" if loop.last else "") }}{% endif %}{% endfor %}
       {%- for t in toys %}{% if loop.index0 > 5 %}{{ toy(t) }}{% endif %}{% endfor %}
     </div>
     <p class="pg-end"><span>© 2026 Matthew Luxford</span><a href="#top">↑ Top of page</a></p>

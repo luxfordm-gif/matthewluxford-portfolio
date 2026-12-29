@@ -1,0 +1,228 @@
+---
+title: "Command dial · Playground — Matthew Luxford"
+description: "A radial menu for this site. Press, drag to a place, pull farther for more, let go."
+canonical: "https://matthewluxford.co.uk/playground/command-dial.html"
+permalink: /playground/command-dial.html
+ogImageAlt: "Command dial, a radial menu by Matthew Luxford"
+fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
+ogType: "website"
+ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
+tags: experiment
+order: 8
+expTitle: "Command dial"
+lead: "Press, drag, let go. A faster way round this site."
+blurb: "A radial menu that gets you round this site in one stroke."
+still: "/assets/playground/command-dial-still"
+stillAlt: "A radial menu open on a dark panel: a ring of rounded segments round a white disc reading 7 case studies, the Work segment black with an orange to blue edge and three more options fanned out beyond it"
+# the ring, clockwise from 12 o'clock. fig: "@cases", "@skills" and "@wall"
+# are counted at build time
+dial:
+  - { label: "Work", icon: "case", fig: "@cases", line: "case studies", href: "/#work", subs: [
+      { label: "Elf Post", fig: "24", line: "nights of elf ideas", href: "/elfpost.html" },
+      { label: "Skate Farm", fig: "38,000", line: "people since launch", href: "/skatefarm.html" },
+      { label: "River Fox", fig: "31", line: "enquiries, from none", href: "/riverfox.html" } ] }
+  - { label: "Contact", icon: "mail", fig: "Open", line: "to senior roles", href: "/#contact", subs: [
+      { label: "Email", fig: "Hello", line: "luxfordm@gmail.com", href: "mailto:luxfordm@gmail.com" },
+      { label: "LinkedIn", fig: "Connect", line: "on LinkedIn", href: "https://linkedin.com/in/matthewluxford/" },
+      { label: "Instagram", fig: "Grill", line: "on Instagram", href: "https://instagram.com/grillmaster_of_surrey" } ] }
+  - { label: "CV", icon: "page", fig: "18+", line: "years designing", href: "/cv.html" }
+  - { label: "Life", icon: "bike", fig: "2", line: "kids, plus Bella", href: "/#beyond" }
+  - { label: "Skills", icon: "nib", fig: "@skills", line: "things I do", href: "/#skills" }
+  - { label: "About", icon: "person", fig: "Matt", line: "senior web designer", href: "/#hello" }
+  - { label: "Playground", icon: "play", fig: "@wall", line: "prototypes", href: "/playground.html", subs: [
+      { label: "Home Alone", fig: "Dusk", line: "drag to night", href: "/playground/home-alone.html" },
+      { label: "London", fig: "6", line: "painted houses", href: "/playground/london-christmas.html" },
+      { label: "Insta Drop", fig: "1,523", line: "accounts to unfollow", href: "/playground/insta-drop.html" } ] }
+---
+{% extends "layouts/playground.njk" %}
+
+{% block styles %}
+<style>
+/* Command dial. The stage is a plain panel (no dot grid behind words); the
+   SVG is drawn by assets/playground/command-dial.js in stage pixels */
+#command-dial .dial{
+  position:relative;overflow:hidden;height:560px;
+  margin:0 var(--pad);border-radius:var(--r-lg);background:var(--paper);border:1px solid var(--line);
+  --seg:color-mix(in srgb, var(--ink) 9%, var(--paper));
+  --seg-ico:var(--ink-2);
+  --seg-on:#0c0c0d; /* fixed */
+  --glow-a:#ff8a1f; --glow-b:#2f8bff; /* fixed */
+  -webkit-user-select:none;user-select:none;
+}
+html[data-theme="dark"] #command-dial .dial{--seg:color-mix(in srgb, var(--ink) 13%, var(--paper))}
+@media (max-width:760px){
+  #command-dial .dial{margin:0;border-radius:0;border-width:1px 0}
+  /* a shorter head, so the whole dial is on screen as the page opens */
+  .back{padding-top:5.5rem}
+  .case__title{font-size:min(var(--fs-h1),12vw)}
+  .case__head--split{padding-bottom:1.25rem;gap:var(--g-3)}
+}
+@media (min-width:761px){
+  .back{padding-top:6.5rem}
+  .case__head--split{padding-bottom:2rem;gap:var(--g-4)}
+}
+.dial__svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;visibility:hidden}
+.dial.is-live .dial__svg{visibility:visible}
+.dial__svg a{cursor:pointer;outline:none}
+.dial__svg .seg{fill:var(--seg)}
+.dial__svg .on{fill:var(--seg-on)}
+.dial__svg .gl{fill:none;stroke-linejoin:round}
+.dial__svg .focus{fill:none;stroke:var(--ink);stroke-width:2;opacity:0}
+.dial__svg a:focus-visible .focus{opacity:1}
+.dial__svg .ico{fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dial__svg text{font:600 16px var(--sans);letter-spacing:-.01em;dominant-baseline:central}
+.dial__svg .ticks{stroke:var(--ink);stroke-width:1;fill:none;stroke-linecap:round}
+.dial__halo{fill:url(#dial-halo)}
+.dial__disc{fill:var(--paper)}
+html[data-theme="dark"] .dial__disc{fill:#232321} /* fixed */
+
+/* the centre: figure and one line, rolling past */
+.dial__centre{position:absolute;left:0;top:0;border-radius:50%;overflow:hidden;pointer-events:none;visibility:hidden}
+.dial.is-live .dial__centre{visibility:visible}
+.dial__read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 6px}
+.dial__read b{display:block;font-weight:600;letter-spacing:-.04em;line-height:1.05;white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums}
+.dial__read span{display:block;line-height:1.25;color:var(--muted);white-space:nowrap}
+.dial__read span.is-two{white-space:normal;max-width:94%;text-wrap:balance}
+.dial__read.is-rest b{letter-spacing:-.025em}
+
+/* the hit circle: only while open, so the page scrolls everywhere else */
+.dial__hit{position:absolute;border-radius:50%;display:none;touch-action:none;-webkit-touch-callout:none;cursor:pointer}
+.dial.is-open .dial__hit{display:block}
+
+/* the button */
+.dial__halo-btn{position:absolute;left:0;top:0;width:360px;height:360px;margin:-180px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--ink) 6%, transparent), color-mix(in srgb, var(--ink) 3%, transparent) 60%, transparent)}
+.dial__pill{
+  position:absolute;left:0;top:0;z-index:2;display:flex;align-items:center;gap:var(--g-3);
+  height:60px;padding:0 1.1rem 0 8px;border:1px solid rgba(255,255,255,.12);border-radius:var(--r-pill); /* fixed */
+  background:#0c0c0d;color:#fff;font:600 var(--fs-lg)/1 var(--sans);white-space:nowrap;cursor:pointer; /* fixed */
+  box-shadow:0 14px 30px -14px rgba(0,0,0,.45); /* fixed */
+  transform:translate(-50%,-50%);touch-action:none;-webkit-touch-callout:none;
+}
+.dial__pill:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.dial__ring{position:relative;display:grid;place-items:center;width:44px;height:44px;flex:none}
+.dial__ring::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 200deg,#ff8a1f,#ffb35c 22%,rgba(255,138,31,.08) 45%,#2f8bff 68%,#7fd0ff 80%,#ff8a1f); /* fixed */
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));
+          mask:radial-gradient(closest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px))}
+.dial.is-seen .dial__ring::before{animation:dial-spin 6s linear infinite}
+@keyframes dial-spin{to{transform:rotate(360deg)}}
+.dial__ring svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.dial__pill kbd{margin-left:var(--g-4);padding:.34rem .6rem;border-radius:var(--r-sm);font:500 var(--fs-xs)/1 var(--sans);
+  color:rgba(255,255,255,.72);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-bottom-width:2px} /* fixed */
+@media (pointer:coarse){ .dial__pill kbd{display:none} .dial__pill{padding-right:1.5rem} }
+
+.dial__hint{position:absolute;left:0;right:0;margin:0;padding:0 var(--g-4);text-align:center;font-size:var(--fs-md);line-height:1.4;color:var(--muted);pointer-events:none}
+.dial__sound{position:absolute;top:var(--g-3);right:var(--g-3);z-index:3;width:44px;height:44px;padding:0;border:0;border-radius:50%;
+  display:grid;place-items:center;background:none;color:var(--muted);cursor:pointer}
+.dial__sound svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dial__sound .off,.dial__sound[aria-pressed="false"] .on-ico{display:none}
+.dial__sound[aria-pressed="false"] .off{display:block}
+.dial__sound:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* the same places as a plain list: all there is without script, and what a
+   screen reader reads while the dial is shut */
+.dial__list{margin:0;padding:var(--g-6) var(--g-5);display:grid;gap:var(--g-3);list-style:none;font-size:var(--fs-lg);font-weight:600}
+.dial__list ul{list-style:none;margin:var(--g-1) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--g-1) var(--g-4);font-weight:500;font-size:var(--fs-md);color:var(--muted)}
+.dial__list a{display:inline-block;padding:.45rem 0;text-decoration:underline;text-underline-offset:3px}
+.dial:not(.is-js) .dial__pill,.dial:not(.is-js) .dial__hint,.dial:not(.is-js) .dial__sound,.dial:not(.is-js) .dial__halo-btn{display:none}
+.dial:not(.is-js){height:auto!important}
+.dial.is-js .dial__list{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0}
+
+.dial__say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){ .dial.is-seen .dial__ring::before{animation:none} }
+</style>
+{% endblock %}
+
+{% macro icon(name) -%}
+{%- if name == "case" %}<path d="M4 8h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM9 8V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V8M3 13h18"/>
+{%- elif name == "mail" %}<path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3.5 6.5l8.500 7 8.500-7"/>
+{%- elif name == "page" %}<path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M8.500 13h7M8.500 17h5"/>
+{%- elif name == "bike" %}<path d="M2 16.500a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0zM15 16.500a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0zM5.500 16.500 9 9.500h7l2.500 7M9 9.500l3.500 7H5.500M12.500 16.500 16 9.500M7.500 7h3M15 6h2.500l-1.500 3.500"/>
+{%- elif name == "nib" %}<path d="M12 3l6 10-3 6H9l-3-6zM12 3v8M10.500 12.500a1.500 1.500 0 1 0 3 0a1.500 1.500 0 1 0-3 0zM9 19v2h6v-2"/>
+{%- elif name == "person" %}<path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0zM4 21c.800-4.200 4-6 8-6s7.200 1.800 8 6"/>
+{%- elif name == "play" %}<path d="M7 4.500 19 12 7 19.500z"/>
+{%- endif %}
+{%- endmacro %}
+
+{% macro figure(d, wall) -%}
+{%- if d.fig == "@cases" %}{{ counts.cases }}{% elif d.fig == "@skills" %}{{ counts.skills }}{% elif d.fig == "@wall" %}{{ wall }}{% else %}{{ d.fig }}{% endif %}
+{%- endmacro %}
+
+{% block main %}
+{%- set wall = (collections.experiment | length) + (toys | length) + (videos | length) %}
+  <section class="pg-exp" id="command-dial" aria-labelledby="command-dial-title">
+    <div class="dial" data-dial data-wall>
+      <nav aria-label="Command dial destinations">
+        <ul class="dial__list">
+          {%- for d in dial %}
+          <li><a href="{{ d.href }}">{{ d.label }}</a>
+            {%- if d.subs %}<ul>{% for s in d.subs %}<li><a href="{{ s.href }}">{{ s.label }}</a></li>{% endfor %}</ul>{% endif %}</li>
+          {%- endfor %}
+        </ul>
+      </nav>
+
+      <span class="dial__halo-btn" aria-hidden="true"></span>
+      <svg class="dial__svg" aria-hidden="true">
+        <defs>
+          <radialGradient id="dial-halo"><stop offset=".55" style="stop-color:var(--ink)" stop-opacity=".055"/><stop offset="1" style="stop-color:var(--ink)" stop-opacity="0"/></radialGradient>
+          <radialGradient id="dial-shade"><stop offset=".78" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+          <linearGradient id="dial-glow" gradientUnits="userSpaceOnUse"><stop offset=".08" style="stop-color:var(--glow-a)"/><stop offset=".5" stop-color="#ffc37a"/><stop offset=".92" style="stop-color:var(--glow-b)"/></linearGradient>
+        </defs>
+        <circle class="dial__halo"/>
+        <path class="ticks"/>
+        <g role="menu" aria-label="Places">
+          {%- for d in dial %}
+          <a href="{{ d.href }}" role="menuitem" tabindex="-1" data-i="{{ loop.index0 }}" data-label="{{ d.label }}" data-fig="{{ figure(d, wall) }}" data-line="{{ d.line }}" aria-label="{{ d.label }}: {{ figure(d, wall) }} {{ d.line }}"{% if d.subs %} aria-haspopup="true"{% endif %}>
+            <path class="seg"/>
+            <g class="lit"><path class="gl" stroke="url(#dial-glow)" stroke-width="13" opacity=".13"/><path class="gl" stroke="url(#dial-glow)" stroke-width="7" opacity=".3"/><path class="on"/><path class="gl" stroke="url(#dial-glow)" stroke-width="2"/></g>
+            <path class="focus"/>
+            <g class="lab"><g class="ico">{{ icon(d.icon) | safe }}</g><text>{{ d.label }}</text></g>
+          </a>
+          {%- endfor %}
+          {%- for d in dial %}
+          {%- if d.subs %}
+          {%- set p = loop.index0 %}
+          {%- for s in d.subs %}
+          <a class="sub" href="{{ s.href }}" role="menuitem" tabindex="-1" data-p="{{ p }}" data-k="{{ loop.index0 }}" data-label="{{ s.label }}" data-fig="{{ s.fig }}" data-line="{{ s.line }}" aria-label="{{ d.label }}, {{ s.label }}: {{ s.fig }} {{ s.line }}">
+            <path class="seg"/>
+            <g class="lit"><path class="gl" stroke="url(#dial-glow)" stroke-width="13" opacity=".13"/><path class="gl" stroke="url(#dial-glow)" stroke-width="7" opacity=".3"/><path class="on"/><path class="gl" stroke="url(#dial-glow)" stroke-width="2"/></g>
+            <path class="focus"/>
+            <g class="lab"><text>{{ s.label }}</text></g>
+          </a>
+          {%- endfor %}
+          {%- endif %}
+          {%- endfor %}
+        </g>
+        <circle class="dial__shade" fill="url(#dial-shade)"/>
+        <circle class="dial__disc"/>
+      </svg>
+      <div class="dial__centre" aria-hidden="true"></div>
+      <div class="dial__hit"></div>
+      <button type="button" class="dial__pill" aria-expanded="false" aria-keyshortcuts="Space">
+        <span class="dial__ring" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M12 12h.010"/></svg></span>
+        Jump
+        <kbd aria-hidden="true">Space</kbd>
+      </button>
+      <p class="dial__hint"></p>
+      <p class="dial__say" role="status"></p>
+      <button type="button" class="dial__sound" aria-pressed="true" aria-label="Sound"><svg class="on-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.500 8.500H3v7h3.500L11 19zM15.500 9a4.500 4.500 0 0 1 0 6M18.500 6a8.500 8.500 0 0 1 0 12"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.500 8.500H3v7h3.500L11 19zM22 9l-6 6M16 9l6 6"/></svg></button>
+    </div>
+
+    <div class="pg-exp__note">
+      <h3>Notes</h3>
+      <div>
+        <p>A Reel of a radial menu turned up on my feed and I wanted to feel it under my own thumb. This one goes round this site: one press, one stroke, you're there.</p>
+        <dl class="ruled">
+          <div class="ruled__row"><dt>Press and drag</dt><dd>Point at a place and let go. No second click.</dd></div>
+          <div class="ruled__row"><dt>Pull farther</dt><dd>Work, Contact and Playground fan out three more.</dd></div>
+          <div class="ruled__row"><dt>Keys</dt><dd>Space opens it. Arrows choose, Up goes out, Enter opens.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/assets/playground/command-dial.js" defer></script>
+{% endblock %}
