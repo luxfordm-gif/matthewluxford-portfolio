@@ -37,7 +37,7 @@ html[data-theme="dark"] .cdial{--seg:color-mix(in srgb, var(--ink) 17%, var(--pa
 .cdial__svg .focus{fill:none;stroke:var(--ink);stroke-width:2;opacity:0}
 .cdial__svg a:focus-visible .focus{opacity:1}
 .cdial__svg .ico{fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.cdial__svg text{font:600 16px var(--sans);letter-spacing:-.01em;dominant-baseline:central}
+.cdial__svg text{font:600 16px var(--sans);letter-spacing:-.01em;dominant-baseline:central;text-rendering:geometricPrecision}
 .cdial__svg .ticks{stroke:var(--ink);stroke-width:1.2;fill:none;stroke-linecap:round}
 .cdial__halo{fill:url(#cdial-halo)}
 .cdial__disc{fill:var(--disc,var(--paper))}
@@ -80,19 +80,22 @@ html:not([data-theme="dark"]) .cdial--tile{--seg:var(--paper)}
 .cdial--tile .gl--in{filter:blur(4.5px)}
 .cdial--tile .ticks{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;fill:none;opacity:.42}
 .cdial--tile .ico{fill:none;stroke:var(--seg-ico);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.cdial--tile text{font-family:var(--sans);font-weight:600;letter-spacing:-.01em;dominant-baseline:central}
-.cdial--tile .lab text{font-size:19px;fill:#fff} /* fixed: on the black segment */
+.cdial--tile text{font-family:var(--sans);font-weight:600;letter-spacing:-.01em;dominant-baseline:central;text-rendering:geometricPrecision}
+.cdial--tile .lab text{font-size:19px;fill:var(--seg-ico)}
+.cdial--tile .is-on .lab text{fill:#fff} /* fixed: on the black segment */
 .cdial--tile .is-on .ico{stroke:#fff} /* fixed */
 .cdial--tile .fig{font-size:58px;letter-spacing:-.04em;text-anchor:middle;fill:var(--ink);font-variant-numeric:tabular-nums}
+.cdial--tile .fig.is-word{font-size:44px}
 .cdial--tile .line{font-size:19px;font-weight:400;text-anchor:middle;fill:var(--muted)}
 @media (prefers-reduced-motion:reduce){ .cdial__ring::before{animation:none} }
 `;
 
 const RAD = Math.PI / 180;
+const isWord = (fig) => !/\d/.test(fig);
 /* ring R0-R1 round a disc; the choice stands prouder (ON0-ON1) and is widest,
    the others narrowing to chips on the far side */
 const DISC = 80, R0 = 90, R1 = 166, ON0 = 87, ON1 = 177;
-const SELW = 85, NEAR = [63, 47, 27.5];
+const SELW = 85;
 /* an annular sector with rounded corners; g is the straight-sided gap to
    its neighbours */
 function sectorAt(at, r0, r1, a0, a1, c, g) {
@@ -124,18 +127,68 @@ function sectorAt(at, r0, r1, a0, a1, c, g) {
 }
 function wrap(a) { return ((a + 180) % 360 + 360) % 360 - 180; }
 function upright(a) { var r = wrap(a); return r > 92 ? r - 180 : r < -92 ? r + 180 : r; }
-/* with segment i chosen, each one's [offset from rest, half width] */
-function spreadOf(i, N) {
-  const STEP = 360 / N;
-  return Array.from({ length: N }, (_, j) => {
-    if (i < 0) return [0, STEP / 2];
-    let o = ((j - i) % N + N) % N; if (o > N / 2) o -= N;
-    if (!o) return [0, SELW / 2];
-    const n = Math.abs(o);
-    let at = SELW / 2;
-    for (let k = 0; k < n - 1; k++) at += NEAR[k];
-    return [(o > 0 ? 1 : -1) * (at + NEAR[n - 1] / 2) - o * STEP, NEAR[n - 1] / 2];
+/* Text on a true curve, a glyph at a time. `glyphs` measures a straight run
+   once; `curve` lays it round the origin on radius r, its centre line: `at` is
+   the angle of arc position 0, `from` where the run starts along the arc, and
+   dir -1 is the lower half, read the other way so nothing is upside down. */
+const flipped = (a) => Math.abs(wrap(a)) > 92;
+function glyphs(el) {
+  ['x', 'y', 'rotate'].forEach((k) => el.removeAttribute(k));
+  const n = el.getNumberOfChars();
+  return Array.from({ length: n }, (_, i) => el.getSubStringLength(i, 1));
+}
+function curve(el, adv, r, at, dir, from) {
+  const xs = [], ys = [], turns = [];
+  let x = from;
+  adv.forEach((w) => {
+    const a = at + dir * (x + w / 2) / r / RAD, rot = wrap(dir > 0 ? a : a - 180);
+    const px = r * Math.sin(a * RAD) - w / 2 * Math.cos(rot * RAD), py = -r * Math.cos(a * RAD) - w / 2 * Math.sin(rot * RAD);
+    xs.push(px.toFixed(3)); ys.push(py.toFixed(3)); turns.push(rot.toFixed(3));
+    x += w;
   });
+  el.setAttribute('x', xs.join(' ')); el.setAttribute('y', ys.join(' ')); el.setAttribute('rotate', turns.join(' '));
+}
+/* A segment's icon and name. At rest (k = 0) the name sits under the icon,
+   both on their own arcs; chosen (k = 1) they share one. `nf` and `fs` are
+   the name's size in each state, it.adv and it.tw its measure at it.em. */
+const STACK = 3;
+function arcLabel(it, r, a, k, dir, iw, scale, nf, fs) {
+  const size = nf + (fs - nf) * k, by = size / it.em, tw = it.tw * by, gap = 7, total = iw + gap + tw;
+  const ix = (-total / 2 + iw / 2) * k, ir = r + dir * (STACK + nf) / 2 * (1 - k);
+  const ia = a + dir * ix / ir / RAD, rot = wrap(dir > 0 ? ia : ia - 180);
+  it.ico.setAttribute('transform', `translate(${(ir * Math.sin(ia * RAD)).toFixed(2)} ${(-ir * Math.cos(ia * RAD)).toFixed(2)}) rotate(${rot.toFixed(2)}) scale(${scale.toFixed(3)}) translate(-12 -12)`);
+  it.text.style.fontSize = size.toFixed(2) + 'px';
+  curve(it.text, it.adv.map((w) => w * by), r - dir * (STACK + iw) / 2 * (1 - k), a, dir, (iw + gap) / 2 * k - tw / 2);
+}
+function measureName(it, size) {
+  it.text.style.fontSize = size + 'px';
+  it.text.textContent = it.label;
+  it.adv = glyphs(it.text); it.em = size; it.tw = it.adv.reduce((n, w) => n + w, 0);
+}
+/* the angle a segment needs for its name at rest, at size nf */
+const needs = (items, nf) => items.map((it) => (it.tw * nf / it.em + 22) / ((R0 + R1) / 2 - it.dir * (STACK + 25) / 2) / RAD);
+
+/* with segment i chosen, each one's [offset from rest, half width] */
+function spreadOf(i, need) {
+  const N = need.length, STEP = 360 / N, c = Math.max(0, i), w = need.map(() => 0);
+  const fixed = need.map((_, j) => j === i);
+  let room = 360, left = N;
+  if (i >= 0) { w[i] = SELW; room -= SELW; left--; }
+  for (let again = true; again;) {
+    again = false;
+    const share = room / left;
+    need.forEach((n, j) => { if (!fixed[j] && n > share) { w[j] = n; fixed[j] = again = true; room -= n; left--; } });
+  }
+  w.forEach((_, j) => { if (!fixed[j]) w[j] = room / left; });
+  /* laid clockwise from the chosen one, which stays at its own place */
+  const out = [];
+  let at = c * STEP - w[c] / 2;
+  for (let n = 0; n < N; n++) {
+    const j = (c + n) % N;
+    out[j] = [wrap(at + w[j] / 2 - j * STEP), w[j] / 2];
+    at += w[j];
+  }
+  return out;
 }
 
 function style() {
@@ -195,8 +248,9 @@ function tile(host, api) {
   const $ = (q) => el.querySelector(q);
   const items = [...el.querySelectorAll('.item')].map((g, i) => ({
     g, seg: g.querySelector('.seg'), lit: g.querySelector('.on'), lab: g.querySelector('.lab'),
-    ico: g.querySelector('.ico'), text: g.querySelector('text'), label: data[i].label,
-    delta: spring(0), half: spring(STEP / 2), on: ramp(0), grow: spring(0, 460, 28), tw: 0
+    ico: g.querySelector('.ico'), text: g.querySelector('text'), label: data[i].label, em: 19,
+    delta: spring(0), half: spring(STEP / 2), on: ramp(0), grow: spring(0, 460, 28), tw: 0, adv: [],
+    dir: flipped(i * STEP) ? -1 : 1
   }));
   const glows = el.querySelectorAll('.gl'), glow = $('#cdialt-glow'), clipOut = $('#cdialt-out path'), clipIn = $('#cdialt-in path'),
     ticks = $('.ticks'), readBox = $('.read');
@@ -210,11 +264,11 @@ function tile(host, api) {
       n.setAttribute('class', cls); n.setAttribute('y', y); n.textContent = text;
       g.appendChild(n); return n;
     };
-    const fig = add('fig', d.fig, -10), line = add('line', d.line, 34);
+    const fig = add(isWord(String(d.fig)) ? 'fig is-word' : 'fig', d.fig, -10), line = add('line', d.line, 34);
     const prev = readBox.lastElementChild;
     while (readBox.childElementCount > 1) readBox.firstElementChild.remove();
     readBox.appendChild(g);
-    [[fig, 136], [line, 146]].forEach(([n, room]) => {
+    [[fig, 136], [line, 132]].forEach(([n, room]) => {
       n.style.fontSize = '';
       const w = n.getComputedTextLength();
       if (w > room) n.style.fontSize = parseFloat(getComputedStyle(n).fontSize) * room / w + 'px';
@@ -237,11 +291,7 @@ function tile(host, api) {
       it.seg.setAttribute('d', d); it.lit.setAttribute('d', d);
       it.lit.style.opacity = k;
       it.g.classList.toggle('is-on', k > .5);
-      const mid = (r0 + r1) / 2, iw = 25, total = iw + 7 + it.tw;
-      it.lab.setAttribute('transform', `translate(${(mid * Math.sin(a * RAD)).toFixed(2)} ${(-mid * Math.cos(a * RAD)).toFixed(2)}) rotate(${(upright(a) * k).toFixed(2)})`);
-      it.ico.setAttribute('transform', `translate(${(-iw / 2 + (-total / 2 + iw / 2) * k).toFixed(2)} ${-iw / 2}) scale(${iw / 24})`);
-      it.text.setAttribute('x', -total / 2 + iw + 7);
-      it.text.style.opacity = Math.max(0, (k - .3) / .7);
+      arcLabel(it, (r0 + r1) / 2, a, k, it.dir, 25, 25 / 24, 18, 19);
       if (i === sel) {
         const m = (r0 + r1) / 2, p = (q) => [m * Math.sin(q * RAD), -m * Math.cos(q * RAD)];
         const [x1, y1] = p(a - half), [x2, y2] = p(a + half);
@@ -271,7 +321,7 @@ function tile(host, api) {
   function choose(i, dir, still) {
     if (i === sel && !still) return;
     sel = i;
-    const lay = spreadOf(i, N);
+    const lay = spreadOf(i, needs(items, 18));
     items.forEach((it, j) => {
       it.delta.t = lay[j][0]; it.half.t = lay[j][1]; it.on.t = it.grow.t = j === i ? 1 : 0;
       if (still) [it.delta, it.half, it.on, it.grow].forEach((q) => { q.v = q.t; q.d = 0; });
@@ -279,7 +329,7 @@ function tile(host, api) {
     roll(i, still ? 0 : dir);
     if (still) paint(); else kick();
   }
-  const measure = () => { items.forEach((it) => { it.text.textContent = it.label; it.tw = it.text.getComputedTextLength(); }); roll(sel, 0); paint(); };
+  const measure = () => { items.forEach((it) => measureName(it, 19)); choose(sel, 0, true); paint(); };
   choose(0, 0, true);
   measure();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!dead) measure(); });
@@ -401,12 +451,13 @@ export default function mount(host, api) {
   const N = items.length, STEP = 360 / N;
   items.forEach((it, i) => {
     it.rest = i * STEP;
+    it.dir = flipped(it.rest) ? -1 : 1;
     it.delta = spring(0); it.half = spring(STEP / 2);
     it.on = ramp(0); it.grow = spring(0, 460, 28); it.p = spring(0, 320, 23);
     it.fan = spring(0, 360, 29);
     it.subs = [...svg.querySelectorAll('a.sub[data-p="' + i + '"]')].map((a) => {
       const o = parts(a, data[i].subs[+a.dataset.k]);
-      o.k = +a.dataset.k; o.on = ramp(0); o.text.setAttribute('text-anchor', 'middle');
+      o.k = +a.dataset.k; o.on = ramp(0);
       a.style.display = 'none';
       return o;
     });
@@ -417,7 +468,7 @@ export default function mount(host, api) {
   });
 
   /* ---------- state */
-  let isOpen = false, sel = -1, sub = -1, fan = -1, keys = false, leaving = false;
+  let isOpen = false, sel = -1, sub = -1, fan = -1, keys = false, leaving = false, armed = -1;
   let W = 0, H = 0, s = 1, cx = 0, cy = 0, fs = 16, ptr = null, tapMode = false, lastType = coarse ? 'touch' : 'mouse';
 
   /* ---------- layout: the whole dial, outer ring and all, inside the view */
@@ -431,6 +482,7 @@ export default function mount(host, api) {
     reach = R / s;
     cx = W / 2; cy = room ? (H - 34) / 2 : H / 2;
     fs = Math.max(13, Math.min(17, R / 13)) / s;
+    nf = (R < 220 ? 12 : 13.5) / s;
     hintEl.style.display = room ? '' : 'none';
     hintEl.style.top = Math.min(cy + R + 10, H - 30) + 'px';
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
@@ -438,36 +490,51 @@ export default function mount(host, api) {
     pill.style.top = cy + 'px';
     items.forEach((it) => {
       it.text.style.fontSize = fs + 'px';
-      it.tw = it.text.getComputedTextLength(); it.d = '';
+      measureName(it, fs); it.d = '';
       it.subs.forEach((o) => fit(it, o));
     });
+    retarget();
+    items.forEach((it) => [it.delta, it.half].forEach((q) => { q.v = q.t; q.d = 0; }));
     read(current(), 0, true);
     kick();
   }
-  /* an outer label: along the arc; two lines if it must; a smaller size; and
-     as a last resort along the radius */
+  /* an outer label: curved along the arc; two lines if it must; a smaller
+     size; and as a last resort straight, along the radius */
   function fit(it, o) {
     o.d = '';
     const mid = S0 + deep / s / 2, arc = mid * it.step * RAD * s - 12, max = fs * s;
     const set = (lines, px) => {
       o.text.textContent = '';
-      lines.forEach((l, i) => {
-        const t = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
-        t.textContent = l; t.setAttribute('x', 0);
-        if (lines.length > 1) t.setAttribute('dy', i ? '1.12em' : '-.56em');
-        o.text.appendChild(t);
-      });
       o.text.style.fontSize = px / s + 'px';
-      return Math.max(...[...o.text.children].map((t) => t.getComputedTextLength())) * s;
+      o.lines = lines.map((l) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+        el.textContent = l; o.text.appendChild(el);
+        return { el };
+      });
+      o.lines.forEach((l) => { l.adv = glyphs(l.el); l.w = l.adv.reduce((n, w) => n + w, 0); });
+      return Math.max(...o.lines.map((l) => l.w)) * s;
     };
+    /* hidden text measures as nothing */
+    const was = o.a.style.display;
+    o.a.style.display = '';
     o.radial = false;
-    const words = o.label.split(' ');
+    o.text.setAttribute('text-anchor', 'start');
+    const words = o.label.split(' '), two = words.length > 1 ? [words[0], words.slice(1).join(' ')] : null;
+    let done = false;
     for (const px of [max, 13, 12]) {
-      if (set([o.label], px) <= arc) return;
-      if (words.length > 1 && set([words[0], words.slice(1).join(' ')], px) <= arc) return;
+      if (set([o.label], px) <= arc || (two && set(two, px) <= arc)) { done = true; break; }
     }
-    o.radial = true;
-    set(words.length > 1 ? [words[0], words.slice(1).join(' ')] : [o.label], 12);
+    if (!done) {
+      o.radial = true;
+      set(two || [o.label], 12);
+      o.text.setAttribute('text-anchor', 'middle');
+      o.lines.forEach((l, i) => {
+        l.el.setAttribute('x', 0);
+        if (two) l.el.setAttribute('dy', i ? '1.12em' : '-.56em');
+      });
+    }
+    o.px = parseFloat(o.text.style.fontSize);
+    o.a.style.display = was;
   }
 
   /* ---------- paths */
@@ -532,16 +599,13 @@ export default function mount(host, api) {
       ring(it, r0, r1, a - half, a + half);
       it.a.style.opacity = Math.max(0, Math.min(1, p * 2.2));
       if (i === sel && sub < 0) { glowD = d; topA = [a, half, r1]; }
-      var mid = (r0 + r1) / 2, mx = cx + mid * s * Math.sin((a + turn) * RAD), my = cy - mid * s * Math.cos((a + turn) * RAD);
-      var iw = 25 * Math.max(1, fs / 18), gap = 7, total = iw + gap + it.tw, k1 = Math.min(1, k);
-      var rot = upright(a) * k1;
-      it.lab.setAttribute('transform', 'translate(' + mx.toFixed(2) + ' ' + my.toFixed(2) + ') rotate(' + rot.toFixed(2) + ') scale(' + (s * (.6 + .4 * Math.min(1, u))).toFixed(3) + ')');
-      var ix = -iw / 2 + (-total / 2 + iw / 2) * k1;
-      it.ico.setAttribute('transform', 'translate(' + ix.toFixed(2) + ' ' + (-iw / 2).toFixed(2) + ') scale(' + (iw / 24).toFixed(3) + ')');
-      it.text.setAttribute('x', -total / 2 + iw + gap);
+      var mid = Math.max(60, (r0 + r1) / 2);
+      var iw = 25 * Math.max(1, fs / 18), k1 = Math.min(1, k);
+      it.lab.setAttribute('transform', 'translate(' + cx + ' ' + cy + ') scale(' + s.toFixed(4) + ')');
+      arcLabel(it, mid, a + turn, k1, it.dir, iw, iw / 24 * (.6 + .4 * Math.min(1, u)), nf, fs);
+      it.text.style.opacity = Math.max(0, Math.min(1, (u - .7) / .3));
       var col = tone(k);
       it.ico.style.stroke = col; it.text.style.fill = col;
-      it.text.style.opacity = Math.max(0, (k1 - .3) / .7);
 
       var f = it.fan.v;
       it.subs.forEach(function (o) {
@@ -556,8 +620,16 @@ export default function mount(host, api) {
         draw(o, sd, lit);
         ring(o, a0, a1, sa - h, sa + h);
         o.a.style.opacity = Math.max(0, Math.min(1, f * 1.4)) * Math.max(0, Math.min(1, P));
-        var m = (a0 + a1) / 2, rot = o.radial ? upright(sa - 90) : upright(sa);
-        o.lab.setAttribute('transform', 'translate(' + pt(m, sa) + ') rotate(' + rot.toFixed(2) + ') scale(' + s.toFixed(3) + ')');
+        var m = (a0 + a1) / 2;
+        if (o.radial) o.lab.setAttribute('transform', 'translate(' + pt(m, sa) + ') rotate(' + upright(sa - 90).toFixed(2) + ') scale(' + s.toFixed(3) + ')');
+        else {
+          var dir = flipped(subAngle(it, o.k, 1)) ? -1 : 1, n = o.lines.length;
+          o.lab.setAttribute('transform', 'translate(' + cx + ' ' + cy + ') scale(' + s.toFixed(4) + ')');
+          o.lines.forEach(function (l, j) {
+            /* the first line is the one nearer the top of the page */
+            curve(l.el, l.adv, m + (n > 1 ? dir * (j ? -.56 : .56) * o.px : 0), sa, dir, -l.w / 2);
+          });
+        }
         o.text.style.fill = tone(lit);
         if (sub === o.k && sel === i) { glowD = sd; topA = [sa, h, a1]; }
       });
@@ -616,7 +688,9 @@ export default function mount(host, api) {
 
   /* the ring's widths with segment i chosen: widest there, narrowing to
      chips on the far side. Returns [offset from rest, half width] each */
-  const spread = (i) => spreadOf(i, N);
+  /* the names' size at rest, in px: never under 12 */
+  let nf = 16;
+  const spread = (i) => spreadOf(i, needs(items, nf));
   function retarget() {
     var lay = spread(sel);
     items.forEach(function (it, i) {
@@ -641,7 +715,8 @@ export default function mount(host, api) {
     var b = document.createElement('b'); b.textContent = fig; el.appendChild(b);
     var size = DISC * 2 * s;
     var bs = o ? Math.min(46 * s, 62) : Math.min(25 * s, 34);
-    b.style.fontSize = Math.max(o ? 24 : 17, bs) + 'px';
+    const word = o && isWord(String(fig));
+    b.style.fontSize = Math.max(o ? (word ? 19 : 24) : 17, word ? bs * .76 : bs) + 'px';
     var sp = null;
     if (line) { sp = document.createElement('span'); sp.textContent = line; el.appendChild(sp); sp.style.fontSize = Math.max(12, Math.min(14 * s, 18)) + 'px'; }
     /* only ever two: the one leaving and the one arriving */
@@ -681,13 +756,15 @@ export default function mount(host, api) {
       else t = 'Drag to a place. Keep going for more.';
     }
     else if (sub >= 0) t = items[sel].label + ' · ' + items[sel].subs[sub].label;
-    else if (items[sel].subs.length) t = items[sel].label + (fan !== sel ? '. Pull farther for more.' : tapMode ? '. ' + (tap ? 'Tap' : 'Click') + ' again to open it.' : '. Now out to the one you want.');
+    else if (items[sel].subs.length && (fan < 0 || fan === sel)) t = items[sel].label + (fan !== sel ? '. Pull farther for more.' : tapMode ? '. ' + (tap ? 'Tap' : 'Click') + ' again to open it.' : '. Now out to the one you want.');
+    else if (armed === sel && tap && !dragging) t = items[sel].label + '. Tap again to open it.';
     else t = items[sel].label + (dragging ? '. Let go to open.' : tap ? '. Tap to open.' : '. Click to open.');
     hintEl.textContent = t;
   }
 
   function choose(i, k, f, quiet) {
     var was = current(), wasSel = sel, wasFan = fan, wasSub = sub;
+    if (i !== armed) armed = -1;
     sel = i; sub = k; fan = f;
     var now = current();
     if (now !== was) {
@@ -737,13 +814,9 @@ export default function mount(host, api) {
   function point(e) {
     const p = polar(e), px = 1 / s, past = p.r > ON1 + 14 * px;
     atCentre = p.r < DEAD;
-    let i = sel;
+    /* what's under the finger, holding on to the lit one until clearly past */
+    const i = lit(p.a, sel >= 0 ? sel : fan);
     if (fan < 0) {
-      for (let n = 0; n < N; n++) {
-        const next = within(p.a, spread(i));
-        if (next === i) break;
-        i = next;
-      }
       const b = root.getBoundingClientRect();
       const edge = Math.min(e.clientX - b.left, b.right - e.clientX, e.clientY - b.top, b.bottom - e.clientY) < 14;
       /* just past the ring (unless there's more out there), or at the edge
@@ -755,16 +828,26 @@ export default function mount(host, api) {
     rest(e);
     if (fan >= 0) {
       /* once one is chosen it takes a clear step inwards to let go of it */
-      if (!outside && p.r >= S0 - (sub >= 0 ? 28 : 6) * px) {
-        const k = subAt(p.a);
-        if (k >= 0) return choose(fan, k, fan);
-      }
+      const out = p.r >= S0 - (sub >= 0 ? 28 : 6) * px, k = out && !outside ? subAt(p.a) : -1;
       wandered = true;
-      return choose(fan, -1, fan);
+      if (k >= 0) return choose(fan, k, fan);
+      /* out past everything: nothing lit, and lifting closes */
+      if (out) outside = true;
+      /* only ever what letting go would open; the ring stays for a straight line */
+      return choose(outside || atCentre ? -1 : i, -1, fan);
     }
     if (atCentre || outside) return choose(-1, -1, -1);
     wandered = true;
     choose(i, -1, items[i].subs.length && p.r >= OUT ? i : -1);
+  }
+  function lit(a, from) {
+    let i = from;
+    for (let n = 0; n < N; n++) {
+      const next = within(a, spread(i));
+      if (next === i) break;
+      i = next;
+    }
+    return i;
   }
   /* resting (not just passing): on a segment opens its ring or moves the open
      one there; on the disc closes it */
@@ -779,10 +862,9 @@ export default function mount(host, api) {
       if (!isOpen || keys) return;
       const p = polar(at);
       if (p.r < DEAD) return choose(-1, -1, -1);
-      if (p.r > ON1 + 6) return;
-      const j = within(p.a, drawn());
-      if (items[j].subs.length) choose(j, -1, j);
-      else if (fan >= 0) choose(j, -1, -1);
+      if (p.r > ON1 + 6 || sel < 0) return;
+      if (items[sel].subs.length) choose(sel, -1, sel);
+      else if (fan >= 0) choose(sel, -1, -1);
     }, 380);
   }
   /* a press on an open dial: exactly what's drawn under it, or nothing */
@@ -819,7 +901,7 @@ export default function mount(host, api) {
     leaving = false; tapMode = false; atCentre = true; outside = false; wandered = false; ptr = null;
     readInk();
     setOpen(true);
-    sel = sub = fan = -1;
+    sel = sub = fan = armed = -1;
     read(null, 1, true);
     retarget(); hint();
     sfx.open();
@@ -829,7 +911,7 @@ export default function mount(host, api) {
     const inside = svg.contains(document.activeElement);
     dragging = false; keys = false; tapMode = false; ptr = null; settle();
     setOpen(false);
-    sel = sub = fan = -1;
+    sel = sub = fan = armed = -1;
     retarget(); hint();
     items.forEach((it) => [it, ...it.subs].forEach((o) => o.a.setAttribute('tabindex', '-1')));
     if (inside) pill.focus({ preventScroll: true });
@@ -880,9 +962,10 @@ export default function mount(host, api) {
       const p = polar(e), far = p.r > reach + HIT / s;
       /* a ring that was clicked open only lights its own items on hover */
       if (tapMode && fan >= 0) {
-        const k = !far && p.r >= S0 - (sub >= 0 ? 28 : 6) / s ? subAt(p.a) : -1;
+        const out = p.r >= S0 - (sub >= 0 ? 28 : 6) / s, k = out && !far ? subAt(p.a) : -1;
+        const i = out || p.r < DEAD ? fan : lit(p.a, sel >= 0 ? sel : fan);
         ptr = far || p.r < DEAD ? null : p.a;
-        choose(fan, k, fan);
+        choose(k >= 0 ? fan : i, k, fan);
         kick();
       } else if (!far) point(e);
       else { ptr = null; settle(); if (sel >= 0) choose(-1, -1, -1); kick(); }
@@ -891,27 +974,28 @@ export default function mount(host, api) {
   on(window, 'pointerup', (e) => {
     if (!press || e.pointerId !== press.id) return;
     const was = press;
-    if (was.moved) {
+    /* a finger that wobbled on a segment tapped it, it didn't drag */
+    if (was.moved && (was.fromPill || Math.hypot(e.clientX - was.x, e.clientY - was.y) >= 24)) {
       /* still moving as it lifted: a swipe or a flick, so go nowhere */
-      const moving = performance.now() - was.still.t < 90;
-      point(e); drop();
+      const moving = performance.now() - was.still.t < 50;
+      drop();
       if (moving) { tapMode = true; hint(); return; }
-      if (sub >= 0) return go(current());
-      if (atCentre || outside) return hide();
-      if (fan >= 0) {
-        const p = polar(e);
-        return p.r > ON1 + 14 / s ? hide() : go(items[within(p.a, drawn())]);
-      }
-      return sel < 0 ? hide() : go(current());
+      /* exactly what is lit: working it out again could name another */
+      return sel < 0 || (sub < 0 && (atCentre || outside)) ? hide() : go(current());
     }
-    const o = was.fromPill ? null : under(e);
+    const o = was.fromPill ? null : under(e), ready = armed;
     drop();
     if (!isOpen) return;
     if (was.fromPill) { tapMode = true; hint(); return; }
     if (!o) return hide();
     tapMode = true;
     if (o.k >= 0) return go(items[o.i].subs[o.k]);
-    if (items[o.i].subs.length && was.fanWas !== o.i) { choose(o.i, -1, o.i, true); hint(); return; }
+    /* a finger's first tap only chooses and explains; a mouse has already
+       seen the explanation by hovering, so only a fan waits for it */
+    if (lastType === 'mouse' ? items[o.i].subs.length && was.fanWas !== o.i : ready !== o.i) {
+      const more = items[o.i].subs.length;
+      choose(o.i, -1, more ? o.i : -1, !!more); armed = o.i; hint(); return;
+    }
     go(items[o.i]);
   });
   on(window, 'pointercancel', (e) => {
