@@ -103,10 +103,6 @@ emails:
 /* a real link: underlined, with room for a thumb */
 .ep-play a{display:inline-block;padding:var(--g-3) 0;text-decoration:underline;text-underline-offset:4px}
 .ep-desk{margin-bottom:var(--cs-gap)}
-/* the two letters, side by side, a sheet of paper each */
-.ep-letters{max-width:980px;margin-bottom:var(--cs-gap)}
-.st-pair.ep-letters img{display:block;width:100%;height:auto;border-radius:clamp(8px,1vw,14px);box-shadow:0 0 0 1px var(--line),0 24px 40px -28px rgba(0,0,0,.45)} /* fixed */
-.ep-letters figcaption{text-align:center}
 /* the elves in the grid */
 .ep .cs-tile--art img{height:100%;min-height:0;object-fit:contain}
 .ep .cs-tile--art{grid-template-rows:repeat(2,44%)}
@@ -329,16 +325,32 @@ emails:
       <p>Three art styles, so it never feels like the same sheet twice. The crayon ones are drawn in code, so they cost nothing to make.</p>
     </div>
   </div>
-  <div class="st st-pair ep-letters">
-    {%- for p in [["welcome", "The welcome letter", "A printable letter from the elf that begins Hello from the North Pole"], ["nice-list", "The Nice List certificate", "A certificate saying the children are on the Nice List, signed by the elf and Father Christmas"]] %}
-    <figure><img src="assets/elf-post/letter-{{ p[0] }}.webp" srcset="assets/elf-post/letter-{{ p[0] }}-sm.webp 600w, assets/elf-post/letter-{{ p[0] }}.webp 1200w" sizes="(max-width:760px) 92vw, 480px" width="1200" height="1698" loading="lazy" alt="{{ p[2] }}" /><figcaption>{{ p[1] }}</figcaption></figure>
-    {%- endfor %}
-  </div>
+  {% reel "The letters", "cards" %}
+  {%- for l in [["welcome", "The welcome letter", "A welcome letter to Poppy from an elf called Jingle, beginning Hello from the North Pole"], ["welcome-two", "Two children, girl elf", "A welcome letter to Poppy and Teddy from a girl elf called Holly"], ["goodbye", "The goodbye letter", "A goodbye letter to Poppy and Teddy from two elves, remembering the zip wire, the snow angel and the marshmallow snowball fight"], ["nice-list", "The Nice List certificate", "A certificate saying the children are on the Nice List, signed by the elf and Father Christmas"]] %}
+  {% reel_card "assets/elf-post/letter-" + l[0] + ".webp", l[2], l[1], { width: 1002, height: 1419, srcset: "assets/elf-post/letter-" + l[0] + "-sm.webp 600w, assets/elf-post/letter-" + l[0] + ".webp 1002w", sizes: "(max-width:760px) 80vw, 480px" } %}
+  {%- endfor %}
+  {% endreel %}
   {% reel "More printables", "cards" %}
   {%- for p in prints %}
   {% reel_card "assets/elf-post/print-" + p.file + ".webp", p.alt, p.cap, { width: p.w, height: p.h } %}
   {%- endfor %}
   {% endreel %}
+</section>
+
+<section class="st-m st-reel cs ep">
+  <div class="st">
+    <div class="st-m__head">
+      <h2>Every letter is theirs.</h2>
+      <p>Their names, your elf’s name, which elf, which night it leaves and what it got up to. On the free letter pages, type it in and the letter rewrites itself. The names here are made up.</p>
+    </div>
+  </div>
+  <div class="st-screens">
+    {% reel "Making a letter your own", "cards" %}
+    {%- for f in [["names", "Names and your elf", "The letter maker asking for the child’s name, the elf’s name and a boy elf, girl elf or two elves"], ["children", "Up to five children", "The goodbye letter form with two children’s names and a button to add another"], ["story", "What the elf got up to", "Choosing the night the elf leaves and three memories from December"]] %}
+    <figure class="reel__item"><img class="st-screens__phone" src="assets/elf-post/web-make-{{ f[0] }}-iphone.webp" width="800" height="1435" loading="lazy" draggable="false" alt="{{ f[2] }}" /><figcaption class="reel__cap">{{ f[1] }}</figcaption></figure>
+    {%- endfor %}
+    {% endreel %}
+  </div>
 </section>
 
 <section class="st-m st-reel cs ep">
