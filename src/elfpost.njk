@@ -16,18 +16,18 @@ meta:
   role: "Design, build and marketing"
   timeline: "2026"
   scope: "App · Web · Print · Email · Social"
-tools: ["claude-code", "chatgpt", "higgsfield", "github", "cloudflare", "supabase", "stripe", "resend"]
+tools: ["claude-code", "chatgpt", "higgsfield", "github", "cloudflare", "supabase", "stripe", "resend", "posthog"]
 scenes:
-  - { file: "dinosaur-sleigh", cap: "The dinosaur sleigh", alt: "A toy elf in a sleigh pulled by two toy dinosaurs" }
+  - { file: "balloon-avalanche", cap: "Balloon avalanche", alt: "A toy elf holding back a doorway full of balloons" }
+  - { file: "chocolate-ski-lodge", cap: "The chocolate ski lodge", alt: "A toy elf building a chocolate ski lodge covered in icing snow" }
+  - { file: "loo-roll-stairs", cap: "Loo roll down the stairs", alt: "A toy elf riding a long run of loo roll down the stairs" }
+  - { file: "elf-car-wash", cap: "Elf car wash", alt: "A toy elf washing toy cars in the dishwasher" }
+  - { file: "toilet-cereal", cap: "Cereal in the loo", alt: "A toy elf sitting on a toilet full of cereal" }
+  - { file: "elf-zip-wire", cap: "Zip wire", alt: "A toy elf flying along a string zip wire across the hallway" }
+  - { file: "monster-truck-cocoa-bath", cap: "Monster truck rally", alt: "A toy elf racing monster trucks through cocoa in the bath" }
   - { file: "too-much-soap", cap: "Too much soap", alt: "A toy elf on a washing machine overflowing with white balls" }
-  - { file: "marshmallow-snowball-fight", cap: "Snowball fight", alt: "A toy elf behind a wall of marshmallows" }
-  - { file: "shrink-machine", cap: "The shrink machine", alt: "A toy elf on a box labelled Shrink Machine with big and tiny baubles" }
-  - { file: "pants-on-tree", cap: "Pants on the tree", alt: "A toy elf decorating a Christmas tree with pants" }
-  - { file: "googly-eyes-fridge", cap: "Googly eyes", alt: "A toy elf in a fridge where everything has googly eyes" }
-  - { file: "vacuum-ate-elf", cap: "Eaten by the hoover", alt: "A toy elf stuck under a robot vacuum with a note asking for help" }
-  - { file: "snowflake-blizzard", cap: "Paper blizzard", alt: "A toy elf sticking paper snowflakes on a window" }
 screens:
-  - { file: "discover", cap: "Swipe for ideas", alt: "Swiping through elf ideas, with a laser maze on top" }
+  - { file: "discover", cap: "Or swipe through them", alt: "Swiping through elf ideas, one card at a time" }
   - { file: "calendar", cap: "Plan every night", alt: "A December calendar filled with elf ideas" }
   - { file: "tonight", cap: "Tonight’s job", alt: "Tonight’s idea with a picture, the story and what you need" }
   - { file: "steps", cap: "How to set it up", alt: "A shopping list and numbered steps for one idea" }
@@ -35,6 +35,10 @@ screens:
   - { file: "emergency", cap: "Forgot the elf?", alt: "Two-minute ideas with nothing to buy" }
   - { file: "saved", cap: "Kept for later", alt: "A grid of saved ideas" }
 prints:
+  - { file: "sleigh", w: 720, h: 1019, cap: "Build a sleigh", alt: "A note with a crayon drawing of a red sleigh" }
+  - { file: "juice", w: 720, h: 1019, cap: "A confession", alt: "A note with a crayon drawing of a spilled puddle of apple juice" }
+  - { file: "frozen-hat", w: 720, h: 1019, cap: "Frozen hat rescue", alt: "A note with a crayon drawing of the elf’s hat in the freezer" }
+  - { file: "antlers", w: 720, h: 1019, cap: "Reindeer antlers", alt: "Cut-out antlers and red noses" }
   - { file: "christmas-awards", w: 480, h: 679, cap: "Christmas awards", alt: "Printable award certificates to cut out" }
   - { file: "job-application", w: 480, h: 679, cap: "A job application", alt: "The elf’s job application form" }
   - { file: "cup-hunt", w: 480, h: 679, cap: "Cup hunt", alt: "A printable note for a game with cups" }
@@ -92,13 +96,10 @@ next:
 @media (max-width:760px){.ep .cs-tiles .ep-wide-only{display:none}}
 /* Elf Post only. Spacing, heads, the screen grid, carousels, points and the
    button are the shared pattern. */
-:root{--cs-btn:#a62836;--cs-btn-ink:#3d0c13} /* fixed */
 .st-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:min(94vh,1200px);object-fit:cover}
 @media (max-width:760px){.st-hero img{aspect-ratio:4/5}}
 .st-hero + .tools{padding-top:clamp(2.75rem,5vw,4.5rem)}
-.page .ep .cs-btn{color:#fff} /* fixed */
 .ep .ruled{margin:0}
-.ep-play{padding-bottom:var(--cs-sec)}
 .ep-next{margin:var(--g-5) 0 0;font-size:var(--fs-md);color:var(--muted)}
 .ep-next a{color:inherit}
 .ep-next:not(.ep-play){margin-bottom:var(--cs-gap)}
@@ -127,9 +128,56 @@ next:
 }
 .cs figure.ep-cover{margin:var(--cs-gap) auto 0}
 .ep-cover img{width:100%;border-radius:clamp(10px,1.1vw,16px);border:1px solid var(--line)}
-/* Meet Bolt: the portrait beside the words, at clean steps of its own pixels */
-.ep-bolt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--g-5) clamp(2rem,5vw,5rem);align-items:center;margin-bottom:clamp(2.25rem,4vw,3.5rem)}
-.cs .ep-bolt img{width:276px;height:432px;image-rendering:pixelated}
+/* the Discover screen that scrolls, laid over the rendered phone */
+.ep-live{position:relative}
+.ep-live__screen{position:absolute;left:15.875%;right:15.875%;top:10.662%;bottom:11.916%;display:flex;flex-direction:column;overflow:hidden;border-radius:0 0 13% 13%/0 0 6.4% 6.4%}
+.cs .ep-live img.st-screens__phone{margin-bottom:0}
+.ep-live{margin:-1.2rem -1rem -1rem}
+.ep-live > .st-screens__phone{margin:0}
+.ep-live__scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;cursor:ns-resize}
+.ep-live__scroll::-webkit-scrollbar{display:none}
+.ep-live__scroll img,.ep-live__tabs{display:block;width:100%;height:auto}
+.ep-live__tabs{flex:none}
+/* three versions, side by side */
+.ep-vers{list-style:none;margin:0 0 calc(var(--g-6) * 1.5);padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1rem,3vw,3rem)}
+.ep-vers li{border-top:1px solid var(--line);padding-top:var(--g-4);color:var(--ink-2)}
+.ep-vers span{display:block;font-size:var(--fs-sm,.85rem);color:var(--muted)}
+.ep-vers strong{display:block;color:var(--ink);margin:.25rem 0}
+.ep-chart{margin:0 0 var(--g-6)}
+.ep-chart figcaption{margin-bottom:var(--g-5);color:var(--muted)}
+.ep-chart figcaption strong{display:block;color:var(--ink)}
+.ep-key{display:inline-flex;align-items:center;gap:.4rem;margin-right:1rem}
+.ep-key i{width:.8rem;height:.8rem;border-radius:3px;background:#e6c9ca} /* fixed */
+.ep-key--pay i{background:var(--accent)}
+.ep-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(3px,.9vw,14px);height:clamp(230px,28vw,380px)}
+.ep-bar{display:flex;flex-direction:column;min-height:0;text-align:center}
+.ep-bar__col{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--line)}
+.ep-bar__col > span{display:flex;flex-direction:column;justify-content:flex-end;width:100%;border-radius:4px 4px 0 0;overflow:hidden;background:#e6c9ca} /* fixed */
+.ep-bar__col > span > span{background:var(--accent)}
+.ep-bar b{font-size:clamp(.65rem,.9vw,.85rem);font-weight:600;margin-bottom:3px}
+.ep-bar em{font-style:normal;font-size:.7rem;font-weight:700;width:1.35rem;height:1.35rem;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);margin-bottom:4px}
+.ep-bar small{font-size:.75rem;color:var(--muted);padding-top:6px}
+.cs .ep-ab__title{margin:calc(var(--g-6) * 2) 0 var(--g-5)}
+.ep-ab{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,4vw,4rem)}
+.ep-ab dl{margin:0}
+.ep-ab h4{margin:0 0 var(--g-3);border-bottom:1px solid var(--line);padding-bottom:var(--g-3)}
+.ep-ab dl > div{display:grid;grid-template-columns:7.5rem 1fr;align-items:center;gap:.75rem;padding:.3rem 0}
+.ep-ab dt{color:var(--muted);font-size:var(--fs-md)}
+.ep-ab dd{margin:0;display:flex;align-items:center;gap:.5rem}
+.ep-ab dd span{flex:none;height:1.1rem;min-width:3px;border-radius:4px;background:var(--accent)}
+.ep-ab dd{max-width:calc(100% - 2.5rem)}
+/* before and after */
+.ep-fb{display:grid;grid-template-columns:repeat(2,minmax(0,360px));justify-content:center;gap:clamp(.25rem,4vw,4rem);margin-top:var(--g-6);padding:clamp(1.25rem,4vw,3.5rem) clamp(.25rem,3vw,3rem);border-radius:20px;background:color-mix(in srgb,var(--ink) 6%,var(--bg))}
+.ep-fb figure{margin:0;text-align:center}
+.ep-fb img{display:block;width:100%;height:auto}
+.ep-note{text-align:center}
+/* Meet Bolt: ChatGPT passing work to Bolt */
+.ep-bolt{display:grid;gap:var(--g-6);margin-bottom:clamp(5rem,9vw,8rem)}
+.ep-duo{display:flex;align-items:center;gap:.9rem}
+.cs .ep-duo .ep-duo__gpt{width:48px;height:48px;border-radius:11px}
+.cs .ep-duo .ep-duo__bolt{width:69px;height:108px;translate:0 -12px;image-rendering:pixelated}
+.ep-duo__dots{display:flex;gap:6px}
+.ep-duo__dots i{width:6px;height:6px;border-radius:50%;background:var(--muted);opacity:.25}
 .ep-bolt h2{text-wrap:balance}
 .ep-bolt p{margin:var(--g-5) 0 0;max-width:var(--w-prose);font-size:clamp(1.05rem,1rem + .35vw,1.2rem);line-height:1.6;color:var(--ink-2)}
 .cs .ep-bolt figure.ep-bolt__quote{margin:var(--g-6) 0 0}
@@ -137,7 +185,87 @@ next:
 .ep-bolt blockquote p{margin:0;font-weight:600;font-size:clamp(1.3rem,1.05rem + 1vw,1.85rem);line-height:1.3;letter-spacing:-.02em;color:var(--ink);max-width:34ch;text-wrap:pretty}
 .ep-bolt figcaption{margin-top:.75rem}
 .ep-bolt p.ep-bolt__note{font-size:var(--fs-md);color:var(--muted)}
-@media (max-width:760px){.ep-bolt{grid-template-columns:1fr}.cs .ep-bolt img{width:138px;height:216px}}
+.ep-creams{list-style:none;margin:var(--g-4) 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;max-width:var(--w-prose)}
+.ep-creams li{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.ep-creams li::before{content:"";display:block;aspect-ratio:1;margin-bottom:.35rem;border-radius:8px;background:var(--c);box-shadow:0 0 0 1px var(--line)}
+.ep-creams li.is-won{color:var(--ink);font-weight:600}
+.ep-creams li.is-won::before{box-shadow:0 0 0 2px var(--ink)}
+.ep-creams span{display:block}
+@media (prefers-reduced-motion:no-preference){
+  .ep-duo__bolt{animation:ep-bob 2.4s ease-in-out infinite}
+  .ep-duo__dots i{animation:ep-dot 1.5s ease-in-out infinite}
+  .ep-duo__dots i:nth-child(2){animation-delay:.2s}
+  .ep-duo__dots i:nth-child(3){animation-delay:.4s}
+}
+@keyframes ep-bob{50%{transform:translateY(-8px)}}
+@keyframes ep-dot{40%{opacity:1;transform:scale(1.35)}}
+.ep-wall img{aspect-ratio:15/4}
+@media (max-width:760px){
+  .ep-vers,.ep-ab{grid-template-columns:1fr}
+  .ep-vers{gap:var(--g-5)}
+  .ep-wall img{aspect-ratio:1}
+}
+/* the closing figures: three columns, the line under each, as on JLR */
+.page .ep .st-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5rem clamp(1rem,3vw,3rem);padding:clamp(1.5rem,3vw,2.5rem) 0;border-bottom:1px solid var(--line)}
+.page .ep .st-nums div{display:flex;flex-direction:column;align-items:flex-start;gap:.75rem;padding:0;border:0}
+.page .ep .st-nums dt{font-size:clamp(3.25rem,1.5rem + 5.6vw,7rem);line-height:.95;letter-spacing:-.055em}
+.page .ep .st-nums dd{max-width:22ch;font-size:var(--fs-md);text-wrap:balance}
+@media (max-width:760px){.page .ep .st-nums{grid-template-columns:1fr}}
+/* the two jobs, each with its mark */
+.page .ep .ep-job{display:inline-block;width:1.35em;height:1.35em;margin-right:.6em;vertical-align:-.34em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* the sign-off links sit on the left, with the copy above them */
+.page .ep .cs-visit,.page .ep.ep-play,.page .ep .ep-play{text-align:left}
+/* whose browser it is, under each phone */
+.page .ep .ep-fb figcaption{display:flex;flex-direction:column;align-items:center;gap:var(--g-1);margin:-6% 0 0;position:relative;text-align:center;font-size:var(--fs-md);line-height:1.35;color:var(--muted-strong)}
+.page .ep .ep-fb figcaption strong{color:var(--ink);font-weight:600;text-wrap:balance}
+.page .ep .ep-fb .ep-fb__logo{display:block;width:40px;height:40px;margin-bottom:var(--g-2)}
+@media (max-width:400px){.page .ep .ep-fb figcaption{font-size:var(--fs-sm)}}
+@media (max-width:760px){.page .ep .ep-fb .ep-fb__logo{width:28px;height:28px}}
+/* how it was found */
+.page .ep .ep-hog{display:flex;flex-direction:column;align-items:center;gap:var(--g-2);text-wrap:balance}
+.page .ep .ep-hog img{display:block;width:44px;height:44px}
+.page .ep .ep-hog strong{display:block;color:var(--ink);font-weight:600}
+/* the one section gap, 88px and 72 on phones; the note above it adds nothing */
+:root{--cs-chapter:var(--cs-sec)}
+.page .ep .ep-hog{margin-bottom:0}
+/* one caption style */
+.page .ep .reel__cap,.page .ep .st figcaption:not(.ep-chart figcaption),.page .ep .ep-fb figcaption,.page .ep .ep-fb figcaption span{font-size:14.4px;color:var(--muted-strong)}
+.page .ep .ep-chart figcaption,.page .ep .ep-bolt figcaption{color:var(--muted-strong)}
+@media (max-width:760px){.page .ep .reel__cap,.page .ep .st figcaption:not(.ep-chart figcaption),.page .ep .ep-fb figcaption,.page .ep .ep-fb figcaption span{font-size:15px}}
+/* heading to figures: 56px, 40 on phones, counting the padding under the rule */
+.page .ep .st-nums{padding-top:24px}
+.page .ep .st-m__head.ep-nums-head{margin-bottom:32px}
+@media (max-width:760px){.page .ep .st-nums{padding-top:20px}.page .ep .st-m__head.ep-nums-head{margin-bottom:20px}}
+.page .ep .cs-btn{font-size:16px;font-weight:600}
+/* the one quote, at pull-quote size */
+.page .ep .ep-bolt blockquote p{font-size:28px}
+@media (max-width:760px){.page .ep .ep-bolt blockquote p{font-size:21px}}
+/* the funnel: each step, the two ways in, as bars */
+.ep-fun__key{margin:0 0 var(--g-5);color:var(--muted-strong);font-size:15px}
+.ep-fun,.ep-ads{list-style:none;margin:0;padding:0}
+.ep-fun li{display:grid;grid-template-columns:12rem 1fr;gap:var(--g-3) var(--g-5);align-items:center;padding:var(--g-4) 0;border-top:1px solid var(--line)}
+.ep-fun li:last-child{border-bottom:1px solid var(--line)}
+.ep-fun__step{font-weight:600;color:var(--ink)}
+.ep-fun__bars{display:grid;gap:6px}
+.ep-fun__bar{display:grid;grid-template-columns:1fr 2.6rem;gap:var(--g-3);align-items:center}
+.ep-fun__bar b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;font-size:15px}
+.ep-fun__track{display:block;height:.75rem}
+.ep-fun__track i{display:block;height:100%;border-radius:4px;background:#e6c9ca} /* fixed */
+.ep-fun__bar--app .ep-fun__track i{background:var(--accent)}
+.ep-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.page .ep .ep-ads li{display:flex;justify-content:space-between;align-items:center;gap:var(--g-4);padding:var(--g-4) 0;border-top:1px solid var(--line)}
+.page .ep .ep-ads li:last-child{border-bottom:1px solid var(--line)}
+.ep-ads p{margin:0}
+.ep-ads p strong{display:block;color:var(--ink);font-weight:600}
+.ep-ads p span{display:block;color:var(--muted-strong);font-size:15px}
+.ep-ads dl{margin:0;display:flex;gap:var(--g-5);flex:none;text-align:right}
+.ep-ads dt{color:var(--muted-strong);font-size:15px}
+.ep-ads dd{margin:0;font-weight:700;font-size:1.35rem;font-variant-numeric:tabular-nums}
+@media (max-width:760px){
+  .ep-fun li{grid-template-columns:1fr;gap:var(--g-2)}
+  .page .ep .ep-ads li{flex-direction:column;align-items:flex-start;gap:var(--g-3)}
+  .ep-ads dl{text-align:left}
+}
 </style>
 {% endblock %}
 
@@ -145,7 +273,7 @@ next:
 <div class="st-hero">
   <picture>
     <source media="(max-width: 760px)" srcset="assets/elf-post/hero-desk-tall.webp" />
-    <img src="assets/elf-post/hero-desk.webp" srcset="assets/elf-post/hero-desk-sm.webp 1000w, assets/elf-post/hero-desk.webp 2000w" sizes="100vw" width="2000" height="1125" loading="eager" fetchpriority="high" alt="A desk covered in Elf Post: the app on three phones, photos of elf scenes, printed certificates and a waving elf" />
+    <img src="assets/elf-post/hero-desk.webp" srcset="assets/elf-post/hero-desk-sm.webp 1600w, assets/elf-post/hero-desk.webp 3200w" sizes="100vw" width="3200" height="1800" loading="eager" fetchpriority="high" alt="A desk covered in Elf Post: the app on three phones, photos of elf scenes, printed certificates and a waving elf" />
   </picture>
 </div>
 
@@ -154,9 +282,9 @@ next:
 <section class="st-m st-reel cs ep">
   <div class="st">
     <div class="st-m__head">
-      <h2>It started at home.</h2>
-      <p>If you have an elf, you know December. Every night, something new, usually remembered at 11pm.</p>
-      <p>Laura’s idea was to plan the lot in one go. The app now holds <strong>more than 160 ideas</strong>, each with its own picture.</p>
+      <h2>It started with a spreadsheet.</h2>
+      <p>Laura was trying to get ChatGPT to export her a spreadsheet of elf ideas, one for every night of December. My reaction: <strong>why are you arguing with a chatbot over a spreadsheet when I could build you an app?</strong></p>
+      <p>Then the penny dropped. This could be really useful for other parents too. It now holds more than 160 ideas, each with its own picture.</p>
     </div>
   </div>
   {% reel "Eight ideas from the app", "cards" %}
@@ -174,7 +302,19 @@ next:
     </div>
   </div>
   <div class="st-screens">
-    {% reel "Seven screens from the app on an iPhone", "cards" %}
+    {% reel "Eight screens from the app on an iPhone", "cards" %}
+    <figure class="reel__item">
+      <div class="ep-live">
+        <img class="st-screens__phone" src="assets/elf-post/browse-iphone.webp" width="800" height="1435" loading="lazy" draggable="false" alt="The Discover screen: the next empty night, then rows of ideas" />
+        <div class="ep-live__screen">
+          <div class="ep-live__scroll" tabindex="0" role="region" aria-label="The whole Discover screen. Scroll to see the rows of ideas.">
+            <img src="assets/elf-post/discover-scroll.webp" width="780" height="6774" loading="lazy" draggable="false" alt="Rows of ideas: Showstoppers, newly added, family favourites, easy nights and moods" />
+          </div>
+          <img class="ep-live__tabs" src="assets/elf-post/discover-tabs.webp" width="780" height="172" loading="lazy" draggable="false" alt="" />
+        </div>
+      </div>
+      <figcaption class="reel__cap">Discover: rows, then every mood</figcaption>
+    </figure>
     {%- for p in screens %}
     <figure class="reel__item"><img class="st-screens__phone" src="assets/elf-post/{{ p.file }}-iphone.webp" width="800" height="1435" loading="lazy" draggable="false" alt="{{ p.alt }}" /><figcaption class="reel__cap">{{ p.cap }}</figcaption></figure>
     {%- endfor %}
@@ -191,7 +331,7 @@ next:
     </div>
   </div>
   <div class="st st-pair ep-letters">
-    {%- for p in [["welcome", "The welcome letter", "A printable letter from the elf that begins Hello from the North Pole"], ["goodbye", "The goodbye letter", "A printable letter from the elf that begins Goodbye for now"]] %}
+    {%- for p in [["welcome", "The welcome letter", "A printable letter from the elf that begins Hello from the North Pole"], ["nice-list", "The Nice List certificate", "A certificate saying the children are on the Nice List, signed by the elf and Father Christmas"]] %}
     <figure><img src="assets/elf-post/letter-{{ p[0] }}.webp" srcset="assets/elf-post/letter-{{ p[0] }}-sm.webp 600w, assets/elf-post/letter-{{ p[0] }}.webp 1200w" sizes="(max-width:760px) 92vw, 480px" width="1200" height="1698" loading="lazy" alt="{{ p[2] }}" /><figcaption>{{ p[1] }}</figcaption></figure>
     {%- endfor %}
   </div>
@@ -205,18 +345,52 @@ next:
 <section class="st-m st-reel cs ep">
   <div class="st">
     <div class="st-m__head">
-      <h2>I had to let people in first.</h2>
-      <p>I followed what people did in PostHog and watched the session videos. Hardly anyone was getting past the front door.</p>
+      <h2>I kept moving the front door.</h2>
+      <p>I watched PostHog every day: where people stopped, what they tapped, what broke. Then I changed it and watched again.</p>
     </div>
   </div>
   <div class="st">
+    <ol class="ep-vers">
+      <li><span>Version 1</span><strong>Sign up first</strong>An account, a few ideas to try, then payment.</li>
+      <li><span>Version 2</span><strong>A welcome first</strong>Onboarding, then sign up. People still stopped at the sign-up wall.</li>
+      <li><span>Version 3</span><strong>Play first</strong>No sign-up to start. Two free keeps or four minutes, then pay.</li>
+    </ol>
+
+    <figure class="ep-chart">
+      <figcaption><strong>People opening the app, day by day.</strong> <span class="ep-key"><i></i>Opened</span> <span class="ep-key ep-key--pay"><i></i>Reached the payment screen</span></figcaption>
+      <div class="ep-bars" role="img" aria-label="Daily app opens from 7 to 18 December, rising from 21 to a high of 186 on 17 December, when 22 people reached the payment screen">
+        {%- for d in [[7,21,0,""],[8,14,2,""],[9,7,2,""],[10,9,6,""],[11,47,2,"1"],[12,113,0,""],[13,131,3,"2"],[14,84,1,"3"],[15,70,4,""],[16,95,2,"4"],[17,186,22,"5"],[18,78,4,""]] %}
+        <div class="ep-bar">
+          <div class="ep-bar__col">
+            {% if d[3] %}<em>{{ d[3] }}</em>{% endif %}
+            <b>{{ d[1] }}</b>
+            <span style="height:{{ (d[1] / 186 * 78) }}%"><span style="height:{{ (d[2] / d[1] * 100) }}%"></span></span>
+          </div>
+          <small>{{ d[0] }}</small>
+        </div>
+        {%- endfor %}
+      </div>
+    </figure>
     {% ruled "steps" %}
-      {% ruled_row "<span>Sign up first</span>", "You landed in the app and had to sign up. Nobody was actually getting in." %}
-      {% ruled_row "<span>A welcome first</span>", "Onboarding and a welcome screen, then sign up. People still stopped at the sign-up wall." %}
-      {% ruled_row "<span>Straight in</span>", "No sign-up and nothing personalised, so you could see what it was about." %}
-      {% ruled_row "<span>Then pay</span>", "At four minutes of use, on your second kept idea, or when you tap Print or Download, the payment wall asks you to become a member." %}
+      {% ruled_row "<span>11 December</span>", "Three free keeps before the payment screen, and tracking on every step." %}
+      {% ruled_row "<span>13 December</span>", "Play first, tested side by side with the sign-up wall." %}
+      {% ruled_row "<span>14 December</span>", "Masked session replays for people arriving from Facebook and Instagram." %}
+      {% ruled_row "<span>16 December</span>", "Play first for everyone, with two free keeps." %}
+      {% ruled_row "<span>17 December</span>", "Free letter pages, a text-size fix, and the first sale." %}
     {% endruled %}
-    <p class="ep-next">Before the change, about 190 people opened the app, about 10 signed up and none paid.</p>
+
+    <h3 class="ep-ab__title">The A/B test</h3>
+    <div class="ep-ab">
+      {%- for side in [["Sign-up wall first", [["Opened", 116],["Saw sign-up", 116],["Signed up", 1],["Paid", 0]]], ["Play first", [["Opened", 149],["Kept an idea", 5],["Saw the price", 5],["Paid", 0]]]] %}
+      <dl>
+        <h4>{{ side[0] }}</h4>
+        {%- for r in side[1] %}
+        <div><dt>{{ r[0] }}</dt><dd>{% if r[1] %}<span style="width:{{ r[1] / 149 * 100 }}%"></span>{% endif %}<b>{{ r[1] }}</b></dd></div>
+        {%- endfor %}
+      </dl>
+      {%- endfor %}
+    </div>
+    <p class="ep-next">Small numbers, and nobody paid on either side. But with the wall almost nobody got in to see anything, so play first went to everyone.</p>
   </div>
   <div class="st-screens">
     {% reel "The play first flow, three screens", "cards" %}
@@ -225,6 +399,52 @@ next:
     {%- endfor %}
     {% endreel %}
   </div>
+</section>
+
+<section class="st st-m cs ep">
+  <div class="st-m__head">
+    <h2>The website was a detour.</h2>
+    <p>Some ads opened the app. Others opened the website first. Over the week it came out close to half and half: 299 people to the app, 264 to the website.</p>
+    <p>Straight from the ad, <strong>239 of 299 got into the app. By way of the website, 14 of 264 did.</strong> For a phone app, the ad should open the app.</p>
+  </div>
+  <p class="ep-fun__key"><span class="ep-key ep-key--pay"><i></i>Ad to app</span> <span class="ep-key"><i></i>Ad to website</span></p>
+  <ol class="ep-fun">
+    {%- for r in [["Tapped an ad", 299, 264], ["Got into the app", 239, 14], ["Tried an idea", 34, 4], ["Kept one", 10, 1], ["Saw the price", 13, 1], ["Signed up", 6, 1], ["Started to pay", 1, 0], ["Paid", 0, 0]] %}
+    <li>
+      <span class="ep-fun__step">{{ r[0] }}</span>
+      <span class="ep-fun__bars">
+        <span class="ep-fun__bar ep-fun__bar--app"><span class="ep-fun__track"><i style="width:{{ r[1] / 299 * 100 }}%"></i></span><b><span class="ep-vh">Ad to app: </span>{{ r[1] }}</b></span>
+        <span class="ep-fun__bar"><span class="ep-fun__track"><i style="width:{{ r[2] / 264 * 100 }}%"></i></span><b><span class="ep-vh">Ad to website: </span>{{ r[2] }}</b></span>
+      </span>
+    </li>
+    {%- endfor %}
+  </ol>
+  <p class="ep-next">Not a lab test: ads changed where they pointed part way through the week, and the sign-up wall test ran at the same time. After the first two steps the numbers are too small to compare, and nobody who came from an ad paid.</p>
+
+  <h3 class="ep-ab__title">Four ways of saying it</h3>
+  <ul class="ep-ads">
+    {%- for a in [["Letters with your children’s names on", "The printable letters", "10,814", "510"], ["Tonight’s elf idea, sorted", "An idea for every night", "1,051", "45"], ["Your whole elf month, planned", "Ideas, shopping list and letters", "330", "8"], ["Find tonight’s elf idea", "140+ ideas with simple steps", "14", "0"]] %}
+    <li>
+      <p><strong>“{{ a[0] }}”</strong><span>{{ a[1] }}</span></p>
+      <dl><div><dt>Shown</dt><dd>{{ a[2] }}</dd></div><div><dt>Tapped</dt><dd>{{ a[3] }}</dd></div></dl>
+    </li>
+    {%- endfor %}
+  </ul>
+  <p class="ep-next">Meta chose who saw what, and it showed the letters far more than the rest. The last two barely ran, so they prove nothing either way.</p>
+</section>
+
+<section class="st st-m cs ep">
+  <div class="st-m__head">
+    <h2>Facebook’s browser stretched it.</h2>
+    <p>I was tracking everything in PostHog, and had a second agent go through the day’s session replays every day. That’s how the scaling problem turned up.</p>
+    <p>About one visitor in four came through the browser inside Facebook. On Android it blew the text up by about 15% and reported its own toolbars as blank space.</p>
+    <p>The app now spots that browser, measures the text and shrinks it back, and ignores the gaps that aren’t really there.</p>
+  </div>
+  <div class="ep-fb">
+    <figure><img src="assets/elf-post/fb-before-iphone.webp" width="800" height="1435" loading="lazy" alt="The app in Facebook’s browser before the fix: huge headings, a squashed picture and blank space top and bottom" /><figcaption><img class="ep-fb__logo" src="assets/elf-post/facebook.svg" width="24" height="24" alt="" /><strong>In Facebook, before</strong><span>Stretched</span></figcaption></figure>
+    <figure><img src="assets/elf-post/fb-after-iphone.webp" width="800" height="1435" loading="lazy" alt="The same screen after the fix, with the whole card in view" /><figcaption><img class="ep-fb__logo" src="assets/elf-post/facebook.svg" width="24" height="24" alt="" /><strong>In Facebook, after</strong><span>It fits</span></figcaption></figure>
+  </div>
+  <p class="ep-next ep-note ep-hog"><img src="assets/tools/posthog.svg" width="44" height="44" alt="" loading="lazy" /><span><strong>Spotted in PostHog’s session replays.</strong> Recreated here from the app’s code, not a visitor’s recording.</span></p>
 </section>
 
 {% macro dk(file, alt) %}<span class="cs-desk"><img src="assets/elf-post/web-{{ file }}-sm.webp" srcset="assets/elf-post/web-{{ file }}-sm.webp 900w, assets/elf-post/web-{{ file }}.webp 1600w" sizes="(max-width:760px) 80vw, 55vw" width="1600" height="1000" alt="{{ alt }}" loading="lazy" decoding="async" draggable="false"></span>{% endmacro %}
@@ -281,15 +501,27 @@ next:
 <section class="st-m st-reel cs ep">
   <div class="st">
     <div class="ep-bolt">
-      <img src="assets/elf-post/bolt.webp" width="276" height="432" loading="lazy" alt="Bolt, a small pixel-art character with a flame on its head, a cream face with rosy cheeks, a red and orange hood and short cream arms and legs">
+      <div class="ep-duo" aria-hidden="true">
+        <img class="ep-duo__gpt" src="assets/tools/chatgpt.webp" alt="" loading="lazy">
+        <span class="ep-duo__dots"><i></i><i></i><i></i></span>
+        <img class="ep-duo__bolt" src="assets/elf-post/bolt.webp" width="276" height="432" loading="lazy" alt="">
+      </div>
       <div>
         <h2>Meet Bolt, my AI marketing assistant.</h2>
-        <p>While I was building Elf Post, Bolt helped turn the brand into a social content engine: developing campaign ideas, creating visuals, writing captions, scheduling posts and finding relevant communities. I set the creative direction and kept the final say; Bolt helped me move faster.</p>
+        <p>Bolt is my Dot, a ChatGPT agent. It helped turn the brand into a social content engine: campaign ideas, visuals, captions, scheduling and finding communities. I set the direction and kept the final say.</p>
         <figure class="ep-bolt__quote">
           <blockquote><p>“Matt was the creative director. I was the extra pair of hands, and he definitely kept me on my toes about that cream background.” 😄</p></blockquote>
           <figcaption>Bolt</figcaption>
         </figure>
-        <p class="ep-bolt__note">Bolt is my Dot, a ChatGPT agent. ChatGPT and Bolt ran the whole Instagram feed, with my approval. There was also a short reel and a small paid test with four different&nbsp;angles.</p>
+        <p>About that cream. We went round and round in circles on the tone of it.</p>
+        <ul class="ep-creams">
+          <li style="--c:#FFFCF5">#FFFCF5</li>
+          <li style="--c:#FBF8F2">#FBF8F2</li>
+          <li style="--c:#F9F5EA">#F9F5EA</li>
+          <li style="--c:#F8F2E6" class="is-won">#F8F2E6 <span>the winner</span></li>
+          <li style="--c:#F3ECDD">#F3ECDD</li>
+        </ul>
+        <p class="ep-bolt__note">ChatGPT and Bolt ran the whole Instagram feed, with my approval. There was also a short reel and a small paid test with four different&nbsp;angles.</p>
       </div>
     </div>
   </div>
@@ -314,15 +546,19 @@ next:
 
 <section class="st st-m cs ep">
   <div class="st-m__head">
-    <h2>Scored before it ships.</h2>
-    <p>Every idea gets a showstopper score out of six, and the best ones go to the front. No score, no launch. Every third day an AI scout reads UK parenting sites for new ones. It suggests, I decide.</p>
+    <h2>Two jobs run on their own.</h2>
+    <p>Every idea gets a showstopper score out of six, and the best ones go to the front. No score, no launch.</p>
   </div>
+  {% ruled %}
+    {% ruled_row "<svg class='ep-job' viewBox='0 0 24 24' aria-hidden='true'><circle cx='10.5' cy='10.5' r='6.5'/><path d='m15.5 15.5 5 5'/></svg>Idea scout", "Every third day it reads UK parenting sites for new ideas. It suggests, I decide." %}
+    {% ruled_row "<svg class='ep-job' viewBox='0 0 24 24' aria-hidden='true'><path d='M3 18h18M7 18a5 5 0 0 1 10 0M12 5v4M4.5 10.5 7 13M19.5 10.5 17 13'/></svg>Morning check", "Every day it reports visitors, sign-ups and payments, and drafts replies to emails. It never sends them." %}
+  {% endruled %}
 </section>
 
 <section class="st st-m cs ep">
-  <div class="st-m__head"><h2>Where it ended up.</h2></div>
+  <div class="st-m__head ep-nums-head"><h2>Where it ended up.</h2></div>
   <dl class="st-nums">
-    <div><dt>160+</dt><dd><strong>Elf ideas</strong> in the app, from two-minute rescues to showstoppers.</dd></div>
+    <div><dt>160+</dt><dd><strong>Elf ideas,</strong> from two-minute rescues to showstoppers.</dd></div>
     <div><dt>100+</dt><dd><strong>Printables,</strong> each made to carry your family’s names.</dd></div>
     <div><dt>1st</dt><dd><strong>Real sale on 17&nbsp;December.</strong> From America, too.</dd></div>
   </dl>
@@ -347,6 +583,39 @@ next:
   </div>
 </section>
 
+<div class="st-bleed ep-wall">
+  <picture>
+    <source media="(max-width: 760px)" srcset="assets/elf-post/wall-tall.webp" />
+    <img src="assets/elf-post/wall-wide.webp" srcset="assets/elf-post/wall-wide-sm.webp 1200w, assets/elf-post/wall-wide.webp 2400w" sizes="100vw" width="2400" height="640" loading="lazy" alt="A wall of elf set-ups: cushion mountain, a zip wire, a marshmallow snowball fight and more" />
+  </picture>
+</div>
+
 {% include "partials/film-script.njk" %}
+<script>
+/* the Discover phone scrolls itself while on screen, down and back, until someone takes over */
+(() => {
+  const el = document.querySelector('.ep-live__scroll');
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let y = 0, dir = 1, wait = 1200, last = 0, raf = 0, mine = false;
+  const step = t => {
+    const dt = Math.min(t - (last || t), 50); last = t;
+    if (wait > 0) wait -= dt;
+    else {
+      const max = el.scrollHeight - el.clientHeight;
+      y = Math.max(0, Math.min(max, y + dir * dt * (dir > 0 ? .07 : .5)));
+      el.scrollTop = y;
+      if (max > 0 && (y === max || y === 0)) { dir = -dir; wait = 1800; }
+    }
+    raf = requestAnimationFrame(step);
+  };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  const io = new IntersectionObserver(([e]) => {
+    stop(); if (e.isIntersecting && !mine) { last = 0; y = el.scrollTop; raf = requestAnimationFrame(step); }
+  }, { threshold: .5 });
+  io.observe(el);
+  for (const type of ['pointerdown', 'wheel', 'touchstart', 'keydown'])
+    el.addEventListener(type, () => { mine = true; stop(); }, { passive: true });
+})();
+</script>
 {% include "partials/desk-script.njk" %}
 {% endblock %}

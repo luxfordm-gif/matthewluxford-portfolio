@@ -66,5 +66,49 @@
   "resend": {
     "name": "Resend",
     "icon": "resend.svg"
+  },
+  "posthog": {
+    "name": "PostHog",
+    "icon": "posthog.svg"
+  },
+  "webflow": {
+    "name": "Webflow",
+    "icon": "webflow.svg"
+  },
+  "shopify": {
+    "name": "Shopify",
+    "icon": "shopify.svg"
+  },
+  "figma": {
+    "name": "Figma",
+    "icon": "figma.webp"
+  },
+  "principle": {
+    "name": "Principle",
+    "icon": "principle.webp"
+  },
+  "photoshop": {
+    "name": "Photoshop",
+    "icon": "photoshop.webp"
+  },
+  "illustrator": {
+    "name": "Illustrator",
+    "icon": "illustrator.webp"
+  },
+  "jira": {
+    "name": "Jira",
+    "icon": "jira.svg"
+  },
+  "slack": {
+    "name": "Slack",
+    "icon": "slack.svg"
+  },
+  "adobe-xd": {
+    "name": "Adobe XD",
+    "icon": "adobe-xd.svg"
+  },
+  "sketch": {
+    "name": "Sketch",
+    "icon": "sketch.svg"
   }
 }

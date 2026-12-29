@@ -651,40 +651,6 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   }
 }
 
-/* ================================================ work in progress */
-/* a short note, so it takes the room its words need rather than a full
-   screen: centred in 100svh it left half a screen empty above and below */
-.wip{
-  position:relative;z-index:2;
-  padding:clamp(4rem,8vw,7rem) var(--pad);
-  text-align:center;
-}
-.wip__inner{max-width:1100px;margin:0 auto}
-.wip__title{
-  font-family:var(--sans);font-weight:700;
-  font-size:var(--h2);
-  letter-spacing:-.035em;line-height:1.05;
-  margin:0 0 clamp(1.25rem,2.5vw,2rem);
-  color:var(--ink);
-}
-.wip__title .it{
-  display:block;
-  font-family:var(--serif-2);font-style:italic;font-weight:400;
-  letter-spacing:-.015em;
-}
-.wip__copy{
-  margin:0 auto;max-width:44ch;
-  font-size:clamp(1.05rem,.95rem + .65vw,1.5rem);line-height:1.45;
-  letter-spacing:-.01em;color:var(--ink-2);
-  text-wrap:pretty;
-}
-.wip__copy strong{color:var(--ink);font-weight:600}
-.wip__copy em{font-family:var(--serif-2);font-style:italic;font-size:1.1em;color:var(--ink)}
-@media (max-width:760px){
-  .wip{padding:clamp(4rem,14vh,6rem) var(--pad)}
-  .wip__title{font-size:var(--h2)}
-}
-
 /* ============================================================ hello */
 /* the nav's About link lands here; same fixed-nav allowance as #work */
 #hello{scroll-margin-top:calc(var(--nav-h) + var(--anchor-gap))}
@@ -1436,16 +1402,17 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
   padding:clamp(4rem,8vw,7rem) 0 clamp(4rem,8vw,6rem);
   overflow:hidden;
 }
-.deck__head{padding:0 var(--pad) clamp(3.5rem,6.5vw,6.5rem);text-align:center;transition:padding .7s var(--ease)}
+/* title left, view tabs right, on the same edges as the cards and list */
+.deck__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--g-4);max-width:calc(1200px + 2 * var(--pad));margin:0 auto;padding:0 var(--pad) clamp(3.5rem,6.5vw,6.5rem);transition:padding .7s var(--ease)}
 /* the nav's Work link lands here now: cancel the section's own top padding
    so the title sits --anchor-gap below the fixed nav (same idea as #hello) */
 .deck#work{scroll-margin-top:calc(var(--nav-h) + var(--anchor-gap) - clamp(4rem,8vw,7rem))}
 .deck__title{
-  /* lighter and a step down from --h2: the cards are the headline here */
+  /* the same type as the intro and the logo wall above */
   font-family:var(--sans);font-weight:500;
-  font-size:calc(var(--h2) * .78);
-  letter-spacing:-.03em;line-height:1.08;
-  margin:0 auto;color:var(--ink);
+  font-size:clamp(1.5rem,1rem + 1.7vw,2.7rem);
+  letter-spacing:-.03em;line-height:1.2;
+  margin:0;color:var(--ink);
   text-wrap:balance;
 }
 .deck__cards{
@@ -1517,7 +1484,7 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
   }
 }
 /* Stack, Grid or List: a segmented control, a white thumb sliding in a grey track */
-.deck__view{position:relative;display:inline-grid;grid-template-columns:repeat(3,1fr);margin-top:var(--g-5);padding:3px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--paper)}
+.deck__view{position:relative;display:inline-grid;grid-template-columns:repeat(3,1fr);padding:3px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--paper)}
 .deck__view::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:var(--r-pill);background:var(--ink);transition:transform .35s var(--ease)}
 .deck.is-grid .deck__view::before{transform:translateX(100%)}
 .deck.is-list .deck__view::before{transform:translateX(200%)}
@@ -1535,6 +1502,14 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
 .deck__cards.is-grid:not(.is-dealing) .deck__card{transition-delay:0s}
 .deck__cards.is-grid:not(.is-dealing) .deck__card:hover,.deck__cards.is-grid .deck__card:focus-visible{transform:translate(var(--gx),calc(var(--gy) - 6px)) scale(var(--gs));box-shadow:0 24px 44px -22px rgba(0,0,0,.32)}
 .deck.is-grid .deck__controls,.deck.is-grid .deck__arrow{display:none}
+@media (min-width:761px){
+  .deck__cards.is-grid .deck__card{width:var(--gw);height:var(--gh);display:flex;flex-direction:column;gap:0;padding:12px;transition-property:transform,width,height,opacity,box-shadow;transition-duration:.8s,.8s,.8s,.4s,.3s;transition-timing-function:cubic-bezier(.2,.85,.25,1)}
+  .deck__cards.is-grid .deck__card:not(.is-wide) .deck__media{order:-1;flex:1}
+  .deck__cards.is-grid .deck__card:not(.is-wide) .deck__body{padding:14px 8px 6px}
+  .deck__cards.is-grid .deck__card:not(.is-wide) .deck__name{margin:.5rem 0 0;font-size:clamp(1.1rem,.7rem + .6vw,1.4rem)}
+  .deck__cards.is-grid .deck__card:not(.is-wide) .deck__blurb,.deck__cards.is-grid .deck__card:not(.is-wide) .deck__cta{display:none}
+  .deck__cards.is-grid .deck__card.is-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:var(--g-3)}
+}
 /* room for the next section's fade, so the last row isn't washed out */
 .deck.is-grid{padding-bottom:calc(clamp(4rem,8vw,6rem) + 90px)}
 /* phones: a plain two-across grid, the latest project full width, pictures on
@@ -1543,6 +1518,8 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
   .deck__cards.is-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--g-3);width:auto;height:auto;margin:0;padding:0 var(--pad);perspective:none}
   .deck__cards.is-grid .deck__card{position:static;grid-area:auto;display:flex;flex-direction:column;justify-self:stretch;width:100%;height:auto;min-width:0;margin:0;gap:0;padding:6px;border-radius:var(--r-md);box-shadow:none;transform:none!important;animation:deck-in .45s var(--out) both;animation-delay:calc(var(--i,0) * 40ms)}
   .deck__cards.is-grid .deck__card:first-child{grid-column:1 / -1}
+  .deck__cards.is-grid .deck__card:last-child:nth-child(even){grid-column:1 / -1}
+  .deck__cards.is-grid .deck__card:last-child:nth-child(even) .deck__media{aspect-ratio:16 / 9}
   .deck__cards.is-grid .deck__media{order:-1;flex:none;width:100%;aspect-ratio:5 / 4;border-radius:var(--r-sm)}
   .deck__cards.is-grid .deck__card:first-child .deck__media{aspect-ratio:16 / 9}
   .deck__cards.is-grid .deck__body{padding:8px 4px 4px}
@@ -1557,13 +1534,18 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
 .deck.is-list .deck__head{padding-bottom:var(--g-7,3rem)}
 .deck.is-list .deck__stage,.deck.is-list .deck__controls,.deck__list{display:none}
 .deck.is-list .deck__list{display:block}
-.deck__list{list-style:none;margin:0 auto;padding:0;width:calc(100% - 2 * var(--pad));max-width:1200px;background:var(--bg);box-shadow:0 0 0 var(--g-4) var(--bg);border-top:1px solid var(--line)}
+.deck__list{position:relative;isolation:isolate;list-style:none;margin:0 auto;padding:0;width:calc(100% - 2 * var(--pad));max-width:1200px;border-top:1px solid var(--line)}
+.deck__list::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:-4rem;bottom:-4rem;left:calc(50% - 50vw);right:calc(50% - 50vw);background:var(--bg);
+  -webkit-mask:linear-gradient(90deg,transparent,black 30%,black 70%,transparent),linear-gradient(transparent,black 6rem,black calc(100% - 6rem),transparent); /* fixed */
+  -webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent,black 30%,black 70%,transparent),linear-gradient(transparent,black 6rem,black calc(100% - 6rem),transparent); /* fixed */
+  mask-composite:intersect}
 .deck__list li{border-bottom:1px solid var(--line);animation:deck-row .55s var(--ease) both;animation-delay:calc(var(--i) * 45ms)}
 @keyframes deck-row{from{opacity:0;transform:translateY(14px)}}
 @media (prefers-reduced-motion:reduce){.deck__list li{animation:none}}
 .deck__row{display:grid;grid-template-columns:96px minmax(0,1.3fr) minmax(0,1fr) 7rem;align-items:center;gap:clamp(1rem,3vw,2.5rem);padding:var(--g-4) 0;color:var(--ink);text-decoration:none;transition:opacity .3s ease}
 .deck__thumb{width:96px;height:72px;border-radius:var(--r-sm);object-fit:cover;background:var(--c);transform-origin:0 0}
-.deck__rowname{font-size:clamp(1.25rem,.8rem + 1.6vw,2.1rem);font-weight:500;letter-spacing:-.025em;line-height:1.15}
+.deck__rowname{font-size:clamp(1.15rem,.85rem + 1vw,1.65rem);font-weight:500;letter-spacing:-.025em;line-height:1.15}
 .deck__rowrole{color:var(--muted-strong);font-size:var(--fs-sm)}
 .deck__rowyear{display:flex;justify-content:flex-end;gap:var(--g-4);color:var(--muted-strong);font-size:var(--fs-sm);font-variant-numeric:tabular-nums;white-space:nowrap}
 .deck__row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -1614,6 +1596,10 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
 html[data-pref-cardtitle="serif"] .deck__name{font-family:var(--serif-2);font-weight:400;letter-spacing:-.01em;line-height:1.04;--dn-scale:1.1}
 html[data-pref-cardtitle="bold"] .deck__name{font-weight:700;letter-spacing:-.035em;line-height:1.08;--dn-scale:.8}
 html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.025em;line-height:1.1;--dn-scale:1}
+/* a line of body copy fills the front card on bigger screens; phones drop it */
+.deck__blurb{margin:1rem 0 auto;max-width:34ch;font-size:clamp(.95rem,.75rem + .4vw,1.15rem);line-height:1.5;opacity:.9;text-wrap:pretty}
+@media (min-width:761px){.deck__name{margin-bottom:0}}
+@media (max-width:760px){.deck__blurb{display:none}}
 .deck__cta{
   margin-top:1.25rem;
   display:inline-flex;align-items:center;gap:.5em;
@@ -1626,6 +1612,9 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   border-radius:16px;overflow:hidden;
   background:#111;
 }
+/* a moving picture over the still, once it has something to show */
+.deck__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s ease}
+.deck__video.is-on{opacity:1}
 .deck__media img{
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;display:block;
@@ -2355,10 +2344,35 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
   .hero__title .ln>span{transform:none}
 }
+/* brand logo wall: one colour, fine ruled cells, the second half behind Show more */
+/* same column, left edge and heading type as the intro above (.hello) */
+.brands{padding:0 var(--pad) 1rem}
+.brands__in{max-width:720px;margin:0 auto}
+@media (max-width:760px){.brands{padding-left:calc(var(--pad) + 1rem);padding-right:calc(var(--pad) + 1rem)}}
+.brands__title{margin:0 0 clamp(1.5rem,2.5vw,2.25rem);font-family:var(--sans);font-weight:500;font-size:clamp(1.5rem,1rem + 1.7vw,2.7rem);letter-spacing:-.03em;line-height:1.2;color:var(--ink);text-wrap:balance}
+.brands ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-left:1px solid var(--line)}
+.brands__in>ul{border-top:1px solid var(--line)}
+.brands li{height:104px;display:flex;align-items:center;justify-content:center;min-width:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.brands img{width:var(--s);max-width:74%;height:auto;opacity:.72}
+.brands img[alt="EY"]{position:relative;top:-3px}
+:root[data-theme="dark"] .brands img{filter:invert(1)}
+.brands__more li:last-child{grid-column:span 2} /* 23 logos: the last one closes the row */
+.brands__more{display:grid;grid-template-rows:1fr}
+.brands__more>div{min-height:0;overflow:hidden}
+.brands__btn{display:none;margin:1.5rem 0 0;min-height:44px;padding:0 1.4rem;border-radius:var(--r-pill);border:1px solid color-mix(in srgb,var(--ink) 34%,transparent);background:none;color:var(--ink);font:600 .9rem var(--sans);cursor:pointer}
+.brands.is-ready .brands__btn{display:block}
+.brands.is-ready .brands__more{grid-template-rows:0fr;transition:grid-template-rows .6s cubic-bezier(.22,.8,.24,1)}
+.brands.is-ready .brands__more>div{visibility:hidden;opacity:0;transition:opacity .4s ease,visibility 0s .6s}
+.brands.is-open .brands__more{grid-template-rows:1fr}
+.brands.is-open .brands__more>div{visibility:visible;opacity:1;transition:opacity .5s ease .2s,visibility 0s}
+@media (min-width:760px){.brands ul{grid-template-columns:repeat(6,minmax(0,1fr))}.brands li{height:112px}.brands img{width:var(--w)}}
+@media (prefers-reduced-motion:reduce){.brands.is-ready .brands__more,.brands.is-ready .brands__more>div{transition:none}}
 </style>
 {% endblock %}
 
 {% block content %}
+{#- a finger on the Playground card is enough to start building its page #}
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/play.html"},"eagerness":"moderate"}]}</script>
 <div class="page">
 
 {% include "partials/nav.njk" %}
@@ -2371,12 +2385,6 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
       <span class="ln"><span>Good web design isn't magic.</span></span>
       <span class="ln"><span class="it">It's just the work, done right.</span></span>
     </h1>
-    <div class="hero__prev" hidden style="display:none">
-      Currently at
-      <span class="logo">
-        <img src="assets/kraken-logo-sm.webp" alt="Kraken" width="36" height="36" loading="eager" />
-      </span>
-    </div>
 
     <!-- FANNED CARDS (inside hero so they share the centered viewport) -->
     <div class="fan">
@@ -2482,19 +2490,59 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
       <div class="hello__copy">
         <h2 class="hello__vh" id="hello-name">About Matthew Luxford</h2>
         <p class="hello__lead reveal-up">Hi, I'm Matt. I'm a senior web designer. I make websites and products people actually use, from the first scrappy sketch to the version that goes live.</p>
-        <p class="hello__body reveal-up" style="--i:1">Right now I'm the only web designer on the consumer marketing web team at <strong>Kraken</strong>, across crypto, equities and tokenised stocks. On my own time I build small things like <a href="reps.html">Reps</a> and <a href="riverfox.html">River Fox</a>, mostly to see how far one designer and an AI can get.</p>
+        <p class="hello__body reveal-up" style="--i:1">Right now I'm the only web designer on the consumer marketing web team at a <strong>global investment platform</strong>. On my own time I build small things like <a href="reps.html">Reps</a> and <a href="riverfox.html">River Fox</a>, mostly to see how far one designer and an AI can get.</p>
         <p class="hello__aside reveal-up" style="--i:2"><b>Before that:</b> Spark44 for Jaguar Land Rover, Lifecake, The Collective, Yoppie.</p>
       </div>
     </div>
   </section>
 
-  <!-- WORK IN PROGRESS -->
-  <section class="wip" aria-label="Work in progress" data-pref-section="FYI note">
-    <div class="wip__inner">
-      <h2 class="wip__title">FYI, this site isn't finished. <span class="it">Not even close.</span></h2>
-      <p class="wip__copy">Nothing here is complete. If you've come expecting my latest work, you'll be a bit disappointed — <em>it isn't up yet.</em> This stays until it is, mostly so it nags me to finish the thing in my spare time.</p>
+  <section class="brands" id="brands" aria-labelledby="brands-title" data-pref-section="Brand logos">
+    <div class="brands__in">
+      <h2 class="brands__title" id="brands-title">Brands I’ve worked on.</h2>
+      <ul>
+        <li><img src="assets/brands/jaguar.webp" alt="Jaguar" width="600" height="269" loading="lazy" decoding="async" style="--w:82px;--s:72px"></li>
+        <li><img src="assets/brands/land-rover.webp" alt="Land Rover" width="600" height="316" loading="lazy" decoding="async" style="--w:61px;--s:61px"></li>
+        <li><img src="assets/brands/google.webp" alt="Google" width="600" height="182" loading="lazy" decoding="async" style="--w:79px;--s:72px"></li>
+        <li><img src="assets/brands/bbc.webp" alt="BBC" width="600" height="172" loading="lazy" decoding="async" style="--w:65px;--s:65px"></li>
+        <li><img src="assets/brands/mastercard.webp" alt="Mastercard" width="464" height="360" loading="lazy" decoding="async" style="--w:49px;--s:49px"></li>
+        <li><img src="assets/brands/bentley.webp" alt="Bentley" width="600" height="160" loading="lazy" decoding="async" style="--w:88px;--s:72px"></li>
+        <li><img src="assets/brands/canon.webp" alt="Canon" width="600" height="125" loading="lazy" decoding="async" style="--w:89px;--s:72px"></li>
+        <li><img src="assets/brands/nestle.webp" alt="Nestlé" width="600" height="161" loading="lazy" decoding="async" style="--w:79px;--s:72px"></li>
+        <li><img src="assets/brands/mtv.webp" alt="MTV" width="534" height="360" loading="lazy" decoding="async" style="--w:49px;--s:49px"></li>
+        <li><img src="assets/brands/ey.webp" alt="EY" width="359" height="360" loading="lazy" decoding="async" style="--w:39px;--s:39px"></li>
+        <li><img src="assets/brands/deloitte.webp" alt="Deloitte" width="600" height="112" loading="lazy" decoding="async" style="--w:98px;--s:72px"></li>
+        <li><img src="assets/brands/blackberry.webp" alt="BlackBerry" width="509" height="360" loading="lazy" decoding="async" style="--w:46px;--s:46px"></li>
+      </ul>
+      <div class="brands__more" id="brands-more"><div>
+      <ul>
+        <li><img src="assets/brands/universal-music-group.webp" alt="Universal Music Group" width="600" height="223" loading="lazy" decoding="async" style="--w:101px;--s:72px"></li>
+        <li><img src="assets/brands/purina.webp" alt="Purina" width="600" height="103" loading="lazy" decoding="async" style="--w:84px;--s:72px"></li>
+        <li><img src="assets/brands/world-gold-council.webp" alt="World Gold Council" width="600" height="222" loading="lazy" decoding="async" style="--w:72px;--s:72px"></li>
+        <li><img src="assets/brands/slaughter-and-may.webp" alt="Slaughter and May" width="455" height="140" loading="lazy" decoding="async" style="--w:86px;--s:72px"></li>
+        <li><img src="assets/brands/terrence-higgins-trust.webp" alt="Terrence Higgins Trust" width="360" height="360" loading="lazy" decoding="async" style="--w:44px;--s:44px"></li>
+        <li><img src="assets/brands/david-lloyd.webp" alt="David Lloyd" width="600" height="235" loading="lazy" decoding="async" style="--w:70px;--s:70px"></li>
+        <li><img src="assets/brands/lifecake.webp" alt="Lifecake" width="600" height="150" loading="lazy" decoding="async" style="--w:92px;--s:72px"></li>
+        <li><img src="assets/brands/the-collective.webp" alt="The Collective" width="600" height="176" loading="lazy" decoding="async" style="--w:80px;--s:72px"></li>
+        <li><img src="assets/brands/yoppie.webp" alt="Yoppie" width="600" height="101" loading="lazy" decoding="async" style="--w:97px;--s:72px"></li>
+        <li><img src="assets/brands/masonic-charitable-foundation.webp" alt="Masonic Charitable Foundation" width="600" height="190" loading="lazy" decoding="async" style="--w:85px;--s:72px"></li>
+        <li><img src="assets/brands/start-up-loans.webp" alt="Start-Up Loans" width="600" height="248" loading="lazy" decoding="async" style="--w:88px;--s:72px"></li>
+      </ul>
+      </div></div>
+      <button class="brands__btn" type="button" aria-expanded="false" aria-controls="brands-more">Show more</button>
     </div>
   </section>
+  <script>
+    (function(){
+      var s=document.getElementById('brands'),b=s.querySelector('.brands__btn');
+      s.classList.add('is-ready');
+      b.addEventListener('click',function(){
+        var o=s.classList.toggle('is-open');
+        b.textContent=o?'Show less':'Show more';
+        b.setAttribute('aria-expanded',o);
+        setTimeout(function(){window.dispatchEvent(new Event('resize'))},650);
+      });
+    })();
+  </script>
 
   <!-- BRAND MARQUEE — parked while the deck is on trial; remove `hidden` to bring it back -->
   <section class="marquee" aria-label="Selected clients" hidden data-pref-section="Brand marquee">
@@ -2697,7 +2745,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   <!-- CASE STUDY DECK (trial alternative to the rail above) -->
   <section class="deck" id="work" aria-label="Case studies" data-pref-section="Case study deck">
     <header class="deck__head">
-      <h2 class="deck__title">See what shipped.</h2>
+      <h2 class="deck__title">My work.</h2>
       <div class="deck__view" role="group" aria-label="Show the case studies as">
         <button type="button" data-view="stack" aria-pressed="true">Stack</button>
         <button type="button" data-view="grid" aria-pressed="false">Grid</button>
@@ -2711,6 +2759,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">EP</span>Elf Post <small>Side project</small></span>
           <h3 class="deck__name">24 nights of elf ideas, sorted</h3>
+          <p class="deck__blurb">My wife’s idea, built into an app. Plan the whole of December in one go, then it tells you what to do tonight.</p>
           <span class="deck__cta">Read case study <span>›</span></span>
         </div>
         <div class="deck__media">
@@ -2718,14 +2767,16 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         </div>
       </a>
 
-      <a class="proj deck__card" href="skatefarm.html" data-year="2025–26" style="--shade:8,38,26;--c:#0f4d3a;--on:#fff">
+      <a class="proj deck__card" href="play.html" data-year="2026" data-circle="#1524d6" data-grow style="--c:#1524d6;--on:#fff;--mark-bg:#fff;--mark-ink:#1524d6">
         <div class="deck__body">
-          <span class="deck__brand"><span class="deck__mark" aria-hidden="true">SF</span>The Skate Farm <small>Side project</small></span>
-          <h3 class="deck__name">Booking a skate session, minus the guesswork</h3>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__brand"><span class="deck__mark" aria-hidden="true">PG</span>Playground <small>Experiments</small></span>
+          <h3 class="deck__name">Things I made just to see them move</h3>
+          <p class="deck__blurb">Christmas scenes, games and small toys, all built in the browser. Have a poke about.</p>
+          <span class="deck__cta">Come and play <span>›</span></span>
         </div>
-        <div class="deck__media">
-          <img src="assets/skatefarm/thumb-wall.webp" data-wide="assets/skatefarm/thumb-wall-wide.webp" srcset="assets/skatefarm/thumb-wall-sm.webp 600w, assets/skatefarm/thumb-wall.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="The Skate Farm’s booking calendar on desktop and phone, with a rider in the park" loading="eager" />
+        <div class="deck__media" style="background:#1524d6">
+          <img src="assets/playground/play-word.webp" alt="“playground” in chrome balloon letters with a smiley coin rolling round it" loading="eager" />
+          <video class="deck__video" data-src="assets/playground/play-word.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
         </div>
       </a>
 
@@ -2733,6 +2784,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">RF</span>River Fox Events <small>Side project</small></span>
           <h3 class="deck__name">From an empty diary to 31 enquiries</h3>
+          <p class="deck__blurb">A new name, brand and website for my wife’s events business, then a Christmas campaign that filled her diary.</p>
           <span class="deck__cta">Read case study <span>›</span></span>
         </div>
         <div class="deck__media">
@@ -2744,6 +2796,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">R</span>Reps <small>Side project</small></span>
           <h3 class="deck__name">I turned my PDF training plan into an app</h3>
+          <p class="deck__blurb">My coach sends a PDF. Reps turns it into days I can train from, and I open it every session.</p>
           <span class="deck__cta">Read case study <span>›</span></span>
         </div>
         <div class="deck__media">
@@ -2751,10 +2804,34 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         </div>
       </a>
 
-      <a class="proj deck__card" href="jlr.html" data-year="2020–21" style="--c:#2563eb;--on:#fff">
+      <a class="proj deck__card" href="skatefarm.html" data-year="2025–26" style="--shade:8,38,26;--c:#0f4d3a;--on:#fff">
+        <div class="deck__body">
+          <span class="deck__brand"><span class="deck__mark" aria-hidden="true">SF</span>The Skate Farm <small>Side project</small></span>
+          <h3 class="deck__name">Booking a skate session, minus the guesswork</h3>
+          <p class="deck__blurb">A new website and booking calendar for an indoor skatepark in Haywards Heath, so people can find a session and book it.</p>
+          <span class="deck__cta">Read case study <span>›</span></span>
+        </div>
+        <div class="deck__media">
+          <img src="assets/skatefarm/thumb-wall.webp" data-wide="assets/skatefarm/thumb-wall-wide.webp" srcset="assets/skatefarm/thumb-wall-sm.webp 600w, assets/skatefarm/thumb-wall.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="The Skate Farm’s booking calendar on desktop and phone, with a rider in the park" loading="eager" />
+        </div>
+      </a>
+
+      <a class="proj deck__card" href="yoppie.html" data-year="2021–22" style="--shade:3,34,45;--c:#055671;--on:#fff">
+        <div class="deck__body">
+          <span class="deck__brand"><span class="deck__mark" aria-hidden="true">Y</span>Yoppie <small>Head of Design &amp; Creative</small></span>
+          <h3 class="deck__name">Booked for a week, stayed a year and rebranded it</h3>
+          <p class="deck__blurb">New brand, website, shop, product quiz and emails for a period care company.</p>
+          <span class="deck__cta">Read case study <span>›</span></span>
+        </div>
+        <div class="deck__media">
+          <img src="assets/yoppie/thumb-wall.webp" data-wide="assets/yoppie/thumb-wall-wide.webp" srcset="assets/yoppie/thumb-wall-sm.webp 600w, assets/yoppie/thumb-wall.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="Yoppie’s shop page, product range and phone homepage" loading="lazy" />
+        </div>
+      </a>
+      <a class="proj deck__card" href="jlr.html" data-year="2021" style="--c:#2563eb;--on:#fff">
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">JLR</span>Jaguar Land Rover <small>Lead designer</small></span>
-          <h3 class="deck__name">35% less time to build a page, in 27 markets</h3>
+          <h3 class="deck__name">35% quicker to build a page, in a two-market pilot</h3>
+          <p class="deck__blurb">A six-month rebuild of the component library behind the Jaguar and Land Rover websites.</p>
           <span class="deck__cta">Read case study <span>›</span></span>
         </div>
         <div class="deck__media">
@@ -2766,6 +2843,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">TC</span>The Collective <small>Lead product designer</small></span>
           <h3 class="deck__name">500% more booking enquiries in month one</h3>
+          <p class="deck__blurb">A simpler booking flow, a refreshed brand and new iOS and Android apps for a co-living operator.</p>
           <span class="deck__cta">Read case study <span>›</span></span>
         </div>
         <div class="deck__media">
@@ -2773,10 +2851,22 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         </div>
       </a>
 
+      <a class="proj deck__card" href="jlr-products.html" data-year="2016–21" style="--c:#17306b;--on:#fff">
+        <div class="deck__body">
+          <span class="deck__brand"><span class="deck__mark" aria-hidden="true">JLR</span>Jaguar Land Rover <small>Senior, then lead</small></span>
+          <h3 class="deck__name">Navigation, ownership and choosing a car</h3>
+          <span class="deck__cta">Read case study <span>›</span></span>
+        </div>
+        <div class="deck__media">
+          <img src="assets/jlr/portal.webp" srcset="assets/jlr/portal-sm.webp 900w, assets/jlr/portal.webp 2000w" sizes="(max-width:760px) 74vw, 440px" alt="The My Land Rover owner dashboard with vehicle health and reminders" loading="eager" />
+        </div>
+      </a>
+
       <a class="proj deck__card" href="lifecake.html" data-year="2018–20" style="--c:#dc2626;--on:#fff">
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">L</span>Lifecake <small>Lead product designer</small></span>
           <h3 class="deck__name">The baby app that made Apple’s Best of 2019</h3>
+          <p class="deck__blurb">A private family photo app, redesigned across iOS, Android and the web.</p>
           <span class="deck__cta">Read case study <span>›</span></span>
         </div>
         <div class="deck__media">
@@ -2844,8 +2934,8 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
           <span class="tl__fan" aria-hidden="true"><span class="tl__card tl__card--txt tl__card--ph">Ski photo</span><span class="tl__card tl__card--txt tl__card--ph">Ski photo</span><span class="tl__card tl__card--txt tl__card--ph">Ski photo</span></span>
         </div></li>
         <li class="tl__row"><div class="tl__bar tl__bar--now" style="--s:2022;--e:2027" tabindex="0">
-          <img class="tl__logo" src="assets/kraken-logo-sm.webp" alt="" width="20" height="20" loading="lazy" /><span class="tl__org">Kraken</span> <span class="tl__role">Senior Web Designer</span><span class="tl__now">2022 – now</span>
-          <span class="tl__fan" aria-hidden="true"><span class="tl__card"><img src="assets/timeline/kraken-logo.webp" alt="" width="320" height="240" loading="lazy" /></span><span class="tl__card tl__card--txt">Consumer web, under NDA</span><span class="tl__card tl__card--txt">Crypto · equities · tokenised stocks</span></span>
+          <span class="tl__org">Global investment platform</span> <span class="tl__role">Senior Web Designer</span><span class="tl__now">2022 – now</span>
+          <span class="tl__fan" aria-hidden="true"><span class="tl__card tl__card--txt">Consumer web, under NDA</span><span class="tl__card tl__card--txt">Sole designer on the team</span></span>
         </div></li>
         <li class="tl__row"><div class="tl__bar tl__bar--life" style="--s:2024.55;--e:2024.6" tabindex="0">
           <span class="tl__role">Family holiday</span>
@@ -4047,6 +4137,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
       li.innerHTML = '<a class="deck__row"><img class="deck__thumb" alt="" loading="lazy" /><span class="deck__rowname"></span><span class="deck__rowrole"></span><span class="deck__rowyear"><b></b><span aria-hidden="true">↗</span></span></a>';
       const a = li.firstChild;
       a.href = c.getAttribute("href");
+      if (c.dataset.circle) { a.dataset.circle = c.dataset.circle; a.dataset.grow = ""; }
       a.style.setProperty("--c", c.style.getPropertyValue("--c"));
       a.querySelector("img").src = pic.dataset.wide || pic.getAttribute("src");
       a.querySelector(".deck__rowname").textContent = brand.childNodes[1].textContent.trim();
@@ -4122,30 +4213,34 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         stack.style.removeProperty("height");
         return;
       }
-      const w = cards[0].offsetWidth, h = cards[0].offsetHeight;
+      // tiles: the latest is double width, and so is the last if its row
+      // would otherwise have a hole
       const pad = parseFloat(getComputedStyle(deck.querySelector(".deck__head")).paddingLeft);
-      const vw = stack.clientWidth, cols = vw < 1600 ? 2 : 3;
+      const vw = stack.clientWidth, cols = vw < 1100 ? 2 : 3;
       const gap = 24;
-      const cw = (Math.min(vw - pad * 2, 1760) - gap * (cols - 1)) / cols;
-      const gs = Math.min(1, cw / w), cellW = w * gs, cellH = h * gs;
-      // when the rest fill whole rows without it, the front (latest) card leads on its own row, bigger
-      const lead = cols > 1 && (n - 1) % cols === 0 ? 1 : 0;
-      const big = Math.min(1, (Math.min(vw - pad * 2, 1760)) / w);
-      const top = lead ? h * big + gap : 0;
+      const total = Math.min(vw - pad * 2, 1200);
+      const cw = (total - gap * (cols - 1)) / cols;
+      const ch = Math.round(Math.min(cw * 1.18, Math.max(420, innerHeight * 0.78)));
+      let col = 0, row = 0;
       // the grid always reads in the written order (as List does), whatever
       // card the stack was left on
       cards.forEach((c, k) => {
-        const first = lead && k === 0, m = k - lead;
-        const col = first ? (cols - 1) / 2 : m % cols, s = first ? big : gs;
-        const y = first ? 0 : top + Math.floor(m / cols) * (cellH + gap);
+        // the last is doubled too when that is what fills its row
+        const wide = k === 0 || (k === n - 1 && (n + 1) % cols === cols - 1);
+        const span = wide ? 2 : 1;
+        if (col + span > cols) { col = 0; row++; }
+        const tw = cw * span + gap * (span - 1);
+        c.classList.toggle("is-wide", wide);
         c.style.setProperty("--i", k);
-        c.style.setProperty("--gs", s);
-        c.style.setProperty("--gx", (col - (cols - 1) / 2) * (cellW + gap) + "px");
-        c.style.setProperty("--gy", y - h * (1 - s) / 2 + "px");
+        c.style.setProperty("--gs", 1);
+        c.style.setProperty("--gw", tw + "px");
+        c.style.setProperty("--gh", ch + "px");
+        c.style.setProperty("--gx", col * (cw + gap) + tw / 2 - total / 2 + "px");
+        c.style.setProperty("--gy", row * (ch + gap) + "px");
         c.style.zIndex = 1;
+        col += span;
       });
-      const rows = Math.ceil((n - lead) / cols);
-      stack.style.height = top + rows * cellH + (rows - 1) * gap + "px";
+      stack.style.height = (row + 1) * ch + row * gap + "px";
     };
     let dealt;
     const view = (to, animate = true) => {
@@ -4195,6 +4290,32 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     render();
     // coming back from a case study keeps the view you left, without a replay
     try { const kept = sessionStorage.getItem("deck-view"); if (kept === "grid" || kept === "list") view(kept, false); } catch {}
+  }
+
+  // the Playground card: once it is on screen, fetch the page it opens (and
+  // its three.js) ahead of the tap
+  document.querySelectorAll(".deck__card[data-grow]").forEach((card) => {
+    new IntersectionObserver((es, o) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      o.disconnect();
+      [["prefetch", card.getAttribute("href")], ["modulepreload", "assets/playground/play-word.js"]].forEach(([rel, href]) => {
+        document.head.appendChild(Object.assign(document.createElement("link"), { rel, href }));
+      });
+    }).observe(card);
+  });
+
+  // moving card pictures: fetched and played only while on screen
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const seen = new IntersectionObserver((es) => es.forEach((e) => {
+      const v = e.target;
+      if (!e.isIntersecting) return v.pause();
+      if (!v.src) v.src = v.dataset.src;
+      v.play().catch(() => {});
+    }), { threshold: 0.25 });
+    document.querySelectorAll(".deck__video").forEach((v) => {
+      v.addEventListener("playing", () => v.classList.add("is-on"), { once: true });
+      seen.observe(v);
+    });
   }
 
   // work-card videos: no autoplay or poster in the markup, since either makes
@@ -4549,7 +4670,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         .sort((a, b) => b.x - a.x)
         .filter((pt, i, all) => all.slice(0, i).every((q) => pt.y > q.y));
       // holidays newer than today's role sit above it (the ski trip over
-      // Kraken): while that role has the top, they stay in view above it
+      // the current role): while that role has the top, they stay in view above it
       if (roles.length) roles[0].y = 0;
       const bounds = roles.slice(0, -1).map((r) => r.x); // crossing below bounds[i] hands the top to roles[i + 1]
       const gaps = bounds.slice(1).map((b, i) => bounds[i] - b);

@@ -2,13 +2,14 @@
    render-phone.mjs opens this in Chrome and saves a transparent PNG. Units are millimetres. */
 import * as THREE from "three";
 
-const W = 71.9, H = 150, D = 8.4, R = 13.2;          // body
+let W = 71.9, H = 150, D = 8.4, R = 13.2, N = 2.35;   // body: the iPhone, unless a shot says otherwise
+const PIXEL = { W: 76.6, H: 156.2, R: 12.6, N: 2.12 }; // Pixel 10 Pro XL, a shade shorter so the recording fills it to the bottom
 const FRAME = 1.25, BEZEL = 1.35;                     // metal lip, then black border
 const rad = d => d * Math.PI / 180;
 
 /* outline with continuous (squircle-ish) corners, inset by o */
 function outline(o, seg = 40) {
-  const hw = W / 2 - o, hh = H / 2 - o, r = Math.max(R - o, .5), n = 2.35, p = [];
+  const hw = W / 2 - o, hh = H / 2 - o, r = Math.max(R - o, .5), n = N, p = [];
   const corner = (cx, cy, a0) => {
     for (let i = 0; i <= seg; i++) {
       const a = a0 + (i / seg) * Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
@@ -58,25 +59,35 @@ function studio(renderer) {
 }
 
 /* status bar + page + home bar, as the phone would show it */
-async function screenTexture({ page, top, topInk, base }) {
+async function screenTexture({ page, top, topInk, base, device }) {
+  const pixel = device === "pixel";
   const w = 1206, h = Math.round(w * (H - 2 * (FRAME + BEZEL)) / (W - 2 * (FRAME + BEZEL)));
   const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d");
   const img = new Image(); img.src = page; await img.decode();
-  const bar = 165, ph = Math.round(w * img.height / img.width);
+  const bar = pixel ? 200 : 165, ph = Math.round(w * img.height / img.width);
   x.fillStyle = base; x.fillRect(0, 0, w, h); x.fillStyle = top; x.fillRect(0, 0, w, bar + 1);
   x.imageSmoothingQuality = "high"; x.drawImage(img, 0, bar, w, ph);
   x.fillStyle = topInk; x.strokeStyle = topInk;
+  x.save(); if (pixel) x.translate(0, 8);           // the Pixel's status bar sits a touch lower
   x.font = "600 51px -apple-system, 'SF Pro Text', Inter, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("9:41", 200, 98);
   for (let i = 0; i < 4; i++) { const bh = 14 + i * 8; x.beginPath(); x.roundRect(918 + i * 15, 117 - bh, 10, bh, 3); x.fill(); }
   x.lineWidth = 7.5; x.lineCap = "butt";
   [12, 23, 34].forEach(r => { x.beginPath(); x.arc(1018, 116, r, rad(-133), rad(-47)); x.stroke(); }); x.beginPath(); x.arc(1018, 112, 5, 0, 7); x.fill();
   x.globalAlpha = .45; x.lineWidth = 3; x.beginPath(); x.roundRect(1060, 80, 74, 37, 12); x.stroke(); x.beginPath(); x.roundRect(1138, 92, 5, 13, 2); x.fill();
   x.globalAlpha = 1; x.beginPath(); x.roundRect(1066, 86, 62, 25, 7); x.fill();
-  x.fillStyle = "#000"; x.beginPath(); x.roundRect(w / 2 - 188, 42, 376, 111, 56); x.fill();
-  const lens = x.createRadialGradient(w / 2 + 130, 95, 2, w / 2 + 132, 98, 26);
-  lens.addColorStop(0, "#26304a"); lens.addColorStop(.45, "#0d1220"); lens.addColorStop(1, "#050506");
-  x.fillStyle = lens; x.beginPath(); x.arc(w / 2 + 132, 98, 25, 0, 7); x.fill();
-  x.fillStyle = "rgba(0,0,0,.88)"; x.beginPath(); x.roundRect(w / 2 - 208, h - 39, 416, 15, 8); x.fill();
+  x.restore();
+  if (pixel) {                                        // punch-hole camera; the recording brings its own gesture bar
+    x.fillStyle = "#000"; x.beginPath(); x.arc(w / 2, 104, 36, 0, 7); x.fill();
+    const l = x.createRadialGradient(w / 2 - 6, 98, 2, w / 2, 104, 24);
+    l.addColorStop(0, "#26304a"); l.addColorStop(.5, "#0d1220"); l.addColorStop(1, "#050506");
+    x.fillStyle = l; x.beginPath(); x.arc(w / 2, 104, 22, 0, 7); x.fill();
+  } else {
+    x.fillStyle = "#000"; x.beginPath(); x.roundRect(w / 2 - 188, 42, 376, 111, 56); x.fill();
+    const lens = x.createRadialGradient(w / 2 + 130, 95, 2, w / 2 + 132, 98, 26);
+    lens.addColorStop(0, "#26304a"); lens.addColorStop(.45, "#0d1220"); lens.addColorStop(1, "#050506");
+    x.fillStyle = lens; x.beginPath(); x.arc(w / 2 + 132, 98, 25, 0, 7); x.fill();
+    x.fillStyle = "rgba(0,0,0,.88)"; x.beginPath(); x.roundRect(w / 2 - 208, h - 39, 416, 15, 8); x.fill();
+  }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t;
 }
 
@@ -86,6 +97,8 @@ window.renderPhone = async o => {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = o.exposure ?? .82;
   document.body.append(renderer.domElement);
   const scene = new THREE.Scene(); scene.environment = studio(renderer);
+  const pixel = o.device === "pixel";
+  if (pixel) ({ W, H, R, N } = PIXEL);
   const phone = new THREE.Group(); scene.add(phone);
   const metal = new THREE.MeshPhysicalMaterial({ color: o.metal ?? 0xb9b4ab, metalness: 1, roughness: .27, clearcoat: .25, clearcoatRoughness: .3 });
   const dark = new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: .12, metalness: 0, clearcoat: 1, clearcoatRoughness: .04 });
@@ -104,9 +117,10 @@ window.renderPhone = async o => {
     const g = new THREE.ExtrudeGeometry(s, { depth: .3, bevelEnabled: true, bevelSize: .16, bevelThickness: .16, bevelSegments: 5, curveSegments: 20 });
     g.rotateY(side * Math.PI / 2); g.translate(side * (W / 2 - .02), y, 0); add(g, metal);
   };
-  button(-1, 41, 7); button(-1, 27.5, 11.5); button(-1, 13, 11.5); button(1, 23, 18);
+  if (pixel) { button(1, 37, 12); button(1, 13, 24); }          // power above volume, both on the right
+  else { button(-1, 41, 7); button(-1, 27.5, 11.5); button(-1, 13, 11.5); button(1, 23, 18); }
   const band = new THREE.MeshStandardMaterial({ color: 0x77736c, metalness: .2, roughness: .5 });
-  [[-1, 56], [1, 56], [-1, -56], [1, -56]].forEach(([s, y]) => { const g = new THREE.BoxGeometry(.04, .95, D - 2 * f); g.translate(s * (W / 2 + .01), y, 0); add(g, band); });
+  [[-1, H * .373], [1, H * .373], [-1, -H * .373], [1, -H * .373]].forEach(([s, y]) => { const g = new THREE.BoxGeometry(.04, .95, D - 2 * f); g.translate(s * (W / 2 + .01), y, 0); add(g, band); });
   phone.rotation.set(rad(o.pitch ?? 0), rad(o.yaw ?? 0), rad(o.roll ?? 0), "ZYX");
   const cam = new THREE.PerspectiveCamera(16, o.width / o.height, 10, 3000); cam.position.z = 172 / 2 / Math.tan(rad(8));
   renderer.render(scene, cam); return renderer.domElement.toDataURL("image/png");

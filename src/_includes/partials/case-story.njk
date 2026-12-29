@@ -48,9 +48,13 @@
 .st-pair figure{margin:0}
 /* a rendered iPhone (scripts/phone), face on, big, cut off by the frame */
 .st-screens .reel{margin-top:clamp(5rem,9vw,8rem)}
-.st-screens__phone{display:block;height:clamp(500px,50vw,760px);width:auto;max-width:none;margin:-1.2rem -1rem -2.4rem;pointer-events:none}
+/* One gap from the handset to its caption at any phone size. The render carries .105 of its
+   height as empty space below the handset, and the caption adds 20px of its own. */
+:root{--phone-cap:52px}
+.st-screens__phone{--ph:clamp(500px,50vw,760px);display:block;height:var(--ph);width:auto;max-width:none;margin:-1.2rem -1rem calc(var(--phone-cap) - 20px - var(--ph) * .105);pointer-events:none}
+@media (max-width:760px){:root{--phone-cap:41px}}
 /* a desktop screen: thin black glass in a metal rim */
-.desk{position:relative;border-radius:clamp(10px,1.5vw,20px);padding:clamp(5px,.75vw,11px);background:#0b0b0c;box-shadow:0 0 0 1px #3a3a3d,0 0 0 2px #a9a7a3,0 2px 5px rgba(15,14,20,.2),0 18px 36px -10px rgba(15,14,20,.28),0 60px 90px -30px rgba(15,14,20,.38)} /* fixed */
+.desk{position:relative;border-radius:clamp(10px,1.5vw,20px);padding:clamp(5px,.75vw,11px);background:#0b0b0c;box-shadow:0 0 0 1px #000,0 18px 36px -12px rgba(15,14,20,.3),0 50px 80px -34px rgba(15,14,20,.34)} /* fixed */ /* fixed */
 .desk__screen{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:clamp(6px,.9vw,11px);background:#fdfcfa;scrollbar-width:none} /* fixed */
 .desk__screen::-webkit-scrollbar{display:none}
 .desk__screen img{display:block;width:100%;height:auto;transition:opacity var(--dur) ease}
@@ -71,7 +75,7 @@
 .st-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.75rem,1.6vw,1.5rem)}
 .st-trio figure{margin:0}
 .st-trio img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border:1px solid var(--line);border-radius:clamp(14px,1.6vw,22px)}
-.st-trio figcaption{margin-top:.9rem;color:var(--muted-strong);line-height:1.5}
+.st-trio figcaption{margin-top:var(--cap-gap);color:var(--muted-strong);line-height:1.5}
 .st-trio strong{display:block;color:var(--ink)}
 @media (max-width:760px){.st-trio{grid-template-columns:repeat(3,74vw);margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);scrollbar-width:none}.st-trio::-webkit-scrollbar{display:none}.st-trio figure{scroll-snap-align:start}}
 .film--snow{aspect-ratio:1680/814}
@@ -87,7 +91,7 @@
 .st-names{list-style:none;margin:1.75rem 0 0;padding:0;max-width:var(--w-prose);columns:3;column-gap:var(--g-6);font-size:1rem;line-height:1.35;color:var(--ink)}
 .st-names li{break-inside:avoid;padding:.6rem 0;border-top:1px solid var(--line)}
 @media (max-width:480px){.st-names{columns:2;column-gap:var(--g-5)}}
-.st figcaption{margin-top:.85rem;font-size:var(--fs-md);color:var(--muted-strong)}
+.st figcaption{margin-top:var(--cap-gap);font-size:var(--fs-md);color:var(--muted-strong)}
 @media (max-width:760px){.st-pair{grid-template-columns:1fr;gap:1.75rem}}
 
 /* films: silent, play while on screen; the button stops and starts them */
@@ -98,6 +102,7 @@
   display:grid;place-items:center;cursor:pointer;
   background:rgba(0,0,0,.5);color:#fff; /* fixed */
 }
+.film__btn::after{content:"";position:absolute;inset:-8px} /* 44px to tap, however small it is drawn */
 .film__btn:focus-visible{outline:2px solid #fff;outline-offset:2px} /* fixed */
 .film__btn svg{width:16px;height:16px;fill:currentColor}
 .film__btn .i-pause,.film.is-playing .film__btn .i-play{display:none}
@@ -105,7 +110,13 @@
 .st-reel .reel{margin-top:0}
 .reel .film{height:clamp(440px,42vw,620px);aspect-ratio:9/16;width:auto}
 .reel .film video{pointer-events:none}
-.st-reel .reel__cap{font-size:var(--fs-md);color:var(--ink-2)}
+.st-reel .reel__cap{font-size:var(--fs-md);color:var(--muted-strong)}
+/* the type scale's two figure steps; every big number uses one of them */
+:root{--cs-figure:clamp(3rem,.5rem + 9vw,8.5rem);--cs-figure-sm:clamp(2rem,.5rem + 2.9vw,3rem)}
+/* a carousel under its own heading belongs to it: the picture sits where any other picture would */
+.st-m__head:has(+ .reel){margin-bottom:var(--g-5)}
+.st-m .st-m__head + .reel,.st-screens .st-m__head + .reel{margin-top:0}
+@media (max-width:760px){.st-m__head:has(+ .reel){margin-bottom:var(--g-2)}}
 @media (max-width:760px){.reel .film{height:auto;width:min(66vw,290px)}}
 
 /* what happened next: one mid-size line inside a moment */
@@ -118,9 +129,10 @@
 .st-say + .st-m{padding-top:clamp(4rem,7vw,6.5rem)}
 
 /* figures: big plain numbers between hairlines */
+/* the figure column is sized from the figure type, not from each figure, so every line of copy starts in one place */
 .st-nums{margin:0;border-top:1px solid var(--line)}
-.st-nums div{display:grid;grid-template-columns:1fr 2fr;gap:.75rem clamp(2rem,5vw,5rem);align-items:center;padding:clamp(1.5rem,2.6vw,2.5rem) 0;border-bottom:1px solid var(--line)}
-.st-nums dt{font-weight:700;font-size:clamp(4rem,2rem + 8.2vw,11rem);line-height:.92;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.st-nums div{display:grid;grid-template-columns:calc(var(--cs-figure) * 3.1) minmax(0,1fr);gap:.75rem clamp(2rem,5vw,5rem);align-items:center;padding:clamp(1.5rem,2.6vw,2.5rem) 0;border-bottom:1px solid var(--line)}
+.st-nums dt{margin-left:-.048em;font-weight:700;font-size:var(--cs-figure);line-height:.92;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
 .st-nums dd{margin:0;font-size:clamp(1.1rem,1rem + .45vw,1.35rem);line-height:1.45;color:var(--ink-2);max-width:32ch}
 .st-nums dd strong{color:var(--ink);font-weight:600}
 @media (max-width:760px){.st-nums div{grid-template-columns:1fr}}

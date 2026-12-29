@@ -10,7 +10,7 @@ fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@1,300..500&family=Inter:wg
 accent: "#b9846a"
 accent2: "#b9846a"
 headVariant: "split"
-caseTitle: "River Fox<br>Events"
+caseTitle: "River Fox<br>Events."
 caseLead: "My wife Laura’s events business had outgrown its name. I gave it a new one, designed the brand, built the website and ran a Christmas campaign. She went from <strong>an empty diary to booked out for December</strong>."
 meta:
   role: "Design, build, films and ads"
@@ -18,13 +18,14 @@ meta:
   scope: "Brand · Web · SEO · Film"
 tools: ["claude-code", "chatgpt", "higgsfield", "lovable", "react", "github", "netlify", "google-ads"]
 events:
-  - { file: "event-theatre-125", w: 1400, h: 1050, cap: "A theatre’s 125th", alt: "A red-carpeted staircase dressed with teal and gold balloons and light-up numbers reading 125" }
+  - { file: "event-thirteen", w: 1461, h: 1100, cap: "Thirteen", alt: "A pink balloon arch beside a light-up number 13 in a conservatory" }
   - { file: "event-jungle-table", w: 882, h: 1100, cap: "A jungle birthday", alt: "A children’s jungle party table with leaves, animals and a giraffe behind it" }
-  - { file: "event-enterprise", w: 1012, h: 1100, cap: "A brand event", alt: "A navy Enterprise Mobility backdrop framed with black and gold balloons" }
-  - { file: "event-50th", w: 1325, h: 1100, cap: "A 50th", alt: "A gold sequin wall with navy and gold balloons and light-up numbers reading 50" }
-  - { file: "event-pastel-table", w: 825, h: 1100, cap: "A pastel party", alt: "A long table seen from above with pink plates and a runner of leaves and balloons" }
-  - { file: "event-lakeside-arch", w: 1023, h: 1100, cap: "By the lake", alt: "A navy and silver balloon arch on a terrace beside a lake" }
-  - { file: "event-18th", w: 1250, h: 1100, cap: "An 18th", alt: "Light-up numbers reading 18 in a bank of blue balloons" }
+  - { file: "event-wonka", w: 825, h: 1100, cap: "Willy Wonka", alt: "A Willy Wonka set with a giant chocolate bar, lollipops and purple balloons under a chandelier" }
+  - { file: "event-garden-table", w: 1375, h: 1100, cap: "In the garden", alt: "A low party table with cushions on a lawn, leading to a pink arch trailing pastel balloons" }
+  - { file: "event-fairy", w: 825, h: 1100, cap: "A fairy first birthday", alt: "A fairy first birthday with pink and lilac arches, a little door, flowers and a light-up number 1" }
+  - { file: "event-jungle-jeep", w: 1052, h: 789, cap: "Into the wild", alt: "A safari scene with a white jeep full of balloons, a giraffe, a zebra and a lion cub" }
+  - { file: "event-entrance", w: 1400, h: 1050, cap: "On the doorstep", alt: "A front porch wrapped in pastel balloons for a second birthday" }
+  - { file: "event-christening", w: 1400, h: 1050, cap: "A christening", alt: "A blue, gold and cream balloon hoop beside a welcome board on a starlit stage" }
 pages:
   - { file: "site-home", w: 1800, h: 1125, cap: "Home", alt: "The River Fox homepage: Parties and events, styled in Surrey" }
   - { file: "site-parties", w: 1800, h: 1125, cap: "Children’s parties", alt: "A Willy Wonka party on the children’s page, headed Whatever the theme, I’ll make it work" }
@@ -74,28 +75,68 @@ next:
 {% include "partials/case-story.njk" %}
 {% include "partials/case-pattern.njk" %}
 <style>
-/* River Fox's green and gold on the shared button */
-:root{--cs-btn:#d8bc7e; --cs-btn-ink:#17321f} /* fixed */
+/* the closing photo keeps its own shape, so the whole arch shows (a phone crop cut both sides off) */
+/* what I did for Christmas: a short ruled list, held to the reading width */
+.rf-did{max-width:46rem;margin:2.5rem 0 2rem}
+@media (min-width:761px){.rf-did .ruled__row{grid-template-columns:11rem 1fr}}
+.st-bleed.st-bleed--end img{aspect-ratio:2416/1484}
+@media (max-width:760px){.st-bleed.st-bleed--end img{aspect-ratio:4/3}}
+/* the sign-off: her words and the link, centred */
+.st-quote{text-align:center}
+.st-quote p{margin-inline:auto}
 .rf-visit{margin:2rem 0 0}
+.rf-film{margin:0 0 clamp(3rem,6vw,5rem)}
+/* one photo, before and after: the range input does the dragging */
+.rf-compare{margin:0 auto;max-width:620px}
+.rf-compare__stage{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:clamp(14px,1.6vw,22px)}
+.rf-compare__stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rf-compare__before{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.rf-compare__line{position:absolute;top:0;bottom:0;left:var(--cut);width:2px;margin-left:-1px;background:#fff} /* fixed */
+.rf-compare__line::after{content:"\2039\00a0\203a";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#17321f;font-weight:700;font-size:1.2rem;box-shadow:0 2px 10px rgba(0,0,0,.25)} /* fixed */
+.rf-compare__tag{position:absolute;bottom:12px;padding:.45em .7em;border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font-size:.8rem;font-weight:600;line-height:1} /* fixed */
+.rf-compare__tag--l{left:12px}.rf-compare__tag--r{right:12px}
+.rf-compare__range{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;-webkit-appearance:none;appearance:none}
+.rf-compare__range::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:100vh}
+.rf-compare__stage:focus-within{outline:2px solid var(--ink);outline-offset:3px}
+/* her posts in the reel: one height, whatever the shape */
+.rf-flow .reel,.rf-pack .reel{margin-top:clamp(3rem,6vw,5rem)}
+.rf-flow .reel--cards .reel__card,.rf-pack .reel--cards .reel__card{height:clamp(440px,42vw,620px)}
+@media (max-width:760px){.rf-flow .reel--cards .reel__card,.rf-pack .reel--cards .reel__card{height:calc(min(66vw,290px) * 16 / 9)}}
+/* brand pack pieces are mostly 3:4: shorter on phones, so a whole card fits the screen */
+@media (max-width:760px){.rf-pack .reel--cards .reel__card{height:calc(min(72vw,300px) * 4 / 3)}}
+/* the same job in two voices */
+.rf-voices{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(2rem,5vw,5rem);margin:clamp(3rem,6vw,5rem) 0 0}
+.rf-voices div{padding:1.5rem 0;border-top:1px solid var(--line)}
+.rf-voices dt{font-size:var(--fs-md);color:var(--muted-strong)}
+.rf-voices dd{margin:.6rem 0 0;font-weight:600;font-size:clamp(1.25rem,1.05rem + .8vw,1.75rem);line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
+.rf-voices__note{margin:0;color:var(--ink-2)}
+@media (max-width:760px){.rf-voices{grid-template-columns:1fr}}
+
+/* design QA, 29 Dec 2026: one section gap, one caption, one button weight, two quote sizes */
+.page .st-m,.page .st-say.st-quote{padding-top:clamp(4.5rem,7vw,7rem)}
+.page .st figcaption,.page .reel__cap{font-size:14.4px;color:var(--muted-strong)}
+@media (max-width:760px){.page .st figcaption,.page .reel__cap{font-size:15px}}
+.page .rf-compare figcaption{text-align:center}
+.page .cs-btn{font-weight:600;font-size:1rem}
+.page .st-quote p{font-size:clamp(28px,18px + 2.6vw,51px)} /* the statement, once a page */
+.page .rf-voices dd{font-size:clamp(21px,18px + .8vw,28px)} /* pull quote */
+/* figures: heading to figures is the same step as heading to picture */
+.page .st-m__head:has(+ .st-nums){margin-bottom:clamp(40px,33px + 1.8vw,56px)}
+.st-nums{border-top:0}
+.page .st-nums:not(.st-nums--sm) div:first-child{padding-top:0}
+/* the other figures: small, two up */
+.page .st-nums--sm{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(1rem,5vw,5rem)}
+.page .st-nums--sm div{display:block;padding:clamp(1.5rem,2.6vw,2.5rem) 0}
+.page .st-nums--sm div:last-child:nth-child(odd){grid-column:1/-1}
+.page .st-nums--sm dt{font-size:clamp(2rem,.5rem + 2.9vw,3rem);margin-bottom:.75rem}
+.page .st-nums--sm dd{font-size:clamp(17px,16px + .2vw,18px);max-width:40ch}
+.page .next{margin-top:0} /* the quote above already ends on a gap */
 </style>
 {% endblock %}
 
 {% block caseBody %}
-<div class="st st-hero">
-  <div class="film">
-    <picture>
-      <source media="(max-width: 760px)" srcset="assets/river-fox-events/video/christmas-ready-family-tall.webp" />
-      <img src="assets/river-fox-events/video/christmas-ready-family-wide.webp" alt="" loading="eager" fetchpriority="high" />
-    </picture>
-    <video data-src="assets/river-fox-events/video/christmas-ready-family-wide.mp4" data-src-sm="assets/river-fox-events/video/christmas-ready-family-tall.mp4" muted loop playsinline preload="none" aria-label="The River Fox homepage film: a family in Christmas jumpers cheers and jumps under a garland full of bright baubles"></video>
-    <div class="flick">
-      <p class="flick__line"><span class="flick__say">Be Christmas ready.</span>
-        <span class="flick__faces" data-face="0" aria-hidden="true">{% for face in ["serif", "poster", "script", "sans", "fat", "italic"] %}<span class="flick__{{ face }}">Be Christmas<br>ready.</span>{% endfor %}</span>
-      </p>
-      <p class="flick__sub">Garlands so good your neighbours will take it personally.</p>
-    </div>
-    <button class="film__btn" type="button" aria-label="Play the film"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
-  </div>
+<div class="st st-hero st-bleed">
+  <img src="assets/river-fox-events/hero-ballroom-safari.webp" srcset="assets/river-fox-events/hero-ballroom-safari-sm.webp 1400w, assets/river-fox-events/hero-ballroom-safari.webp 2528w" sizes="(max-width: 760px) 225vw, 100vw" width="2528" height="1423" loading="eager" fetchpriority="high" alt="A ballroom dressed by Laura for a second birthday: a long table for the children, pastel balloon columns, a safari backdrop and a light-up number 2" />
 </div>
 
 {% include "partials/tool-strip.njk" %}
@@ -121,7 +162,7 @@ next:
       <p>Laura designs every event herself, builds it on the day and packs it all away again. The old name only covered the balloons.</p>
     </div>
   </div>
-  {% reel "Seven events styled by Laura", "cards" %}
+  {% reel "Eight events styled by Laura", "cards" %}
   {%- for p in events %}
   {% reel_card "assets/river-fox-events/" + p.file + ".webp", p.alt, p.cap, { width: p.w, height: p.h } %}
   {%- endfor %}
@@ -178,10 +219,36 @@ next:
   <div class="st">
     <div class="st-m__head">
       <h2>Then came Christmas.</h2>
-      <p>Laura nearly skipped garlands this year. Then the bookings came in.</p>
+      <div>
+        <p>We had no bookings, and Laura nearly skipped garlands altogether. So in one evening I churned out new landing pages, set up Google Ads and started on the video campaigns.</p>
+        <div class="rf-did">
+        {% ruled %}
+          {% ruled_row "Landing pages", "New pages just for garlands, so anyone searching landed on exactly that." %}
+          {% ruled_row "Google Ads", "I checked them every day and updated them every three or four." %}
+          {% ruled_row "Meta ads", "I promoted some of Laura’s stories, so they reached further than her own followers." %}
+          {% ruled_row "Video", "Adverts for homes and for shops, then short films for social." %}
+        {% endruled %}
+        </div>
+        <p><strong>It all paid off.</strong> Through November and into early December she was suddenly busy.</p>
+      </div>
     </div>
   </div>
-  <div class="st-bleed"><img src="assets/river-fox-events/garland-porch-dusk.webp" srcset="assets/river-fox-events/garland-porch-dusk-sm.webp 1000w, assets/river-fox-events/garland-porch-dusk.webp 1536w" sizes="100vw" width="1536" height="1024" loading="lazy" alt="One of Laura’s garlands at dusk: a timber porch wrapped in spruce, gold baubles and fairy lights" /></div>
+  <div class="st-hero">
+    <div class="film">
+      <picture>
+        <source media="(max-width: 760px)" srcset="assets/river-fox-events/video/christmas-ready-family-tall.webp" />
+        <img src="assets/river-fox-events/video/christmas-ready-family-wide.webp" alt="" loading="lazy" />
+      </picture>
+      <video data-src="assets/river-fox-events/video/christmas-ready-family-wide.mp4" data-src-sm="assets/river-fox-events/video/christmas-ready-family-tall.mp4" muted loop playsinline preload="none" aria-label="The River Fox Christmas film: a family in Christmas jumpers cheers and jumps under a garland full of bright baubles"></video>
+      <div class="flick">
+        <p class="flick__line"><span class="flick__say">Be Christmas ready.</span>
+          <span class="flick__faces" data-face="0" aria-hidden="true">{% for face in ["serif", "poster", "script", "sans", "fat", "italic"] %}<span class="flick__{{ face }}">Be Christmas<br>ready.</span>{% endfor %}</span>
+        </p>
+        <p class="flick__sub">Garlands so good your neighbours will take it personally.</p>
+      </div>
+      <button class="film__btn" type="button" aria-label="Play the film"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+    </div>
+  </div>
   {% reel "Seven more of Laura’s Christmas garlands", "cards" %}
   {%- for p in setups %}
   {% reel_card "assets/river-fox-events/" + p.file + ".webp", p.alt, p.cap, { width: p.w, height: p.h } %}
@@ -267,12 +334,80 @@ next:
   {% endreel %}
 </section>
 
+<section class="st-m st-reel rf-flow">
+  <div class="st">
+    <div class="st-m__head">
+      <h2>Then I built her a production line.</h2>
+      <div>
+        <p>Laura uploads a job’s photos and videos to one folder. I run a Claude skill I wrote for her, and it grades them, makes the covers, cuts the videos, writes the words and files the lot. <strong>One folder in, a week of posts out.</strong></p>
+        <p>Nothing posts itself. We check it first, and every correction becomes a rule for next time.</p>
+      </div>
+    </div>
+    <div class="rf-film">{{ film("workflow", "An animated walk through the production line: Laura’s photos land in one folder, one Claude skill grades them, makes the covers, writes the words and files them", "film--solo", "workflow-sm") }}</div>
+    <figure class="rf-compare">
+      <div class="rf-compare__stage" style="--cut:50%">
+        <img src="assets/river-fox-events/flow/photo-after.webp" srcset="assets/river-fox-events/flow/photo-after-sm.webp 720w, assets/river-fox-events/flow/photo-after.webp 1080w" sizes="(max-width: 760px) 92vw, 620px" width="1080" height="1440" loading="lazy" alt="A garland arch and wreath round a timber porch, after grading: bright and true to colour" />
+        <img class="rf-compare__before" src="assets/river-fox-events/flow/photo-before.webp" srcset="assets/river-fox-events/flow/photo-before-sm.webp 720w, assets/river-fox-events/flow/photo-before.webp 1080w" sizes="(max-width: 760px) 92vw, 620px" width="1080" height="1440" loading="lazy" alt="The same porch as it came off the phone, flatter and darker" />
+        <i class="rf-compare__line" aria-hidden="true"></i>
+        <span class="rf-compare__tag rf-compare__tag--l" aria-hidden="true">Off the phone</span>
+        <span class="rf-compare__tag rf-compare__tag--r" aria-hidden="true">Graded</span>
+        <input class="rf-compare__range" type="range" min="0" max="100" value="50" aria-label="Compare the photo before and after grading" />
+      </div>
+      <figcaption>Drag to compare. Every photo gets the same house look.</figcaption>
+    </figure>
+  </div>
+  {% reel "One garland job, made into posts", "cards" %}
+  {% reel_card "assets/river-fox-events/flow/cover-reel.webp", "Reel cover reading A Worplesdon welcome over the garland arch", "<strong>Reel cover.</strong> The same title treatment every time.", { width: 720, height: 1280 } %}
+  <figure class="reel__item"><div class="film"><video data-src="assets/river-fox-events/flow/reel.mp4" poster="assets/river-fox-events/flow/reel.webp" muted loop playsinline preload="none" aria-label="Laura talking in front of the finished garland, with captions that stretch as she says looove"></video><button class="film__btn" type="button" aria-label="Play the reel"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></div><figcaption class="reel__cap"><strong>Captions that sound like her.</strong> Looove stretches when she does.</figcaption></figure>
+  {% reel_card "assets/river-fox-events/flow/cover-post.webp", "Instagram post cover: A Worplesdon welcome, the garland lit at dusk", "<strong>Post cover.</strong> Same job, lit up at dusk.", { width: 810, height: 1080 } %}
+  {% reel_card "assets/river-fox-events/flow/review-card.webp", "A client review card from Sarah in Worplesdon about her garland and wreath", "<strong>Review card.</strong> Her client’s words, set in her type.", { width: 810, height: 1080 } %}
+  {% endreel %}
+  <div class="st">
+    <dl class="rf-voices">
+      <div><dt>For Instagram</dt><dd>“All finished and I looove it!”</dd></div>
+      <div><dt>For Google</dt><dd>“A fresh Christmas door garland and matching wreath for a lovely timber porch in Worplesdon.”</dd></div>
+    </dl>
+    <p class="rf-voices__note">The words come with it: same job, written to suit where it’s going.</p>
+  </div>
+</section>
+
+<section class="st-m st-reel rf-pack">
+  <div class="st">
+  <div class="st-m__head">
+    <h2>I taught it her brand.</h2>
+    <div>
+      <p>The brand pack lives in Claude Design: her colours, her type, her layouts and what good looks like. <strong>Now Laura can make a leaflet, an Instagram post, a thumbnail or a business card herself,</strong> and it still looks like River Fox.</p>
+    </div>
+  </div>
+  </div>
+  {% reel "Inside the River Fox brand book", "cards" %}
+  {% reel_card "assets/river-fox-events/pack/book-logo.webp", "The River Fox logo stacked, in one line and as a monogram", "<strong>Logo.</strong> Stacked, one line, monogram.", { width: 900, height: 1200 } %}
+  {% reel_card "assets/river-fox-events/pack/book-colour.webp", "Eight brand colours with their names and codes", "<strong>Colour.</strong> Eight, each with a job.", { width: 900, height: 1200 } %}
+  {% reel_card "assets/river-fox-events/pack/book-type.webp", "Type samples: Instrument Serif, Fraunces and DM Sans", "<strong>Type.</strong> Three faces.", { width: 900, height: 1200 } %}
+  {% reel_card "assets/river-fox-events/pack/book-illustrations.webp", "Twelve drawings of balloon set-ups, from a door arch to a shimmer wall", "<strong>Illustrations.</strong> A drawing for each set-up.", { width: 900, height: 1200 } %}
+  {% reel_card "assets/river-fox-events/pack/book-captions.webp", "The same video frame captioned in three styles", "<strong>Captions.</strong> Three styles for video.", { width: 900, height: 1200 } %}
+  {% reel_card "assets/river-fox-events/pack/book-rules.webp", "The brand sheet with colours, type and twelve rules for covers", "<strong>Rules.</strong> Written down, so it stays hers.", { width: 800, height: 1200 } %}
+  {% endreel %}
+  {% reel "Pieces made from Laura's brand pack", "cards" %}
+  {% reel_card "assets/river-fox-events/pack/cover-wholesalers.webp", "Reel cover of Laura talking in her car, headed Come with me to the wholesalers", "<strong>Reel cover.</strong> Laura, on the way to the wholesalers.", { width: 720, height: 1280 } %}
+  {% reel_card "assets/river-fox-events/pack/cover-worplesdon.webp", "Reel cover headed A Worplesdon welcome over a lit garland round a front porch at dusk", "<strong>Reel cover.</strong> A finished job.", { width: 720, height: 1280 } %}
+  {% reel_card "assets/river-fox-events/pack/poster.webp", "A4 poster: Christmas garlands for your shopfront, with two photos of garlands on shop doors", "<strong>Leaflet.</strong> Christmas garlands for shopfronts.", { width: 794, height: 1123 } %}
+  {% reel_card "assets/river-fox-events/pack/cover-wreath.webp", "Reel cover of Laura smiling through a wreath, headed Making a Christmas wreath", "<strong>Reel cover.</strong> Making a wreath.", { width: 720, height: 1280 } %}
+  {% reel_card "assets/river-fox-events/pack/highlights.webp", "Eight Instagram highlight covers: the RF monogram, Doors, Garlands, Stacks, Boards, Hoops, Walls and Bubbles", "<strong>Highlights.</strong> One set for her profile.", { width: 900, height: 1200 } %}
+  {% reel_card "assets/river-fox-events/pack/cover-wonky.webp", "Reel cover reading It was going so well, as a garland falls in a doorway", "<strong>Thumbnail.</strong> Don’t DIY it this year.", { width: 720, height: 1280 } %}
+  {% reel_card "assets/river-fox-events/pack/cover-ladder.webp", "Reel cover reading Not in this weather, with a woman up a ladder in the rain", "<strong>Thumbnail.</strong> The same series.", { width: 720, height: 1280 } %}
+  {% reel_card "assets/river-fox-events/pack/review-post.webp", "Instagram review post quoting Sarah from Worplesdon about her Christmas entrance", "<strong>Review post.</strong> A client’s words.", { width: 810, height: 1080 } %}
+  {% reel_card "assets/river-fox-events/pack/packages.webp", "Brochure cover reading Children’s party packages over a pink and yellow party table", "<strong>Brochure.</strong> The party packages.", { width: 794, height: 1123 } %}
+  {% reel_card "assets/river-fox-events/pack/facebook-covers.webp", "Three Facebook page covers with her headlines over party set-ups", "<strong>Facebook.</strong> Page covers.", { width: 900, height: 1200 } %}
+  {% endreel %}
+</section>
+
 <section class="st-m st-reel">
   <div class="st">
   <div class="st-m__head">
-    <h2>Checked daily, changed often.</h2>
+    <h2>The site changed with the numbers.</h2>
     <div>
-      <p>I looked at the numbers every day: what people searched for, what they tapped and where they gave up. When I couldn’t see something, I added tracking for it.</p>
+      <p>The website got the same treatment as the ads: what people searched for, what they tapped and where they gave up. When I couldn’t see something, I added tracking for it.</p>
       <p>Then I changed the site to match.</p>
     </div>
   </div>
@@ -289,11 +424,13 @@ next:
   <dl class="st-nums">
     <div><dt>31</dt><dd><strong>Enquiries through the website,</strong> 7&nbsp;to&nbsp;29&nbsp;November. September and October: none.</dd></div>
     <div><dt>411</dt><dd><strong>Website visits in November,</strong> up from 73 in October. Only a third came from Google Ads. (A few were me, checking.)</dd></div>
-    <div><dt>6,221</dt><dd><strong>People reached on Instagram in November,</strong> up from 1,006 in October.</dd></div>
-    <div><dt>393</dt><dd><strong>Visits to the Facebook page,</strong> up from 79. That includes one post boosted for about £35.</dd></div>
     <div><dt>22</dt><dd><strong>Garlands hung,</strong> give or take. One of Laura’s busiest seasons in six years, with help from ads on Google, Facebook and Instagram.</dd></div>
   </dl>
-  <p class="st-then st-next">Next year it’s birthdays and milestones, with articles pointing the way.</p>
+  <dl class="st-nums st-nums--sm">
+    <div><dt>6,221</dt><dd><strong>People reached on Instagram in November,</strong> up from 1,006 in October.</dd></div>
+    <div><dt>393</dt><dd><strong>Visits to the Facebook page,</strong> up from 79. That includes one post boosted for about £35.</dd></div>
+    <div><dt>10K</dt><dd><strong>Facebook views</strong> in the four weeks to 16&nbsp;November, up 231% on the four before.</dd></div>
+  </dl>
 </section>
 
 <section class="st st-say st-quote">
@@ -301,9 +438,15 @@ next:
     <p>“I’m over the moon with it. The brand finally matches the work I’m doing.”</p>
     <footer>Laura, River Fox Events (and my wife)</footer>
   </blockquote>
-  <div class="rf-visit"><a class="cs-btn" href="https://riverfoxevents.co.uk/" target="_blank" rel="noopener">Visit River Fox Events</a></div>
+  <div class="cs-visit rf-visit"><a class="cs-btn" href="https://riverfoxevents.co.uk/" target="_blank" rel="noopener">Visit River Fox Events</a></div>
 </section>
 
+<div class="st-bleed st-bleed--end"><img src="assets/river-fox-events/garland-arch-jewel.webp" srcset="assets/river-fox-events/garland-arch-jewel-sm.webp 1200w, assets/river-fox-events/garland-arch-jewel.webp 2416w" sizes="100vw" width="2416" height="1484" alt="A Christmas garland of fir and jewel-coloured baubles arching over a front door, with a bauble wreath below" loading="lazy" decoding="async" /></div>
+
+<script>
+// the before/after slider: the range's value is where the old photo ends
+document.querySelectorAll(".rf-compare__range").forEach((r) => r.addEventListener("input", () => r.parentElement.style.setProperty("--cut", r.value + "%")));
+</script>
 {% include "partials/film-script.njk" %}
 {% include "partials/desk-script.njk" %}
 <script>

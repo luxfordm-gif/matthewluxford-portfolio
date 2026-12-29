@@ -1,4 +1,4 @@
-{#- navLinkBase: where Work/About/Contact point ("" on the homepage for
+{#- navLinkBase: where About/Work/Contact point ("" on the homepage for
     same-page anchors). navRoot: the prefix for the other pages' links, ""
     for pages at the site root, "/" for pages in a folder (the Playground's
     experiments). The Playground link is marked current on the wall and the
@@ -12,8 +12,8 @@
   </a>
   <div class="nav__right">
     <nav class="nav__links" aria-label="Primary">
-      <a href="{{ navBase }}#work">Work</a>
       <a href="{{ navBase }}#hello">About</a>
+      <a href="{{ navBase }}#work">Work</a>
       <a href="{{ navRoot }}playground.html"{% if inPg %} class="is-active" aria-current="{{ 'page' if page.url == '/playground.html' else 'true' }}"{% endif %}>Playground</a>
       <a href="{{ navRoot }}cv.html">CV</a>
     </nav>
@@ -25,8 +25,8 @@
   </div>
 </header>
 <nav class="nav__menu" id="nav-menu" aria-label="Menu" hidden>
-  <a href="{{ navBase }}#work">Work</a>
   <a href="{{ navBase }}#hello">About</a>
+  <a href="{{ navBase }}#work">Work</a>
   <a href="{{ navRoot }}playground.html"{% if inPg %} aria-current="{{ 'page' if page.url == '/playground.html' else 'true' }}"{% endif %}>Playground</a>
   <a href="{{ navRoot }}cv.html">CV</a>
   <a href="{{ navBase }}#contact">Contact</a>

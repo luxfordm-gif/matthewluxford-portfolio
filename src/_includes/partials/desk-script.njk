@@ -3,8 +3,11 @@
    catches someone scrolling past; then it scrolls, until the pointer leaves or it's off screen. */
 (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* the label says it takes a press: scrolling the outer page does nothing to the screen. Set here so every page agrees. */
+  const label = (matchMedia("(pointer: coarse)").matches ? "Tap" : "Click") + " to scroll the page ";
   document.querySelectorAll(".desk[data-scroll]").forEach((desk) => {
     const screen = desk.querySelector(".desk__screen"), btn = desk.querySelector(".desk__go");
+    btn.firstChild.textContent = label;
     let peek = 0, seen = false;
     const stop = () => { cancelAnimationFrame(peek); peek = 0; };
     const open = () => { stop(); desk.classList.add("is-open"); screen.tabIndex = 0; screen.focus({ preventScroll: true }); /* a tap during the peek still goes all the way */

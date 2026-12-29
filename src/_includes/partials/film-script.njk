@@ -5,6 +5,7 @@
 (() => {
   const films = [...document.querySelectorAll(".film")];
   if (!films.length) return;
+  /* a film with no button just loops while on screen */
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const small = matchMedia("(max-width: 760px)").matches;
   const play = (f) => {
@@ -18,21 +19,24 @@
     f.dataset.stop = calm ? "1" : "";
     const mark = () => {
       f.classList.toggle("is-playing", !v.paused);
-      b.setAttribute("aria-label", (v.paused ? "Play: " : "Pause: ") + v.getAttribute("aria-label"));
+      if (b) b.setAttribute("aria-label", (v.paused ? "Play: " : "Pause: ") + v.getAttribute("aria-label"));
     };
     v.addEventListener("play", mark); v.addEventListener("pause", mark); mark();
     v.addEventListener("playing", () => f.classList.add("has-played"), { once: true });
-    b.addEventListener("click", () => {
+    if (b) b.addEventListener("click", () => {
       if (v.paused) { f.dataset.stop = ""; play(f); } else { f.dataset.stop = "1"; v.pause(); }
     });
   });
   if (!("IntersectionObserver" in window)) return;
-  const io = new IntersectionObserver((entries) => {
+  const seen = (entries) => {
     for (const e of entries) {
       if (e.isIntersecting) { if (!e.target.dataset.stop) play(e.target); }
       else e.target.querySelector("video").pause();
     }
-  }, { threshold: .45 });
-  films.forEach((f) => io.observe(f));
+  };
+  const io = new IntersectionObserver(seen, { threshold: .45 });
+  /* a button-less film starts as soon as any of it shows */
+  const soon = new IntersectionObserver(seen, { threshold: .1 });
+  films.forEach((f) => (f.querySelector(".film__btn") ? io : soon).observe(f));
 })();
 </script>

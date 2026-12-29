@@ -1,58 +1,243 @@
 ---
 title: "Jaguar Land Rover · Case Study — Matthew Luxford"
-description: "A six-month component rebuild and Models & Specifications overhaul for Jaguar Land Rover's global website across 27 markets and both brands."
+description: "Rebuilding the components for the new Jaguar Land Rover website on Adobe’s CMS: one picture did the work of dozens."
 canonical: "https://matthewluxford.co.uk/jlr.html"
 ogType: "article"
 ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
 ogImageAlt: "Hire me already! — Matthew Luxford"
-fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700;800"
+fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@0,400;1,300..500&family=Inter:wght@400;500;600;700;800"
 accent: "#2563eb"
 headVariant: "split"
-caseTitle: "Jaguar<br>Land Rover"
-caseLead: "A six-month, ground-up rebuild of Jaguar Land Rover's global website component library — pursuing efficiency, personalisation and conversion across two brands and 27 markets, with strategy informed by JD Power and Psyma performance benchmarks."
+tools: ["adobe-xd", "photoshop", "sketch"]
+caseTitle: "Jaguar<br>Land Rover."
+caseLead: "A new set of components and pictures for the Jaguar Land Rover websites, built on Adobe’s CMS for 27 markets. David and I were the two lead designers. We rebuilt them so one picture did the work of <strong>dozens of versions</strong>."
 meta:
-  role: "Lead Product Designer"
-  timeline: "2020 – 2021"
-  scope: "UX · UI · DS · Motion"
+  role: "Lead designer, with one other"
+  timeline: "2021"
+  scope: "Components · Art direction · CMS"
+swaps:
+  - id: "tabs"
+    w: 1280
+    h: 576
+    ha: 953
+    name: "Tabbed content"
+    note: "Tabs under the picture are easier to see and to use."
+    before: { file: "dfe-tabs-before", alt: "Before: tabs and a text box covering part of a photo of a Discovery" }
+    after: { file: "dfe-tabs-after", alt: "After: the Discovery uncovered, with the tabs and words below" }
+  - id: "acc"
+    w: 1320
+    h: 608
+    name: "Accessories"
+    note: "The whole picture is always seen."
+    before: { file: "dfe-acc-before", alt: "Before: a Range Rover with bikes on the back, the photo running off the edge of the module" }
+    after: { file: "dfe-acc-after", alt: "After: the whole photo framed inside the module, with slide dots" }
+  - id: "seats"
+    w: 1280
+    h: 799
+    ha: 645
+    name: "Seats and luggage"
+    note: "The panel comes off the car, and the space gets its own column."
+    before: { file: "dfe-seats-before", alt: "Before: a panel about five seats and 1,137 litres laid over a Defender seen from above" }
+    after: { file: "dfe-seats-after", alt: "After: the whole Defender framed, with the litres and bags beside it" }
+  - id: "phone"
+    w: 375
+    h: 800
+    name: "Phone hero"
+    note: "The picture stays clear and the words line up on the left."
+    before: { file: "dfe-phone-before", alt: "Before: a phone hero with the pause button and dots over the car" }
+    after: { file: "dfe-phone-after", alt: "After: a phone hero with the controls under the picture and the words lined up" }
+  - id: "picker"
+    w: 1320
+    h: 1099
+    name: "Colours"
+    note: "Colours as dots under the car, not a column beside it."
+    before: { file: "dfe-picker-before", alt: "Before: a Defender pushed to the right of a column of colour swatches" }
+    after: { file: "dfe-picker-after", alt: "After: a larger Defender with a row of colour dots underneath" }
+  - id: "svo"
+    w: 1320
+    h: 724
+    name: "Banner"
+    note: "One banner that became the main hero across most of the site."
+    before: { file: "dfe-svo-before", alt: "Before: a Special Vehicle Operations banner with the text box over the photo" }
+    after: { file: "dfe-svo-after", alt: "After: the same banner with the words beside the photo" }
+  - id: "apps"
+    w: 1320
+    h: 390
+    name: "Apps"
+    note: "The same idea at half the height."
+    before: { file: "dfe-apps-before", alt: "Before: an apps banner with its heading over the photo of the screen" }
+    after: { file: "dfe-apps-after", alt: "After: the heading and button beside the photo" }
 prev:
   slug: "riverfox.html"
   title: "River Fox."
 next:
-  slug: "collective.html"
-  title: "The Collective."
+  slug: "jlr-products.html"
+  title: "JLR products."
 ---
 {% extends "layouts/case.njk" %}
+{% from "partials/jlr-macros.njk" import film, shot %}
+
+{% block pageStyles %}
+{{ super() }}
+{% include "partials/case-story.njk" %}
+{% include "partials/case-pattern.njk" %}
+{% include "partials/jlr-styles.njk" %}
+{% endblock %}
 
 {% block caseBody %}
-{% case_hero_image "assets/jlr/hero.webp", "Jaguar Land Rover global website refresh — hero" %}
+<div class="st-hero jl-bleed">
+  <picture>
+    <source media="(max-width: 760px)" srcset="assets/jlr/hero-range-sm.webp" width="1200" height="800" />
+    <img src="assets/jlr/hero-range.webp" srcset="assets/jlr/hero-range-md.webp 1600w, assets/jlr/hero-range.webp 2880w" sizes="100vw" width="2880" height="1424" loading="eager" fetchpriority="high" alt="Six Land Rover plug-in hybrids on charge in front of a planted wall: Range Rover, Range Rover Sport, Velar, Evoque, Discovery Sport and Defender" />
+  </picture>
+</div>
 
-{% case_body "The brief." %}
-  <p>JLR's global digital experience was carrying years of legacy. Aging infrastructure, dozens of bespoke variants per asset, and a fragmented user journey from "I want to learn about a car" to "I'm sitting in one." Components shipped slowly, performed poorly, and the brand felt inconsistent across markets.</p>
-  <p>The mandate: a <strong>six-month pilot</strong> to rebuild the component library on Adobe AEM and ship to <strong>Germany and Australia first</strong>, with the entire global rollout dependent on whether the pilot proved efficiency gains big enough to justify deployment.</p>
-{% endcase_body %}
+{% include "partials/tool-strip.njk" %}
 
-{% case_feature "assets/jlr/02.webp", "JLR component overview — desktop layout", "Component library overview, desktop" %}
+<section class="st st-m cs jl-intro">
+  <p class="jl-lead">There were no rules for the photos. Cars were shot with no guidance on ratio or safe area, so every picture meant a lot of retouching, or an expensive reshoot.</p>
+  <p class="jl-lead__more">We had to standardise it, with a guidance document for the photographers. While that was happening, we had to work out the one ratio that would work right across the website.</p>
+</section>
 
-{% case_body "The approach." %}
-  <p>As one of two senior leads on a six-person team, I worked component-by-component. The poor performers were the ones whose responsive breakpoints fought the imagery — text overlays cropping vehicles awkwardly, requiring a different image variant for every layout.</p>
-  <p>The fix was constraint-driven: <strong>standardise on a 16:9 ratio</strong> for product imagery and let layout flexibility live in margin and typography rather than dozens of cropped variants. A <strong>16:7 cinematic exception</strong> was reserved for hero modules where dramatic vehicle positioning earned its keep.</p>
-  <p>Alongside the rebuild I ran <strong>Figma workshops</strong>, set up the component library and established the <strong>Principle animation patterns</strong> for interactive states and transitions — giving the rest of the design and dev team a shared, repeatable kit.</p>
-{% endcase_body %}
+<section class="cz" data-nav-hold data-cz aria-label="One photo, every crop">
+  <div class="cz__pin">
+    <div class="st cz__in">
+      <div class="st-m__head">
+        <h2 class="cz__h">Every component wanted its own picture.</h2>
+        <p><span class="cz__long">We had four designers under us. Words sat on the photos, so the car had to stay inside a safe area that changed with every crop. Scroll through some of them.</span><span class="cz__short">Words sat on the photos, so every crop had its own safe area.</span></p>
+      </div>
+      <p class="cz__read" aria-live="polite"><span class="cz__name"><b>One Defender photo</b> Every shape it had to fit</span></p>
+      <div class="cz__stage" aria-hidden="true">
+        <div class="cz__fill"></div>
+        <img class="cz__photo" src="assets/jlr/crop-defender.webp" srcset="assets/jlr/crop-defender-sm.webp 900w, assets/jlr/crop-defender.webp 1600w" sizes="(max-width:760px) 92vw, 1100px" width="1600" height="900" alt="" />
+        <div class="cz__frame"><span class="cz__tag"></span></div>
+        <div class="cz__safe"><span>safe area</span></div>
+      </div>
+      <p class="cz__key"><span class="cz__k cz__k--safe"></span> Safe area: the car had to fit inside it <span class="cz__k cz__k--paint"></span> Paint in: what this shape needed beyond the photo</p>
+      <div class="cz__dots"></div>
+      <ol class="cz__list">
+        <li data-w="1600" data-h="900" data-sw="720" data-sh="400"><b>Hero image</b> Hero carousel, desktop · 1600×900, safe area 720×400</li>
+        <li data-w="650" data-h="277" data-sw="440" data-sh="201"><b>Hero image on a phone</b> Hero carousel, mobile · 650×277, safe area 440×201</li>
+        <li data-w="1600" data-h="500" data-sw="550" data-sh="260"><b>Page title banner</b> Hero title banner · 1600×500, safe area 550×260</li>
+        <li data-w="1600" data-h="533" data-sw="540" data-sh="350"><b>In-page separator</b> Full width image, short · 1600×533, safe area 540×350</li>
+        <li data-w="1600" data-h="900" data-sw="695" data-sh="695"><b>50/50 component</b> Dual frame carousel · 1600×900, safe area 695×695</li>
+        <li data-w="1600" data-h="900" data-sw="750" data-sh="695"><b>Option picker</b> Interactive option picker · 1600×900, safe area 750×695</li>
+        <li data-w="590" data-h="313" data-sw="500" data-sh="240"><b>Thumbnail</b> Vehicle menu picture · 590×313, safe area 500×240</li>
+        <li data-final><b>One 16:9 picture</b> Every component but the hero, no safe area</li>
+      </ol>
+    </div>
+  </div>
+</section>
 
-{% case_split "assets/jlr/03.webp", "JLR responsive component — tablet", "assets/jlr/04.webp", "JLR responsive component — mobile" %}
+<section class="st st-m cs">
+  <div class="st-m__head">
+    <h2>Painting in what wasn’t shot.</h2>
+    <p>This was 2021, before AI could do it for you. To make one shot fit all those shapes, we shot wide, then extended it by hand in Photoshop, comping in sky and road from other pictures, again and again. Here’s how much was added to this one.</p>
+  </div>
+  <p class="jl-cap jl-cap--how">(drag across the picture)</p>
+  <div class="jl-paint" data-paint>
+    <img src="assets/jlr/dfe-stretch.webp" srcset="assets/jlr/dfe-stretch-sm.webp 900w, assets/jlr/dfe-stretch.webp 1600w" sizes="(max-width:760px) 92vw, 1300px" width="1600" height="800" loading="lazy" alt="A photo of two Jaguars with the area added by retouching tinted pink around it" />
+    <span class="jl-paint__clip" aria-hidden="true"><span class="jl-paint__cover"></span></span>
+    <span class="jl-wipe__line" aria-hidden="true"></span><span class="jl-wipe__tag" aria-hidden="true">As shot</span><span class="jl-wipe__tag jl-wipe__tag--r" aria-hidden="true">Painted in</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Compare the photo as shot with the painted version" />
+  </div>
+</section>
 
-{% case_body "Models & Specifications." %}
-  <p>In parallel, I overhauled the 'Models &amp; Specifications' pages for the global site across all 27 markets. Led the design, ran competitor and out-of-sector analysis, and made data-driven UX/UI calls for every major decision.</p>
-  <p>The trick was surfacing what users actually needed to pick the right vehicle — without the page collapsing under both brands' complex model and trim ranges. <strong>Every decision served the user first.</strong> The output had to be flexible enough to work across Jaguar's range and Land Rover's range simultaneously, because both brands shipped from the same template.</p>
-{% endcase_body %}
+<section class="st st-m cs">
+    <div class="st-m__head">
+      <h2>Moving to Adobe XD.</h2>
+      <p>Jaguar Land Rover would move to Adobe’s CMS if every new design arrived in Adobe XD. I’d never used it and the deadline was very tight, so we split the team and checked each other’s work every day.</p>
+    </div>
+    <figure class="jl-fig jl-xd"><img src="assets/jlr/xd-wall.webp" srcset="assets/jlr/xd-wall-sm.webp 750w, assets/jlr/xd-wall.webp 1500w" sizes="(max-width: 760px) 92vw, 1300px" width="1500" height="1130" loading="lazy" alt="A wall of the new Land Rover components as designed in Adobe XD: offers, accessories, a 360 view, the market picker, a map and more" /><figcaption>Some of the Adobe XD component files.</figcaption></figure>
+</section>
+<section class="st st-m cs">
+  <div class="st-m__head">
+    <h2>One picture for every component.</h2>
+    <p>A six-month pilot on Adobe AEM, in Germany and Australia. The words came off the photos, so the car could fill the frame.</p>
+  </div>
+  <dl class="jl-figs">
+    <div><dt>115</dt><dd>components</dd></div>
+    <div><dt>2</dt><dd>brands</dd></div>
+    <div><dt>16:9</dt><dd>the default picture shape</dd></div>
+    <div><dt>16:7</dt><dd>for the hero, the one exception</dd></div>
+  </dl>
+  <p class="jl-cap">The pilot used 44 of the components.</p>
+</section>
+<section class="st st-m cs">
+  <div class="st-m__head">
+    <h2>Before and after, component by component.</h2>
+    <p>These are the pilot designs, in German and English.</p>
+  </div>
+  <h3 class="jl-h3">Page hero</h3>
+  <p class="jl-cap jl-cap--how">(drag across the picture)</p>
+  <div class="jl-wipe" data-wipe>
+    <img src="assets/jlr/dfe-hero-after.webp" srcset="assets/jlr/dfe-hero-after-sm.webp 800w, assets/jlr/dfe-hero-after.webp 1280w" sizes="(max-width:760px) 92vw, 1100px" width="1280" height="801" loading="lazy" alt="After: the Discovery shown whole, with headline, price and button underneath" />
+    <img class="jl-wipe__top" src="assets/jlr/dfe-hero-before.webp" srcset="assets/jlr/dfe-hero-before-sm.webp 800w, assets/jlr/dfe-hero-before.webp 1280w" sizes="(max-width:760px) 92vw, 1100px" width="1280" height="800" loading="lazy" alt="Before: a large text panel and figures laid over the photo" />
+    <span class="jl-wipe__line" aria-hidden="true"></span><span class="jl-wipe__tag" aria-hidden="true">Before</span><span class="jl-wipe__tag jl-wipe__tag--r" aria-hidden="true">After</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Compare before and after" />
+  </div>
+  <p class="jl-cap">The panel moves off the car, and the picture goes wide.</p>
+</section>
 
-{% case_feature "assets/jlr/05.webp", "Models & Specifications page detail", "Models & Specifications, both brands" %}
+<section class="reel reel--cards jl-strip" aria-label="Component by component, before and after">
+  <div class="reel__track" tabindex="0">
+  {%- for c in swaps %}
+    {#- the phone screens get a slide each, so both stay large; the rest pair up in one -#}
+    {%- set sides = [["Before", c.before], ["After", c.after]] %}
+    {%- set groups = [[sides[0]], [sides[1]]] if "dfe-phone" in c.before.file else [sides] %}
+    {%- for group in groups %}
+    <figure class="reel__item">
+      <p class="jl-ba__t"><strong>{{ c.name }}.</strong> {{ c.note }}</p>
+      <div class="jl-ba">
+        {%- for side in group %}
+        <figure{% if side[0] == "After" %} class="is-after"{% endif %}><figcaption>{{ side[0] }}</figcaption><img src="assets/jlr/{{ side[1].file }}.webp" width="{{ c.w }}" height="{{ c.ha if (side[0] == 'After' and c.ha) else c.h }}" loading="lazy" draggable="false" alt="{{ side[1].alt }}" /></figure>
+        {%- endfor %}
+      </div>
+    </figure>
+    {%- endfor %}
+  {%- endfor %}
+  </div>
+</section>
+<section class="st st-m cs">
+  <div class="st-m__head">
+    <h2>A whole page, rebuilt.</h2>
+    <p>Refined components still have to sit together on one page, next to the ones we weren’t changing. This is the German Defender page as it was, and as we designed it.</p>
+  </div>
+  <div class="jl-desks"><figure><div class="desk jl-desk" data-scroll><div class="desk__screen" role="region" aria-label="The whole German Defender page as it was, with text boxes over many pictures" tabindex="-1"><img src="assets/jlr/dfe-live.webp" srcset="assets/jlr/dfe-live-sm.webp 800w, assets/jlr/dfe-live.webp 1280w" sizes="(max-width:760px) 92vw, 640px" width="1280" height="9305" loading="lazy" alt="The whole German Defender page as it was, with text boxes over many pictures" /></div><button class="desk__go" type="button">Click to scroll <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3.5 9.5 8 14l4.5-4.5"/></svg></button></div><figcaption>Before</figcaption></figure><figure><div class="desk jl-desk" data-scroll><div class="desk__screen" role="region" aria-label="The same page built from the new components" tabindex="-1"><img src="assets/jlr/dfe-defender.webp" srcset="assets/jlr/dfe-defender-sm.webp 800w, assets/jlr/dfe-defender.webp 1400w" sizes="(max-width:760px) 92vw, 640px" width="1400" height="7421" loading="lazy" alt="The same page built from the new components" /></div><button class="desk__go" type="button">Click to scroll <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3.5 9.5 8 14l4.5-4.5"/></svg></button></div><figcaption>After</figcaption></figure></div>
+</section>
+<div class="st-hero jl-break">
+  <div class="film film--def">
+    <video data-src="assets/jlr/defender-bg.mp4" poster="assets/jlr/defender-bg-poster.webp" muted loop playsinline preload="none" aria-label="A Land Rover Defender driving through a forest"></video>
+    <button class="film__btn" type="button" aria-label="Play the Defender film"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+  </div>
+</div>
+<section class="st st-m cs jl-last">
+  <div class="st-m__head">
+    <h2>What the pilot showed.</h2>
+    <p>The pilot did well in both markets.</p>
+  </div>
+  <dl class="jl-figs jl-figs--3">
+    <div><dt>45%</dt><dd>quicker to create assets</dd></div>
+    <div><dt>35%</dt><dd>quicker to author the site</dd></div>
+    <div><dt>28%</dt><dd>quicker to check in QA</dd></div>
+    <div><dt>154</dt><dd>product pictures, down from 233</dd></div>
+    <div><dt>50%+</dt><dd>more enquiries with personalisation</dd></div>
+    <div><dt>£25m+</dt><dd>a year forecast globally, approved</dd></div>
+  </dl>
+  <p class="jl-cap">Figures from the two-market pilot.</p>
+</section>
 
-{% case_feature_full "assets/jlr/06.webp", "JLR multi-breakpoint validation" %}
+<section class="st st-m cs">
+  <div class="st-m__head">
+    <h2>The finished pages.</h2>
+    <p>Every component together, on the German Range Rover, Discovery and Defender pages.</p>
+  </div>
+  <div class="jl-final"><figure><div class="desk jl-desk" data-scroll><div class="desk__screen" role="region" aria-label="The finished German Range Rover page, built from the new components" tabindex="-1"><img src="assets/jlr/end-rangerover.webp" srcset="assets/jlr/end-rangerover-sm.webp 800w, assets/jlr/end-rangerover.webp 1280w" sizes="(max-width:760px) 80vw, 33vw" width="1280" height="11719" loading="lazy" alt="The finished German Range Rover page, built from the new components" /></div><button class="desk__go" type="button">Click to scroll <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3.5 9.5 8 14l4.5-4.5"/></svg></button></div><figcaption>Range Rover</figcaption></figure><figure><div class="desk jl-desk" data-scroll><div class="desk__screen" role="region" aria-label="The finished German Discovery page, built from the new components" tabindex="-1"><img src="assets/jlr/end-discovery.webp" srcset="assets/jlr/end-discovery-sm.webp 800w, assets/jlr/end-discovery.webp 1280w" sizes="(max-width:760px) 80vw, 33vw" width="1280" height="9700" loading="lazy" alt="The finished German Discovery page, built from the new components" /></div><button class="desk__go" type="button">Click to scroll <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3.5 9.5 8 14l4.5-4.5"/></svg></button></div><figcaption>Discovery</figcaption></figure><figure><div class="desk jl-desk" data-scroll><div class="desk__screen" role="region" aria-label="The finished German Defender page, built from the new components" tabindex="-1"><img src="assets/jlr/dfe-defender.webp" srcset="assets/jlr/dfe-defender-sm.webp 800w, assets/jlr/dfe-defender.webp 1400w" sizes="(max-width:760px) 80vw, 33vw" width="1400" height="7421" loading="lazy" alt="The finished German Defender page, built from the new components" /></div><button class="desk__go" type="button">Click to scroll <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3.5 9.5 8 14l4.5-4.5"/></svg></button></div><figcaption>Defender</figcaption></figure></div>
+</section>
 
-{% outcomes %}
-  {% outcome "<em>↓</em> 35%", "Site authoring time, end-to-end" %}
-  {% outcome "<em>↑</em> 50%", "Enquiry uplift on the configurator flow" %}
-  {% outcome "27", "Markets the rebuild rolled out to" %}
-{% endoutcomes %}
+<div class="jl-end">
+  <img src="assets/jlr/end-velar.webp" srcset="assets/jlr/end-velar-sm.webp 1000w, assets/jlr/end-velar-md.webp 1600w, assets/jlr/end-velar.webp 2880w" sizes="100vw" width="2880" height="1371" loading="lazy" alt="A Range Rover Velar kicking up dust on a salt flat, mountains behind" />
+</div>
+
+{% include "partials/jlr-scripts.njk" %}
 {% endblock %}
