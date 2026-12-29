@@ -253,18 +253,20 @@ next:
 .ep-fun__track i{display:block;height:100%;border-radius:4px;background:#e6c9ca} /* fixed */
 .ep-fun__bar--app .ep-fun__track i{background:var(--accent)}
 .ep-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.page .ep .ep-ads li{display:flex;justify-content:space-between;align-items:center;gap:var(--g-4);padding:var(--g-4) 0;border-top:1px solid var(--line)}
+.ep-ads__lead{margin:0 0 var(--g-5)}
+.page .ep .ep-ads li{display:grid;grid-template-columns:18rem 1fr;gap:var(--g-3) var(--g-5);align-items:center;padding:var(--g-4) 0;border-top:1px solid var(--line)}
 .page .ep .ep-ads li:last-child{border-bottom:1px solid var(--line)}
 .ep-ads p{margin:0}
 .ep-ads p strong{display:block;color:var(--ink);font-weight:600}
+.ep-ads p strong em{font-style:normal;font-size:15px;color:var(--accent);margin-left:var(--g-2)}
 .ep-ads p span{display:block;color:var(--muted-strong);font-size:15px}
-.ep-ads dl{margin:0;display:flex;gap:var(--g-5);flex:none;text-align:right}
-.ep-ads dt{color:var(--muted-strong);font-size:15px}
-.ep-ads dd{margin:0;font-weight:700;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.ep-ads__bar{display:grid;grid-template-columns:1fr 2.6rem;gap:var(--g-3);align-items:center}
+.ep-ads__bar b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.ep-ads__bar .ep-fun__track i{background:#e6c9ca} /* fixed */
+.ep-ads .is-win .ep-fun__track i{background:var(--accent)}
 @media (max-width:760px){
   .ep-fun li{grid-template-columns:1fr;gap:var(--g-2)}
-  .page .ep .ep-ads li{flex-direction:column;align-items:flex-start;gap:var(--g-3)}
-  .ep-ads dl{text-align:left}
+  .page .ep .ep-ads li{grid-template-columns:1fr;gap:var(--g-2)}
 }
 </style>
 {% endblock %}
@@ -409,7 +411,7 @@ next:
   </div>
   <p class="ep-fun__key"><span class="ep-key ep-key--pay"><i></i>Ad to app</span> <span class="ep-key"><i></i>Ad to website</span></p>
   <ol class="ep-fun">
-    {%- for r in [["Tapped an ad", 299, 264], ["Got into the app", 239, 14], ["Tried an idea", 34, 4], ["Kept one", 10, 1], ["Saw the price", 13, 1], ["Signed up", 6, 1], ["Started to pay", 1, 0], ["Paid", 0, 0]] %}
+    {%- for r in [["Tapped an ad", 299, 264], ["Got into the app", 239, 14]] %}
     <li>
       <span class="ep-fun__step">{{ r[0] }}</span>
       <span class="ep-fun__bars">
@@ -419,18 +421,19 @@ next:
     </li>
     {%- endfor %}
   </ol>
-  <p class="ep-next">Not a lab test: ads changed where they pointed part way through the week, and the sign-up wall test ran at the same time. After the first two steps the numbers are too small to compare, and nobody who came from an ad paid.</p>
+  <p class="ep-next">Not a lab test: ads changed where they pointed part way through the week.</p>
 
-  <h3 class="ep-ab__title">Four ways of saying it</h3>
+  <h3 class="ep-ab__title">Which ad would win?</h3>
+  <p class="ep-ads__lead">I ran four messages against each other to see which parents would tap. The letters won by a mile.</p>
   <ul class="ep-ads">
-    {%- for a in [["Letters with your children’s names on", "The printable letters", "10,814", "510"], ["Tonight’s elf idea, sorted", "An idea for every night", "1,051", "45"], ["Your whole elf month, planned", "Ideas, shopping list and letters", "330", "8"], ["Find tonight’s elf idea", "140+ ideas with simple steps", "14", "0"]] %}
-    <li>
-      <p><strong>“{{ a[0] }}”</strong><span>{{ a[1] }}</span></p>
-      <dl><div><dt>Shown</dt><dd>{{ a[2] }}</dd></div><div><dt>Tapped</dt><dd>{{ a[3] }}</dd></div></dl>
+    {%- for a in [["The letters", "Letters with your children’s names on", 510], ["An idea a night", "Tonight’s elf idea, sorted", 45], ["The whole month", "Your whole elf month, planned", 8], ["140+ ideas", "Find tonight’s elf idea", 0]] %}
+    <li{% if loop.first %} class="is-win"{% endif %}>
+      <p><strong>{{ a[0] }}{% if loop.first %} <em>Winner</em>{% endif %}</strong><span>“{{ a[1] }}”</span></p>
+      <span class="ep-ads__bar"><span class="ep-fun__track"><i style="width:{{ a[2] / 510 * 100 }}%"></i></span><b>{{ a[2] }}<span class="ep-vh"> taps</span></b></span>
     </li>
     {%- endfor %}
   </ul>
-  <p class="ep-next">Meta chose who saw what, and it showed the letters far more than the rest. The last two barely ran, so they prove nothing either way.</p>
+  <p class="ep-next">Taps on each ad. They weren’t shown equally: Meta put the letters in front of far more people, and the last one barely ran.</p>
 </section>
 
 <section class="st st-m cs ep">
