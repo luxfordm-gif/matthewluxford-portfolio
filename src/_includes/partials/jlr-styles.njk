@@ -404,7 +404,9 @@
 /* the phone screens are 375 wide originals: tall, and never stretched past what they hold */
 .page .jl-ba:has(img[src*="dfe-phone"]){justify-items:center}
 .page .jl-ba img[src*="dfe-phone"]{width:100%;max-width:280px;height:auto;margin-inline:auto}
-.page .jl-strip .jl-ba:has(img[src*="dfe-phone"]){grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.page .jl-strip .jl-ba img[src*="dfe-phone"]{max-width:230px}
+/* a lone After keeps the After label's colours */
+.page .jl-strip .jl-ba figure.is-after figcaption{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 /* the finished pages, side by side; a swipe row on phones */
 .jl-final{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin-top:var(--cs-gap)}
 .jl-final figure{margin:0;min-width:0}

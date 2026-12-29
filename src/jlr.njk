@@ -182,14 +182,19 @@ next:
 <section class="reel reel--cards jl-strip" aria-label="Component by component, before and after">
   <div class="reel__track" tabindex="0">
   {%- for c in swaps %}
+    {#- the phone screens get a slide each, so both stay large; the rest pair up in one -#}
+    {%- set sides = [["Before", c.before], ["After", c.after]] %}
+    {%- set groups = [[sides[0]], [sides[1]]] if "dfe-phone" in c.before.file else [sides] %}
+    {%- for group in groups %}
     <figure class="reel__item">
       <p class="jl-ba__t"><strong>{{ c.name }}.</strong> {{ c.note }}</p>
       <div class="jl-ba">
-        {%- for side in [["Before", c.before], ["After", c.after]] %}
-        <figure><figcaption>{{ side[0] }}</figcaption><img src="assets/jlr/{{ side[1].file }}.webp" width="{{ c.w }}" height="{{ c.ha if (side[0] == 'After' and c.ha) else c.h }}" loading="lazy" draggable="false" alt="{{ side[1].alt }}" /></figure>
+        {%- for side in group %}
+        <figure{% if side[0] == "After" %} class="is-after"{% endif %}><figcaption>{{ side[0] }}</figcaption><img src="assets/jlr/{{ side[1].file }}.webp" width="{{ c.w }}" height="{{ c.ha if (side[0] == 'After' and c.ha) else c.h }}" loading="lazy" draggable="false" alt="{{ side[1].alt }}" /></figure>
         {%- endfor %}
       </div>
     </figure>
+    {%- endfor %}
   {%- endfor %}
   </div>
 </section>
