@@ -2057,6 +2057,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   margin:1rem 0 0;line-height:1.45;
   white-space:nowrap;
 }
+@media (max-width:760px){.testimonials__sub{white-space:normal}}
 .testimonials__list{
   column-count:2;
   column-gap:clamp(2rem,3.5vw,3.75rem);
@@ -2181,6 +2182,18 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
 <main id="main" tabindex="-1">
 
   <!-- HERO -->
+<script>/* Phones: the address bar sliding away changes the screen's height and
+   fires "resize". Re-measuring then moves everything below the hero just as a
+   scroll stops, so on touch only a change of width counts. */
+window.onRealResize = (fn) => {
+  const touch = matchMedia("(pointer:coarse)");
+  let width = innerWidth;
+  addEventListener("resize", () => {
+    if (touch.matches && innerWidth === width) return;
+    width = innerWidth;
+    fn();
+  });
+};</script>
   <section class="hero" data-pref-section="Hero">
     <h1 class="hero__title">
       <span class="ln"><span>Good web design isn't magic.</span></span>
@@ -3696,7 +3709,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     const start = () => { if (running) return; running = true; lastT = 0; raf = requestAnimationFrame(tick); };
     const stop = () => { running = false; cancelAnimationFrame(raf); };
     const refresh = () => { measure(); if (geo) paint(reduce ? 0.45 : progress(), 0, true); };
-    window.addEventListener("resize", refresh);
+    onRealResize(refresh);
     refresh();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
     if (!reduce) {
@@ -4107,11 +4120,13 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     document.addEventListener("click", (e) => { if (!e.target.closest(".deck__picker")) openPick(false); });
     deck.addEventListener("keydown", (e) => { if (e.key === "Escape" && pick.getAttribute("aria-expanded") === "true") { openPick(false); pick.focus(); } });
     viewBtns.forEach((b) => b.addEventListener("click", () => { view(b.dataset.view); openPick(false); }));
-    addEventListener("resize", lay);
+    onRealResize(lay);
 
     let last = null;
     try { last = sessionStorage.getItem("deck-card"); } catch {}
-    const back = cards.findIndex((c) => c.getAttribute("href") === last);
+    /* live addresses drop ".html" and gain a slash, so compare the bare page name */
+    const slug = (h) => (h || "").replace(/^\//, "").replace(/\.html$/, "");
+    const back = cards.findIndex((c) => slug(c.getAttribute("href")) === slug(last));
     if (back > 0) active = back;
     render();
     // coming back from a case study keeps the view you left, without a replay
@@ -4333,7 +4348,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
       let raf = 0;
       addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, { passive: true });
       const refresh = () => { measure(); update(); };
-      addEventListener("resize", refresh);
+      onRealResize(refresh);
       addEventListener("load", refresh);
       // arriving from another page on /#hello: land again once it's measured
       addEventListener("load", () => { if (location.hash === "#hello") hello.scrollIntoView({ behavior: "instant" }); });
@@ -4614,7 +4629,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
       if (tlSection.classList.contains("is-pinned")) return;
       walk(tlScroller.scrollLeft); setNeedle(tlScroller.scrollLeft);
     }, { passive: true });
-    addEventListener("resize", remeasure);
+    onRealResize(remeasure);
     phone.addEventListener?.("change", remeasure);
     addEventListener("load", remeasure);
     remeasure();
@@ -4704,7 +4719,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
       let raf = 0;
       addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, { passive: true });
       const refresh = () => { measure(); update(true); };
-      addEventListener("resize", refresh);
+      onRealResize(refresh);
       addEventListener("load", refresh);
       if (document.fonts) document.fonts.ready.then(refresh);
       refresh();
