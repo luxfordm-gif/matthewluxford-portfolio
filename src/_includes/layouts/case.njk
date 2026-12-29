@@ -493,29 +493,19 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 .outcome__lab{font-size:var(--fs-md);color:var(--muted)}
 @media (max-width:760px){.outcomes{grid-template-columns:1fr}}
 
-/* next */
-.next{
-  padding:clamp(4rem,8vw,7rem) var(--pad);
-  text-align:center;border-top:1px solid var(--line);
+/* next: the project either side, a slim ruled row each */
+.next{max-width:var(--w-content);margin:0 auto;padding:clamp(3rem,6vw,5rem) var(--pad)}
+.next a.next__row{
+  display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:var(--g-4);
+  padding:var(--g-5) 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;
 }
-.next__eyebrow{
-  font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;
-  color:var(--muted);margin-bottom:1rem;font-weight:500;
-}
-.next__title{
-  font-family:var(--sans);font-weight:700;
-  font-size:clamp(2.5rem,1.5rem + 5vw,6rem);
-  letter-spacing:-.04em;line-height:1;margin:0;
-}
-.next__title em{font-family:var(--serif);font-style:italic;font-weight:400}
-.next a.next__cta{
-  display:inline-flex;align-items:center;gap:var(--g-2);
-  margin-top:2rem;padding:14px 26px;border-radius:var(--r-pill);
-  background:var(--ink);color:var(--paper);
-  font-weight:500;
-  transition:transform var(--dur-fast) var(--ease);
-}
-.next a.next__cta:hover{transform:translateY(-2px)}
+.next a.next__row:last-child{border-bottom:1px solid var(--line)}
+.next__eyebrow{font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.next__title{grid-column:1;font-weight:600;font-size:var(--fs-h3);letter-spacing:-.025em;line-height:1.2;margin-top:var(--g-1)}
+.next__arrow{grid-column:2;grid-row:1 / span 2;font-size:var(--fs-h3);transition:transform var(--dur-fast) var(--ease)}
+.next a.next__row:hover .next__arrow{transform:translateX(4px)}
+.next a.next__row--prev:hover .next__arrow{transform:translateX(-4px)}
+.next a.next__row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 /* @shared: reel */
 /* reel — horizontal snap-scrolling strip of phones or cards, a caption under
@@ -780,7 +770,6 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 }
 /* @end-shared */
 .case__body.is-in h2 .head-slide,
-.next.is-in .next__title .head-slide{transform:translateY(0)}
 
 /* case hero: the award and meta fade up with the lead (on load) */
 .case__head .award-badge,
@@ -856,20 +845,22 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 {%- set around = pager[page.fileSlug + ".html"] %}
 {%- if around %}{% set prev = around.prev %}{% set next = around.next %}{% endif %}
 {% if prev or next %}
+<nav class="next" aria-label="More projects">
 {%- if prev %}
-<section class="next">
-  <p class="next__eyebrow">Previous project</p>
-  <h2 class="next__title">{{ prev.title | safe }}</h2>
-  <a class="next__cta" href="{{ prev.slug }}">← View case study</a>
-</section>
+  <a class="next__row next__row--prev" href="{{ prev.slug }}">
+    <span class="next__eyebrow">Previous project</span>
+    <span class="next__title">{{ prev.title | safe }}</span>
+    <span class="next__arrow" aria-hidden="true">←</span>
+  </a>
 {%- endif %}
 {%- if next %}
-<section class="next"{% if prev %} style="border-top:none;padding-top:calc(clamp(4rem,8vw,7rem) - 30px)"{% endif %}>
-  <p class="next__eyebrow">Next project</p>
-  <h2 class="next__title">{{ next.title | safe }}</h2>
-  <a class="next__cta" href="{{ next.slug }}">View case study →</a>
-</section>
+  <a class="next__row" href="{{ next.slug }}">
+    <span class="next__eyebrow">Next project</span>
+    <span class="next__title">{{ next.title | safe }}</span>
+    <span class="next__arrow" aria-hidden="true">→</span>
+  </a>
 {%- endif %}
+</nav>
 {% endif %}
 
 </main>
@@ -918,7 +909,7 @@ try { sessionStorage.setItem("deck-card", "{{ page.fileSlug }}.html"); } catch {
     el.appendChild(mask);
     el.dataset.masked = "1";
   };
-  document.querySelectorAll(".case__title, .case__body h2, .next__title").forEach(wrap);
+  document.querySelectorAll(".case__title, .case__body h2").forEach(wrap);
   // hero sits above the fold: release the h1 mask + fade the lead/meta on load
   const head = document.querySelector(".case__head");
   if (head) requestAnimationFrame(() => head.classList.add("is-in"));
