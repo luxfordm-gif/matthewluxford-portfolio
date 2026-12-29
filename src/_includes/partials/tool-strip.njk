@@ -23,12 +23,17 @@
 .tools__name{font-size:.8rem;line-height:1.3;color:var(--muted-strong)}
 /* five sit in one row on a phone, not four and a stray */
 .tools__list:has(> :nth-child(5):last-child){grid-template-columns:repeat(5,1fr);column-gap:var(--g-1)}
+/* nine sit three by three on a phone */
+.tools__list:has(> :nth-child(9):last-child){grid-template-columns:repeat(3,1fr)}
+.tools__list:has(> :nth-child(6):last-child){grid-template-columns:repeat(3,1fr)}
 @media (min-width:761px){
   .tools__list{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--g-6) 1.5rem}
   .tools__icon{width:72px;height:72px}
   .tools__name{font-size:var(--fs-sm);white-space:nowrap}
   .tools__head{text-align:left;margin-bottom:1.5rem}
 }
+/* nine can't share one tablet row: keep them three by three */
+@media (min-width:761px) and (max-width:1023px){.tools__list:has(> :nth-child(9):last-child){display:grid}}
 </style>
 <section class="tools" aria-labelledby="tools-h">
   <h2 class="tools__head" id="tools-h">Tools I used</h2>

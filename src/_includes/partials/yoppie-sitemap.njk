@@ -1,0 +1,59 @@
+<!-- Yoppie sitemap, as real HTML. A tree across on wide screens, an indented list on narrow ones. -->
+<div class="yp-map">
+  <div class="yp-map__in">
+    <div class="yp-map__tree">
+      <p class="yp-map__node is-home">Home</p>
+      <ul class="yp-map__branches">
+        <li><p class="yp-map__node">Subscription box</p>
+          <ul class="yp-map__list"><li>How it works</li><li>What’s in the box</li><li>Why a subscription: the perks</li><li>Credit and referral</li><li>Quiz and Add to my box buttons</li><li>See our product range</li></ul></li>
+        <li><p class="yp-map__node">Shop</p>
+          <ul class="yp-map__list"><li>Filter<span>New, Best selling</span></li><li>Categories<span>Skincare, Bleed, PMS</span></li><li>Add to basket on each product, top level</li><li>Link to How it works</li><li>Subscription info and take the quiz</li></ul></li>
+        <li><p class="yp-map__node">About us</p>
+          <ul class="yp-map__list"><li>About us</li><li>History of Yoppie: timeline</li></ul></li>
+        <li><p class="yp-map__node">Help &amp; FAQs</p>
+          <ul class="yp-map__list"><li>FAQs list</li><li>Contact us</li></ul></li>
+        <li><p class="yp-map__node">Account</p>
+          <ul class="yp-map__list"><li>Dashboard</li></ul></li>
+        <li><p class="yp-map__node">Cart</p></li>
+        <li class="is-start"><p class="yp-map__node">Get started</p>
+          <div class="yp-map__pair"><p class="yp-map__node">Quiz</p><p class="yp-map__node">Make my own box</p></div>
+          <p class="yp-map__node is-step">Box basket</p>
+          <p class="yp-map__node is-step">Cart</p></li>
+      </ul>
+    </div>
+    <div class="yp-map__foot">
+      <h3>Footer</h3>
+      <ul><li>Our blog</li><li>The community</li><li>Social</li><li>T&amp;Cs, privacy, etc.</li><li>Newsletter sign-up</li></ul>
+    </div>
+  </div>
+  <h3 class="yp-map__sub">Shop: every product</h3>
+  <ul class="yp-map__products" id="yp-map-products">
+    {%- for name in ["Tampons", "Pads", "Liners", "Super Soother", "Hormone Hero", "Mood Food", "Spring Renewal", "Summer Sensation", "Autumn Refiner", "Winter Revival"] %}
+    <li><p class="yp-map__node">{{ name }}</p><div><p>Add to my box</p><span>Subscribe to product</span><span>Buy now</span></div></li>
+    {%- endfor %}
+  </ul>
+  <button class="yp-map__more" type="button" aria-controls="yp-map-products" aria-expanded="false" hidden>Show all products</button>
+</div>
+<script>
+/* Phones show the first four products until asked. Without JS the whole list shows. */
+(function(){
+  var map=document.querySelector('.yp-map'); if(!map) return;
+  var list=map.querySelector('.yp-map__products'), btn=map.querySelector('.yp-map__more'), anim;
+  map.classList.add('is-folded'); btn.hidden=false;
+  btn.addEventListener('click',function(){
+    var open=btn.getAttribute('aria-expanded')!=='true', from=list.offsetHeight;
+    if(anim) anim.cancel();
+    map.classList.toggle('is-folded',!open);
+    var to=list.offsetHeight;
+    if(!open) map.classList.remove('is-folded'); /* keep them on screen while it closes */
+    btn.setAttribute('aria-expanded',open);
+    btn.textContent=open?'Show fewer products':'Show all products';
+    function done(){ map.classList.toggle('is-folded',!open); list.style.overflow=''; }
+    if(!list.animate || matchMedia('(prefers-reduced-motion: reduce)').matches){ done(); return; }
+    list.style.overflow='hidden';
+    anim=list.animate([{height:from+'px'},{height:to+'px'}],{duration:450,easing:'cubic-bezier(.22,.61,.36,1)'});
+    anim.onfinish=done;
+    if(open) [].slice.call(list.children,4).forEach(function(li){ li.animate([{opacity:0},{opacity:1}],{duration:450,delay:150,fill:'backwards'}); });
+  });
+})();
+</script>

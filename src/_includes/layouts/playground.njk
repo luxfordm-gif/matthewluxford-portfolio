@@ -257,15 +257,16 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 }
 .case__head--split .case__intro{display:contents}
 .case__head--split .case__lead{margin:0;max-width:58ch}
+/* each column is as wide as its words, so the gaps look even; a column drops
+   below whole before any words break */
 .case__head--split .case__meta{
-  display:grid;
-  grid-template-columns:1fr 1fr 1fr;
-  gap:clamp(1.5rem,3vw,3rem);
+  display:flex;flex-wrap:wrap;
+  gap:var(--g-5) clamp(2rem,6vw,6rem);
   margin-top:clamp(1rem,2vw,1.5rem);
 }
-.case__head--split .case__meta > div:nth-child(3){grid-column:auto}
+@media (min-width:521px){.case__head--split .case__meta dd{white-space:nowrap}}
 @media (max-width:880px){
-  .case__head--split .case__meta{grid-template-columns:1fr;gap:var(--g-5);margin-top:1rem}
+  .case__head--split .case__meta{flex-direction:column;margin-top:1rem}
 }
 
 .case__title{
@@ -390,7 +391,7 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   flex:0 0 auto;scroll-snap-align:start;
   margin:0;padding:clamp(2rem,3.5vw,3.25rem) clamp(1.5rem,3vw,3rem);
   display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
-  gap:clamp(1.1rem,1.6vw,1.5rem);
+  gap:var(--cap-gap);
   border-right:1px solid var(--line);
 }
 .reel__item:first-child{border-left:1px solid var(--line)}
@@ -400,6 +401,7 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   max-width:28ch;
 }
 .reel__cap strong{color:var(--ink);font-weight:600}
+.reel__item > .reel__cap{margin-top:0} /* the slide's gap is the space */
 
 /* card reel — natural aspect at a fixed height */
 .reel--cards .reel__card{
@@ -458,7 +460,7 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   .reel{margin-top:clamp(3rem,8vw,4.5rem)}
   /* smaller phone, and real air between a slide and the rules either side of
      it: at 66vw with 1.1rem gutters the slides sat shoulder to shoulder */
-  .reel__item{padding:2.25rem 2rem;gap:var(--g-5);scroll-snap-align:center}
+  .reel__item{padding:2.25rem 2rem;gap:var(--cap-gap);scroll-snap-align:center}
   .reel--cards .reel__card{height:min(60vw,280px)}
   .reel--shots .reel__card{height:min(46vw,220px)}
   .reel--dots{--reel-scale:var(--reel-scale-sm,.5)}

@@ -1,58 +1,514 @@
 ---
 title: "Lifecake · Case Study — Matthew Luxford"
-description: "Family photo-sharing platform reimagined across iOS, Android and web. Apple's Best Storytelling App 2019 with 3.4M+ users worldwide."
+description: "Redesigning Canon’s private family photo app on iPhone, Android and the web. Apple put it in its iOS 13 keynote and named it a Best of 2019."
 canonical: "https://matthewluxford.co.uk/lifecake.html"
 ogType: "article"
 ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
 ogImageAlt: "Hire me already! — Matthew Luxford"
-fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700;800"
+fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700;800"
 accent: "#dc2626"
-caseTitle: "Lifecake"
-caseLead: "A family photo-sharing platform with <strong>3.4M+ users worldwide</strong>. Led creative direction, UX, UI and brand identity across iOS, Android and web — overhauling the app and platform to deliver a more cohesive, story-driven experience."
-caseAward: "Apple Best of 2019"
+headVariant: "split"
+caseTitle: "Lifecake."
+caseLead: "Lifecake is Canon’s private family photo app, and I used it as a parent before I ever worked on it. Then I redesigned the iPhone app, the Android app and the website, and <strong>Apple picked it as one of the Best of 2019</strong>."
 meta:
   role: "Lead Product Designer"
-  timeline: "2018 – 2020"
-  scope: "Brand · UX · UI · iOS · Android · Web"
-prev:
-  slug: "collective.html"
-  title: "The Collective."
+  timeline: "2018 to 2020"
+  scope: "Brand · iOS · Android · Web"
+tools: ["figma", "principle"]
+# the app's screens: file, caption, alt
+screens:
+  - ["home", "The timeline, with a search idea on top", "The Lifecake timeline on an iPhone: a grid of family photos and videos under the date and a search bar."]
+  - ["detail", "One photo, the whole screen", "A photo of two children open full screen, with like and comment counts underneath."]
+  - ["comments", "The family joins in", "Two comments under a photo of two children hugging."]
+  - ["menu", "Share it, or order it as a postcard", "The photo menu: Info, Share, Order Postcard and Delete Moment."]
+  - ["info", "Who added it, who loved it", "The photo’s details: date, the child tagged, who uploaded, liked and commented."]
+  - ["video", "Video sits on the same timeline", "A video of a baby playing, with its age at the top."]
+  - ["edit", "Crop, rotate and flip", "The edit screen with a crop grid, a straighten dial and rotate and flip buttons."]
+# Treasure prototypes on iPhone: file, caption, what the film shows
+# (Time travel is the working slider above them, not a film)
+treasure:
+  - ["feed", "A feed of old moments that refreshes", "Scrolling the Treasure feed past old photos and two ages side by side."]
+  - ["pin", "Pin the ones you love", "Pinning a photo in the Treasure feed."]
+  - ["empty", "And when you’ve seen them all", "The end of the feed: no gems to see right now, come back next week."]
+# Time travel: photo (months), age, month it was taken, alt
+travel:
+  - ["0", "2 weeks", "Feb 2018", "Fox at two weeks, awake in a crocodile sleepsuit."]
+  - ["1", "1 month", "Mar 2018", "Fox at one month, wide-eyed on his play mat."]
+  - ["3", "3 months", "May 2018", "Fox at three months, both hands round a toy giraffe."]
+  - ["6", "6 months", "Aug 2018", "Fox at six months in his high chair and a tiger bib."]
+  - ["9", "9 months", "Nov 2018", "Fox at nine months in an elf top."]
+  - ["12", "1 year", "Feb 2019", "Fox at one, at his cake smash in a blue bow tie."]
+  - ["16", "1 year 4 months", "Jun 2019", "Fox at sixteen months with a lolly on a plane."]
+  - ["18", "1 year 6 months", "Aug 2019", "Fox at eighteen months in a red hoodie."]
+  - ["21", "1 year 9 months", "Nov 2019", "Fox at twenty one months in an elf jumper."]
+  - ["24", "2 years", "Feb 2020", "Fox at two, grinning."]
 next:
   slug: "skatefarm.html"
   title: "The Skate Farm."
 ---
 {% extends "layouts/case.njk" %}
 
+{% macro iphone(file, alt, cls) %}<img class="{{ cls }}" src="assets/lifecake/iphone-{{ file }}.webp" width="1000" height="1794" alt="{{ alt }}" loading="lazy" decoding="async" draggable="false">{% endmacro %}
+
+{% macro film(file, w, h, label) %}<span class="film"><video data-src="assets/lifecake/{{ file }}.mp4" poster="assets/lifecake/{{ file }}.webp" width="{{ w }}" height="{{ h }}" muted loop playsinline preload="none" aria-label="{{ label }}"></video><button class="film__btn" type="button" aria-label="Play: {{ label }}"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></span>{% endmacro %}
+
+{% macro desk(file, label, h) %}<span class="cs-desk lc-desk">{{ film(file, 1280, h or 800, label) }}</span>{% endmacro %}
+
+{% block pageStyles %}
+{{ super() }}
+{% include "partials/case-story.njk" %}
+{% include "partials/case-pattern.njk" %}
+{% include "partials/case-tiles.njk" %}
+<style>
+/* Lifecake only. The head, icon strip, section heads, spacing, captions and
+   carousels are the shared ones (layouts/case.njk and the case partials). */
+:root{--lc-coral:#fb636b;--lc-lilac:#efeefc} /* fixed: Lifecake's own colours */
+html:root{--cs-chapter:var(--cs-sec)} /* one smaller section gap (29 Dec); goes when the shared step lands */
+
+/* one caption style (design QA, 29 Dec 2026) */
+.page .cs figcaption{color:var(--muted-strong);font-size:14.4px}
+@media (max-width:760px){.page .cs figcaption{font-size:15px}}
+/* handset to caption, the same as the playbook's phone pictures. The renders
+   carry .105 of their height (18.84% of their width) empty under the phone */
+:root{--phone-cap:52px}
+@media (max-width:760px){:root{--phone-cap:41px}}
+.reel .lc-ph{margin-bottom:calc(var(--phone-cap) - 20px - clamp(440px,40vw,620px) * .105)}
+.cs .reel__item .lc-ph > img{margin-bottom:0}
+
+/* only two tools: keep them together */
+.page .tools__list{display:flex;justify-content:center;gap:var(--g-6)}
+@media (min-width:761px){.page .tools__list{justify-content:flex-start}}
+
+/* hero: the web timeline and the iPhone app, on Lifecake's coral */
+.lc-hero{position:relative;overflow:hidden;aspect-ratio:16/9;width:100%;max-height:min(92vh,1180px);background:var(--lc-coral)}
+.lc-set{position:absolute;left:50%;top:11%;width:min(70%,138vh);transform:translateX(-56%)}
+.lc-set__desk{display:block}
+.lc-set__desk img{display:block;width:100%;height:auto;border-radius:var(--screen-r)}
+.lc-set__phone{position:absolute;right:calc(-20% + 10px);top:14%;width:27%}
+.lc-hero img{display:block;height:auto}
+
+/* films inside a black desktop frame */
+.lc-desk .film,.reel .lc-desk .film{display:block;width:100%;height:auto;aspect-ratio:16/10;border-radius:var(--screen-r);isolation:isolate}
+.lc-desk .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lc-desk .film__btn{width:30px;height:30px;right:8px;bottom:8px}
+.lc-desk .film__btn::after{content:"";position:absolute;inset:-7px} /* 44px to tap */
+.cs-tile .lc-desk{width:80%}
+/* the wide tile takes its height from the screen, so the frame always has air above and below */
+.cs .cs-tile.cs-t-wide{aspect-ratio:auto;padding:clamp(28px,4vw,64px) 0}
+.cs .cs-tile.cs-t-wide .lc-desk{width:72%}
+.cs .cs-t-wide .lc-desk{width:54%}
+
+/* a film on a rendered iPhone: the figures are the screen's place in the render */
+.lc-ph{position:relative;display:block;margin:-1.2rem -1rem -2.4rem}
+.cs .lc-ph > img{margin:0}
+.cs .lc-ph .film{position:absolute;left:15.7%;width:68.6%;top:10.37%;height:77.8%;aspect-ratio:auto;background:#fff;border-radius:0 0 13% 13%/0 0 6.4% 6.4%} /* fixed */
+.cs .lc-ph .film__btn{right:3%;bottom:11%}
+
+/* the closing wall: the family round the app icon, arriving from the middle out */
+.lc-wall{display:grid;grid-template-columns:repeat(8,1fr);gap:clamp(3px,.4vw,8px);margin-top:var(--cs-chapter)}
+.lc-wall img{display:block;width:100%;height:100%;aspect-ratio:1;object-fit:cover}
+.lc-wall__icon{grid-column:4 / span 2;grid-row:2 / span 2;display:grid;place-items:center}
+.lc-wall .lc-wall__icon img{width:74%;height:auto;border-radius:22%}
+.lc-wall.is-waiting img{opacity:0;transform:scale(.86)}
+.lc-wall img{transition:opacity .8s ease,transform .9s cubic-bezier(.2,.72,.22,1);transition-delay:var(--wait,0ms)}
+@media (max-width:760px){
+  .lc-wall{grid-template-columns:repeat(4,1fr)}
+  .lc-wall > img:nth-of-type(n+21){display:none}
+  .lc-wall__icon{grid-column:2 / span 2;grid-row:3 / span 2}
+}
+@media (prefers-reduced-motion:reduce){.lc-wall img{transition:none}}
+/* Time travel, working: the design, drawn over the blank rendered iPhone.
+   Its colours are the app's own, the same in both themes. */
+.page .cs figure.lc-travel{width:min(100%,400px);margin:0 auto;text-align:center}
+.lc-travel .lc-ph{width:100%;margin:-1rem auto 0}
+.cs .lc-travel .st-screens__phone{display:block;width:100%;height:auto;margin:0}
+.lc-travel figcaption{margin-top:calc(var(--phone-cap) - 18.84%)}
+.lc-tt{position:absolute;left:15.7%;width:68.6%;top:10.37%;height:77.8%;container-type:size;overflow:hidden;text-align:left;color:#1b1d5c;border-radius:0 0 13% 13%/0 0 6.4% 6.4%;background:#fff;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent} /* fixed */
+.lc-tt > *{position:absolute;margin:0;line-height:1.2}
+.lc-tt__bowl{left:-22%;width:144%;top:-20cqw;height:160cqw;border-radius:0 0 50% 50%/0 0 26% 26%;background:linear-gradient(#fff 45%,#f3f3f5);box-shadow:0 2cqw 6cqw rgba(20,20,50,.09)} /* fixed */
+.lc-tt__title{left:14.7cqw;top:2.6cqw;font-weight:600;font-size:5.8cqw;letter-spacing:.05em;color:#85858a} /* fixed */
+.lc-tt__back{left:5.6cqw;top:16.2cqw;width:3.2cqw;height:5cqw}
+.lc-tt__who{left:14.5cqw;top:14.6cqw;font-size:3.7cqw;color:#8a8a8f} /* fixed */
+.lc-tt__who b{display:block;font-size:3.5cqw;color:#2b2b2e} /* fixed */
+.lc-tt__more{right:7cqw;top:17cqw;font-weight:800;font-size:5cqw;color:#2b2b2e} /* fixed */
+.lc-tt__stage{left:0;width:100%;top:40cqw;height:100cqw;touch-action:pan-y;cursor:grab}
+.lc-tt__card{position:absolute;left:11.65cqw;top:9.5cqw;width:76.7cqw;height:84cqw;transform-origin:50% 320%;filter:drop-shadow(0 5cqw 5cqw rgba(20,20,50,.22));will-change:transform,opacity}
+.lc-tt__card img{display:block;width:100%;height:100%;border-radius:4cqw;clip-path:url(#lc-bow);pointer-events:none}
+.lc-tt__age{left:0;width:100%;top:142cqw;text-align:center;font-weight:700;font-size:5cqw;color:#2f4fe8} /* fixed */
+.lc-tt__age::after{content:"";display:block;width:0;margin:2.4cqw auto 0;border:2cqw solid transparent;border-top:0;border-bottom:2.2cqw solid currentColor}
+.lc-tt__arc{left:11.6cqw;width:76.8cqw;top:157.5cqw;height:9cqw;overflow:visible;fill:none;stroke-linecap:round}
+.lc-tt__knob{left:0;top:0;width:11cqw;height:11cqw;min-width:30px;min-height:30px;border-radius:50%;border:1px solid #fff;background:linear-gradient(#e7e7ea,#f7f7f8);box-shadow:0 1.6cqw 3.5cqw rgba(20,20,50,.22);transform:translate(-50%,-50%);cursor:grab;touch-action:none} /* fixed */
+.lc-tt__knob::before{content:"";position:absolute;inset:-12px} /* 44px and more to take hold of */
+.lc-tt__knob::after{content:"";position:absolute;left:50%;top:50%;width:4cqw;height:3.4cqw;transform:translate(-50%,-50%);background:linear-gradient(90deg,#9a9aa0 20%,transparent 20% 40%,#9a9aa0 40% 60%,transparent 60% 80%,#9a9aa0 80%)} /* fixed */
+.lc-tt__knob:focus-visible{outline:3px solid #2f4fe8;outline-offset:3px} /* fixed */
+.lc-tt__acts{left:0;width:100%;top:183cqw;display:flex;justify-content:center;font-weight:700;font-size:3.9cqw;color:#2b2b2e} /* fixed */
+.lc-tt__acts span{display:flex;align-items:center;justify-content:center;gap:2.4cqw;width:38cqw;height:9cqw}
+.lc-tt__acts span + span{border-left:1px solid #d5d5da} /* fixed */
+.lc-tt__acts svg{width:4.6cqw;height:4.6cqw;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lc-rest{margin-top:var(--cs-sec)}
+
+/* the same feed on the two platforms */
+.lc-two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.75rem,4vw,4rem);max-width:820px;margin:0 auto;align-items:start}
+.lc-two figure{display:flex;flex-direction:column;align-items:center;text-align:center}
+.lc-os{display:block;width:auto;height:30px;margin:0 auto .6rem;fill:var(--ink)}
+.lc-os--android{height:24px;margin-top:3px;margin-bottom:calc(.6rem + 3px)}
+.lc-two figcaption{margin-top:calc(var(--phone-cap) - 18.84%);line-height:1.45}
+.lc-two__shot{position:relative;width:100%;aspect-ratio:1000/1794}
+.lc-two__shot img{position:absolute;inset:0;width:100%;height:100%}
+/* the Android film on our 3D Pixel, its body the same height as the iPhone's beside it */
+.lc-two__shot .lc-px{position:absolute;left:-.2%;top:.21%;width:100.39%;aspect-ratio:1000/1775}
+.lc-two__shot .lc-px .film{position:absolute;display:block;left:15.1%;width:69.7%;top:11.82%;height:76.96%;overflow:hidden;border-radius:0 0 14% 14% / 0 0 7.1% 7.1%;box-shadow:none}
+.lc-two__shot .lc-px .film video{position:absolute;left:-1.14%;top:-1.17%;width:102.27%;height:102.62%;object-fit:fill}
+.lc-two__shot .lc-px .film__btn{width:28px;height:28px;min-width:0;min-height:0;padding:0;right:8px;bottom:9%}
+.lc-two__shot .lc-px .film__btn::after{content:"";position:absolute;inset:-8px} /* 44px to tap */
+.lc-two__shot .lc-px .film__btn svg{width:11px;height:11px}
+
+/* Apple's two pictures of us */
+.lc-shot img{display:block;width:100%;height:auto;border-radius:clamp(14px,1.6vw,22px);box-shadow:0 0 0 1px var(--line)}
+.lc-shot figcaption{margin-top:16px}
+.page .cs .lc-shot + .lc-shot{margin-top:var(--cs-gap)}
+
+/* the logo and the three screens, side by side */
+.lc-brand img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:clamp(14px,1.6vw,22px);box-shadow:0 0 0 1px var(--line)}
+.lc-brand .lc-logo{object-fit:contain;background:#fff} /* fixed */
+
+/* the website's phone view */
+.cs-tile .lc-mob{display:block;width:52%;align-self:flex-start;margin-top:8%}
+.cs-tile .lc-mob .film{display:block;width:100%;aspect-ratio:498/1022;border-radius:clamp(10px,1.4vw,22px);background:#fff;box-shadow:0 18px 30px -18px rgba(0,0,0,.4)} /* fixed */
+.cs-tile .lc-mob .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* Apple's own artwork, then the two figures */
+.lc-apple{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(1.5rem,5vw,5rem);align-items:start}
+.lc-apple img{width:100%;border-radius:clamp(14px,1.6vw,22px)}
+.lc-apple .cs-big{display:grid;gap:var(--cs-gap);margin:0}
+.lc-apple .cs-big div{border-top:1px solid var(--line);padding-top:1.5rem}
+
+@media (min-width:761px){
+  .cs-tile .lc-mob{align-self:center;margin-top:0}
+}
+@media (max-width:760px){
+  .lc-hero{aspect-ratio:4/5;max-height:none}
+  .lc-set{width:128%;left:-14%;top:7%;transform:none}
+  .lc-set__phone{width:49%;right:25%;top:44%}
+  .lc-brand{grid-template-columns:1fr;gap:var(--g-4)}
+  .cs .cs-t-scr{aspect-ratio:4/3} /* more air round each screen on a phone */
+  .cs-tile .lc-desk,.cs .cs-t-wide .lc-desk{width:84%}
+  .cs .cs-tile.lc-mobtile{grid-column:1 / -1;aspect-ratio:4/5}
+  .cs-tile .lc-mob{width:62%}
+  .lc-apple{grid-template-columns:1fr}
+  .lc-apple .cs-big{grid-template-columns:1fr 1fr;gap:var(--g-4)}
+}
+</style>
+{% endblock %}
+
 {% block caseBody %}
-{% case_hero_image "assets/lifecake/hero.webp", "Lifecake — Apple Best of 2019 hero" %}
+<section class="st st-hero cs lc-hero" aria-label="Lifecake on desktop and iPhone">
+  <div class="lc-set">
+    <span class="cs-desk lc-set__desk"><img src="assets/lifecake/web-timeline-sm.webp" srcset="assets/lifecake/web-timeline-sm.webp 1000w, assets/lifecake/web-timeline.webp 1728w" sizes="(max-width:760px) 120vw, 70vw" width="1728" height="1080" alt="Lifecake on a desktop: family photos in a grid, grouped by month." fetchpriority="high"></span>
+    <img class="lc-set__phone" src="assets/lifecake/iphone-home.webp" width="1000" height="1794" alt="The same timeline in the Lifecake app on an iPhone." decoding="async">
+  </div>
+</section>
 
-{% case_body "The brief." %}
-  <p>Lifecake had millions of parents using it but the product felt fragmented. The native apps and the web platform had drifted apart visually, the brand identity was due a refresh, and the timeline experience — Lifecake's core promise of <em>"a beautiful timeline of your child's moments"</em> — wasn't telling stories, just storing photos.</p>
-  <p>The mandate: <strong>unify the experience</strong> across iOS, Android and web, refresh the brand identity and tone of voice, and ship a story-led timeline that felt as warm as the moments inside it.</p>
-{% endcase_body %}
+{% include "partials/tool-strip.njk" %}
 
-{% case_feature "assets/lifecake/02.webp", "Lifecake timeline experience", "Story-led timeline experience" %}
+<section class="st st-m cs" aria-labelledby="lc-brand">
+  <div class="st-m__head">
+    <h2 id="lc-brand">I was a user first.</h2>
+    <p>Before it was my job, Lifecake was where I kept my own family’s photos. Then an old colleague got in touch: they needed a digital designer to take over.</p>
+    <p>It keeps photos on one private timeline, shared only with the people you choose, on iPhone, Android and the web. The brand had grown disjointed across the three, so the first job was pulling it together.</p>
+    <p>We refreshed it in early 2019. The team was small, so the app changed in steps and the website came last: it hadn’t had a visual update in five years.</p>
+  </div>
+  <div class="st-pair lc-brand">
+    <img class="lc-logo" src="assets/lifecake/brand-logo.webp" width="1200" height="814" alt="The Lifecake app icon, a smiling baby on coral, above the script logo and the line: the private family photo app." loading="lazy" decoding="async">
+    <img src="assets/lifecake/web-devices-sm.webp" srcset="assets/lifecake/web-devices-sm.webp 1200w, assets/lifecake/web-devices.webp 2400w" sizes="(max-width:760px) 100vw, 50vw" width="2400" height="1882" alt="The same photo open on a phone and on a tablet." loading="lazy" decoding="async">
+  </div>
+</section>
 
-{% case_body "The approach." %}
-  <p>Started with research — interviewing parents about what they actually did with the photos they uploaded, what they shared, what they searched for, what they printed. Most weren't looking for "all photos in date order" — they were looking for a <strong>story</strong> they could send to grandparents.</p>
-  <p>From there, redesigned the timeline around moments and stories rather than a chronological grid. New visual identity — softer, warmer, more editorial. Updated the tone of voice. Implemented user-centred design practices across the small but agile team and worked closely with iOS, Android and web engineers to ship in lockstep.</p>
-  <p>Worked extensively on the iOS 13 keynote-style refresh, the responsive web overhaul, and a new "Treasure" feature for surfacing forgotten moments back to parents.</p>
-{% endcase_body %}
+<section class="st-m st-reel cs" aria-labelledby="lc-app">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="lc-app">The photo comes first.</h2>
+      <p>I redid the iPhone app from end to end: the timeline, a photo on its own, the comments, and editing, cropping and rotating. Open a photo and the controls get out of the way until you want them.</p>
+    </div>
+  </div>
+  {% reel "Screens from the Lifecake iPhone app", "cards" %}
+  {%- for p in screens %}<figure class="reel__item">{{ iphone(p[0], p[2], "st-screens__phone") }}<figcaption class="reel__cap">{{ p[1] }}</figcaption></figure>{% endfor %}
+  {% endreel %}
+</section>
 
-{% case_split "assets/lifecake/03.webp", "Lifecake app screen — moments view", "assets/lifecake/04.webp", "Lifecake app screen — story view" %}
+<section class="st-m st-reel cs" aria-labelledby="lc-treasure">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="lc-treasure">Old photos, found again.</h2>
+      <p>Thousands of photos go in and few get looked at twice. Treasure brings them back as gems to pin, with two ages side by side and Time travel. Using face detection in iOS 13, it found the eyes and nose in each photo and centred on them, so you could swipe through the months and watch a child grow.</p>
+      <p>Try it with my son, Fox, from two weeks old to two.</p>
+    </div>
+    <figure class="lc-travel">
+      <span class="lc-ph">
+        <img class="st-screens__phone lc-travel__phone" src="assets/lifecake/iphone-blank.webp" width="1000" height="1794" alt="" loading="lazy" decoding="async" draggable="false">
+        <div class="lc-tt">
+          <svg width="0" height="0" aria-hidden="true"><clipPath id="lc-bow" clipPathUnits="objectBoundingBox"><path d="M.05 .012Q.5-.012.95 .012Q.99 .014.99 .056Q1.008 .5.99 .944Q.99 .986.95 .988Q.5 1.012.05 .988Q.01 .986.01 .944Q-.008 .5.01 .056Q.01 .014.05 .012Z"/></clipPath></svg>
+          <div class="lc-tt__bowl" aria-hidden="true"></div>
+          <p class="lc-tt__title">Time travel</p>
+          <svg class="lc-tt__back" viewBox="0 0 8 13" aria-hidden="true"><path d="M6.5 1.5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <p class="lc-tt__who">Fox <b>{{ travel[0][2] }}</b></p>
+          <span class="lc-tt__more" aria-hidden="true">&middot;&middot;&middot;</span>
+          <div class="lc-tt__stage">
+            {%- for p in travel %}<span class="lc-tt__card"><img src="assets/lifecake/travel-{{ p[0] }}.webp" width="720" height="788" alt="{{ p[3] }}" loading="lazy" decoding="async" draggable="false" data-age="{{ p[1] }}" data-month="{{ p[2] }}"></span>{% endfor %}
+          </div>
+          <p class="lc-tt__age">{{ travel[0][1] }}</p>
+          <svg class="lc-tt__arc" viewBox="0 0 76.8 9" aria-hidden="true">
+            <defs><linearGradient id="lc-arc" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="76.8" y2="0"><stop offset="0" stop-color="#3fd8e8"/><stop offset=".5" stop-color="#4a58e8"/><stop offset="1" stop-color="#3fd8e8"/></linearGradient></defs>
+            <path d="M.8 1.5Q38.4 10.7 76 1.5" stroke="#e6e6ea" stroke-width="1.3"/>
+            <path class="lc-tt__run" stroke="url(#lc-arc)" stroke-width="1.3"/>
+          </svg>
+          <span class="lc-tt__knob" role="slider" tabindex="0" aria-label="Time travel through Fox’s first two years" aria-valuemin="0" aria-valuemax="{{ travel.length - 1 }}" aria-valuenow="0" aria-valuetext="{{ travel[0][1] }}"></span>
+          <p class="lc-tt__acts" aria-hidden="true"><span><svg viewBox="0 0 16 16"><path d="M5 6H3v8h10V6h-2M8 10V2M5.5 4.5L8 2l2.5 2.5"/></svg>Share it</span><span><svg viewBox="0 0 16 16"><path d="M8 2v11M4 9l4 4 4-4"/></svg>Save it</span></p>
+        </div>
+      </span>
+      <figcaption>Swipe the photo, or drag the dot</figcaption>
+    </figure>
+  </div>
+  <div class="lc-rest">
+  {% reel "More of Treasure, filmed from the prototypes", "cards" %}
+  {%- for p in treasure %}<figure class="reel__item"><span class="lc-ph"><img class="st-screens__phone" src="assets/lifecake/iphone-blank.webp" width="1000" height="1794" alt="" loading="lazy" decoding="async" draggable="false">{{ film("treasure-" + p[0], 374, 768, p[2]) }}</span><figcaption class="reel__cap">{{ p[1] }}</figcaption></figure>{% endfor %}
+  {% endreel %}
+  </div>
+</section>
 
-{% case_body "The award." %}
-  <p>In December 2019, Apple awarded Lifecake <strong>"Best of 2019"</strong> in the category <em>"The Storyteller Within"</em> — selected from thousands of App Store submissions. As the only web designer on a five-person team, this remains my most memorable career win.</p>
-  <p>Lifecake was featured worldwide on the App Store. The recognition validated the bet on stories over storage — the redesign made the product about <em>parents and their kids</em>, not about file management.</p>
-{% endcase_body %}
+<section class="st st-m cs" aria-labelledby="lc-two">
+  <div class="st-m__head">
+    <h2 id="lc-two">Two platforms, two rulebooks.</h2>
+    <p>This was 2018 to early 2020, when Android and iPhone had different design patterns. So I was always designing two apps.</p>
+    <p>On iPhone the navigation sat in a bar along the bottom. Lifecake’s Android users were used to a menu icon, so on Android it lived behind one.</p>
+  </div>
+  <div class="lc-two">
+    <figure>
+      <span class="lc-two__shot"><img src="assets/lifecake/iphone-treasure-ios.webp" width="1000" height="1794" alt="Treasure on iPhone, with its navigation in a bar along the bottom." loading="lazy" decoding="async" draggable="false"></span>
+      <figcaption><svg class="lc-os" viewBox="0 0 1000 1187" aria-hidden="true"><path d="m 979.04,925.18 c -17.95,41.47 -39.20,79.65 -63.82,114.75 -33.56,47.85 -61.04,80.97 -82.22,99.36 -32.83,30.19 -68.00,45.65 -105.67,46.53 -27.04,0 -59.65,-7.69 -97.61,-23.30 -38.08,-15.53 -73.08,-23.23 -105.08,-23.23 -33.56,0 -69.55,7.69 -108.06,23.23 -38.56,15.60 -69.62,23.74 -93.37,24.54 -36.12,1.53 -72.12,-14.36 -108.06,-47.77 -22.93,-20.00 -51.62,-54.30 -85.99,-102.88 C 92.25,984.54 61.93,924.38 38.18,855.79 12.75,781.70 0,709.95 0,640.50 0,560.94 17.19,492.32 51.62,434.81 78.68,388.62 114.69,352.19 159.75,325.44 c 45.06,-26.74 93.74,-40.37 146.18,-41.25 28.68,0 66.31,8.87 113.06,26.31 46.62,17.49 76.55,26.37 89.68,26.37 9.81,0 43.06,-10.37 99.44,-31.06 53.31,-19.18 98.30,-27.12 135.16,-23.99 99.88,8.06 174.92,47.43 224.82,118.37 -89.33,54.12 -133.51,129.93 -132.63,227.18 0.80,75.75 28.28,138.78 82.29,188.83 24.47,23.23 51.81,41.18 82.22,53.93 -6.59,19.12 -13.55,37.44 -20.95,55.03 z M 749.96,23.75 c 0,59.37 -21.69,114.81 -64.92,166.12 -52.17,60.99 -115.28,96.24 -183.72,90.68 -0.87,-7.12 -1.37,-14.61 -1.37,-22.49 0,-56.99 24.81,-117.99 68.87,-167.87 21.99,-25.25 49.97,-46.25 83.90,-63.00 C 686.57,10.68 718.59,1.56 748.71,5.27e-4 749.59,7.93 749.96,15.87 749.96,23.75 Z"/></svg>iPhone: a bar along the bottom</figcaption>
+    </figure>
+    <figure>
+      <div class="lc-two__shot">
+        <div class="lc-px">
+          <img src="assets/lifecake/pixel-blank.webp" width="1000" height="1775" alt="" loading="lazy" decoding="async" draggable="false">
+          {{ film("treasure-android", 360, 704, "The Treasure feed scrolling on Android, with a menu button in the top left.") }}
+        </div>
+      </div>
+      <figcaption><svg class="lc-os lc-os--android" viewBox="0 0 24 14" aria-hidden="true"><path d="M0 14C.4 8.6 3.3 5.2 6 3.9L4 .9a.6.6 0 0 1 1-.6l2.1 3.1a13.4 13.4 0 0 1 9.800 0L19 .3a.6.6 0 0 1 1 .6l-2 3c2.7 1.300 5.6 4.700 6 10.100ZM6.500 11.100a1.100 1.100 0 1 0 0-2.200 1.100 1.100 0 0 0 0 2.200Zm11 0a1.100 1.100 0 1 0 0-2.200 1.100 1.100 0 0 0 0 2.200Z" fill-rule="evenodd"/></svg>Android: a menu button, top left</figcaption>
+    </figure>
+  </div>
+</section>
 
-{% case_feature_full "assets/lifecake/award2.webp", "Apple Best of 2019 — The Storyteller Within" %}
+<section class="st st-m cs" aria-labelledby="lc-web">
+  <div class="st-m__head">
+    <h2 id="lc-web">Then the website caught up.</h2>
+    <p>Two jobs here: the marketing site that explains Lifecake, and the web app families log in to, where you can see all your photos, edit them and add comments.</p>
+    <p>Phone, tablet and desktop share one grid, one menu drawer and a new photo view with a filmstrip, matched to the iPhone one. I designed the emails too.</p>
+  </div>
+  <div class="cs-tiles">
+    <figure class="cs-t-xl cs-t-scr cs-tile">{{ desk("web-open", "Opening a photo from the web timeline and going back.") }}</figure>
+    <figure class="cs-t-scr cs-tile">{{ desk("web-menu", "The menu drawer sliding over the timeline.") }}</figure>
+    <figure class="cs-t-scr cs-tile">{{ desk("web-filmstrip", "Opening the filmstrip under a photo.") }}</figure>
+    <figure class="cs-t-tall cs-tile lc-mobtile"><span class="lc-mob">{{ film("web-mobile", 498, 1022, "The web app on a phone: the timeline, menu and activity.") }}</span></figure>
+    <figure class="cs-t-scr cs-tile">{{ desk("web-info", "A photo’s details and comments sliding in.") }}</figure>
+    <figure class="cs-t-scr cs-tile">{{ desk("web-share", "The page a shared photo opens on.") }}</figure>
+    <figure class="cs-t-wide cs-t-scr cs-tile">{{ desk("web-home", "The Lifecake home page scrolling.", 844) }}</figure>
+  </div>
+</section>
 
-{% case_split "assets/lifecake/05.webp", "Lifecake responsive web", "assets/lifecake/06.webp", "Lifecake brand refresh" %}
+<section class="st st-m cs" aria-labelledby="lc-siwa">
+  <div class="st-m__head">
+    <h2 id="lc-siwa">Sign in with Apple, on day one.</h2>
+    <p>We had an early version of iOS 13, with features that weren’t public yet. We were one of the first apps to offer Sign in with Apple, and the time warp effect came out of the same early start.</p>
+    <p>When Apple showed iOS 13 off, Lifecake was in the keynote, and then on Apple’s iPad page.</p>
+  </div>
+  <figure class="lc-shot">
+    <img src="assets/lifecake/apple-keynote-sm.webp" srcset="assets/lifecake/apple-keynote-sm.webp 900w, assets/lifecake/apple-keynote.webp 2000w" sizes="(max-width:760px) 100vw, 80vw" width="2000" height="907" alt="Apple’s keynote image: a MacBook showing Lifecake’s website with Sign in with Apple, beside an iPad, iPhone and Watch running other apps." loading="lazy" decoding="async">
+    <figcaption>The image used in Apple’s keynote</figcaption>
+  </figure>
+  <figure class="lc-shot">
+    <img src="assets/lifecake/apple-ipad-page-sm.webp" srcset="assets/lifecake/apple-ipad-page-sm.webp 900w, assets/lifecake/apple-ipad-page.webp 2000w" sizes="(max-width:760px) 100vw, 80vw" width="2000" height="1064" alt="Apple’s iPad web page, “Privacy built in”, with the Lifecake sign-in screen on an iPad." loading="lazy" decoding="async">
+    <figcaption>Apple’s iPad page, with our sign-in screen</figcaption>
+  </figure>
+</section>
 
-{% outcomes %}
-  {% outcome "★ <em>'19</em>", "Apple Best of 2019 — \"The Storyteller Within\"", "featured" %}
-  {% outcome "3.4<em>M</em>", "Active users worldwide" %}
-  {% outcome "385<em>k</em>", "Distinct users per month" %}
-{% endoutcomes %}
+<section class="st st-m cs" aria-labelledby="lc-apple">
+  <div class="st-m__head">
+    <h2 id="lc-apple">A Best of 2019.</h2>
+    <p>The App Store featured us as a team to watch, and Apple named us App Trend of the Year, “The Storyteller Within”.</p>
+  </div>
+  <div class="lc-apple">
+    <img src="assets/lifecake/apple-best-of-2019-sm.webp" srcset="assets/lifecake/apple-best-of-2019-sm.webp 800w, assets/lifecake/apple-best-of-2019.webp 1200w" sizes="(max-width:760px) 100vw, 45vw" width="1200" height="1697" alt="Apple’s Best of 2019 artwork: App Trend of the Year, The Storyteller Within, Lifecake Family and Baby Photos." loading="lazy" decoding="async">
+    <dl class="cs-big">
+      <div><dt>registered users, early 2020</dt><dd>3.2M</dd></div>
+      <div><dt>people using it every month</dt><dd>385k</dd></div>
+    </dl>
+  </div>
+  <div class="cs-sec">
+    <div class="st-m__head cs-why-head">
+      <h2>What I did.</h2>
+      <p>I was the only web and digital designer. One other designer looked after the illustrations, characters and social; the apps and the website were mine, from research to checking the builds with a remote team. Lifecake lives on today as BackThen.</p>
+    </div>
+    <ul class="cs-why">
+      <li><strong>Research</strong>Looking at what other photo apps did well and badly.</li>
+      <li><strong>UX</strong>User flows, wireframes and interactions, with a technical detail document.</li>
+      <li><strong>Brand</strong>A new visual identity, and artwork for the office.</li>
+      <li><strong>UI</strong>Every element, in one design system for all three platforms.</li>
+      <li><strong>Motion</strong>Animated prototypes to show the remote team how it should feel.</li>
+      <li><strong>Print shop</strong>Photobooks, postcards and print packs, ordered inside the iPhone app.</li>
+      <li><strong>Web and email</strong>The marketing site, the web app down to phone size, and email design.</li>
+      <li><strong>QA</strong>Testing builds and working through the fixes with the developers.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="lc-wall" role="img" aria-label="A wall of Matthew’s family photos from the Lifecake years, with the Lifecake app icon in the middle.">
+  <span class="lc-wall__icon"><img src="assets/lifecake/app-icon.svg" width="1024" height="1024" alt="" loading="lazy" decoding="async" draggable="false"></span>
+  {%- for n in range(1, 29) %}
+  <img src="assets/lifecake/wall-{{ '0' if n < 10 }}{{ n }}.webp" width="480" height="480" alt="" loading="lazy" decoding="async" draggable="false">
+  {%- endfor %}
+</div>
+{% include "partials/film-script.njk" %}
+<script>
+// the wall fills from the icon outwards, once, as it comes into view
+(() => {
+  const wall = document.querySelector(".lc-wall");
+  if (!wall || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  wall.classList.add("is-waiting");
+  new IntersectionObserver(([e], seen) => {
+    if (!e.isIntersecting) return;
+    seen.disconnect();
+    const icon = wall.querySelector(".lc-wall__icon").getBoundingClientRect();
+    wall.querySelectorAll("img").forEach((im) => {
+      const r = im.getBoundingClientRect();
+      const far = Math.hypot(r.x + r.width / 2 - icon.x - icon.width / 2, r.y + r.height / 2 - icon.y - icon.height / 2);
+      im.style.setProperty("--wait", `${Math.round(far / icon.width * 260)}ms`);
+    });
+    wall.classList.remove("is-waiting");
+  }, { threshold: .25 }).observe(wall);
+})();
+</script>
+<script>
+// Time travel. Every photo is cut so the eyes and nose sit in the same place, so
+// the dot cross-fades them and the child grows where he is. A swipe on the photo
+// swings the next one in round an arc. The dot springs back to the middle: the
+// further you hold it over, the faster the months go.
+(() => {
+  const box = document.querySelector(".lc-tt");
+  if (!box) return;
+  const stage = box.querySelector(".lc-tt__stage"), cards = [...box.querySelectorAll(".lc-tt__card")];
+  const age = box.querySelector(".lc-tt__age"), month = box.querySelector(".lc-tt__who b");
+  const knob = box.querySelector(".lc-tt__knob"), run = box.querySelector(".lc-tt__run");
+  const last = cards.length - 1, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let at = 0, mode = "warp", k = 0, hold = false, goal = null, raf = 0, then = 0, demo = 0, touched = false, shown = -1;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  const place = () => {          // the dot, on the curve: k runs -1 to 1
+    const t = .5 + k / 2, u = 1 - t;
+    const x = u * u * .8 + 2 * u * t * 38.4 + t * t * 76, y = u * u * 1.5 + 2 * u * t * 10.7 + t * t * 1.5;
+    knob.style.left = `${11.6 + x}cqw`;
+    knob.style.top = `${157.5 + y}cqw`;
+    let d = "";
+    for (let i = 0; Math.abs(k) > .02 && i <= 12; i++) {
+      const s = .5 + k / 2 * i / 12, r = 1 - s;
+      d += `${i ? "L" : "M"}${r * r * .8 + 2 * r * s * 38.4 + s * s * 76} ${r * r * 1.5 + 2 * r * s * 10.7 + s * s * 1.5}`;
+    }
+    run.setAttribute("d", d);
+  };
+  const paint = () => {
+    cards.forEach((c, i) => {
+      const d = i - at;
+      if (mode === "swing") {    // round an arc, one card to a side
+        c.style.transform = `rotate(${d * 21}deg)`;
+        c.style.opacity = Math.abs(d) < 1.6 ? 1 : 0;
+      } else {                   // in place, one face becoming the next
+        c.style.transform = "";
+        c.style.opacity = i <= Math.floor(at) ? (i === Math.floor(at) ? 1 : 0) : i === Math.ceil(at) ? at % 1 : 0;
+      }
+    });
+    const n = Math.round(at);
+    if (n === shown) return;
+    shown = n;
+    const im = cards[n].firstElementChild;
+    age.textContent = im.dataset.age;
+    month.textContent = im.dataset.month;
+    knob.setAttribute("aria-valuenow", n);
+    knob.setAttribute("aria-valuetext", im.dataset.age);
+  };
+  const frame = (now) => {
+    const dt = Math.min(.05, (now - then) / 1000);
+    then = now;
+    let busy = hold;
+    if (demo) {                  // one run through, the first time it is seen
+      const p = Math.min(1, (now - demo) / 3600);
+      k = .55 * Math.sin(Math.PI * p);
+      at = 4 * p * p * (3 - 2 * p);
+      if (p === 1) demo = 0; else busy = true;
+    } else if (hold && mode === "warp") {
+      at = clamp(at + k * Math.abs(k) * 7 * dt + k * .6 * dt, 0, last);
+    } else if (!hold) {
+      k *= Math.exp(-14 * dt);
+      if (Math.abs(k) < .01) k = 0; else busy = true;
+      if (goal !== null) {       // ease onto the nearest whole photo
+        at += (goal - at) * (1 - Math.exp(-(mode === "swing" ? 11 : 9) * dt));
+        if (Math.abs(goal - at) < .004 || still) { at = goal; goal = null; } else busy = true;
+      }
+    }
+    place(); paint();
+    raf = busy ? requestAnimationFrame(frame) : 0;
+  };
+  const wake = () => { if (!raf) { then = performance.now(); raf = requestAnimationFrame(frame); } };
+  const take = () => { touched = true; demo = 0; goal = null; };
+
+  // the dot
+  let x0 = 0, half = 1;
+  knob.addEventListener("pointerdown", (e) => {
+    take(); mode = "warp"; hold = true; x0 = e.clientX - k * half;
+    half = box.clientWidth * .376;
+    knob.setPointerCapture(e.pointerId); e.preventDefault(); wake();
+  });
+  knob.addEventListener("pointermove", (e) => { if (hold && mode === "warp") k = clamp((e.clientX - x0) / half, -1, 1); });
+  const letGo = () => { if (hold && mode === "warp") { hold = false; goal = Math.round(at + k * .45); goal = clamp(goal, 0, last); wake(); } };
+  knob.addEventListener("pointerup", letGo);
+  knob.addEventListener("pointercancel", letGo);
+  knob.addEventListener("keydown", (e) => {
+    const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, Home: -99, End: 99 }[e.key];
+    if (!step) return;
+    e.preventDefault(); take(); mode = "warp";
+    goal = clamp(Math.round(at) + step, 0, last); wake();
+  });
+
+  // the photo
+  let sx = 0, from = 0, v = 0, px = 0, pt = 0, id = null;
+  stage.addEventListener("pointerdown", (e) => {
+    take(); id = e.pointerId; mode = "swing"; hold = true; k = 0;
+    sx = px = e.clientX; pt = e.timeStamp; v = 0; from = at;
+    stage.setPointerCapture(id); wake();
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== id || !hold) return;
+    const w = box.clientWidth * .84;
+    at = clamp(from - (e.clientX - sx) / w, -.25, last + .25);
+    v = (e.clientX - px) / Math.max(1, e.timeStamp - pt); px = e.clientX; pt = e.timeStamp;
+    k = clamp((sx - e.clientX) / w, -1, 1);
+  });
+  const drop = (e) => {
+    if (e.pointerId !== id || !hold) return;
+    hold = false; id = null;
+    const flick = Math.abs(v) > .35 ? -Math.sign(v) * .5 : 0;
+    goal = clamp(Math.round(clamp(at + flick, from - 1, from + 1)), 0, last); wake();
+  };
+  stage.addEventListener("pointerup", drop);
+  stage.addEventListener("pointercancel", drop);
+
+  mode = "warp"; place(); paint();
+  if (still) return;
+  const seen = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    seen.disconnect();
+    setTimeout(() => { if (!touched) { demo = performance.now(); wake(); } }, 700);
+  }, { threshold: .7 });
+  seen.observe(box);
+})();
+</script>
 {% endblock %}
