@@ -405,6 +405,33 @@
     "pitch": 0
   },
   {
+    "id": "elf-web-make-names-iphone",
+    "page": "scripts/phone/screens/elf-web-make-names.webp",
+    "top": "#ffffff",
+    "topInk": "#111111",
+    "base": "#f7f2e6",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-web-make-children-iphone",
+    "page": "scripts/phone/screens/elf-web-make-children.webp",
+    "top": "#ffffff",
+    "topInk": "#111111",
+    "base": "#f7f2e6",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-web-make-story-iphone",
+    "page": "scripts/phone/screens/elf-web-make-story.webp",
+    "top": "#ffffff",
+    "topInk": "#111111",
+    "base": "#f7f2e6",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
     "id": "elf-web-welcome-iphone",
     "page": "scripts/phone/screens/elf-web-welcome.webp",
     "top": "#ffffff",
