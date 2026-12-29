@@ -1491,6 +1491,24 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
 .deck__view button{position:relative;min-width:5.5rem;min-height:38px;padding:0 var(--g-4);border:0;border-radius:var(--r-pill);background:none;color:var(--muted-strong);font:600 var(--fs-sm)/1 var(--sans);cursor:pointer;transition:color .35s var(--ease)}
 .deck__view button[aria-pressed="true"]{color:var(--bg)}
 .deck__view button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* phones: a bigger title with the three views in a dropdown under it */
+.deck__picker{position:relative}
+.deck__pick{display:none}
+@media (max-width:760px){
+  .deck__head{flex-direction:column;align-items:flex-start;gap:var(--g-4)}
+  .deck__title{font-size:var(--h2)}
+  .deck__picker{z-index:20}
+  .deck__pick{display:inline-flex;align-items:center;gap:var(--g-3);min-width:11rem;min-height:44px;padding:0 var(--g-4);border:1px solid var(--line);border-radius:var(--r-pill);background:var(--paper);color:var(--ink);font:600 var(--fs-sm)/1 var(--sans);cursor:pointer}
+  .deck__pick svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .deck__pick .deck__pick-arrow{margin-left:auto;transition:transform .35s var(--ease)}
+  .deck__pick[aria-expanded="true"] .deck__pick-arrow{transform:rotate(180deg)}
+  .deck__view{position:absolute;top:calc(100% + var(--g-2));left:0;width:100%;grid-template-columns:1fr;border-radius:var(--r-md);box-shadow:0 14px 30px -18px rgba(0,0,0,.25);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .25s var(--ease),transform .35s var(--ease),visibility 0s .35s}
+  .deck__view::before{display:none}
+  .deck__pick[aria-expanded="true"] + .deck__view{opacity:1;visibility:visible;transform:none;transition:opacity .25s var(--ease),transform .35s var(--ease)}
+  .deck__view button{min-height:44px;text-align:left;border-radius:var(--r-sm)}
+  .deck__view button[aria-pressed="true"]{background:var(--ink)}
+}
+@media (prefers-reduced-motion:reduce){.deck__view,.deck__pick-arrow{transition:none!important}}
 /* grid: the same cards, shrunk as a whole and dealt into rows. JS sets each
    card's place (--gx, --gy) and the shared size (--gs) */
 .deck.is-grid .deck__head{padding-bottom:var(--g-6)}
@@ -2529,10 +2547,17 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   <section class="deck" id="work" aria-label="Case studies" data-pref-section="Case study deck">
     <header class="deck__head">
       <h2 class="deck__title">My work.</h2>
-      <div class="deck__view" role="group" aria-label="Show the case studies as">
+      <div class="deck__picker">
+        <button type="button" class="deck__pick" aria-expanded="false" aria-controls="deck-view">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5h9v8M2 5.5h9v8H2z"/></svg>
+          <span>Stack</span>
+          <svg class="deck__pick-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg>
+        </button>
+        <div class="deck__view" id="deck-view" role="group" aria-label="Show the case studies as">
         <button type="button" data-view="stack" aria-pressed="true">Stack</button>
         <button type="button" data-view="grid" aria-pressed="false">Grid</button>
         <button type="button" data-view="list" aria-pressed="false">List</button>
+      </div>
       </div>
     </header>
     <div class="deck__stage">
@@ -4071,9 +4096,17 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
         }
       }
       viewBtns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === to));
+      pick.querySelector("span").textContent = viewBtns.find((b) => b.dataset.view === to).textContent;
+      pick.querySelector("path").setAttribute("d", { stack: "M5 2.5h9v8M2 5.5h9v8H2z", grid: "M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z", list: "M2 4h12M2 8h12M2 12h12" }[to]);
       try { sessionStorage.setItem("deck-view", to); } catch {}
     };
-    viewBtns.forEach((b) => b.addEventListener("click", () => view(b.dataset.view)));
+    // phones: the views drop down from one button
+    const pick = deck.querySelector(".deck__pick");
+    const openPick = (on) => pick.setAttribute("aria-expanded", on);
+    pick.addEventListener("click", () => openPick(pick.getAttribute("aria-expanded") !== "true"));
+    document.addEventListener("click", (e) => { if (!e.target.closest(".deck__picker")) openPick(false); });
+    deck.addEventListener("keydown", (e) => { if (e.key === "Escape" && pick.getAttribute("aria-expanded") === "true") { openPick(false); pick.focus(); } });
+    viewBtns.forEach((b) => b.addEventListener("click", () => { view(b.dataset.view); openPick(false); }));
     addEventListener("resize", lay);
 
     let last = null;
