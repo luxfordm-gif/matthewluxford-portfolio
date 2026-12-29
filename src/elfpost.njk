@@ -240,6 +240,32 @@ next:
 /* the one quote, at pull-quote size */
 .page .ep .ep-bolt blockquote p{font-size:28px}
 @media (max-width:760px){.page .ep .ep-bolt blockquote p{font-size:21px}}
+/* the funnel: each step, the two ways in, as bars */
+.ep-fun__key{margin:0 0 var(--g-5);color:var(--muted-strong);font-size:15px}
+.ep-fun,.ep-ads{list-style:none;margin:0;padding:0}
+.ep-fun li{display:grid;grid-template-columns:12rem 1fr;gap:var(--g-3) var(--g-5);align-items:center;padding:var(--g-4) 0;border-top:1px solid var(--line)}
+.ep-fun li:last-child{border-bottom:1px solid var(--line)}
+.ep-fun__step{font-weight:600;color:var(--ink)}
+.ep-fun__bars{display:grid;gap:6px}
+.ep-fun__bar{display:grid;grid-template-columns:1fr 2.6rem;gap:var(--g-3);align-items:center}
+.ep-fun__bar b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;font-size:15px}
+.ep-fun__track{display:block;height:.75rem}
+.ep-fun__track i{display:block;height:100%;border-radius:4px;background:#e6c9ca} /* fixed */
+.ep-fun__bar--app .ep-fun__track i{background:var(--accent)}
+.ep-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.page .ep .ep-ads li{display:flex;justify-content:space-between;align-items:center;gap:var(--g-4);padding:var(--g-4) 0;border-top:1px solid var(--line)}
+.page .ep .ep-ads li:last-child{border-bottom:1px solid var(--line)}
+.ep-ads p{margin:0}
+.ep-ads p strong{display:block;color:var(--ink);font-weight:600}
+.ep-ads p span{display:block;color:var(--muted-strong);font-size:15px}
+.ep-ads dl{margin:0;display:flex;gap:var(--g-5);flex:none;text-align:right}
+.ep-ads dt{color:var(--muted-strong);font-size:15px}
+.ep-ads dd{margin:0;font-weight:700;font-size:1.35rem;font-variant-numeric:tabular-nums}
+@media (max-width:760px){
+  .ep-fun li{grid-template-columns:1fr;gap:var(--g-2)}
+  .page .ep .ep-ads li{flex-direction:column;align-items:flex-start;gap:var(--g-3)}
+  .ep-ads dl{text-align:left}
+}
 </style>
 {% endblock %}
 
@@ -373,6 +399,38 @@ next:
     {%- endfor %}
     {% endreel %}
   </div>
+</section>
+
+<section class="st st-m cs ep">
+  <div class="st-m__head">
+    <h2>The website was a detour.</h2>
+    <p>Some ads opened the app. Others opened the website first. Over the week it came out close to half and half: 299 people to the app, 264 to the website.</p>
+    <p>Straight from the ad, <strong>239 of 299 got into the app. By way of the website, 14 of 264 did.</strong> For a phone app, the ad should open the app.</p>
+  </div>
+  <p class="ep-fun__key"><span class="ep-key ep-key--pay"><i></i>Ad to app</span> <span class="ep-key"><i></i>Ad to website</span></p>
+  <ol class="ep-fun">
+    {%- for r in [["Tapped an ad", 299, 264], ["Got into the app", 239, 14], ["Tried an idea", 34, 4], ["Kept one", 10, 1], ["Saw the price", 13, 1], ["Signed up", 6, 1], ["Started to pay", 1, 0], ["Paid", 0, 0]] %}
+    <li>
+      <span class="ep-fun__step">{{ r[0] }}</span>
+      <span class="ep-fun__bars">
+        <span class="ep-fun__bar ep-fun__bar--app"><span class="ep-fun__track"><i style="width:{{ r[1] / 299 * 100 }}%"></i></span><b><span class="ep-vh">Ad to app: </span>{{ r[1] }}</b></span>
+        <span class="ep-fun__bar"><span class="ep-fun__track"><i style="width:{{ r[2] / 264 * 100 }}%"></i></span><b><span class="ep-vh">Ad to website: </span>{{ r[2] }}</b></span>
+      </span>
+    </li>
+    {%- endfor %}
+  </ol>
+  <p class="ep-next">Not a lab test: ads changed where they pointed part way through the week, and the sign-up wall test ran at the same time. After the first two steps the numbers are too small to compare, and nobody who came from an ad paid.</p>
+
+  <h3 class="ep-ab__title">Four ways of saying it</h3>
+  <ul class="ep-ads">
+    {%- for a in [["Letters with your children’s names on", "The printable letters", "10,814", "510"], ["Tonight’s elf idea, sorted", "An idea for every night", "1,051", "45"], ["Your whole elf month, planned", "Ideas, shopping list and letters", "330", "8"], ["Find tonight’s elf idea", "140+ ideas with simple steps", "14", "0"]] %}
+    <li>
+      <p><strong>“{{ a[0] }}”</strong><span>{{ a[1] }}</span></p>
+      <dl><div><dt>Shown</dt><dd>{{ a[2] }}</dd></div><div><dt>Tapped</dt><dd>{{ a[3] }}</dd></div></dl>
+    </li>
+    {%- endfor %}
+  </ul>
+  <p class="ep-next">Meta chose who saw what, and it showed the letters far more than the rest. The last two barely ran, so they prove nothing either way.</p>
 </section>
 
 <section class="st st-m cs ep">
