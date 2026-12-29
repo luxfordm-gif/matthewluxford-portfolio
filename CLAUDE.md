@@ -202,7 +202,7 @@ Production is case-sensitive (Linux). macOS dev is case-insensitive, so a path t
 
 ## Shared CSS blocks (drift guardrail)
 
-Some CSS blocks are still duplicated across pages (e.g. `.secret-footer` lives in both `src/index.njk` and `src/cv.njk` — the partial only covers HTML markup, not the styles). To keep them in sync, wrap each shared block with sentinel comments:
+Some CSS blocks are still duplicated across pages (the two footers aren't: `partials/secret-footer.njk` and `partials/terms-footer.njk` hold their own styles, so edit them there). To keep them in sync, wrap each shared block with sentinel comments:
 
 ```css
 /* @shared: <name> */
@@ -221,10 +221,8 @@ node scripts/check-shared-css.js --fix     # copy the first (alphabetical) file'
 
 Currently wrapped:
 - `nav-menu` — in `src/index.njk`, `src/_includes/layouts/case.njk`, `src/cv.njk` and `src/_includes/layouts/playground.njk` (the phone burger menu and the theme toggle)
-- `secret-footer` — in `src/index.njk`, `src/cv.njk`, `src/_includes/layouts/case.njk` (the case-study layout)
 - `phone` — the CSS Pixel 10 Pro XL, in `src/_includes/layouts/case.njk` and `src/playground/scroll-wall.njk`
 - `reel` — the reels (sideways strips with hairlines between slides), in `src/_includes/layouts/case.njk` and `src/_includes/layouts/playground.njk`; the script is one partial, `partials/reel-script.njk`
-- `terms-footer` — in `src/_includes/layouts/case.njk` and `src/_includes/layouts/playground.njk`
 - `nav-bar` — the main nav bar (`.nav`, brand, links, CTA, the pinned/floating/hidden states), in `src/_includes/layouts/case.njk` and `src/_includes/layouts/playground.njk`
 - `case-head` and `head-reveal` — the back link and the case-study head (title at `--fs-h1`, lead, meta, the split variant) and its masked title reveal with the lead fading up, in `src/_includes/layouts/case.njk` and `src/_includes/layouts/playground.njk`
 
