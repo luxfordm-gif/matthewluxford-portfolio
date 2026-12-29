@@ -1,3 +1,10 @@
+{#- The one copy of this footer: year left, top of page right, at every width. -#}
+<style>
+.terms-footer{padding:clamp(3rem,6vw,5rem) var(--pad) 2rem;border-top:1px solid var(--line);max-width:var(--w-content);margin:0 auto}
+.terms-footer__bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--g-4);font-size:var(--fs-sm);color:var(--muted)}
+.terms-footer__bottom a{position:relative}
+.terms-footer__bottom a::after{content:"";position:absolute;inset:-14px 0} /* 44px to tap */
+</style>
 <footer class="terms-footer">
   <div class="terms-footer__bottom">
     <span>© 2026 Matthew Luxford</span>

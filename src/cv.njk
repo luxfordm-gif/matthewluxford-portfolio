@@ -220,8 +220,8 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
     /* zero the row-gap on mobile so we can give the meta→role gap and
        the role→intro gap distinct sizes via explicit margins. */
     row-gap:0;
-    /* align the contact block with the close button at top:32px */
-    padding-top:2.5rem;
+    /* two short lines, centred on the buttons (top 25px, 44px tall) */
+    padding-top:26px;
   }
   /* drop the desktop grid-row pins so DOM order wins on mobile —
      contact (first in markup) lands in row 1, then role, then intro. */
@@ -231,21 +231,21 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
   .cv-proof{grid-column:1;grid-row:auto}
   .cv-hero__contact{
     align-items:flex-start;text-align:left;padding-top:0;
-    font-size:.92rem;line-height:1.7;color:var(--ink);
+    font-size:var(--fs-md);line-height:21px;color:var(--ink);
     margin-top:0;
     /* generous gap before the role title */
     margin-bottom:clamp(4rem, 9vw, 5.5rem);
     /* clear the close button on the right */
     padding-right:116px;
   }
-  .cv-hero__contact .status{margin-top:6px;font-weight:500}
+  .cv-hero__contact .status{margin-top:0;font-weight:600}
   .cv-hero__role{margin-top:0}
   .cv-hero__role .role-main{
     font-size:clamp(2.75rem, 1.5rem + 6vw, 3.75rem);
     line-height:1.05;
   }
   .cv-hero__role .role-sub{
-    font-size:clamp(1.5rem, 1rem + 2.5vw, 1.95rem);
+    font-size:clamp(1.55rem, 1rem + 2.7vw, 2rem);
     font-weight:500;
     line-height:1.3;
     margin-top:.55em;
@@ -263,7 +263,7 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
   display:block;
   /* matches .hero__title from the homepage */
   font-family:var(--sans);font-weight:700;
-  font-size:clamp(1.9rem,1.2rem + 3.8vw,4.6rem);
+  font-size:clamp(2.6rem,1.2rem + 5.6vw,4.6rem);
   line-height:1.05;letter-spacing:-.035em;
   color:var(--ink);
   text-wrap:balance;
@@ -272,14 +272,14 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
   display:block;margin-top:.4em;
   /* plain Inter — this is the job title, not an aside */
   font-family:var(--sans);font-style:normal;font-weight:500;
-  font-size:clamp(1rem,.9rem + .55vw,1.35rem);
+  font-size:clamp(1.35rem,1rem + 1.1vw,1.9rem);line-height:1.3;
   letter-spacing:-.01em;
   color:var(--ink-2);
 }
 .cv-hero__intro{
-  margin-top:var(--sp-lg);
-  max-width:65ch;
-  font-size:1rem;line-height:1.75;color:var(--ink-2);
+  margin-top:var(--g-5);
+  max-width:56ch;
+  font-size:clamp(1.1rem,1rem + .35vw,1.3rem);line-height:1.65;color:var(--ink-2);
 }
 .cv-hero__intro p{margin:0 0 1.5rem}
 .cv-hero__intro p:last-child{margin-bottom:0}
@@ -299,23 +299,22 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
 }
 .cv-proof li{display:flex;flex-direction:column;gap:.5rem}
 .cv-proof b{
-  font-family:var(--sans);font-weight:600;
-  font-size:1.35rem;line-height:1;letter-spacing:-.02em;color:var(--ink);
+  font-family:var(--sans);font-weight:700;
+  font-size:clamp(2.6rem,1.6rem + 3.2vw,4.5rem);line-height:1;letter-spacing:-.04em;color:var(--ink);
 }
 /* App Store icon standing in for the star on the Apple award fact.
    Sized in em so it tracks the number it sits beside. */
 .cv-proof__lab{
-  font-size:var(--fs-xs);font-weight:600;color:var(--ink);
+  font-size:var(--fs-lg);font-weight:600;color:var(--ink);
 }
-.cv-proof__desc{font-size:var(--fs-sm);line-height:1.45;color:var(--muted)}
+.cv-proof__desc{font-size:var(--fs-md);line-height:1.45;color:var(--muted)}
 @media (max-width:880px){
   .cv-proof{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.75rem 1.5rem}
 }
-/* phones: one fact per row */
+/* phones: two by two, so the figures can be big */
 @media (max-width:560px){
   .cv-proof{
-    grid-template-columns:1fr;
-    gap:var(--g-6);
+    gap:var(--g-6) var(--g-4);
   }
   .cv-proof li{gap:.3rem}
 }
@@ -323,7 +322,7 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
 /* short framing note under a section heading */
 .cv-section__note{
   margin:0 0 1.75rem;max-width:62ch;
-  font-size:.92rem;line-height:1.7;color:var(--ink-2);
+  font-size:1rem;line-height:1.7;color:var(--ink-2);
 }
 .cv-section__note strong{color:var(--ink);font-weight:600}
 
@@ -349,7 +348,7 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
 
 /* outside of work */
 .cv-outside p{
-  font-size:.88rem;line-height:1.5;color:var(--ink-2);margin:0 0 .75rem;
+  font-size:1rem;line-height:1.6;color:var(--ink-2);margin:0 0 .75rem;
 }
 .cv-outside p:last-child{margin-bottom:0}
 .cv-outside p strong{color:var(--ink);font-weight:600}
@@ -357,7 +356,7 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
 .cv-aside__note{
   margin:.65rem 0 0;
   /* the same as the lists around it */
-  font-size:.92rem;line-height:1.55;color:var(--ink-2);
+  font-size:1rem;line-height:1.55;color:var(--ink-2);
 }
 .cv-aside__note em{font-family:var(--serif);font-style:italic}
 
@@ -374,11 +373,11 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
 }
 
 .cv-section__h{
-  font-family:var(--sans);font-weight:600;
-  font-size:1.1rem;letter-spacing:-.01em;color:var(--ink);
+  font-family:var(--sans);font-weight:700;
+  font-size:var(--fs-h2);line-height:1.15;letter-spacing:-.03em;color:var(--ink);
   margin:0 0 1.25rem;
 }
-.cv-section + .cv-section{margin-top:3rem}
+.cv-section + .cv-section{margin-top:var(--sp-lg)}
 
 /* job entries */
 .cv-job{
@@ -391,40 +390,45 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
 .cv-job:last-of-type{border-bottom:1px solid var(--line)}
 .cv-job__years{
   grid-column:1;grid-row:1 / span 3;
-  font-size:var(--fs-xs);color:var(--muted);
+  font-size:var(--fs-sm);color:var(--muted);
   font-variant-numeric:tabular-nums;
   padding-top:2px;
 }
 .cv-job__title{
   grid-column:2;
-  font-family:var(--sans);font-weight:600;
-  font-size:1rem;letter-spacing:-.005em;
-  margin:0;line-height:1.35;
+  font-family:var(--sans);font-weight:700;
+  font-size:var(--fs-h4);letter-spacing:-.015em;
+  margin:0;line-height:1.3;
 }
-.cv-job__title em{font-style:normal;font-weight:400;color:var(--ink-2);font-size:var(--fs-md);margin-left:4px}
+.cv-job__title em{font-style:normal;font-weight:400;color:var(--ink-2);font-size:var(--fs-lg);margin-left:4px}
 .cv-job__loc{
   grid-column:2;
-  font-size:var(--fs-xs);color:var(--muted);margin-top:-7px;
+  font-size:var(--fs-sm);color:var(--muted);margin-top:-4px;
 }
 .cv-job__desc{
   grid-column:2;
-  font-size:var(--fs-md);color:var(--ink-2);line-height:1.7;
+  font-size:1rem;color:var(--ink-2);line-height:1.7;
   margin:.7rem 0 0;max-width:62ch;
 }
 .cv-job__desc ul{display:flex;flex-direction:column;gap:.25rem;margin:.4rem 0 0}
 .cv-job__desc li{padding-left:1em;position:relative}
 .cv-job__desc li::before{content:"·";position:absolute;left:.2em;color:var(--muted);font-weight:700}
 
+@media screen and (max-width:560px){
+  .cv-job__title em{display:block;margin:2px 0 0}
+  .cv-job__dot{display:none}
+  .cv-job__loc{margin-top:0}
+}
 @media (max-width:560px){
   .cv-job{grid-template-columns:1fr;gap:.25rem}
   .cv-job__years,.cv-job__title,.cv-job__loc,.cv-job__desc{grid-column:1}
 }
 
 /* aside */
-.cv-aside .cv-section + .cv-section{margin-top:3.25rem}
+.cv-aside .cv-section + .cv-section{margin-top:var(--sp-lg)}
 .cv-tags{
   display:block;
-  font-size:.92rem;line-height:1.55;color:var(--ink-2);
+  font-size:1rem;line-height:1.55;color:var(--ink-2);
 }
 .cv-tags li{
   display:inline;
@@ -435,27 +439,15 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
 
 /* skills in three short groups, and the side projects */
 .cv-group + .cv-group{margin-top:var(--g-3)}
-.cv-group__lab{margin:0 0 2px;font-size:var(--fs-xs);color:var(--muted);font-weight:600}
-.cv-group p,.cv-side{font-size:.92rem;line-height:1.55;color:var(--ink-2);margin:0}
+.cv-group__lab{margin:0 0 2px;font-size:var(--fs-sm);color:var(--muted);font-weight:600}
+.cv-group p,.cv-side{font-size:1rem;line-height:1.55;color:var(--ink-2);margin:0}
 .cv-side li + li{margin-top:var(--g-2)}
 .cv-side a{display:block;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
 .cv-side a:hover{text-decoration-color:currentColor}
 
 .cv-job__desc a{text-decoration:underline;text-underline-offset:3px}
-/* contact block in aside */
-.cv-contact{
-  background:var(--paper);
-  border:1px solid var(--line);
-  border-radius:var(--r-md);padding:1.25rem;
-  display:flex;flex-direction:column;gap:.5rem;
-  font-size:var(--fs-sm);
-}
-.cv-contact a{color:var(--ink);font-weight:500}
-.cv-contact a{align-self:flex-start;padding:10px 0;margin:-6px 0}
-.cv-contact a:hover{text-decoration:underline;text-underline-offset:3px}
 .cv-hero__contact a{display:inline-block;padding:11px 0;margin:-11px 0}
 .secret-footer:not(.is-revealed) a{visibility:hidden}
-.cv-contact .lab{font-size:var(--fs-xs);color:var(--muted);font-weight:600;margin-bottom:-2px}
 
 /* ===================================================== download CTA */
 .cv-download{
@@ -519,219 +511,6 @@ body.near-secret-footer .cv-download-fade{
   .cv-download:active{transform:translateX(-50%) translateY(-1px) scale(1)}
 }
 
-/* @shared: secret-footer */
-/* ===================================================== secret footer */
-.secret-footer{
-  position:fixed;left:0;right:0;bottom:0;
-  height:62vh;z-index:1;
-  background:#070707;
-  background-image:
-    linear-gradient(to right, rgba(255,255,255,.015) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255,255,255,.015) 1px, transparent 1px);
-  background-size:32px 32px;
-  color:#fff;overflow:hidden;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:6vh var(--pad);
-  cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%23fde047' stroke='%23000' stroke-width='1.6'/><circle cx='12' cy='13' r='1.6' fill='%23000'/><circle cx='20' cy='13' r='1.6' fill='%23000'/><path d='M10.5 18.5 Q16 24 21.5 18.5' stroke='%23000' stroke-width='1.8' fill='none' stroke-linecap='round'/></svg>") 16 16, default;
-}
-.secret-footer *{
-  cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%23fde047' stroke='%23000' stroke-width='1.6'/><circle cx='12' cy='13' r='1.6' fill='%23000'/><circle cx='20' cy='13' r='1.6' fill='%23000'/><path d='M10.5 18.5 Q16 24 21.5 18.5' stroke='%23000' stroke-width='1.8' fill='none' stroke-linecap='round'/></svg>") 16 16, pointer;
-}
-.secret-footer__eyebrow{
-  position:absolute;top:9vh;left:50%;
-  width:max-content;max-width:90vw;
-  margin-left:auto;
-  font-size:var(--fs-sm);font-weight:500;
-  letter-spacing:.08em;
-  color:rgba(255,255,255,.6);
-  text-align:center;margin:0;line-height:1.4;
-  transform:translateX(-50%) translateY(-15px) scale(.85);
-}
-.secret-footer__head{
-  font-family:var(--serif);
-  font-weight:400;font-style:italic;
-  font-size:clamp(2.6rem,1.4rem + 7vw,8rem);
-  line-height:1;letter-spacing:-.01em;
-  margin:0;position:relative;text-align:center;
-  opacity:0;transform:scale(.55);
-}
-.secret-footer__head em{font-style:italic;color:#fff}
-.secret-footer__head .nonit{font-style:normal;font-weight:400;font-family:var(--serif)}
-.secret-footer.is-revealed .secret-footer__head{
-  animation:
-    headReveal 1s cubic-bezier(.34,1.5,.64,1) forwards,
-    headBounce 4.5s ease-in-out 1.05s infinite;
-}
-@keyframes headReveal{
-  to{opacity:1;transform:scale(1)}
-}
-@keyframes headBounce{
-  0%,100%{transform:scale(1) translateY(0)}
-  50%{transform:scale(1) translateY(-10px)}
-}
-.secret-pill{
-  position:absolute;
-  display:inline-flex;align-items:center;
-  padding:7px 14px;border-radius:var(--r-pill);
-  background:#070707;border:1px solid rgba(255,255,255,.3);
-  color:#fff;
-  font-family:var(--sans);font-size:.72rem;font-weight:600;letter-spacing:.06em;
-  text-transform:uppercase;white-space:nowrap;
-  opacity:0;
-}
-.secret-pill--cmon{top:-30%;left:6%}
-.secret-pill--just{top:-12%;left:14%;bottom:auto}
-.secret-footer.is-revealed .secret-pill--cmon{
-  animation:
-    pillIn .6s cubic-bezier(.34,1.6,.64,1) .55s forwards,
-    floatA 3.4s ease-in-out 1.2s infinite;
-}
-.secret-footer.is-revealed .secret-pill--just{
-  animation:
-    pillIn .6s cubic-bezier(.34,1.6,.64,1) .7s forwards,
-    floatB 3.8s ease-in-out 1.35s infinite;
-}
-@keyframes pillIn{
-  from{opacity:0;transform:scale(.4) rotate(0deg)}
-  to{opacity:1;transform:scale(1) rotate(var(--pill-r))}
-}
-.secret-pill--cmon{--pill-r:-9deg}
-.secret-pill--just{--pill-r:6deg}
-@keyframes floatA{
-  0%,100%{transform:translateY(0) rotate(-9deg)}
-  50%{transform:translateY(-10px) rotate(-13deg)}
-}
-@keyframes floatB{
-  0%,100%{transform:translateY(0) rotate(6deg)}
-  50%{transform:translateY(-7px) rotate(10deg)}
-}
-
-.secret-footer__bottom{
-  position:absolute;bottom:8vh;left:50%;
-  transform:translateX(-50%);
-  display:flex;flex-direction:column;align-items:center;gap:.85rem;
-  width:max-content;max-width:90vw;
-  text-align:center;
-}
-.secret-footer__cta{
-  display:inline-flex;align-items:center;gap:var(--g-2);
-  padding:14px 26px;border-radius:var(--r-pill);
-  background:#fff;color:#000;
-  text-decoration:none;font-weight:600;font-size:var(--fs-md);
-  transition:transform .55s cubic-bezier(.34,1.5,.64,1), background .35s var(--ease), padding .55s cubic-bezier(.34,1.5,.64,1);
-  opacity:0;transform:translateY(20px) scale(.85);
-}
-.secret-footer.is-revealed .secret-footer__cta{
-  animation:elemIn .8s cubic-bezier(.34,1.5,.64,1) .55s forwards;
-}
-.secret-footer__cta:hover{
-  transform:translateY(-6px) scale(1.14) rotate(-1deg)!important;
-  background:#fde047;
-  padding:16px 32px;
-  box-shadow:0 18px 40px -12px rgba(253,224,71,.55);
-}
-.secret-footer__cta:active{
-  transform:translateY(-2px) scale(1.06) rotate(0deg)!important;
-  transition:transform .12s var(--ease);
-}
-.secret-footer__cta .arr{
-  display:inline-block;
-  transition:transform .55s cubic-bezier(.34,1.5,.64,1);
-}
-.secret-footer__cta:hover .arr{transform:translate(4px,-4px) rotate(8deg)}
-
-.secret-footer__tag{
-  font-size:14px;color:rgba(255,255,255,.55);
-  margin:0;line-height:1.4;font-family:var(--sans);
-  white-space:nowrap;
-  opacity:0;transform:translateY(15px);
-}
-.secret-footer.is-revealed .secret-footer__tag{
-  animation:elemIn .8s var(--ease) .8s forwards;
-}
-
-.secret-footer__eyebrow{opacity:0}
-.secret-footer.is-revealed .secret-footer__eyebrow{
-  animation:eyebrowIn .8s cubic-bezier(.34,1.5,.64,1) .35s forwards;
-}
-@keyframes eyebrowIn{
-  from{opacity:0;transform:translateX(-50%) translateY(-15px) scale(.85)}
-  to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
-}
-
-@keyframes elemIn{
-  to{opacity:1;transform:translateY(0) scale(1)}
-}
-
-/* secret footer mobile fixes */
-@media (max-width:720px){
-  body{padding-bottom:54vh}
-  .secret-footer{
-    height:54vh;
-    padding:4vh 1rem;
-  }
-  .secret-footer__eyebrow{
-    top:4vh;
-    font-size:var(--fs-2xs);
-    letter-spacing:.06em;
-    line-height:1.4;
-  }
-  .secret-footer__head{
-    font-size:clamp(1.55rem,7vw,2.4rem);
-    line-height:1.1;
-    padding:0 1.25rem;
-    max-width:100%;
-    overflow-wrap:break-word;
-  }
-  /* faster, snappier reveal so it doesn't sit on a black void */
-  .secret-footer.is-revealed .secret-footer__head{
-    animation:
-      headReveal .55s cubic-bezier(.34,1.6,.64,1) forwards,
-      headBounce 4.5s ease-in-out .6s infinite;
-  }
-  .secret-footer.is-revealed .secret-footer__eyebrow{
-    animation:eyebrowIn .5s cubic-bezier(.34,1.6,.64,1) .15s forwards;
-  }
-  .secret-footer.is-revealed .secret-footer__cta{
-    animation:elemIn .55s cubic-bezier(.34,1.6,.64,1) .3s forwards;
-  }
-  .secret-footer.is-revealed .secret-footer__tag{
-    animation:elemIn .55s var(--ease) .45s forwards;
-  }
-  /* keep the floating pills on mobile for the magic — just reposition
-     so they sit clear of the headline */
-  .secret-pill{
-    display:inline-flex;
-    font-size:.62rem;
-    padding:6px 12px;
-  }
-  .secret-pill--cmon{top:-135%;left:4%}
-  .secret-pill--just{top:-95%;left:32%;bottom:auto;right:auto}
-  .secret-footer.is-revealed .secret-pill--cmon{
-    animation:
-      pillIn .5s cubic-bezier(.34,1.6,.64,1) .3s forwards,
-      floatA 3.4s ease-in-out .85s infinite;
-  }
-  .secret-footer.is-revealed .secret-pill--just{
-    animation:
-      pillIn .5s cubic-bezier(.34,1.6,.64,1) .42s forwards,
-      floatB 3.8s ease-in-out 1s infinite;
-  }
-  .secret-footer__bottom{
-    bottom:calc(env(safe-area-inset-bottom, 0px) + 36px);
-    width:100%;left:0;right:0;transform:none;
-    max-width:none;
-    align-items:center;
-  }
-  .secret-footer__cta{
-    padding:13px 24px;font-size:.9rem;
-  }
-  .secret-footer__tag{
-    font-size:var(--fs-2xs);
-    white-space:nowrap;text-align:center;
-  }
-}
-/* @end-shared */
 
 /* ============================================================== print */
 @media print{
@@ -743,7 +522,7 @@ body.near-secret-footer .cv-download-fade{
   .nav__close,.nav__theme{display:none}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .cv-hero__links{display:block}
-  .cv-section--outside,#cv-contact-section{display:none}
+  .cv-section--outside{display:none}
   .cv-group p,.cv-side{font-size:8.5pt;color:#000;line-height:1.45}
   .cv-group__lab{font-size:8pt;color:#444}
   .cv-group + .cv-group,.cv-side li + li{margin-top:1.5mm}
@@ -754,6 +533,8 @@ body.near-secret-footer .cv-download-fade{
   .cv-hero__contact .status{color:#000}
   .cv-hero{padding:6mm 0 0}
   .cv-hero__role{font-size:11pt;margin-top:2mm}
+  .cv-hero__role .role-main{font-size:34pt}
+  .cv-hero__role .role-sub{font-size:12pt}
   .cv-hero__intro{font-size:9pt;margin-top:3mm;max-width:none}
   /* the print page is ~720px wide, so the responsive breakpoints would
      otherwise drop these into two columns — keep all four on one row. */
@@ -784,7 +565,6 @@ body.near-secret-footer .cv-download-fade{
   .cv-outside p{font-size:8.5pt;color:#000;line-height:1.45;margin-bottom:2mm}
   .cv-tags{font-size:8.5pt;color:#000}
   .cv-tags li{display:inline;padding:0;border:0;background:none;color:#000}
-  .cv-contact{background:#fff;border:1px solid #000;padding:3mm;font-size:8.5pt}
   .cv-download,.secret-footer{display:none!important}
   body{padding-bottom:0!important}
   a{color:inherit!important;text-decoration:none}
@@ -805,8 +585,8 @@ body.near-secret-footer .cv-download-fade{
 <!-- HERO -->
 <section class="cv-hero" id="main" tabindex="-1">
   <p class="cv-hero__contact">
-    <span><a href="mailto:luxfordm@gmail.com">luxfordm@gmail.com</a> · <span class="cv-hero__where">Surrey / Remote</span></span>
-    <span class="cv-hero__links">matthewluxford.co.uk<br>linkedin.com/in/matthewluxford</span>
+    <span class="cv-hero__where">Surrey / Remote</span>
+    <span class="cv-hero__links">luxfordm@gmail.com<br>matthewluxford.co.uk<br>linkedin.com/in/matthewluxford</span>
     <span class="status">Open to contract work</span>
   </p>
   <h1 class="cv-hero__role">
@@ -852,84 +632,84 @@ body.near-secret-footer .cv-download-fade{
 
       <article class="cv-job">
         <span class="cv-job__years">2022 — present</span>
-        <h3 class="cv-job__title">Senior Web Designer <em>· Investment platform</em></h3>
+        <h3 class="cv-job__title">Senior Web Designer <em><span class="cv-job__dot">· </span>Investment platform</em></h3>
         <span class="cv-job__loc">Contract · Remote</span>
         <p class="cv-job__desc">The only designer on consumer web, reporting to senior leadership. I cover UX, information architecture, UI, front-end build, copy and project management, with reviews turned round in hours. The work is under NDA.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2026 — present</span>
-        <h3 class="cv-job__title">Designer and builder <em>· Side projects</em></h3>
+        <h3 class="cv-job__title">Designer and builder <em><span class="cv-job__dot">· </span>Side projects</em></h3>
         <span class="cv-job__loc">Alongside contract work</span>
         <p class="cv-job__desc"><a href="elfpost.html">Elf Post</a> (an app that plans the Christmas elf, live with its first sale), <a href="skatefarm.html">The Skate Farm</a> (website, digital brand and SEO for an indoor skatepark), <a href="riverfox.html">River Fox Events</a> (brand, website and films), <a href="reps.html">Reps</a> (a training app) and the <a href="playground.html">Playground</a> (3D experiments in the browser).</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2021 — 2022</span>
-        <h3 class="cv-job__title">Head of Design and Creative <em>· Yoppie</em></h3>
+        <h3 class="cv-job__title">Head of Design and Creative <em><span class="cv-job__dot">· </span>Yoppie</em></h3>
         <span class="cv-job__loc">London · Women's-health DTC</span>
         <p class="cv-job__desc">Came in for a one-week email project and stayed a year, the only creative in a company of nine. Led brand and creative direction, and designed and shipped the online shop and a questionnaire that matches customers to products.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2020 — 2021</span>
-        <h3 class="cv-job__title">Lead Designer <em>· Spark44 (Jaguar Land Rover)</em></h3>
+        <h3 class="cv-job__title">Lead Designer <em><span class="cv-job__dot">· </span>Spark44 (Jaguar Land Rover)</em></h3>
         <span class="cv-job__loc">London · Automotive</span>
         <p class="cv-job__desc">One of two senior leads on a team of six, rebuilding the web component library over six months. The old components broke between screen sizes and covered the cars with text. I ran the Figma workshops and set the animation patterns.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2020 — 2021</span>
-        <h3 class="cv-job__title">Lead Product Designer <em>· The Collective</em></h3>
+        <h3 class="cv-job__title">Lead Product Designer <em><span class="cv-job__dot">· </span>The Collective</em></h3>
         <span class="cv-job__loc">London · Co-living</span>
         <p class="cv-job__desc">Led creative direction, UX and UI. A new booking flow lifted booking enquiries 500% in its first month. Also refreshed the brand positioning and redesigned the iOS and Android app.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2018 — 2020</span>
-        <h3 class="cv-job__title">Lead Product Designer <em>· Lifecake</em></h3>
+        <h3 class="cv-job__title">Lead Product Designer <em><span class="cv-job__dot">· </span>Lifecake</em></h3>
         <span class="cv-job__loc">London · Family photo-sharing</span>
         <p class="cv-job__desc">Led creative direction, UX and UI for the iOS and Android app and the web platform, used by more than 3.4 million people. Refreshed the brand identity and tone of voice.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2016 — 2018</span>
-        <h3 class="cv-job__title">Senior Designer <em>· Spark44 (Jaguar Land Rover)</em></h3>
+        <h3 class="cv-job__title">Senior Designer <em><span class="cv-job__dot">· </span>Spark44 (Jaguar Land Rover)</em></h3>
         <span class="cv-job__loc">London · Automotive global programme</span>
         <p class="cv-job__desc">Designed the tools people use to choose a car, including Help Me Choose, comparison, the customer portal and global navigation, for both brands across 27 markets. Managed design teams, ran workshops and presented to global stakeholders.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2016</span>
-        <h3 class="cv-job__title">Lead Product Designer <em>· EY-Seren</em></h3>
+        <h3 class="cv-job__title">Lead Product Designer <em><span class="cv-job__dot">· </span>EY-Seren</em></h3>
         <span class="cv-job__loc">London · Banking innovation lab</span>
         <p class="cv-job__desc">UI design across four iPad and iPhone apps for a Tier One ASPAC bank.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2016</span>
-        <h3 class="cv-job__title">Design Director <em>· Totally Communications</em></h3>
+        <h3 class="cv-job__title">Design Director <em><span class="cv-job__dot">· </span>Totally Communications</em></h3>
         <span class="cv-job__loc">London · Agency</span>
         <p class="cv-job__desc">Short contract overseeing design output and pitches.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2015 — 2016</span>
-        <h3 class="cv-job__title">Lead Product Designer <em>· OLIVER Agency</em></h3>
+        <h3 class="cv-job__title">Lead Product Designer <em><span class="cv-job__dot">· </span>OLIVER Agency</em></h3>
         <span class="cv-job__loc">London · Agency</span>
         <p class="cv-job__desc">Led two major projects (Slaughter and May, GLL) and managed other designers.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2015</span>
-        <h3 class="cv-job__title">Design Director <em>· LONO Creative</em></h3>
+        <h3 class="cv-job__title">Design Director <em><span class="cv-job__dot">· </span>LONO Creative</em></h3>
         <span class="cv-job__loc">London · Agency</span>
         <p class="cv-job__desc">Led creative direction and a team of six designers. My last permanent role.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2007 — 2015</span>
-        <h3 class="cv-job__title">Early career <em>· Six agencies</em></h3>
+        <h3 class="cv-job__title">Early career <em><span class="cv-job__dot">· </span>Six agencies</em></h3>
         <span class="cv-job__loc">London · Design &amp; digital</span>
         <p class="cv-job__desc">Senior Designer at Big Group and Global Beach. Digital Creative Lead at JPMH and Bell Design. Digital Designer at Galileo London and Wickedweb.</p>
       </article>
@@ -990,20 +770,6 @@ body.near-secret-footer .cv-download-fade{
       </div>
     </section>
 
-    <section class="cv-section" id="cv-contact-section">
-      <h2 class="cv-section__h">Contact</h2>
-      <div class="cv-contact">
-        <span class="lab">Email</span>
-        <a href="mailto:luxfordm@gmail.com">luxfordm@gmail.com</a>
-        <span class="lab">LinkedIn</span>
-        <a href="https://linkedin.com/in/matthewluxford/" target="_blank" rel="noopener">linkedin.com/in/matthewluxford</a>
-        <span class="lab">Portfolio</span>
-        <a href="index.html">matthewluxford.co.uk</a>
-        <span class="lab">Based</span>
-        <span>Surrey, UK · worldwide</span>
-      </div>
-    </section>
-
   </aside>
 </div>
 
@@ -1034,28 +800,17 @@ body.near-secret-footer .cv-download-fade{
     lastY = y;
   }, { passive: true });
 
-  // the secret footer reveals near the bottom; Download CV steps aside for
-  // it and for the Contact box (one place decides, so they can't disagree)
+  // the secret footer reveals near the bottom; Download CV steps aside for it
   const secretEl = document.querySelector(".secret-footer");
-  const contactEl = document.getElementById("cv-contact-section");
-  let contactSeen = false, nearEnd = false;
-  const paint = () => document.body.classList.toggle("near-secret-footer", contactSeen || nearEnd);
   const check = () => {
     const winH = window.innerHeight;
     const remaining = document.documentElement.scrollHeight - winH - window.scrollY;
     if (secretEl) secretEl.classList.toggle("is-revealed", remaining < winH * 0.18);
-    nearEnd = remaining < winH * 0.4;
-    paint();
+    document.body.classList.toggle("near-secret-footer", remaining < winH * 0.4);
   };
   window.addEventListener("scroll", check, { passive: true });
   window.addEventListener("resize", check);
   check();
-  if (contactEl && "IntersectionObserver" in window) {
-    new IntersectionObserver((entries) => {
-      contactSeen = entries[entries.length - 1].isIntersecting;
-      paint();
-    }, { rootMargin: "0px 0px -10% 0px" }).observe(contactEl);
-  }
 })();
 </script>
 {% endblock %}

@@ -21,7 +21,7 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 </script>
 <style>
 :root{--out:cubic-bezier(.23,1,.32,1);--sheet:cubic-bezier(.32,.72,0,1)}
-.terms-footer{max-width:none}
+footer.terms-footer{max-width:none}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ============================================================== board
@@ -57,7 +57,7 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 /* nothing sits below the board on a big screen, so the left column never
    moves; the small print goes under the grid instead */
 @media (min-width:1100px) and (min-height:641px){
-  .terms-footer{display:none}
+  footer.terms-footer{display:none}
   .pg-end{display:flex;justify-content:space-between;gap:var(--g-4);margin:0;padding:1.25rem 0 .75rem;font-size:var(--fs-sm);color:var(--muted)}
 }
 @media (min-width:1100px) and (max-height:640px){ .pg-side{position:static;height:auto} .pg-work{padding-top:6rem} }
