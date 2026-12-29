@@ -149,14 +149,14 @@ function curve(el, adv, r, at, dir, from) {
   el.setAttribute('x', xs.join(' ')); el.setAttribute('y', ys.join(' ')); el.setAttribute('rotate', turns.join(' '));
 }
 /* A segment's icon and name. At rest (k = 0) the name sits under the icon,
-   both on their own arcs; chosen (k = 1) they share one. `nf` and `fs` are
+   the name on its arc; chosen (k = 1) they share one. The icon stays upright. `nf` and `fs` are
    the name's size in each state, it.adv and it.tw its measure at it.em. */
-const STACK = 3;
+const STACK = 6;
 function arcLabel(it, r, a, k, dir, iw, scale, nf, fs) {
-  const size = nf + (fs - nf) * k, by = size / it.em, tw = it.tw * by, gap = 7, total = iw + gap + tw;
+  const size = nf + (fs - nf) * k, by = size / it.em, tw = it.tw * by, gap = 9, total = iw + gap + tw;
   const ix = (-total / 2 + iw / 2) * k, ir = r + dir * (STACK + nf) / 2 * (1 - k);
-  const ia = a + dir * ix / ir / RAD, rot = wrap(dir > 0 ? ia : ia - 180);
-  it.ico.setAttribute('transform', `translate(${(ir * Math.sin(ia * RAD)).toFixed(2)} ${(-ir * Math.cos(ia * RAD)).toFixed(2)}) rotate(${rot.toFixed(2)}) scale(${scale.toFixed(3)}) translate(-12 -12)`);
+  const ia = a + dir * ix / ir / RAD;
+  it.ico.setAttribute('transform', `translate(${(ir * Math.sin(ia * RAD)).toFixed(2)} ${(-ir * Math.cos(ia * RAD)).toFixed(2)}) scale(${scale.toFixed(3)}) translate(-12 -12)`);
   it.text.style.fontSize = size.toFixed(2) + 'px';
   curve(it.text, it.adv.map((w) => w * by), r - dir * (STACK + iw) / 2 * (1 - k), a, dir, (iw + gap) / 2 * k - tw / 2);
 }
@@ -979,7 +979,7 @@ export default function mount(host, api) {
       /* still moving as it lifted: a swipe or a flick, so go nowhere */
       const moving = performance.now() - was.still.t < 50;
       drop();
-      if (moving) { tapMode = true; hint(); return; }
+      if (moving) { tapMode = true; if (sub < 0) armed = sel; hint(); return; }
       /* exactly what is lit: working it out again could name another */
       return sel < 0 || (sub < 0 && (atCentre || outside)) ? hide() : go(current());
     }
