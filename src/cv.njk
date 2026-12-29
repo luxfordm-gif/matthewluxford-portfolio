@@ -7,7 +7,7 @@ canonical: "https://matthewluxford.co.uk/cv.html"
 ogType: "profile"
 ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
 ogImageAlt: "Hire me already! — Matthew Luxford"
-fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700;800"
+fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700;800"
 ---
 {% extends "layouts/base.njk" %}
 
@@ -15,7 +15,6 @@ fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@1,300..500&family=Inter:wg
 <style>
 :root{
   /* palette: layouts/base.njk */
-  --pill:#494949;
   --serif:"Fraunces",ui-serif,Georgia,serif;
   --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --hand:"Caveat",ui-serif,Georgia,serif;
@@ -38,9 +37,6 @@ h1,h2,h3,h4{text-wrap:balance}
 .page{
   position:relative;z-index:2;
   background-color:var(--bg);
-  background-image:radial-gradient(circle, var(--dot-soft) 1px, transparent 1.4px);
-  background-size:18px 18px;
-  background-attachment:fixed;
 }
 img,svg{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
@@ -53,9 +49,9 @@ p,li{text-wrap:pretty}
 .nav__close{
   /* 27px, not 32: the button is 40px tall and the nav bar on every other page
      is 95px, so this puts its centre on the same y=47 as their CTA and links */
-  position:fixed;top:27px;right:var(--pad);z-index:60;
+  position:fixed;top:25px;right:var(--pad);z-index:60;
   display:inline-flex;align-items:center;justify-content:center;
-  width:40px;height:40px;border-radius:var(--r-sm);
+  width:44px;height:44px;border-radius:var(--r-sm);
   background:var(--ink);color:var(--paper);
   transition:background .25s var(--ease),transform .2s var(--ease);
 }
@@ -177,7 +173,12 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 @media (min-width:761px){.nav__menu{display:none !important}}
 /* @end-shared */
 /* the CV has no bar: the toggle sits to the left of the close button */
-.nav__theme--cv{position:fixed;top:28px;right:calc(var(--pad) + 52px);z-index:60}
+.nav__theme--cv{position:fixed;top:25px;right:calc(var(--pad) + 56px);z-index:60}
+/* both slip away while reading down, so they never sit on the words */
+.page .nav__close,.page .nav__theme--cv{transition:opacity .25s var(--ease),transform .25s var(--ease),background .25s var(--ease)}
+.page .is-away:not(:focus-visible){opacity:0;transform:translateY(-8px);pointer-events:none}
+.cv-hero__links{display:none}
+.cv-hero__where{white-space:nowrap}
 @media (max-width:760px){.nav__theme--cv.nav__theme{display:inline-flex}}
 .nav__close:active{transform:scale(.94)}
 .nav{display:none}
@@ -196,15 +197,8 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   margin-top:4px;font-weight:500;color:var(--ink);
 }
 .cv-hero__contact .dot{
-  width:8px;height:8px;border-radius:50%;background:#3b82f6;
+  width:8px;height:8px;border-radius:50%;background:#22c55e;
   display:inline-block;
-  box-shadow:0 0 0 0 rgba(34,197,94,.55);
-  animation:pulse 2s infinite var(--ease);
-}
-@keyframes pulse{
-  0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}
-  70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}
-  100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}
 }
 
 /* ============================================================ hero */
@@ -224,6 +218,7 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
 /* full hero width so all four proof items sit on one row */
 .cv-proof{grid-column:1 / -1;grid-row:3}
 .cv-hero__contact{grid-column:2;grid-row:1;align-self:start;padding-top:1.2rem}
+@media (min-width:721px) and (max-width:1340px){.cv-hero__contact{padding-top:3.5rem}}
 @media (max-width:720px){
   .cv-hero{
     grid-template-columns:1fr;
@@ -246,7 +241,7 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
     /* generous gap before the role title */
     margin-bottom:clamp(4rem, 9vw, 5.5rem);
     /* clear the close button on the right */
-    padding-right:60px;
+    padding-right:116px;
   }
   .cv-hero__contact .status{margin-top:6px;font-weight:500}
   .cv-hero__role{margin-top:0}
@@ -264,17 +259,6 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
     /* tight gap from the italic sub down to the first body paragraph */
     margin-top:clamp(1.5rem, 3.5vw, 2rem);
   }
-}
-.cv-hero__name{
-  font-family:var(--hand);
-  font-size:clamp(3.5rem,2rem + 5vw,6rem);
-  font-weight:600;
-  line-height:.95;letter-spacing:.005em;
-  color:var(--ink);
-  margin:0;
-  display:inline-block;
-  transform:rotate(-2deg) translateX(-3px);
-  user-select:none;
 }
 .cv-hero__role{
   margin:.6rem 0 0;
@@ -320,20 +304,13 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
 }
 .cv-proof li{display:flex;flex-direction:column;gap:.5rem}
 .cv-proof b{
-  /* same treatment as the case-study .outcome__num */
-  font-family:var(--sans);font-weight:800;
-  font-size:clamp(2rem,1.1rem + 2.6vw,3.25rem);
-  line-height:1;letter-spacing:-.04em;color:var(--ink);
+  font-family:var(--sans);font-weight:600;
+  font-size:1.35rem;line-height:1;letter-spacing:-.02em;color:var(--ink);
 }
 /* App Store icon standing in for the star on the Apple award fact.
    Sized in em so it tracks the number it sits beside. */
-.cv-proof__icon{
-  display:inline-block;vertical-align:-.1em;
-  width:.88em;height:.88em;margin-right:.1em;
-}
 .cv-proof__lab{
-  font-size:.72rem;font-weight:700;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--ink);
+  font-size:var(--fs-xs);font-weight:600;color:var(--ink);
 }
 .cv-proof__desc{font-size:var(--fs-sm);line-height:1.45;color:var(--muted)}
 @media (max-width:880px){
@@ -365,7 +342,7 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
 }
 .cv-callout__lab{
   display:block;
-  font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  font-size:var(--fs-xs);font-weight:600;
   color:var(--muted);
   margin-bottom:.5rem;
 }
@@ -374,7 +351,7 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
   font-size:var(--fs-xl);letter-spacing:-.015em;line-height:1.3;
   margin:0 0 .5rem;
 }
-.cv-callout__title em{font-family:var(--serif);font-style:italic;font-weight:400}
+.cv-callout__title em{font-style:normal;font-weight:400}
 .cv-callout__desc{
   font-size:var(--fs-md);line-height:1.7;color:var(--ink-2);margin:0;max-width:62ch;
 }
@@ -388,8 +365,8 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
 
 .cv-aside__note{
   margin:.65rem 0 0;
-  /* matches the body intro size — the small caption felt undersized */
-  font-size:1rem;line-height:1.55;color:var(--muted);
+  /* the same as the lists around it */
+  font-size:.92rem;line-height:1.55;color:var(--ink-2);
 }
 .cv-aside__note em{font-family:var(--serif);font-style:italic}
 
@@ -406,12 +383,9 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
 }
 
 .cv-section__h{
-  font-family:var(--sans);font-weight:700;
-  font-size:var(--fs-xs);letter-spacing:.14em;text-transform:uppercase;
-  color:#fff;
-  display:inline-block;padding:6px 12px 5px;
-  background:var(--pill);
-  border-radius:var(--r-xs);
+  font-family:var(--sans);font-weight:600;
+  font-size:1.1rem;letter-spacing:-.01em;color:var(--ink);
+  padding:0 0 var(--g-2);border-bottom:1px solid var(--line);
   margin:0 0 1.5rem;
 }
 .cv-section + .cv-section{margin-top:3rem}
@@ -437,7 +411,7 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
   font-size:1rem;letter-spacing:-.005em;
   margin:0;line-height:1.35;
 }
-.cv-job__title em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ink-2);font-size:var(--fs-md);margin-left:4px}
+.cv-job__title em{font-style:normal;font-weight:400;color:var(--ink-2);font-size:var(--fs-md);margin-left:4px}
 .cv-job__loc{
   grid-column:2;
   font-size:var(--fs-xs);color:var(--muted);margin-top:-7px;
@@ -469,6 +443,15 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
 .cv-tags li::after{content:", "}
 .cv-tags li:last-child::after{content:""}
 
+/* skills in three short groups, and the side projects */
+.cv-group + .cv-group{margin-top:var(--g-3)}
+.cv-group__lab{margin:0 0 2px;font-size:var(--fs-xs);color:var(--muted);font-weight:600}
+.cv-group p,.cv-side{font-size:.92rem;line-height:1.55;color:var(--ink-2);margin:0}
+.cv-side li + li{margin-top:var(--g-2)}
+.cv-side a{display:block;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.cv-side a:hover{text-decoration-color:currentColor}
+
+.cv-job__desc a{text-decoration:underline;text-underline-offset:3px}
 /* contact block in aside */
 .cv-contact{
   background:var(--paper);
@@ -478,8 +461,11 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
   font-size:var(--fs-sm);
 }
 .cv-contact a{color:var(--ink);font-weight:500}
-.cv-contact a:hover{color:var(--paper);background:var(--ink);padding:0 4px;border-radius:3px}
-.cv-contact .lab{font-size:var(--fs-2xs);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:-2px}
+.cv-contact a{align-self:flex-start;padding:10px 0;margin:-6px 0}
+.cv-contact a:hover{text-decoration:underline;text-underline-offset:3px}
+.cv-hero__contact a{display:inline-block;padding:11px 0;margin:-11px 0}
+.secret-footer:not(.is-revealed) a{visibility:hidden}
+.cv-contact .lab{font-size:var(--fs-xs);color:var(--muted);font-weight:600;margin-bottom:-2px}
 
 /* ===================================================== download CTA */
 .cv-download{
@@ -765,11 +751,19 @@ body.near-secret-footer .cv-download-fade{
   .page{background:#fff!important;background-image:none!important}
   .nav{display:none}
   .nav__close,.nav__theme{display:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cv-hero__links{display:block}
+  .cv-section--outside,#cv-contact-section{display:none}
+  .cv-group p,.cv-side{font-size:8.5pt;color:#000;line-height:1.45}
+  .cv-group__lab{font-size:8pt;color:#444}
+  .cv-group + .cv-group,.cv-side li + li{margin-top:1.5mm}
+  .cv-hero__contact{padding-top:0!important;grid-row:1 / span 2!important;grid-column:2!important}
+  .cv-hero__role,.cv-hero__intro{grid-column:1}
+  .cv-proof{grid-column:1 / -1}
   .cv-hero__contact{font-size:8pt;color:#000;display:flex;flex-direction:column;align-items:flex-end;text-align:right;margin-bottom:5mm}
   .cv-hero__contact .dot{display:none}
   .cv-hero__contact .status{color:#000}
   .cv-hero{padding:6mm 0 5mm;border-bottom:1px solid #000}
-  .cv-hero__name{font-size:38pt;transform:none;letter-spacing:0}
   .cv-hero__role{font-size:11pt;margin-top:2mm}
   .cv-hero__intro{font-size:9pt;margin-top:3mm;max-width:none}
   /* the print page is ~720px wide, so the responsive breakpoints would
@@ -780,21 +774,23 @@ body.near-secret-footer .cv-download-fade{
   }
   .cv-proof li{padding:0;gap:.5mm;border:0!important}
   .cv-proof b{font-size:15pt}
-  .cv-proof__lab{font-size:7.5pt;color:#000}
+  .cv-proof__lab{font-size:8pt;color:#000}
   .cv-proof__desc{font-size:7.5pt;color:#444}
+  .skip{display:none!important}
+  .cv-aside .cv-section{break-inside:avoid}
   .cv-callout{margin-bottom:4mm}
   .cv-callout__title{font-size:10.5pt}
   .cv-callout__desc{font-size:8.5pt;max-width:none}
   .cv-section__note{font-size:8.5pt;color:#000;margin-bottom:3mm;max-width:none}
   .cv-grid{padding:6mm 0;gap:8mm;max-width:none;grid-template-columns:1.85fr 1fr}
-  .cv-section__h{background:#000;color:#fff;padding:2.5pt 6pt;font-size:8pt;margin-bottom:3mm;border-radius:2pt}
-  .cv-section + .cv-section{margin-top:6mm}
-  .cv-job{padding:3mm 0;break-inside:avoid;page-break-inside:avoid;grid-template-columns:24mm 1fr;gap:1mm 6mm}
+  .cv-section__h{color:#000;border-bottom:1px solid #000;padding:0 0 1.5mm;font-size:10pt;margin-bottom:3mm}
+  .cv-section + .cv-section,.cv-aside .cv-section + .cv-section{margin-top:6mm}
+  .cv-job{padding:2.2mm 0;break-inside:avoid;page-break-inside:avoid;grid-template-columns:24mm 1fr;gap:1mm 6mm}
   .cv-job__years{font-size:8pt;color:#000}
   .cv-job__title{font-size:10pt}
   .cv-job__title em{font-size:9pt}
-  .cv-job__loc{font-size:7.5pt;color:#444}
-  .cv-job__desc{font-size:8.5pt;margin-top:1.5mm}
+  .cv-job__loc{font-size:7.5pt;color:#444;margin-top:0}
+  .cv-job__desc{font-size:8.5pt;margin-top:1mm;line-height:1.5}
   .cv-aside__note{font-size:8pt;color:#333;margin-top:2mm;line-height:1.45}
   .cv-outside p{font-size:8.5pt;color:#000;line-height:1.45;margin-bottom:2mm}
   .cv-tags{font-size:8.5pt;color:#000}
@@ -820,15 +816,16 @@ body.near-secret-footer .cv-download-fade{
 <!-- HERO -->
 <section class="cv-hero" id="main" tabindex="-1">
   <p class="cv-hero__contact">
-    <span><a href="mailto:luxfordm@gmail.com">luxfordm@gmail.com</a> · Surrey / Remote</span>
-    <span class="status"><span class="dot"></span>Open to senior roles · 2026</span>
+    <span><a href="mailto:luxfordm@gmail.com">luxfordm@gmail.com</a> · <span class="cv-hero__where">Surrey / Remote</span></span>
+    <span class="cv-hero__links">matthewluxford.co.uk<br>linkedin.com/in/matthewluxford</span>
+    <span class="status"><span class="dot"></span>Open to senior roles</span>
   </p>
   <h1 class="cv-hero__role">
     <span class="role-main">Matthew Luxford</span>
     <span class="role-sub">Senior Web Designer and Creative Lead</span>
   </h1>
   <div class="cv-hero__intro">
-    <p>Senior Web Designer based in <strong>Surrey, UK</strong>, working end-to-end across UX, UI, brand and design systems — at home between users, business and engineering. Four years at a <strong>global investment platform</strong> on consumer web, and <strong>open to senior roles in 2026</strong> — remote or hybrid, worldwide.</p>
+    <p>I’m a senior web designer in Surrey, working across UX, UI, brand, design systems and front-end build. For the last four years I’ve designed consumer web for a global investment platform. I’m looking for a senior role, remote or hybrid.</p>
   </div>
   <ul class="cv-proof">
     <li>
@@ -837,19 +834,19 @@ body.near-secret-footer .cv-download-fade{
       <span class="cv-proof__desc">UX, UI and front-end build</span>
     </li>
     <li>
-      <b>4 yrs</b>
-      <span class="cv-proof__lab">Current role</span>
-      <span class="cv-proof__desc">Sole designer, consumer web</span>
+      <b>27</b>
+      <span class="cv-proof__lab">Markets</span>
+      <span class="cv-proof__desc">Jaguar Land Rover tools</span>
     </li>
     <li>
-      <b><svg class="cv-proof__icon" viewBox="0 0 800 800" aria-hidden="true" focusable="false"><linearGradient id="appStoreTile" gradientUnits="userSpaceOnUse" x1="400.05" y1="798.77" x2="400.05" y2="-1.23" gradientTransform="matrix(1 0 0 -1 0 798.77)"><stop offset="0" stop-color="#18bffb"/><stop offset="1" stop-color="#2072f3"/></linearGradient><path fill="url(#appStoreTile)" d="M638.4,0H161.6C72.3,0,0,72.3,0,161.6v476.9C0,727.7,72.3,800,161.6,800h476.9 c89.2,0,161.6-72.3,161.6-161.6V161.6C800,72.3,727.7,0,638.4,0z"/><path fill="#fff" d="M396.6,183.8l16.2-28c10-17.5,32.3-23.4,49.8-13.4s23.4,32.3,13.4,49.8L319.9,462.4h112.9 c36.6,0,57.1,43,41.2,72.8H143c-20.2,0-36.4-16.2-36.4-36.4c0-20.2,16.2-36.4,36.4-36.4h92.8l118.8-205.9l-37.1-64.4 c-10-17.5-4.1-39.6,13.4-49.8c17.5-10,39.6-4.1,49.8,13.4L396.6,183.8L396.6,183.8z M256.2,572.7l-35,60.7 c-10,17.5-32.3,23.4-49.8,13.4S148,614.5,158,597l26-45C213.4,542.9,237.3,549.9,256.2,572.7L256.2,572.7z M557.6,462.6h94.7 c20.2,0,36.4,16.2,36.4,36.4c0,20.2-16.2,36.4-36.4,36.4h-52.6l35.5,61.6c10,17.5,4.1,39.6-13.4,49.8c-17.5,10-39.6,4.1-49.8-13.4 c-59.8-103.7-104.7-181.3-134.5-233c-30.5-52.6-8.7-105.4,12.8-123.3C474.2,318.1,509.9,380,557.6,462.6L557.6,462.6z"/></svg> Best</b>
+      <b>Best</b>
       <span class="cv-proof__lab">App Store 2019</span>
       <span class="cv-proof__desc">Apple award for Lifecake</span>
     </li>
     <li>
       <b>500%</b>
       <span class="cv-proof__lab">Enquiry lift</span>
-      <span class="cv-proof__desc">Conversion boost at The Collective</span>
+      <span class="cv-proof__desc">Booking enquiries at The Collective</span>
     </li>
   </ul>
 </section>
@@ -861,95 +858,91 @@ body.near-secret-footer .cv-download-fade{
   <main class="cv-main">
 
     <section class="cv-section">
-      <h2 class="cv-section__h">Notable Achievement</h2>
-      <div class="cv-callout">
-        <span class="cv-callout__lab">★ Apple Best of 2019</span>
-        <h3 class="cv-callout__title">Lifecake <em>— "The Storyteller Within"</em></h3>
-        <p class="cv-callout__desc">
-          Led creative direction, UX and UI for Lifecake (now BackThen), a family photo-sharing platform with 3.4M+ users. Only web designer on a 5-person team that won Apple's award out of thousands of App Store submissions. Overhauled the native app (iOS &amp; Android) and web platform with new brand identity, tone of voice, and user-centred design practices.
-        </p>
-      </div>
-    </section>
-
-    <section class="cv-section">
       <h2 class="cv-section__h">Experience</h2>
-      <p class="cv-section__note">Contract and freelance since 2015 — engagements often ran in parallel, so some dates overlap. Going contract is also why the titles stop climbing: <strong>I care about the work, not the ladder</strong>. Full-cycle, kickoff brief through to delivery, is where I'm happiest — and I talk to developers without the ego.</p>
+      <p class="cv-section__note">Permanent from 2007 to 2015, contract ever since. Some roles overlap, with side projects alongside.</p>
 
       <article class="cv-job">
         <span class="cv-job__years">2022 — present</span>
         <h3 class="cv-job__title">Senior Web Designer <em>· Investment platform</em></h3>
-        <span class="cv-job__loc">Contract · Remote · NDA</span>
-        <p class="cv-job__desc">Four years on the consumer web experience. <strong>Sole designer for consumer web</strong>, reporting directly to senior leadership: UX, IA, UI, front-end build, copywriting and project management all run through one desk, with review cycles measured in hours, not weeks. The work itself is under NDA.</p>
+        <span class="cv-job__loc">Contract · Remote</span>
+        <p class="cv-job__desc">The only designer on consumer web, reporting to senior leadership. I cover UX, information architecture, UI, front-end build, copy and project management, with reviews turned round in hours. The work is under NDA.</p>
+      </article>
+
+      <article class="cv-job">
+        <span class="cv-job__years">2026 — present</span>
+        <h3 class="cv-job__title">Designer and builder <em>· Side projects</em></h3>
+        <span class="cv-job__loc">Alongside contract work</span>
+        <p class="cv-job__desc"><a href="riverfox.html">River Fox Events</a> (brand, website and films), <a href="reps.html">Reps</a> (a training app) and the <a href="playground.html">Playground</a> (3D experiments in the browser). Designed and built end to end.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2021 — 2022</span>
         <h3 class="cv-job__title">Head of Design and Creative <em>· Yoppie</em></h3>
         <span class="cv-job__loc">London · Women's-health DTC</span>
-        <p class="cv-job__desc">Brought in for a one-week email project; stayed a year. <strong>Sole creative in a nine-person company</strong> — brand, creative direction and design practice, all of it. Designed and shipped the full e-commerce store, plus an online questionnaire that guides customers to the right products for them.</p>
+        <p class="cv-job__desc">Came in for a one-week email project and stayed a year, the only creative in a company of nine. Led brand and creative direction, and designed and shipped the online shop and a questionnaire that matches customers to products.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2020 — 2021</span>
         <h3 class="cv-job__title">Lead Designer <em>· Spark44 (Jaguar Land Rover)</em></h3>
         <span class="cv-job__loc">London · Automotive</span>
-        <p class="cv-job__desc">Rebuilt the web component library from the ground up — <strong>one of two senior leads on a six-person team</strong>, shipping piece-by-piece over six months. The old components broke at responsive breakpoints and buried the vehicle imagery under text overlays. Ran the Figma workshops, built the library, and set the animation patterns for interactive states.</p>
+        <p class="cv-job__desc">One of two senior leads on a team of six, rebuilding the web component library over six months. The old components broke between screen sizes and covered the cars with text. I ran the Figma workshops and set the animation patterns.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2020 — 2021</span>
         <h3 class="cv-job__title">Lead Product Designer <em>· The Collective</em></h3>
         <span class="cv-job__loc">London · Co-living</span>
-        <p class="cv-job__desc">Led creative direction and UX/UI across multiple digital projects. Strategically updated the booking flow — within the first month post-launch, analytics showed a <strong>500% increase in booking enquiries</strong>. Also refreshed brand positioning and overhauled the native app (iOS &amp; Android) to improve booking, event organisation, and payment flows.</p>
+        <p class="cv-job__desc">Led creative direction, UX and UI. A new booking flow lifted booking enquiries 500% in its first month. Also refreshed the brand positioning and redesigned the iOS and Android app.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2018 — 2020</span>
         <h3 class="cv-job__title">Lead Product Designer <em>· Lifecake</em></h3>
         <span class="cv-job__loc">London · Family photo-sharing</span>
-        <p class="cv-job__desc">Led creative direction, UX and UI across native app (iOS &amp; Android) and web for a 3.4M+ user family photo platform. Owned the brand identity refresh, tone of voice, and embedded user-centred design practices across the business.</p>
+        <p class="cv-job__desc">Led creative direction, UX and UI for the iOS and Android app and the web platform, used by more than 3.4 million people. Refreshed the brand identity and tone of voice.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2016 — 2018</span>
         <h3 class="cv-job__title">Senior Designer <em>· Spark44 (Jaguar Land Rover)</em></h3>
         <span class="cv-job__loc">London · Automotive global programme</span>
-        <p class="cv-job__desc">Designed the tools people use to choose a car, across <strong>27 markets and both brands</strong> — Help Me Choose, the comparison tool, the customer portal and global navigation. Managed design teams, ran the workshops, and presented to build teams and global stakeholders.</p>
+        <p class="cv-job__desc">Designed the tools people use to choose a car, including Help Me Choose, comparison, the customer portal and global navigation, for both brands across 27 markets. Managed design teams, ran workshops and presented to global stakeholders.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2016</span>
         <h3 class="cv-job__title">Lead Product Designer <em>· EY-Seren</em></h3>
         <span class="cv-job__loc">London · Banking innovation lab</span>
-        <p class="cv-job__desc">UI design across four native iPad &amp; iPhone apps for a Tier One ASPAC bank as part of an innovation lab and business transformation project.</p>
+        <p class="cv-job__desc">UI design across four iPad and iPhone apps for a Tier One ASPAC bank.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2016</span>
-        <h3 class="cv-job__title"><strong>Design Director</strong> <em>· Totally Communications</em></h3>
+        <h3 class="cv-job__title">Design Director <em>· Totally Communications</em></h3>
         <span class="cv-job__loc">London · Agency</span>
-        <p class="cv-job__desc">Short-term contract providing creative oversight of all design output. Evaluated work, created pitch presentations for prospective clients, and guided the design team on art direction and quality standards.</p>
+        <p class="cv-job__desc">Short contract overseeing design output and pitches.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2015 — 2016</span>
         <h3 class="cv-job__title">Lead Product Designer <em>· OLIVER Agency</em></h3>
         <span class="cv-job__loc">London · Agency</span>
-        <p class="cv-job__desc">Led two major projects (Slaughter and May, GLL) and managed other designers. Client-facing role presenting all UX and UI work, creating mobile prototypes, and producing digital and functional brand guidelines.</p>
+        <p class="cv-job__desc">Led two major projects (Slaughter and May, GLL) and managed other designers.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2015</span>
-        <h3 class="cv-job__title"><strong>Design Director</strong> <em>· LONO Creative</em></h3>
+        <h3 class="cv-job__title">Design Director <em>· LONO Creative</em></h3>
         <span class="cv-job__loc">London · Agency</span>
-        <p class="cv-job__desc">Led creative direction of the business, implemented new working methodologies, and participated in strategy planning. Managed a team of 6 designers, supported their career development, and provided creative oversight and design standards. <strong>Last permanent role before going contract-only.</strong></p>
+        <p class="cv-job__desc">Led creative direction and a team of six designers. My last permanent role.</p>
       </article>
 
       <article class="cv-job">
         <span class="cv-job__years">2007 — 2015</span>
         <h3 class="cv-job__title">Early career <em>· Six agencies</em></h3>
         <span class="cv-job__loc">London · Design &amp; digital</span>
-        <p class="cv-job__desc">Senior Designer at Big Group and Global Beach. Digital Creative Lead at JPMH and Bell Design. Digital Designer at Galileo London and Wickedweb. Where the craft was sharpened.</p>
+        <p class="cv-job__desc">Senior Designer at Big Group and Global Beach. Digital Creative Lead at JPMH and Bell Design. Digital Designer at Galileo London and Wickedweb.</p>
       </article>
     </section>
 
@@ -960,38 +953,50 @@ body.near-secret-footer .cv-download-fade{
 
     <section class="cv-section">
       <h2 class="cv-section__h">Core Skills</h2>
-      <ul class="cv-tags">
-        <li>Art direction</li>
-        <li>User experience</li>
-        <li>UI design</li>
-        <li>Design systems</li>
-        <li>Front-end web design</li>
-        <li>Micro-interactions</li>
-        <li>Animation</li>
-        <li>Design direction</li>
-        <li>Rapid prototyping</li>
-      </ul>
+      <div class="cv-group">
+        <h3 class="cv-group__lab">Design</h3>
+        <p>UX, UI, design systems, art direction, prototyping</p>
+      </div>
+      <div class="cv-group">
+        <h3 class="cv-group__lab">Build</h3>
+        <p>Responsive front end in HTML, CSS and JavaScript; animation and micro-interactions</p>
+      </div>
+      <div class="cv-group">
+        <h3 class="cv-group__lab">Lead</h3>
+        <p>Design direction, workshops, presenting to stakeholders, managing designers</p>
+      </div>
     </section>
 
     <section class="cv-section">
-      <h2 class="cv-section__h">Tools &amp; Tech</h2>
+      <h2 class="cv-section__h">Tools &amp; AI</h2>
       <ul class="cv-tags">
         <li>Figma</li>
         <li>Affinity</li>
+        <li>Claude Code</li>
         <li>GitHub</li>
-        <li>Claude</li>
-        <li>Granola AI</li>
-        <li>Nano Banana 2</li>
-        <li>Wispr Flow</li>
+        <li>Netlify</li>
+        <li>Eleventy</li>
+        <li>three.js</li>
+        <li>Nano Banana</li>
       </ul>
-      <p class="cv-aside__note">AI as a tool, not a replacement — design, code generation, whatever makes the work better and faster. <em>Plus whatever's new this week. The space moves fast.</em></p>
+      <p class="cv-aside__note">I take designs through to live code with Claude Code. Reps, this site and its 3D scenes were built that way.</p>
     </section>
 
+
     <section class="cv-section">
+      <h2 class="cv-section__h">Notable Achievement</h2>
+      <div class="cv-callout">
+        <span class="cv-callout__lab">★ Apple Best of 2019</span>
+        <h3 class="cv-callout__title">Lifecake <em>— "The Storyteller Within"</em></h3>
+        <p class="cv-callout__desc">Only web designer on the five-person team that won it.</p>
+      </div>
+    </section>
+
+    <section class="cv-section cv-section--outside">
       <h2 class="cv-section__h">Outside of Work</h2>
       <div class="cv-outside">
         <p><strong>Barbecuing</strong> is a proper passion — I've got three smokers and love having friends over for long, slow cooks. Brisket is my go-to. I used to run a fairly popular Instagram page around it, but pulled back to keep it enjoyable rather than a side hustle.</p>
-        <p><strong>Road cycling</strong> is my latest obsession. Planning an Isle of Wight 100km trip this year — longest ride I've done. Still getting my legs used to it.</p>
+        <p><strong>Road cycling</strong> is my latest obsession. I rode 100km round the Isle of Wight, my longest ride yet.</p>
         <p>I'm a <strong>dad of two</strong>, and we're always out exploring new places together. And then there's <strong>Bella, our cavapoo</strong> — probably the laziest in the world, but she makes everyone smile.</p>
       </div>
     </section>
@@ -1030,59 +1035,37 @@ body.near-secret-footer .cv-download-fade{
     window.print();
   });
 
-  // nav: hide on scroll down, reveal with blur on scroll up
-  const nav = document.querySelector(".nav");
-  if (nav) {
-    let lastY = window.scrollY, ticking = false;
-    const updateNav = () => {
-      const y = window.scrollY;
-      const delta = y - lastY;
-      if (y < 24) {
-        nav.classList.remove("is-floating", "is-hidden");
-        nav.classList.add("is-pinned");
-      } else if (delta > 6) {
-        nav.classList.add("is-hidden");
-        nav.classList.remove("is-floating", "is-pinned");
-      } else if (delta < -6) {
-        nav.classList.remove("is-hidden", "is-pinned");
-        nav.classList.add("is-floating");
-      }
-      lastY = y;
-      ticking = false;
-    };
-    window.addEventListener("scroll", () => {
-      if (!ticking) { requestAnimationFrame(updateNav); ticking = true; }
-    }, { passive: true });
-    updateNav();
-  }
+  // the close and theme buttons leave on scroll down and return on scroll up
+  const chrome = document.querySelectorAll(".nav__close, .nav__theme--cv");
+  let lastY = window.scrollY;
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY, d = y - lastY;
+    if (Math.abs(d) < 6 && y > 24) return;
+    chrome.forEach((el) => el.classList.toggle("is-away", y > 24 && d > 0));
+    lastY = y;
+  }, { passive: true });
 
-  // secret footer reveal
+  // the secret footer reveals near the bottom; Download CV steps aside for
+  // it and for the Contact box (one place decides, so they can't disagree)
   const secretEl = document.querySelector(".secret-footer");
-  if (secretEl) {
-    const checkReveal = () => {
-      const docH = document.documentElement.scrollHeight;
-      const winH = window.innerHeight;
-      const remaining = docH - winH - window.scrollY;
-      secretEl.classList.toggle("is-revealed", remaining < winH * 0.18);
-      // start fading the floating Download CV CTA + blur a touch earlier
-      // so it's gone before the dark reveal becomes visible
-      document.body.classList.toggle("near-secret-footer", remaining < winH * 0.4);
-    };
-    window.addEventListener("scroll", checkReveal, { passive: true });
-    window.addEventListener("resize", checkReveal);
-    checkReveal();
-  }
-
-  // fade the floating Download CV CTA + blur once the Contact section
-  // scrolls into view, so it's gone well before the dark footer reveal
   const contactEl = document.getElementById("cv-contact-section");
+  let contactSeen = false, nearEnd = false;
+  const paint = () => document.body.classList.toggle("near-secret-footer", contactSeen || nearEnd);
+  const check = () => {
+    const winH = window.innerHeight;
+    const remaining = document.documentElement.scrollHeight - winH - window.scrollY;
+    if (secretEl) secretEl.classList.toggle("is-revealed", remaining < winH * 0.18);
+    nearEnd = remaining < winH * 0.4;
+    paint();
+  };
+  window.addEventListener("scroll", check, { passive: true });
+  window.addEventListener("resize", check);
+  check();
   if (contactEl && "IntersectionObserver" in window) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        document.body.classList.toggle("near-secret-footer", e.isIntersecting);
-      });
-    }, { rootMargin: "0px 0px -10% 0px", threshold: 0 });
-    io.observe(contactEl);
+    new IntersectionObserver((entries) => {
+      contactSeen = entries[entries.length - 1].isIntersecting;
+      paint();
+    }, { rootMargin: "0px 0px -10% 0px" }).observe(contactEl);
   }
 })();
 </script>

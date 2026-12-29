@@ -37,12 +37,12 @@
 }
 .pt__logo{
   font-family:var(--sans,system-ui);font-weight:700;
-  font-size:1.27rem;letter-spacing:-.02em;color:#fff;
+  font-size:1.27rem;letter-spacing:-.02em;color:var(--bg,#fff);
   animation:ptLogoOut .35s ease-out .8s both;
 }
 .pt__bar{
   position:absolute;top:0;left:0;right:0;height:2px;
-  background:#fff;transform-origin:left;
+  background:var(--bg,#fff);transform-origin:left;
   /* fills across the hold, completing just as the panel leaves */
   animation:ptBar 1s cubic-bezier(.65,0,.35,1) both;
 }

@@ -124,7 +124,7 @@ The site is designed at 1920. Between 761px and 1599px wide every page drops the
 
 ## CV layout
 
-Leave the CV's hero (four-up proof strip) and pill section headers as they are. A serif-ledger rework was tried and reverted in PR #71 — Matthew wants it classier but not that way. Any new direction gets mocked and approved before it's built.
+Matthew chose the **Quiet** look (29 Dec 2026): plain section headings over a rule, one typeface (no serif italic), sentence-case labels, no dotted background, no App Store tile. Don't bring back the black pill headings. The hero is still the four-up proof strip. The printed CV (Download CV prints the page) is **two pages** and always light: check it after any change (the Contact box and Outside of Work are left off it). His current employer is never named: "a global investment platform". A new direction gets mocked and approved before it replaces this one.
 
 ## Wrap-up
 
