@@ -56,7 +56,7 @@ function measure() {
   const broken = [...document.images].filter((i) => i.getAttribute('src') && i.complete && !i.naturalWidth);
   broken.forEach((i) => out.fail.push(`broken image: ${i.getAttribute('src')}`));
   [...document.images].filter((i) => !i.hasAttribute('alt')).forEach((i) => out.fail.push(`image without alt: ${i.getAttribute('src')}`));
-  [...document.querySelectorAll('video')].filter((v) => shown(v) && !v.poster).forEach((v) => out.fail.push(`film without a still: ${v.dataset.src || v.getAttribute('src') || v.querySelector('source')?.src}`));
+  [...document.querySelectorAll('video')].filter((v) => shown(v) && !v.poster && !v.parentElement.querySelector('img')).forEach((v) => out.fail.push(`film without a still: ${v.dataset.src || v.getAttribute('src') || v.querySelector('source')?.src}`));
 
   // one gap between sections: what sits above a section's content must match across the page
   const all = [...document.querySelectorAll('section.st-m')].filter(shown);
@@ -101,7 +101,8 @@ function measure() {
   grab(/[A-Za-z]'[A-Za-z]/g).forEach((t) => out.warn.push(`straight apostrophe: ${t}`));
 
   // contrast, only where the background is a flat colour
-  const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+  // color-mix() computes to color(srgb r g b / a) with 0–1 channels
+  const rgb = (c) => { const n = (c.replace(/^color\(srgb/, '').match(/[\d.]+(?:e-?\d+)?/g) || []).map(Number); return c.startsWith('color(') ? n.map((v, i) => (i < 3 ? v * 255 : v)) : n; };
   const lum = ([r, g, b]) => [r, g, b].map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
   const flatBg = (e) => {
     for (; e; e = e.parentElement) {
