@@ -159,8 +159,23 @@ section.tools{padding-top:clamp(2.75rem,5vw,4.5rem)}
 .page .tc .tap__now,.page .tc .tc-sub{width:100%;text-align:center}
 @media (max-width:760px){
   .page .tc figcaption,.page .tc .tap__now,.page .tc .tc-sub{font-size:14.4px}
-  /* slides of different heights sit on one baseline, so the captions line up */
-  .page .tc .reel--cards .reel__item,.page .tc .reel--shots .reel__item{justify-content:flex-end}
+  /* carousels of mixed pictures: one frame for every slide. Tall ones are cropped
+     from the top; wide ones (listed below) sit whole on their own edge colour */
+  .page .tc .tc-frame .reel .reel__item .reel__card{width:min(calc(100vw - 104px),440px);height:auto;aspect-ratio:var(--fr)}
+  .page .tc .tc-frame .reel .reel__item .reel__card img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+  .tc-f-routes{--fr:8/7}
+  .tc-f-pages{--fr:4/3}
+  .tc-f-mail{--fr:4/5}
+  .page .tc .tc-frame .reel .reel__item .reel__card img:is([src*="route-green"],[src*="desk-about"],[src*="desk-included"],[src*="what-is-coliving"],[src*="desk-map"],[src*="desk-essentials"],[src*="desk-commute"],[src*="desk-oldoak"],[src*="desk-neighbourhood"],[src*="canary-rooms"],[src*="programme"],[src*="email-intro"],[src*="email-dream"]){object-fit:contain;object-position:50% 50%}
+  .page .tc .reel__card:has(img[src*="route-"]){background:#e8e8e8} /* fixed */
+  .page .tc .reel__card:has(img[src*="desk-about"]){background:linear-gradient(#c1e2bc 50%,#fff 50%)} /* fixed */
+  .page .tc .reel__card:has(img:is([src*="desk-included"],[src*="desk-map"],[src*="desk-essentials"])){background:#fff} /* fixed */
+  .page .tc .reel__card:has(img[src*="what-is-coliving"]){background:linear-gradient(#fff 50%,#e8e8e8 50%)} /* fixed */
+  .page .tc .reel__card:has(img[src*="desk-commute"]){background:#033e5c} /* fixed */
+  .page .tc .reel__card:has(img[src*="desk-oldoak"]){background:#181630} /* fixed */
+  .page .tc .reel__card:has(img[src*="desk-neighbourhood"]){background:linear-gradient(#072522 50%,#fff 50%)} /* fixed */
+  .page .tc .reel__card:has(img[src*="canary-rooms"]){background:linear-gradient(#bdbbb9 50%,#fff 50%)} /* fixed */
+  .page .tc .reel__card:has(img:is([src*="programme"],[src*="email-"])){background:#f3eee6} /* fixed */
 }
 @media (prefers-reduced-motion:reduce){.bp__panel,.bp__shade{transition:none}.tap__spot,.menu-demo button{animation:none!important}.menu-demo__drawer,.menu-demo__list,.menu-demo__shade{transition:none}}
 @media (max-width:1100px){
@@ -300,7 +315,7 @@ section.tools{padding-top:clamp(2.75rem,5vw,4.5rem)}
       <p>I kept some of the original colours and added depth around them. Then I tried it on the homepage, more than once.</p>
     </div>
   </div>
-<div class="tc-strip">
+<div class="tc-strip tc-frame tc-f-routes">
 {% reel "Three early homepage routes", "cards" %}
   {% reel_card "assets/collective/route-outline.webp", "Early homepage route with an outlined logo over a photo of members.", "Route one.", { width: 1800, height: 1579 } %}
   {% reel_card "assets/collective/route-red.webp", "Early homepage route in white and red with building cards.", "Route two.", { width: 1186, height: 1550 } %}
@@ -346,7 +361,7 @@ section.tools{padding-top:clamp(2.75rem,5vw,4.5rem)}
     </div>
   </div>
   <div class="cs-gap">
-<div class="tc-strip">
+<div class="tc-strip tc-frame tc-f-pages">
 {% reel "Pages of the new site", "shots" %}
   {% reel_card "assets/collective/desk-about.webp", "About page on desktop: Urban living redefined, over a photo of three members playing chess on a sofa.", "About Us.", { width: 1600, height: 1067 } %}
   {% reel_card "assets/collective/desk-included.webp", "What’s included on desktop: eighteen things covered by one monthly bill, each with an icon.", "What you pay for.", { width: 1600, height: 900 } %}
@@ -377,7 +392,7 @@ section.tools{padding-top:clamp(2.75rem,5vw,4.5rem)}
 </div><figcaption>Old Oak, top to bottom. The section bar stays with you.</figcaption></figure>
   </div>
   <div class="cs-gap">
-<div class="tc-strip">
+<div class="tc-strip tc-frame tc-f-pages">
 {% reel "Building and neighbourhood pages", "cards" %}
   {% reel_card "assets/collective/desk-oldoak.webp", "Old Oak building page on desktop: headline, two buttons and a photo of the lounge.", "Old Oak.", { width: 1600, height: 907 } %}
   {% reel_card "assets/collective/desk-neighbourhood.webp", "Neighbourhood page on desktop: Explore your new neighbourhood in East London, over a wall of local photos.", "East London.", { width: 1600, height: 827 } %}
@@ -434,7 +449,7 @@ section.tools{padding-top:clamp(2.75rem,5vw,4.5rem)}
       <p>I designed the emails: the week’s programme up top, then a plain <strong>how to join</strong>.</p>
     </div>
   </div>
-<div class="tc-tall">
+<div class="tc-tall tc-frame tc-f-mail">
 {% reel "The virtual events emails", "cards" %}
   {% reel_card "assets/collective/programme.webp", "The top of the week’s virtual events programme, with how to join on Zoom or Twitch.", "The week’s programme.", { width: 1574, height: 1262 } %}
   {% reel_card "assets/collective/email-poster.webp", "The full week on one page: every virtual event from 1 to 5 April, with times and links.", "The whole week.", { width: 1000, height: 1785 } %}
