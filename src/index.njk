@@ -765,7 +765,7 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
 .skills{position:relative;z-index:2;padding:clamp(5rem,9vw,8rem) var(--pad)}
 .skills__pin{max-width:1180px;margin:0 auto}
 .skills__title{
-  font-family:var(--sans);font-weight:500;font-size:var(--h2);
+  font-family:var(--sans);font-weight:600;font-size:var(--h2);
   letter-spacing:-.03em;line-height:1.1;margin:0;color:var(--ink);
 }
 .skills__wheel{
@@ -818,7 +818,7 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
 /* same title as the deck above: a step down from --h2, italic second line */
 .tl__head{max-width:1400px;margin:0 auto;padding:0 var(--pad);text-align:center}
 .tl__title{
-  font-family:var(--sans);font-weight:500;
+  font-family:var(--sans);font-weight:600;
   font-size:calc(var(--h2) * .78);
   letter-spacing:-.03em;line-height:1.08;
   margin:0 auto;color:var(--ink);
@@ -1409,7 +1409,7 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
 .deck#work{scroll-margin-top:calc(var(--nav-h) + var(--anchor-gap) - clamp(4rem,8vw,7rem))}
 .deck__title{
   /* the same type as the intro and the logo wall above */
-  font-family:var(--sans);font-weight:500;
+  font-family:var(--sans);font-weight:600;
   font-size:clamp(1.5rem,1rem + 1.7vw,2.7rem);
   letter-spacing:-.03em;line-height:1.2;
   margin:0;color:var(--ink);
@@ -1570,17 +1570,13 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
   min-width:0;
 }
 .deck__brand{
-  display:flex;align-items:center;gap:.6em;
+  display:flex;align-items:baseline;gap:.6em;
   font-weight:800;font-size:1rem;letter-spacing:-.02em;
 }
 .deck__brand small{font-weight:500;font-size:var(--fs-xs);opacity:.75;letter-spacing:0}
-.deck__mark{
-  display:inline-grid;place-items:center;
-  width:2em;height:2em;border-radius:.55em;
-  background:var(--mark-bg,rgba(255,255,255,.92));color:var(--mark-ink,#0a0a0a);
-  font-size:.9rem;font-weight:800;letter-spacing:-.04em;
-  flex:none;
-}
+/* no initials tile on the cards; the span stays because the dial and the
+   previous/next links read the project's name from after it */
+.deck__mark{display:none}
 .deck__name{
   /* Inter Medium, a step down from the old Light: the thin strokes went soft
      on the rotated cards. --dn-scale lets the panel's Card title trial
@@ -2024,7 +2020,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   box-shadow:0 16px 32px -10px rgba(0,0,0,.6);
 }
 .testimonials__title{
-  font-family:var(--sans);font-weight:700;
+  font-family:var(--sans);font-weight:600;
   font-size:var(--h2);
   letter-spacing:-.035em;line-height:1.05;
   margin:0;color:#fff;
@@ -2136,7 +2132,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
 .brands{padding:0 var(--pad) 1rem}
 .brands__in{max-width:720px;margin:0 auto}
 @media (max-width:760px){.brands{padding-left:calc(var(--pad) + 1rem);padding-right:calc(var(--pad) + 1rem)}}
-.brands__title{margin:0 0 clamp(1.5rem,2.5vw,2.25rem);font-family:var(--sans);font-weight:500;font-size:clamp(1.5rem,1rem + 1.7vw,2.7rem);letter-spacing:-.03em;line-height:1.2;color:var(--ink);text-wrap:balance}
+.brands__title{margin:0 0 clamp(1.5rem,2.5vw,2.25rem);font-family:var(--sans);font-weight:600;font-size:clamp(1.5rem,1rem + 1.7vw,2.7rem);letter-spacing:-.03em;line-height:1.2;color:var(--ink);text-wrap:balance}
 .brands ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-left:1px solid var(--line)}
 .brands__in>ul{border-top:1px solid var(--line)}
 .brands li{height:104px;display:flex;align-items:center;justify-content:center;min-width:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}

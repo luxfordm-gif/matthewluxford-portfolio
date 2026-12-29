@@ -1,5 +1,6 @@
 // Previous and next for each case study, from the homepage deck, which is in
-// date order (newest first). The deck is the one list: a new card joins here by itself.
+// date order (newest first). The ends don't loop: the first
+// has no previous and the last no next. The deck is the one list: a new card joins here by itself.
 const fs = require("fs");
 const path = require("path");
 
@@ -14,6 +15,5 @@ module.exports = () => {
     const name = card.match(/class="deck__mark"[^>]*>[^<]*<\/span>([^<]*)</)[1].trim();
     return { slug, title: (TITLES[slug] || name) + "." };
   }).filter((c) => !NOT_CASES.includes(c.slug));
-  const n = cases.length;
-  return Object.fromEntries(cases.map((c, i) => [c.slug, { prev: cases[(i - 1 + n) % n], next: cases[(i + 1) % n] }]));
+  return Object.fromEntries(cases.map((c, i) => [c.slug, { prev: cases[i - 1], next: cases[i + 1] }]));
 };
