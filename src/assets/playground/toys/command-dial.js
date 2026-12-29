@@ -135,7 +135,9 @@ const flipped = (a) => Math.abs(wrap(a)) > 92;
 function glyphs(el) {
   ['x', 'y', 'rotate'].forEach((k) => el.removeAttribute(k));
   const n = el.getNumberOfChars();
-  return Array.from({ length: n }, (_, i) => el.getSubStringLength(i, 1));
+  /* running lengths, not single letters, or the kerning is lost ("Wor k") */
+  let was = 0;
+  return Array.from({ length: n }, (_, i) => { const to = el.getSubStringLength(0, i + 1), w = to - was; was = to; return w; });
 }
 function curve(el, adv, r, at, dir, from) {
   const xs = [], ys = [], turns = [];
@@ -437,7 +439,7 @@ export default function mount(host, api) {
 
   /* ---------- geometry (units): ring R0-R1, the choice stands prouder
      (ON0-ON1), the outer ring starts at S0 and is \`deep\` px thick */
-  const S0 = 182, TICK = 174, DEAD = 84, OUT = 160;
+  const S0 = 189, TICK = 174, DEAD = 84, OUT = 160;
   /* invisible reach past the drawn outer ring, px */
   const HIT = 24;
   let deep = 38, reach = 260;
@@ -485,7 +487,7 @@ export default function mount(host, api) {
     reach = R / s;
     cx = W / 2; cy = room ? (H - 34) / 2 : H / 2;
     fs = Math.max(13, Math.min(17, R / 13)) / s;
-    nf = (R < 220 ? 12 : 13.5) / s;
+    nf = (R < 165 ? 12 : 13.5) / s;
     hintEl.style.display = room ? '' : 'none';
     hintEl.style.top = Math.min(cy + R + 10, H - 30) + 'px';
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
