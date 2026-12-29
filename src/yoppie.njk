@@ -250,11 +250,17 @@ main,.page{overflow-x:clip}
 .yp-box li{grid-template-columns:44px 1fr auto 3.4rem;gap:.7rem;padding:.4rem 0;font-size:.9rem}
 .yp-box img{width:44px;height:44px}
 .yp-quiz .yp-freq{flex-wrap:nowrap;width:100%;max-width:400px;gap:.3rem}
-.yp-quiz .yp-freq button{flex:1;padding:0 .2rem;white-space:nowrap;font-size:.75rem}
+.yp-quiz .yp-freq button{flex:1;padding:.25rem .2rem;line-height:1.2;font-size:.75rem}
 /* page buttons: one label style */
 .page .desk__go,.page .yp-map__more,.next .next__cta{font-size:1rem;font-weight:600}
-@media (max-width:760px){.yp-seg button{padding:0 .7rem}}
-@media (max-width:420px){.yp-seg button{padding:0 .55rem;font-size:.875rem}}
+/* phones: the switcher is full width in three equal parts, a long name takes two lines and is never cut,
+   and it repeats under the screen so you can change product after scrolling */
+.yp-seg.is-after{display:none}
+@media (max-width:760px){
+  .yp-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  .yp-seg button{min-height:52px;padding:.4rem .35rem;line-height:1.2;text-wrap:balance}
+  .yp-seg.is-after{display:grid;margin:1.25rem 0 0}
+}
 /* small controls keep their look and get a 44px hit area */
 .yp-gal__arrow::after,.yp-gal__thumb::after,.yp-qty button::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
 .yp-gal__thumb{position:relative}
@@ -424,6 +430,7 @@ section.st-m .yp-flips + .yp-grid,section.st-m .yp-grid + .yp-grid,section.st-m 
     </div>
     <button class="desk__go" type="button">Scroll the page <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3.5 9.5 8 14l4.5-4.5"/></svg></button>
   </div>
+  <div class="yp-seg is-after" data-switch role="group" aria-label="Choose a product, below the page"><button type="button" data-v="mood" aria-pressed="true">Mood Food</button><button type="button" data-v="hormone" aria-pressed="false">Hormone Hero</button><button type="button" data-v="tampons" aria-pressed="false">Tampons</button></div>
 </section>
 
 <section class="st-m st-reel yp-strip">
@@ -718,7 +725,7 @@ document.querySelectorAll("[data-gal]").forEach((gal) => {
 
   document.querySelectorAll(".yp-flip").forEach((c) => c.addEventListener("click", () => c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") !== "true")));
   document.querySelectorAll("[data-switch] button").forEach((b) => b.addEventListener("click", () => {
-    b.parentNode.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    document.querySelectorAll("[data-switch] button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.v === b.dataset.v));
     document.querySelectorAll(".yp-switch picture").forEach((p) => p.classList.toggle("is-on", p.dataset.v === b.dataset.v));
   }));
   const menu = document.querySelector(".yp-menu");
