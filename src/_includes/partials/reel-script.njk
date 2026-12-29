@@ -51,6 +51,76 @@
     reels.forEach((el) => io.observe(el));
   }
 
+  // Phones: a slide wider than the screen can't snap to the middle (the
+  // browser pins it to an edge), so shrink its picture until it fits.
+  const phone = matchMedia("(max-width:760px)");
+  const fit = () => document.querySelectorAll(".reel__track").forEach((track) => {
+    track.querySelectorAll("[data-fit]").forEach((el) => { el.style.width = el.style.height = el.style.imageRendering = ""; el.removeAttribute("data-fit"); });
+    if (!phone.matches) return;
+    const room = track.clientWidth - 2 * parseFloat(getComputedStyle(track).paddingLeft);
+    track.querySelectorAll(".reel__item").forEach((item) => {
+      const card = item.querySelector(".reel__card");
+      if (!card || item.offsetWidth <= room + 1) return;
+      const cs = getComputedStyle(item);
+      const k = (room - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2) / card.offsetWidth;
+      // card and picture shrink together, whichever of the two sets the size
+      const sizes = [card, ...card.querySelectorAll("img")].map((el) => [el, el.offsetWidth * k, el.offsetHeight * k]);
+      // (a picture still loading has no height yet: leave it, the load refits)
+      for (const [el, w, h] of sizes) { el.style.width = w + "px"; if (h) el.style.height = h + "px"; el.dataset.fit = ""; }
+      if (card.classList.contains("reel__card--pixel")) card.querySelector("img").style.imageRendering = "auto";
+    });
+  });
+  fit();
+  addEventListener("load", fit);
+  let queued = 0;
+  document.querySelectorAll(".reel__track").forEach((track) => track.addEventListener("load", () => {
+    if (!queued) queued = requestAnimationFrame(() => { queued = 0; fit(); });
+  }, true));
+  let width = innerWidth;
+  addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; fit(); } });
+
+  // There's more this way: the first time a reel is properly on screen it
+  // eases left until the next picture's edge shows, then settles back. Once,
+  // and it gives way to any touch, wheel, click or key.
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll(".reel__track").forEach((track) => {
+      let raf = 0, wait = 0, done = false;
+      const stop = () => {
+        done = true; clearTimeout(wait);
+        if (raf) { cancelAnimationFrame(raf); raf = 0; track.style.scrollSnapType = ""; }
+      };
+      for (const type of ["pointerdown", "touchstart", "wheel"]) track.addEventListener(type, stop, { passive: true });
+      addEventListener("keydown", stop);
+      const nudge = () => {
+        const items = track.querySelectorAll(".reel__item");
+        if (done || items.length < 2 || track.scrollLeft > 1 || track.scrollWidth - track.clientWidth < 40) return;
+        done = true;
+        const next = items[1].querySelector(".reel__card, .phone, .film, img") || items[1];
+        const hidden = next.getBoundingClientRect().left - track.getBoundingClientRect().right;
+        const far = Math.min(Math.max(hidden + 44, 64), 150, track.scrollWidth - track.clientWidth);
+        const ease = (k) => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        const t0 = performance.now();
+        // snapping would pull it straight back, so it rests while this runs
+        track.style.scrollSnapType = "none";
+        const tick = (t) => {
+          const ms = t - t0;
+          // out over .65s, hold .3s, back over .7s
+          const k = ms < 650 ? ease(ms / 650) : ms < 950 ? 1 : 1 - ease(Math.min(1, (ms - 950) / 700));
+          track.scrollLeft = far * k;
+          if (ms < 1650) raf = requestAnimationFrame(tick);
+          else { raf = 0; track.style.scrollSnapType = ""; }
+        };
+        raf = requestAnimationFrame(tick);
+      };
+      new IntersectionObserver(([e], io) => {
+        clearTimeout(wait);
+        if (!e.isIntersecting) return;
+        // after the slides have stepped in
+        wait = setTimeout(() => { io.disconnect(); nudge(); }, 900);
+      }, { threshold: .6 }).observe(track);
+    });
+  }
+
   // Drag with a mouse on desktop (touch scrolls natively). Snap is switched
   // off while dragging so the strip follows the pointer, then back on so it
   // settles on a slide. A real drag swallows the click that ends it.
