@@ -15,7 +15,7 @@ Section gaps are one value on every page: `--cs-chapter` in `partials/case-patte
 - **Type, desktop / phone:** title 101/48; figure `--cs-figure` 123/48; small figure `--cs-figure-sm` 45/32; statement (once a page) 51/28; h2 36/26; pull quote 28/21; h3 21/19; lead 21/18; body 18/17; label and button 16, weight 600; caption 15 or 14.4, grey.
 - Titles end in a full stop.
 - **Before and after:** only `partials/split-view.njk` (`data-split`): SVG handle, starts in the middle, moves on a sideways drag or a tap on the handle, one sweep on first view.
-- **Carousels on phones:** every slide fits the screen, so it snaps to the middle.
+- **Carousels on phones:** every slide fits the screen, so it snaps to the middle. Each one nudges left once to show it swipes; no dots, no auto-scroll, never shrink slides to force a peek.
 
 ## Order of work
 
