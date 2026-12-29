@@ -194,14 +194,14 @@ html.is-toy{overflow:hidden}
 {%- endif %}
 {%- endmacro %}
 
-{% macro toy(t) -%}
+{% macro toy(t, cls) -%}
 {%- if t %}
 {%- if t.inPlace %}
       <div class="pg-item pg-play" data-kind="toy">
         <span class="pg-media"><span class="pg-toy" data-toy="{{ t.id }}"></span></span>
       </div>
 {%- else %}
-      <button class="pg-item pg-play" data-kind="toy" type="button" data-open="{{ t.id }}" data-name="{{ t.name }}" data-line="{{ t.about }}"{% if t.app %} data-app{% endif %} data-label="{{ t.label }}" aria-haspopup="dialog">
+      <button class="pg-item pg-play{% if cls %} {{ cls }}{% endif %}" data-kind="toy" type="button" data-open="{{ t.id }}" data-name="{{ t.name }}" data-line="{{ t.about }}"{% if t.app %} data-app{% endif %}{% if t.tall %} data-tall{% endif %} data-label="{{ t.label }}" aria-haspopup="dialog">
         <span class="pg-media"><span class="pg-toy" data-toy="{{ t.id }}" aria-hidden="true"></span><span class="pg-name" aria-hidden="true">{{ t.name }}</span></span>
       </button>
 {%- endif %}
@@ -251,12 +251,31 @@ html.is-toy{overflow:hidden}
       {{- page(exps[4]) }}
       {{- toy(toys[4]) }}
       {{- page(exps[5]) }}
-      {%- for e in exps %}{% if loop.index0 > 5 %}{{ page(e, "is-wide" if loop.last else "") }}{% endif %}{% endfor %}
-      {%- for t in toys %}{% if loop.index0 > 5 %}{{ toy(t) }}{% endif %}{% endfor %}
+      {%- for e in exps %}{% if loop.index0 > 5 %}{{ page(e) }}{% endif %}{% endfor %}
+      {%- for t in toys %}{% if loop.index0 > 5 %}{{ toy(t, "is-wide" if t.id == "command-dial" else "") }}{% endif %}{% endfor %}
     </div>
     <p class="pg-end"><span>© 2026 Matthew Luxford</span><a href="#top">↑ Top of page</a></p>
   </div>
 </div>
+
+{#- the Command dial toy's places: cases from the homepage deck, pages from
+    the experiments (newest first), so new ones appear by themselves -#}
+{%- set dialPages = [] %}
+{%- for e in exps %}{% set dialPages = (dialPages.push({ label: e.data.dialLabel or e.data.expTitle, fig: e.data.dialFig or "New", line: e.data.dialLine or "to play with", href: e.url }), dialPages) %}{% endfor %}
+<script type="application/json" id="command-dial-data">
+{{ [
+  { label: "Work", icon: "case", fig: dial.cases.length, line: "case studies", href: "/#work", subs: dial.cases },
+  { label: "Contact", icon: "mail", fig: "Open", line: "to senior roles", href: "/#contact", subs: [
+    { label: "Email", fig: "Hello", line: "luxfordm@gmail.com", href: "mailto:luxfordm@gmail.com" },
+    { label: "LinkedIn", fig: "Connect", line: "on LinkedIn", href: "https://linkedin.com/in/matthewluxford/" },
+    { label: "Instagram", fig: "Grill", line: "on Instagram", href: "https://instagram.com/grillmaster_of_surrey" } ] },
+  { label: "CV", icon: "page", fig: "18+", line: "years designing", href: "/cv.html" },
+  { label: "Life", icon: "bike", fig: "2", line: "kids, plus Bella", href: "/#beyond" },
+  { label: "Skills", icon: "nib", fig: dial.skills, line: "things I do", href: "/#skills" },
+  { label: "About", icon: "person", fig: "Matt", line: "senior web designer", href: "/#hello" },
+  { label: "Playground", icon: "play", fig: dialPages.length, line: "pages to open", href: "/playground.html", subs: dialPages }
+] | dump | safe }}
+</script>
 
 <noscript><style>
 /* without script the toys can't run, so only the pages show */

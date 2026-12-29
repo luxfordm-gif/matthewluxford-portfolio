@@ -127,7 +127,8 @@
     d.classList.remove('is-closing');
     d.style.transform = '';
     var film = btn.dataset.video, app = 'app' in btn.dataset;
-    d.classList.toggle('pg-modal--app', app);
+    /* a "tall" toy wants the app's shape but keeps the sound button */
+    d.classList.toggle('pg-modal--app', app || 'tall' in btn.dataset);
     var src = film && (phone() && btn.dataset.videoPhone || film);
     var ratio = 1;
     if (film) {
