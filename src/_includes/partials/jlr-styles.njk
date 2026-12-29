@@ -25,7 +25,7 @@
   .st-sites .reel--shots .reel__card{height:240px}}
 /* the whole page, scrolled inside a desktop screen */
 .jl-desk{max-width:760px;margin-inline:auto}
-@media (max-width:760px){.jl-desk .desk__screen{aspect-ratio:4/5}.jl-desk.desk[data-scroll]{margin-bottom:58px}.jl-desk .desk__go{top:calc(100% + 12px);bottom:auto}}
+@media (max-width:760px){.jl-desk .desk__screen{aspect-ratio:4/5}}
 /* section labels, figures and captions */
 .st-m__head .jl-label{font-size:var(--fs-sm);color:var(--muted-strong);margin-bottom:-.75rem}
 .jl-fig{margin:clamp(14px,2vw,28px) auto 0}
@@ -61,7 +61,6 @@
 .jl-desks figure{margin:0}
 .jl-desks .jl-desk{max-width:none}
 .jl-desks figcaption{margin-top:.6rem;font-size:var(--fs-md);color:var(--muted-strong);text-align:center}
-.jl-desks .desk[data-scroll]{margin-bottom:0}.jl-desks .desk__go{top:auto;bottom:clamp(12px,1.8vw,24px)}
 @media (max-width:760px){.jl-desks{grid-template-columns:1fr}}
 .jl-h3{margin:clamp(2rem,4vw,3rem) 0 0;font-size:1.15rem}
 .jl-shapes{max-width:560px;display:flex;gap:clamp(.75rem,2vw,1.5rem);align-items:flex-end;margin-top:clamp(14px,2vw,28px)}
@@ -403,8 +402,6 @@
 .jl-final figure{margin:0;min-width:0}
 .jl-final .jl-desk{max-width:none;margin:0}
 .page .jl-final .desk__screen{aspect-ratio:3/5}
-.jl-final .desk[data-scroll]{margin-bottom:0}
-.jl-final .desk__go{top:auto;bottom:clamp(12px,1.8vw,24px);white-space:nowrap}
 .page .jl-final figcaption{margin:2rem 0 0;text-align:center;font-size:var(--fs-md);color:var(--muted-strong)}
 @media (max-width:760px){.jl-final{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad);scroll-padding-inline:var(--pad)}.jl-final figure{flex:0 0 78%;scroll-snap-align:start}}
 /* the sideways scroller clips below the screens, so on phones the shadow has to end above the clip */
