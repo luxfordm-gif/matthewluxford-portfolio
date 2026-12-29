@@ -319,6 +319,7 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
   transition:transform 300ms ease-out, color 300ms ease-out, box-shadow 300ms ease-out;
   will-change:transform;
 }
+.logos__cell:last-child{grid-column:span 2} /* nine names: the last one closes the row */
 .logos__cell:hover{
   transform:translate(6px,-6px);
   color:#fff;
@@ -860,7 +861,6 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
     <div class="logos__grid">
       <a class="logos__cell" href="jlr.html"><span class="logos__name">Jaguar Land Rover</span></a>
       <a class="logos__cell" href="lifecake.html"><span class="logos__name">Lifecake</span></a>
-      <div class="logos__cell"><span class="logos__name">Kraken</span></div>
       <a class="logos__cell" href="collective.html"><span class="logos__name">The Collective</span></a>
       <div class="logos__cell"><span class="logos__name">Yoppie</span></div>
       <a class="logos__cell" href="https://riverfoxevents.co.uk/" target="_blank" rel="noopener"><span class="logos__name">River Fox Events</span></a>

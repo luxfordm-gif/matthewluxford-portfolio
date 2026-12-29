@@ -164,10 +164,6 @@ Warmth without sentimentality. Parenthetical does the work.
 
 Specific (the breed, the trait), affectionate, ends on a note that reflects the brand.
 
-> "Crypto moves fast, and so did we."
-
-Sets the scene in seven words. Earns the right to be brief.
-
 > "Where the craft was sharpened."
 
 Closes a six-role consolidation without padding.
