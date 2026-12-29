@@ -5,14 +5,17 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   /* the label says it takes a press: scrolling the outer page does nothing to the screen. Set here so every page agrees. */
   const label = (matchMedia("(pointer: coarse)").matches ? "Tap" : "Click") + " to scroll the page ";
+  /* on a phone the screen is a still picture (see case-story.njk): it never opens, peeks or traps a swipe */
+  const phone = matchMedia("(max-width:760px)");
   document.querySelectorAll(".desk[data-scroll]").forEach((desk) => {
     const screen = desk.querySelector(".desk__screen"), btn = desk.querySelector(".desk__go");
     btn.firstChild.textContent = label;
     let peek = 0, seen = false;
     const stop = () => { cancelAnimationFrame(peek); peek = 0; };
-    const open = () => { stop(); desk.classList.add("is-open"); screen.tabIndex = 0; screen.focus({ preventScroll: true }); /* a tap during the peek still goes all the way */
+    const open = () => { if (phone.matches) return; stop(); desk.classList.add("is-open"); screen.tabIndex = 0; screen.focus({ preventScroll: true }); /* a tap during the peek still goes all the way */
       const to = screen.clientHeight * 0.55; if (screen.scrollTop < to) screen.scrollTo({ top: to, behavior: still ? "auto" : "smooth" }); };
     const close = () => { desk.classList.remove("is-open"); screen.tabIndex = -1; };
+    phone.addEventListener("change", () => { if (phone.matches) { stop(); close(); screen.scrollTop = 0; } });
     btn.addEventListener("click", open);
     screen.addEventListener("click", () => { if (!desk.classList.contains("is-open")) open(); });
     desk.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") close(); });
@@ -25,7 +28,7 @@
     };
     new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) close();
-      if (e.intersectionRatio > 0.6 && !seen) { seen = true; if (!still && !desk.classList.contains("is-open")) setTimeout(nudge, 500); }
+      if (e.intersectionRatio > 0.6 && !seen) { seen = true; if (!still && !phone.matches && !desk.classList.contains("is-open")) setTimeout(nudge, 500); }
     }, { threshold: [0, 0.6] }).observe(desk);
   });
 })();

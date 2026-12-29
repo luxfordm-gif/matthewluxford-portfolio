@@ -67,9 +67,14 @@
 .desk__go:focus-visible{outline:2px solid #fff;outline-offset:2px} /* fixed */
 .desk__go svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .desk.is-open .desk__go{opacity:0;visibility:hidden}
+/* phones: no button and nothing to tap, just a phone-shaped screen that shows more of the page */
+@media (max-width:760px){
+  .page .desk[data-scroll] .desk__screen{aspect-ratio:9/16;cursor:auto}
+  .page .desk[data-scroll] .desk__go{display:none}
+}
 /* the Christmas homepage with its pop-up */
 .st-takeover__card{position:absolute;right:2.2%;bottom:3.6%;width:19%;height:auto;border-radius:clamp(5px,.9vw,13px);box-shadow:0 10px 26px rgba(10,20,16,.32)} /* fixed */
-@media (max-width:760px){.st-takeover .desk__screen{aspect-ratio:4/4.4}.st-takeover__card{width:34%;bottom:68px}}
+@media (max-width:760px){.st-takeover .desk__screen{aspect-ratio:4/4.4}.st-takeover__card{width:34%}}
 /* a website screenshot, and three close-ups in a row */
 .st-shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:clamp(10px,1.1vw,16px)}
 .st-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.75rem,1.6vw,1.5rem)}

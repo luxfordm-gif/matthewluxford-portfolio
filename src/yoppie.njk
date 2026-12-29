@@ -257,6 +257,7 @@ main,.page{overflow-x:clip}
    and it repeats under the screen so you can change product after scrolling */
 .yp-seg.is-after{display:none}
 @media (max-width:760px){
+  .yp-thenscroll{display:none}
   .yp-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
   .yp-seg button{min-height:52px;padding:.4rem .35rem;line-height:1.2;text-wrap:balance}
   .yp-seg.is-after{display:grid;margin:1.25rem 0 0}
@@ -420,7 +421,7 @@ section.st-m .yp-flips + .yp-grid,section.st-m .yp-grid + .yp-grid,section.st-m 
     <h2>A landing page for every campaign.</h2>
     <p>The first thing I designed after the emails. Each email linked to its own page, and so did the Google Ads we ran. Every page stuck to its campaign, navigation included. The headline, colour and packs change, and the structure stays put.</p>
   </div>
-  <p class="yp-hint">Switch products, then scroll: the structure stays where it is.</p>
+  <p class="yp-hint">Switch products<span class="yp-thenscroll">, then scroll</span>: the structure stays where it is.</p>
   <div class="yp-seg" data-switch role="group" aria-label="Choose a product"><button type="button" data-v="mood" aria-pressed="true">Mood Food</button><button type="button" data-v="hormone" aria-pressed="false">Hormone Hero</button><button type="button" data-v="tampons" aria-pressed="false">Tampons</button></div>
   <div class="desk yp-switch" data-scroll>
     <div class="desk__screen" role="region" aria-label="The landing page" tabindex="-1">
