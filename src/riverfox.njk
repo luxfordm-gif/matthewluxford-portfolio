@@ -18,7 +18,6 @@ meta:
   scope: "Brand · Web · SEO · Film"
 tools: ["claude-code", "chatgpt", "higgsfield", "lovable", "react", "github", "netlify", "google-ads"]
 events:
-  - { file: "event-thirteen", w: 1461, h: 1100, cap: "Thirteen", alt: "A pink balloon arch beside a light-up number 13 in a conservatory" }
   - { file: "event-jungle-table", w: 882, h: 1100, cap: "A jungle birthday", alt: "A children’s jungle party table with leaves, animals and a giraffe behind it" }
   - { file: "event-wonka", w: 825, h: 1100, cap: "Willy Wonka", alt: "A Willy Wonka set with a giant chocolate bar, lollipops and purple balloons under a chandelier" }
   - { file: "event-garden-table", w: 1375, h: 1100, cap: "In the garden", alt: "A low party table with cushions on a lawn, leading to a pink arch trailing pastel balloons" }
@@ -55,9 +54,6 @@ diy:
   - { file: "big-switch-on", cap: "The big switch-on", alt: "A family switches the garland lights on and everything goes dark" }
   - { file: "wonky-garland", cap: "The wonky one", alt: "A homemade porch garland sags and drops onto the step" }
   - { file: "tree", cap: "The collapse", alt: "A homemade garland frame collapses in a doorway" }
-next:
-  slug: "jlr.html"
-  title: "JLR."
 ---
 {% extends "layouts/case.njk" %}
 
@@ -79,8 +75,8 @@ next:
 /* what I did for Christmas: a short ruled list, held to the reading width */
 .rf-did{max-width:46rem;margin:2.5rem 0 2rem}
 @media (min-width:761px){.rf-did .ruled__row{grid-template-columns:11rem 1fr}}
-.st-bleed.st-bleed--end img{aspect-ratio:2416/1484}
-@media (max-width:760px){.st-bleed.st-bleed--end img{aspect-ratio:4/3}}
+.st-bleed.st-bleed--end img{aspect-ratio:2528/1423}
+@media (max-width:760px){.st-bleed.st-bleed--end img{aspect-ratio:4/3;object-position:72% 50%}}
 /* the sign-off: her words and the link, centred */
 .st-quote{text-align:center}
 .st-quote p{margin-inline:auto}
@@ -90,20 +86,16 @@ next:
 .rf-compare{margin:0 auto;max-width:620px}
 .rf-compare__stage{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:clamp(14px,1.6vw,22px)}
 .rf-compare__stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.rf-compare__before{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
-.rf-compare__line{position:absolute;top:0;bottom:0;left:var(--cut);width:2px;margin-left:-1px;background:#fff} /* fixed */
-.rf-compare__line::after{content:"\2039\00a0\203a";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#17321f;font-weight:700;font-size:1.2rem;box-shadow:0 2px 10px rgba(0,0,0,.25)} /* fixed */
+.rf-compare__before{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
 .rf-compare__tag{position:absolute;bottom:12px;padding:.45em .7em;border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font-size:.8rem;font-weight:600;line-height:1} /* fixed */
 .rf-compare__tag--l{left:12px}.rf-compare__tag--r{right:12px}
-.rf-compare__range{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;-webkit-appearance:none;appearance:none}
-.rf-compare__range::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:100vh}
-.rf-compare__stage:focus-within{outline:2px solid var(--ink);outline-offset:3px}
 /* her posts in the reel: one height, whatever the shape */
 .rf-flow .reel,.rf-pack .reel{margin-top:clamp(3rem,6vw,5rem)}
 .rf-flow .reel--cards .reel__card,.rf-pack .reel--cards .reel__card{height:clamp(440px,42vw,620px)}
-@media (max-width:760px){.rf-flow .reel--cards .reel__card,.rf-pack .reel--cards .reel__card{height:calc(min(66vw,290px) * 16 / 9)}}
-/* brand pack pieces are mostly 3:4: shorter on phones, so a whole card fits the screen */
-@media (max-width:760px){.rf-pack .reel--cards .reel__card{height:calc(min(72vw,300px) * 4 / 3)}}
+@media (max-width:760px){
+  .rf-flow .reel--cards .reel__card,.rf-pack .reel--cards .reel__card{height:auto}
+  .rf-flow .reel--cards .reel__card img,.rf-pack .reel--cards .reel__card img{width:min(66vw,290px);height:auto}
+}
 /* the same job in two voices */
 .rf-voices{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(2rem,5vw,5rem);margin:clamp(3rem,6vw,5rem) 0 0}
 .rf-voices div{padding:1.5rem 0;border-top:1px solid var(--line)}
@@ -300,7 +292,7 @@ next:
     <h2>Snow you can play with.</h2>
     <p>It settles on the headings, the photos and the booking form. Brush it off with your cursor or a finger and it slowly settles again.</p>
   </div>
-  {{ film("move-the-snow", "A cursor brushing snow off the top of the booking form, and the snow settling again", "film--snow", "move-the-snow-sm") }}
+  {{ film("brush-the-snow", "A cursor brushing snow off the top of the booking form, and the snow settling again", "film--snow", "brush-the-snow-sm") }}
 </section>
 
 <section class="st st-m">
@@ -345,13 +337,13 @@ next:
     </div>
     <div class="rf-film">{{ film("workflow", "An animated walk through the production line: Laura’s photos land in one folder, one Claude skill grades them, makes the covers, writes the words and files them", "film--solo", "workflow-sm") }}</div>
     <figure class="rf-compare">
-      <div class="rf-compare__stage" style="--cut:50%">
+      <div class="rf-compare__stage" data-split>
         <img src="assets/river-fox-events/flow/photo-after.webp" srcset="assets/river-fox-events/flow/photo-after-sm.webp 720w, assets/river-fox-events/flow/photo-after.webp 1080w" sizes="(max-width: 760px) 92vw, 620px" width="1080" height="1440" loading="lazy" alt="A garland arch and wreath round a timber porch, after grading: bright and true to colour" />
         <img class="rf-compare__before" src="assets/river-fox-events/flow/photo-before.webp" srcset="assets/river-fox-events/flow/photo-before-sm.webp 720w, assets/river-fox-events/flow/photo-before.webp 1080w" sizes="(max-width: 760px) 92vw, 620px" width="1080" height="1440" loading="lazy" alt="The same porch as it came off the phone, flatter and darker" />
-        <i class="rf-compare__line" aria-hidden="true"></i>
+        <span class="split__line" aria-hidden="true"></span>
         <span class="rf-compare__tag rf-compare__tag--l" aria-hidden="true">Off the phone</span>
         <span class="rf-compare__tag rf-compare__tag--r" aria-hidden="true">Graded</span>
-        <input class="rf-compare__range" type="range" min="0" max="100" value="50" aria-label="Compare the photo before and after grading" />
+        <input type="range" min="0" max="100" value="50" autocomplete="off" aria-label="Compare the photo before and after grading" />
       </div>
       <figcaption>Drag to compare. Every photo gets the same house look.</figcaption>
     </figure>
@@ -441,12 +433,9 @@ next:
   <div class="cs-visit rf-visit"><a class="cs-btn" href="https://riverfoxevents.co.uk/" target="_blank" rel="noopener">Visit River Fox Events</a></div>
 </section>
 
-<div class="st-bleed st-bleed--end"><img src="assets/river-fox-events/garland-arch-jewel.webp" srcset="assets/river-fox-events/garland-arch-jewel-sm.webp 1200w, assets/river-fox-events/garland-arch-jewel.webp 2416w" sizes="100vw" width="2416" height="1484" alt="A Christmas garland of fir and jewel-coloured baubles arching over a front door, with a bauble wreath below" loading="lazy" decoding="async" /></div>
+<div class="st-bleed st-bleed--end"><img src="assets/river-fox-events/closing-safari-jeep.webp" srcset="assets/river-fox-events/closing-safari-jeep-sm.webp 1400w, assets/river-fox-events/closing-safari-jeep.webp 2528w" sizes="(max-width: 760px) 134vw, 100vw" width="2528" height="1423" alt="A safari party set seen through palm leaves: a white jeep full of balloons, a lion cub, a giraffe and a zebra" loading="lazy" decoding="async" /></div>
 
-<script>
-// the before/after slider: the range's value is where the old photo ends
-document.querySelectorAll(".rf-compare__range").forEach((r) => r.addEventListener("input", () => r.parentElement.style.setProperty("--cut", r.value + "%")));
-</script>
+{% include "partials/split-view.njk" %}
 {% include "partials/film-script.njk" %}
 {% include "partials/desk-script.njk" %}
 <script>

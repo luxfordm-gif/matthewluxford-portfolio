@@ -13,7 +13,11 @@ Section gaps are one value on every page: `--cs-chapter` in `partials/case-patte
 - **Section gap:** 88px desktop, 72px phone (`--cs-chapter`). A carousel under its own heading sits as close as any other picture.
 - **Divider lines belong to content, not sections:** table rows, ruled lists, figure rows, before and after columns, the top and bottom of a carousel and between its slides, and above the next-project block. Never between ordinary sections.
 - **Type, desktop / phone:** title 101/48; figure `--cs-figure` 123/48; small figure `--cs-figure-sm` 45/32; statement (once a page) 51/28; h2 36/26; pull quote 28/21; h3 21/19; lead 21/18; body 18/17; label and button 16, weight 600; caption 15 or 14.4, grey.
+- **Carousel frames:** every slide in a carousel is the same size; tall pictures crop from the top, short ones sit top-aligned on their own background colour, captions on one line.
 - Titles end in a full stop.
+- **Before and after:** only `partials/split-view.njk` (`data-split`): SVG handle, starts in the middle, moves on a sideways drag or a tap on the handle, one sweep on first view.
+- **Carousels on phones:** every slide fits the screen, so it snaps to the middle. Each one nudges left once to show it swipes; no dots, no auto-scroll, never shrink slides to force a peek.
+- **Scroll-inside screens** use `.desk[data-scroll]`: the button sits inside the screen, bottom centre, with the down arrow, on laptop. On phones there is no button and no scrolling inside: the screen is 9:16, showing more of the page. Its one style is in `partials/case-story.njk`; never restyle or move it on a page.
 
 ## Order of work
 

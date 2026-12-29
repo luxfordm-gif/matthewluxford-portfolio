@@ -67,12 +67,6 @@ swaps:
     note: "The same idea at half the height."
     before: { file: "dfe-apps-before", alt: "Before: an apps banner with its heading over the photo of the screen" }
     after: { file: "dfe-apps-after", alt: "After: the heading and button beside the photo" }
-prev:
-  slug: "riverfox.html"
-  title: "River Fox."
-next:
-  slug: "jlr-products.html"
-  title: "JLR products."
 ---
 {% extends "layouts/case.njk" %}
 {% from "partials/jlr-macros.njk" import film, shot %}
@@ -135,10 +129,10 @@ next:
     <p>This was 2021, before AI could do it for you. To make one shot fit all those shapes, we shot wide, then extended it by hand in Photoshop, comping in sky and road from other pictures, again and again. Here’s how much was added to this one.</p>
   </div>
   <p class="jl-cap jl-cap--how">(drag across the picture)</p>
-  <div class="jl-paint" data-paint>
+  <div class="jl-paint" data-paint data-split>
     <img src="assets/jlr/dfe-stretch.webp" srcset="assets/jlr/dfe-stretch-sm.webp 900w, assets/jlr/dfe-stretch.webp 1600w" sizes="(max-width:760px) 92vw, 1300px" width="1600" height="800" loading="lazy" alt="A photo of two Jaguars with the area added by retouching tinted pink around it" />
     <span class="jl-paint__clip" aria-hidden="true"><span class="jl-paint__cover"></span></span>
-    <span class="jl-wipe__line" aria-hidden="true"></span><span class="jl-wipe__tag" aria-hidden="true">As shot</span><span class="jl-wipe__tag jl-wipe__tag--r" aria-hidden="true">Painted in</span>
+    <span class="split__line" aria-hidden="true"></span><span class="jl-wipe__tag" aria-hidden="true">As shot</span><span class="jl-wipe__tag jl-wipe__tag--r" aria-hidden="true">Painted in</span>
     <input type="range" min="0" max="100" value="50" aria-label="Compare the photo as shot with the painted version" />
   </div>
 </section>
@@ -170,10 +164,10 @@ next:
   </div>
   <h3 class="jl-h3">Page hero</h3>
   <p class="jl-cap jl-cap--how">(drag across the picture)</p>
-  <div class="jl-wipe" data-wipe>
+  <div class="jl-wipe" data-wipe data-split>
     <img src="assets/jlr/dfe-hero-after.webp" srcset="assets/jlr/dfe-hero-after-sm.webp 800w, assets/jlr/dfe-hero-after.webp 1280w" sizes="(max-width:760px) 92vw, 1100px" width="1280" height="801" loading="lazy" alt="After: the Discovery shown whole, with headline, price and button underneath" />
     <img class="jl-wipe__top" src="assets/jlr/dfe-hero-before.webp" srcset="assets/jlr/dfe-hero-before-sm.webp 800w, assets/jlr/dfe-hero-before.webp 1280w" sizes="(max-width:760px) 92vw, 1100px" width="1280" height="800" loading="lazy" alt="Before: a large text panel and figures laid over the photo" />
-    <span class="jl-wipe__line" aria-hidden="true"></span><span class="jl-wipe__tag" aria-hidden="true">Before</span><span class="jl-wipe__tag jl-wipe__tag--r" aria-hidden="true">After</span>
+    <span class="split__line" aria-hidden="true"></span><span class="jl-wipe__tag" aria-hidden="true">Before</span><span class="jl-wipe__tag jl-wipe__tag--r" aria-hidden="true">After</span>
     <input type="range" min="0" max="100" value="50" aria-label="Compare before and after" />
   </div>
   <p class="jl-cap">The panel moves off the car, and the picture goes wide.</p>

@@ -25,7 +25,7 @@
   .st-sites .reel--shots .reel__card{height:240px}}
 /* the whole page, scrolled inside a desktop screen */
 .jl-desk{max-width:760px;margin-inline:auto}
-@media (max-width:760px){.jl-desk .desk__screen{aspect-ratio:4/5}.jl-desk.desk[data-scroll]{margin-bottom:58px}.jl-desk .desk__go{top:calc(100% + 12px);bottom:auto}}
+@media (max-width:760px){.jl-desk .desk__screen{aspect-ratio:4/5}}
 /* section labels, figures and captions */
 .st-m__head .jl-label{font-size:var(--fs-sm);color:var(--muted-strong);margin-bottom:-.75rem}
 .jl-fig{margin:clamp(14px,2vw,28px) auto 0}
@@ -61,7 +61,6 @@
 .jl-desks figure{margin:0}
 .jl-desks .jl-desk{max-width:none}
 .jl-desks figcaption{margin-top:.6rem;font-size:var(--fs-md);color:var(--muted-strong);text-align:center}
-.jl-desks .desk[data-scroll]{margin-bottom:0}.jl-desks .desk__go{top:auto;bottom:clamp(12px,1.8vw,24px)}
 @media (max-width:760px){.jl-desks{grid-template-columns:1fr}}
 .jl-h3{margin:clamp(2rem,4vw,3rem) 0 0;font-size:1.15rem}
 .jl-shapes{max-width:560px;display:flex;gap:clamp(.75rem,2vw,1.5rem);align-items:flex-end;margin-top:clamp(14px,2vw,28px)}
@@ -103,24 +102,15 @@
 .jl-paint.is-on .jl-paint__cover{display:block}
 .jl-paint{--x:50%}
 .jl-paint__clip{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
-.jl-paint input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
-.jl-paint:focus-within{outline:2px solid var(--ink);outline-offset:3px}
-.jl-paint:not(.is-on) :is(.jl-paint__clip,.jl-wipe__line,.jl-wipe__tag,input){display:none}
-.jl-paint,.jl-wipe{cursor:ew-resize}
-.jl-paint,.jl-wipe{touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.jl-paint img,.jl-wipe img{-webkit-user-drag:none;pointer-events:none}
+.jl-paint:not(.is-on) :is(.jl-paint__clip,.split__line,.jl-wipe__tag,input){display:none}
 .jl-range{display:flex;align-items:center;gap:.9rem;max-width:520px;margin:.75rem auto 0;font-size:var(--fs-sm);font-weight:600}
 .jl-range input{flex:1;height:44px;accent-color:var(--ink)}
 /* before and after: drag the line */
 .jl-wipe{position:relative;margin:clamp(14px,2vw,28px) 0 0;aspect-ratio:1280/801;overflow:hidden;border:1px solid var(--line);border-radius:clamp(10px,1.1vw,16px);--x:50%}
 .jl-wipe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .jl-wipe__top{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
-.jl-wipe__line{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 8px #0008} /* fixed */
-.jl-wipe__line::after{content:"‹ ›";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-weight:700;white-space:nowrap;box-shadow:0 2px 10px #0005} /* fixed */
 .jl-wipe__tag{position:absolute;left:10px;bottom:10px;padding:4px 10px;border-radius:8px;background:#111c;color:#fff;font-size:.8rem;font-weight:600} /* fixed */
 .jl-wipe__tag--r{left:auto;right:10px}
-.jl-wipe input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
-.jl-wipe:focus-within{outline:2px solid var(--ink);outline-offset:3px}
 /* My Land Rover reminders, rebuilt (brand colours, the same in both themes) */
 .rm{max-width:420px;margin:clamp(20px,3vw,36px) auto 0;background:#fff;color:#14161a;border:1px solid var(--line);border-radius:18px;overflow:hidden;text-align:left} /* fixed */
 .rm__head{margin:0;padding:1rem 1.1rem;text-transform:uppercase;letter-spacing:.06em;font-size:.85rem}
@@ -339,7 +329,7 @@
 }
 /* the picture that closes the page */
 .jl-end img{display:block;width:100%;height:auto;max-height:90vh;object-fit:cover}
-@media (max-width:760px){.jl-end img{aspect-ratio:4/5;object-position:62% 50%}}
+@media (max-width:760px){.jl-end img{aspect-ratio:1;object-position:51% 50%}}
 /* £25m+ has to fit half a 360px screen */
 /* a recording inside our iPhone: the screen's place in the render, measured */
 .jl-dev__frame{position:relative;width:100%;max-width:340px;margin-inline:auto}
@@ -412,10 +402,10 @@
 .jl-final figure{margin:0;min-width:0}
 .jl-final .jl-desk{max-width:none;margin:0}
 .page .jl-final .desk__screen{aspect-ratio:3/5}
-.jl-final .desk[data-scroll]{margin-bottom:0}
-.jl-final .desk__go{top:auto;bottom:clamp(12px,1.8vw,24px);white-space:nowrap}
 .page .jl-final figcaption{margin:2rem 0 0;text-align:center;font-size:var(--fs-md);color:var(--muted-strong)}
 @media (max-width:760px){.jl-final{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad);scroll-padding-inline:var(--pad)}.jl-final figure{flex:0 0 78%;scroll-snap-align:start}}
+/* the sideways scroller clips below the screens, so on phones the shadow has to end above the clip */
+@media (max-width:760px){.page .jl-final .desk{box-shadow:0 0 0 1px #000,0 12px 24px -12px rgba(15,14,20,.34)}} /* fixed */
 /* design system: deep cards, so the sheets can be read */
 .page .jl-ds .reel--shots .reel__card{height:clamp(340px,46vw,680px)}
 @media (max-width:760px){.page .jl-ds .reel--shots .reel__card{height:min(100vw,440px)}}

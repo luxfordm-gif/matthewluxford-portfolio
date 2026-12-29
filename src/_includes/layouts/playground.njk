@@ -462,6 +462,7 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
      it: at 66vw with 1.1rem gutters the slides sat shoulder to shoulder */
   .reel__item{padding:2.25rem 2rem;gap:var(--cap-gap);scroll-snap-align:center}
   .reel--cards .reel__card{height:min(60vw,280px)}
+  @media (max-width:380px){.reel__item{padding-inline:1.25rem}}
   .reel--shots .reel__card{height:min(46vw,220px)}
   .reel--dots{--reel-scale:var(--reel-scale-sm,.5)}
   /* landscape cards: narrow enough that the next slide peeks in */
@@ -471,13 +472,6 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 }
 /* @end-shared */
 
-/* @shared: terms-footer */
-.terms-footer{padding:clamp(3rem,6vw,5rem) var(--pad) 2rem;border-top:1px solid var(--line);max-width:var(--w-content);margin:0 auto}
-.terms-footer__bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--g-4);font-size:var(--fs-sm);color:var(--muted)}
-.terms-footer__bottom a{position:relative}
-.terms-footer__bottom a::after{content:"";position:absolute;inset:-14px 0} /* 44px to tap */
-@media (max-width:760px){.terms-footer__bottom{justify-content:center;text-align:center;gap:var(--g-5)}}
-/* @end-shared */
 </style>
 {% block styles %}{% endblock %}
 {% endblock %}
