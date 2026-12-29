@@ -1,44 +1,8 @@
 <script>
 (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // a value that eases itself up once when its block is first seen, until the visitor takes over
-  const once = (el, from, to, set) => {
-    if (still) { set(to); return; }
-    const input = el.querySelector("input") || el.parentNode.querySelector(".jl-range input");
-    let touched = false; set(from);
-    input.addEventListener("input", () => { touched = true; });
-    new IntersectionObserver(([e], io) => {
-      if (!e.isIntersecting) return; io.disconnect();
-      const t0 = performance.now();
-      const tick = (t) => { if (touched) return; const k = Math.min(1, (t - t0) / 1800), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); set(v); if (k < 1) requestAnimationFrame(tick); };
-      requestAnimationFrame(tick);
-    }, { threshold: .6 }).observe(el);
-  };
-  const drag = (el, r) => {
-    let x0 = 0, y0 = 0, on = false, live = false;
-    const set = (x) => { const b = el.getBoundingClientRect(); r.value = Math.round(Math.min(100, Math.max(0, (x - b.left) / b.width * 100))); r.dispatchEvent(new Event("input")); };
-    el.addEventListener("pointerdown", (e) => { x0 = e.clientX; y0 = e.clientY; live = true; on = false; });
-    el.addEventListener("pointermove", (e) => {
-      if (!live) return;
-      const dx = Math.abs(e.clientX - x0), dy = Math.abs(e.clientY - y0);
-      if (!on && dx > 6 && dx > dy) { on = true; el.setPointerCapture(e.pointerId); }
-      if (on) set(e.clientX);
-    });
-    el.addEventListener("pointerup", (e) => { if (live && !on && Math.hypot(e.clientX - x0, e.clientY - y0) < 6) set(e.clientX); live = false; });
-    el.addEventListener("pointercancel", () => { live = false; });
-  };
-  document.querySelectorAll("[data-wipe]").forEach((w) => {
-    const r = w.querySelector("input"), set = (v) => { w.style.setProperty("--x", v + "%"); r.value = v; };
-    r.addEventListener("input", () => w.style.setProperty("--x", r.value + "%"));
-    once(w, 92, 50, set); drag(w, r);
-  });
-  // the retouched photo: drag across to see what was painted in
-  document.querySelectorAll("[data-paint]").forEach((p) => {
-    p.classList.add("is-on");
-    const r = p.querySelector("input"), x = (v) => { p.style.setProperty("--x", v + "%"); r.value = v; };
-    r.addEventListener("input", () => p.style.setProperty("--x", r.value + "%"));
-    once(p, 92, 50, x); drag(p, r);
-  });
+  // the retouched photo stays plain without scripts; the split itself is partials/split-view.njk
+  document.querySelectorAll("[data-paint]").forEach((p) => p.classList.add("is-on"));
 
   // one photo, every crop. Photo units are 1000 × 562.5; the car's box is measured on this photo.
   const cz = document.querySelector("[data-cz]");
@@ -125,6 +89,7 @@
   }
 })();
 </script>
+{% include "partials/split-view.njk" %}
 {% include "partials/film-script.njk" %}
 <script>
 /* the film at the top runs from the start: it usually sits low on the first

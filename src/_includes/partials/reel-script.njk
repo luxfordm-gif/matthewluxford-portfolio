@@ -51,6 +51,34 @@
     reels.forEach((el) => io.observe(el));
   }
 
+  // Phones: a slide wider than the screen can't snap to the middle (the
+  // browser pins it to an edge), so shrink its picture until it fits.
+  const phone = matchMedia("(max-width:760px)");
+  const fit = () => document.querySelectorAll(".reel__track").forEach((track) => {
+    track.querySelectorAll("[data-fit]").forEach((el) => { el.style.width = el.style.height = el.style.imageRendering = ""; el.removeAttribute("data-fit"); });
+    if (!phone.matches) return;
+    const room = track.clientWidth - 2 * parseFloat(getComputedStyle(track).paddingLeft);
+    track.querySelectorAll(".reel__item").forEach((item) => {
+      const card = item.querySelector(".reel__card");
+      if (!card || item.offsetWidth <= room + 1) return;
+      const cs = getComputedStyle(item);
+      const k = (room - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2) / card.offsetWidth;
+      // card and picture shrink together, whichever of the two sets the size
+      const sizes = [card, ...card.querySelectorAll("img")].map((el) => [el, el.offsetWidth * k, el.offsetHeight * k]);
+      // (a picture still loading has no height yet: leave it, the load refits)
+      for (const [el, w, h] of sizes) { el.style.width = w + "px"; if (h) el.style.height = h + "px"; el.dataset.fit = ""; }
+      if (card.classList.contains("reel__card--pixel")) card.querySelector("img").style.imageRendering = "auto";
+    });
+  });
+  fit();
+  addEventListener("load", fit);
+  let queued = 0;
+  document.querySelectorAll(".reel__track").forEach((track) => track.addEventListener("load", () => {
+    if (!queued) queued = requestAnimationFrame(() => { queued = 0; fit(); });
+  }, true));
+  let width = innerWidth;
+  addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; fit(); } });
+
   // Drag with a mouse on desktop (touch scrolls natively). Snap is switched
   // off while dragging so the strip follows the pointer, then back on so it
   // settles on a slide. A real drag swallows the click that ends it.
