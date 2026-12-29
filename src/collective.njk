@@ -160,21 +160,19 @@ section.tools{padding-top:clamp(2.75rem,5vw,4.5rem)}
 @media (max-width:760px){
   .page .tc figcaption,.page .tc .tap__now,.page .tc .tc-sub{font-size:14.4px}
   /* carousels of mixed pictures: one frame for every slide. Tall ones are cropped
-     from the top; wide ones (listed below) sit whole on their own edge colour */
+     from the top; wide ones (listed below) sit whole at the top, on their own bottom-edge colour */
   .page .tc .tc-frame .reel .reel__item .reel__card{width:min(calc(100vw - 104px),440px);height:auto;aspect-ratio:var(--fr)}
   .page .tc .tc-frame .reel .reel__item .reel__card img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
   .tc-f-routes{--fr:8/7}
   .tc-f-pages{--fr:4/3}
   .tc-f-mail{--fr:4/5}
-  .page .tc .tc-frame .reel .reel__item .reel__card img:is([src*="route-green"],[src*="desk-about"],[src*="desk-included"],[src*="what-is-coliving"],[src*="desk-map"],[src*="desk-essentials"],[src*="desk-commute"],[src*="desk-oldoak"],[src*="desk-neighbourhood"],[src*="canary-rooms"],[src*="programme"],[src*="email-intro"],[src*="email-dream"]){object-fit:contain;object-position:50% 50%}
+  .page .tc .tc-frame .reel .reel__item .reel__card img:is([src*="route-green"],[src*="desk-about"],[src*="desk-included"],[src*="what-is-coliving"],[src*="desk-map"],[src*="desk-essentials"],[src*="desk-commute"],[src*="desk-oldoak"],[src*="desk-neighbourhood"],[src*="canary-rooms"],[src*="programme"],[src*="email-intro"],[src*="email-dream"]){object-fit:contain}
+  .page .tc .tc-frame .reel .reel__item .reel__card img:is([src*="email-intro"],[src*="email-dream"]){box-sizing:border-box;padding-top:6%}
   .page .tc .reel__card:has(img[src*="route-"]){background:#e8e8e8} /* fixed */
-  .page .tc .reel__card:has(img[src*="desk-about"]){background:linear-gradient(#c1e2bc 50%,#fff 50%)} /* fixed */
-  .page .tc .reel__card:has(img:is([src*="desk-included"],[src*="desk-map"],[src*="desk-essentials"])){background:#fff} /* fixed */
-  .page .tc .reel__card:has(img[src*="what-is-coliving"]){background:linear-gradient(#fff 50%,#e8e8e8 50%)} /* fixed */
+  .page .tc .reel__card:has(img:is([src*="desk-about"],[src*="desk-included"],[src*="desk-map"],[src*="desk-essentials"],[src*="desk-neighbourhood"],[src*="canary-rooms"])){background:#fff} /* fixed */
+  .page .tc .reel__card:has(img[src*="what-is-coliving"]){background:#e8e8e8} /* fixed */
   .page .tc .reel__card:has(img[src*="desk-commute"]){background:#033e5c} /* fixed */
   .page .tc .reel__card:has(img[src*="desk-oldoak"]){background:#181630} /* fixed */
-  .page .tc .reel__card:has(img[src*="desk-neighbourhood"]){background:linear-gradient(#072522 50%,#fff 50%)} /* fixed */
-  .page .tc .reel__card:has(img[src*="canary-rooms"]){background:linear-gradient(#bdbbb9 50%,#fff 50%)} /* fixed */
   .page .tc .reel__card:has(img:is([src*="programme"],[src*="email-"])){background:#f3eee6} /* fixed */
 }
 @media (prefers-reduced-motion:reduce){.bp__panel,.bp__shade{transition:none}.tap__spot,.menu-demo button{animation:none!important}.menu-demo__drawer,.menu-demo__list,.menu-demo__shade{transition:none}}
