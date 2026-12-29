@@ -12,7 +12,13 @@ const FIGURES = {
   "jlr.html": ["35%", "less authoring time"],
   "collective.html": ["500%", "more enquiries"],
   "lifecake.html": ["2019", "Apple\u2019s Best of"],
+  "yoppie.html": ["1", "creative in a team of nine"],
+  "jlr-products.html": ["27", "markets"],
 };
+
+// deck cards that aren't case studies, and names the automatic shortening gets wrong
+const NOT_CASES = ["play.html"];
+const LABELS = { "jlr-products.html": "JLR products" };
 
 module.exports = () => {
   const home = fs.readFileSync(path.join(__dirname, "..", "index.njk"), "utf8");
@@ -24,8 +30,9 @@ module.exports = () => {
     // short enough for a segment: "The Skate Farm" is Skate Farm, and a long name is its mark
     label = label.replace(/^The /, "").replace(/ Events$/, "");
     if (label.length > 12) label = mark;
+    label = LABELS[href] || label;
     const [fig, line] = FIGURES[href] || [year, label];
     return { label, fig, line, href: "/" + href };
-  });
+  }).filter((c) => !NOT_CASES.includes(c.href.slice(1)));
   return { cases, skills: (home.match(/class="skills__word"/g) || []).length };
 };
