@@ -421,5 +421,232 @@
     "base": "#ffffff",
     "yaw": 0,
     "pitch": 0
+  },
+  {
+    "id": "elf-browse-iphone",
+    "page": "scripts/phone/screens/elf-browse.webp",
+    "top": "#f7f2e6",
+    "topInk": "#111111",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-marker-iphone",
+    "page": "scripts/phone/screens/elf-marker.webp",
+    "top": "#f7f2e6",
+    "topInk": "#111111",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-fb-before-iphone",
+    "page": "scripts/phone/screens/elf-fb-before.webp",
+    "top": "#f7f2e6",
+    "topInk": "#111111",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "elf-fb-after-iphone",
+    "page": "scripts/phone/screens/elf-fb-after.webp",
+    "top": "#f7f2e6",
+    "topInk": "#111111",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "jlr-menu",
+    "page": "scripts/phone/screens/jlr-menu.webp",
+    "top": "#e8eaec",
+    "topInk": "#0b0f17",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "jlr-vehicles",
+    "page": "scripts/phone/screens/jlr-vehicles.webp",
+    "top": "#e8eaec",
+    "topInk": "#0b0f17",
+    "base": "#000000",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "jlr-model",
+    "page": "scripts/phone/screens/jlr-model.webp",
+    "top": "#e8eaec",
+    "topInk": "#0b0f17",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "jlr-portal-home",
+    "page": "scripts/phone/screens/jlr-portal-home.webp",
+    "top": "#ffffff",
+    "topInk": "#0b0f17",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "jlr-portal-health",
+    "page": "scripts/phone/screens/jlr-portal-health.webp",
+    "top": "#ffffff",
+    "topInk": "#0b0f17",
+    "base": "#f7f7f7",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "jlr-portal-reminders",
+    "page": "scripts/phone/screens/jlr-portal-reminders.webp",
+    "top": "#ffffff",
+    "topInk": "#0b0f17",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "jlr-hmc-start",
+    "page": "scripts/phone/screens/jlr-hmc-start.webp",
+    "top": "#ffffff",
+    "topInk": "#0b0f17",
+    "base": "#bfaa93",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "jlr-hmc-seats",
+    "page": "scripts/phone/screens/jlr-hmc-seats.webp",
+    "top": "#ffffff",
+    "topInk": "#0b0f17",
+    "base": "#e5e5e5",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "jlr-hmc-luggage",
+    "page": "scripts/phone/screens/jlr-hmc-luggage.webp",
+    "top": "#ffffff",
+    "topInk": "#0b0f17",
+    "base": "#e5e5e5",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "jlr-hmc-engine",
+    "page": "scripts/phone/screens/jlr-hmc-engine.webp",
+    "top": "#ffffff",
+    "topInk": "#0b0f17",
+    "base": "#e5e5e5",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "jlr-blank",
+    "page": "scripts/phone/screens/jlr-blank.webp",
+    "top": "#ffffff",
+    "topInk": "#0b0f17",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "lifecake-home-iphone",
+    "page": "scripts/phone/screens/lifecake-home.webp",
+    "top": "#ffffff",
+    "topInk": "#000",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "lifecake-detail-iphone",
+    "page": "scripts/phone/screens/lifecake-detail.webp",
+    "top": "#383838",
+    "topInk": "#fff",
+    "base": "#3a3a3a",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "lifecake-info-iphone",
+    "page": "scripts/phone/screens/lifecake-info.webp",
+    "top": "#302927",
+    "topInk": "#fff",
+    "base": "#262626",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "lifecake-menu-iphone",
+    "page": "scripts/phone/screens/lifecake-menu.webp",
+    "top": "#1f1f1f",
+    "topInk": "#fff",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "lifecake-video-iphone",
+    "page": "scripts/phone/screens/lifecake-video.webp",
+    "top": "#000000",
+    "topInk": "#fff",
+    "base": "#000000",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "lifecake-edit-iphone",
+    "page": "scripts/phone/screens/lifecake-edit.webp",
+    "top": "#ffffff",
+    "topInk": "#000",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "lifecake-blank-iphone",
+    "page": "scripts/phone/screens/lifecake-blank.webp",
+    "top": "#ffffff",
+    "topInk": "#000",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "lifecake-comments-iphone",
+    "page": "scripts/phone/screens/lifecake-comments.webp",
+    "top": "#ffffff",
+    "topInk": "#000",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "lifecake-treasure-ios-iphone",
+    "page": "scripts/phone/screens/lifecake-treasure-ios.webp",
+    "top": "#ffffff",
+    "topInk": "#000",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "lifecake-blank-pixel",
+    "page": "scripts/phone/screens/lifecake-android.webp",
+    "top": "#ffffff",
+    "topInk": "#000",
+    "base": "#ffffff",
+    "yaw": 0,
+    "pitch": 0,
+    "device": "pixel",
+    "metal": 11842744
   }
 ]

@@ -10,7 +10,7 @@ fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@1,300..500&family=Inter:wg
 accent: "#0d0d0d"
 accent2: "#a7c1b1"
 headVariant: "split"
-caseTitle: "Reps"
+caseTitle: "Reps."
 caseLead: "Reps is a training app I designed and built for myself. It turns my coach’s PDF into days I can train from, and it’s become <strong>the thing I open every session</strong>."
 meta:
   role: "Design &amp; build"
@@ -38,13 +38,9 @@ next:
 @media (max-width:760px){.rp .rp-film{aspect-ratio:468/900;width:min(100%,340px);margin-inline:auto}}
 .rp .cs-big dt{max-width:14ch}
 @media (min-width:761px){.rp .cs-why{grid-template-columns:repeat(3,1fr)}}
-.rp .cs-visit{padding-bottom:var(--cs-sec)} /* room above the next-project rule */
 .rp-hero img{object-position:50% 8%} /* very wide screens keep the logo */
-/* Reps is black and white: the plain black button */
-.page .rp .cs-btn{background:var(--ink);border:2px solid var(--ink);color:var(--bg);box-shadow:none}
 /* as roomy as the Skate Farm’s phone carousel: space above the phone and before its label */
 .page .rp .reel__item:has(.phone){padding-top:clamp(3.5rem,5.5vw,6rem);gap:clamp(3rem,4.5vw,4.5rem);padding-bottom:clamp(2rem,2.5vw,2.5rem)}
-.page .rp .cs-btn:hover{transform:none;opacity:.85}
 /* the loop: a black stage, plain type */
 .lp{position:relative;height:clamp(600px,62vw,840px);background:#000;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none} /* fixed */
 .lp canvas{position:absolute;inset:0 0 14rem;width:100%;height:calc(100% - 14rem);display:block;touch-action:pan-y}
@@ -83,7 +79,7 @@ next:
 .lp.is-off .lp-list{position:static;width:auto;height:auto;clip-path:none;margin:0}
 @media (max-width:1100px){
   .lp-hint{display:none}
-  .lp-count .lp-hint-sm{display:block}
+  .lp-count .lp-hint-sm{display:none} /* it ran into the loop's labels */
   .lp canvas{inset:7rem 0 15rem;height:calc(100% - 22rem)}
   .lp-labels{inset:7rem 0 15rem}
   .lp{height:clamp(720px,100vw,900px)}

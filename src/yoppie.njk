@@ -1,0 +1,878 @@
+---
+title: "Yoppie · Case Study — Matthew Luxford"
+description: "Booked for a week of emails, I stayed a year and rebranded Yoppie: brand guidelines, website, shop, product quiz and emails."
+canonical: "https://matthewluxford.co.uk/yoppie.html"
+ogType: "article"
+ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
+ogImageAlt: "Yoppie case study by Matthew Luxford"
+fonts: "Inter:wght@400;500;600;700;800&family=Fraunces:ital,wght@0,400;1,300..500"
+accent: "#055671"
+accent2: "#8148ff"
+headVariant: "split"
+caseTitle: "Yoppie."
+caseLead: "I was booked for a week of emails. <strong>I stayed a year and rebranded the company</strong>, then designed a shop and a quiz to help people choose, as the only creative in a team of nine."
+meta:
+  role: "Head of Design & Creative"
+  timeline: "2021 – 2022"
+  scope: "Brand · Email · Web · Design system"
+tools: ["figma", "webflow", "shopify", "principle", "photoshop", "illustrator"]
+emails:
+  - { file: "email-1", cap: "Welcome" }
+  - { file: "email-2", cap: "Edit your box" }
+  - { file: "email-3", cap: "Summer" }
+  - { file: "email-4", cap: "Gift ideas" }
+  - { file: "email-5", cap: "Birthday" }
+  - { file: "email-6", cap: "Order on its way" }
+brandPages:
+  - { file: "brand-1", cap: "The logo" }
+  - { file: "brand-2", cap: "Clear space" }
+  - { file: "brand-3", cap: "Colourways" }
+  - { file: "brand-4", cap: "Stickers" }
+  - { file: "brand-5", cap: "Palette" }
+  - { file: "brand-6", cap: "In proportion" }
+  - { file: "brand-7", cap: "Gradients" }
+  - { file: "brand-8", cap: "Type" }
+next:
+  slug: "collective.html"
+  title: "The Collective."
+---
+{% extends "layouts/case.njk" %}
+
+{% block pageStyles %}
+{{ super() }}
+{% include "partials/case-story.njk" %}
+<style>
+.st-hero .film{aspect-ratio:16/9}
+.st.st-hero .film img,.st.st-hero .film video{object-position:50% 0}
+/* the green runs edge to edge; the film is sized so its outer phones sit on the text column (they fill 91.3% of its width) */
+.st.st-hero{max-width:none;padding:0;overflow:hidden;background:#ddf3e7} /* fixed */
+@media (min-width:761px){
+  .st.st-hero .film{width:calc((min(100vw, var(--w-content)) - 2 * var(--pad)) / .913);max-width:none;max-height:none;left:50%;transform:translateX(-50%);border-radius:0;background:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)} /* fixed */
+}
+.yp-strip .reel__card img{height:100%;width:auto}
+.yp-shot img{display:block;width:100%;height:auto;border-radius:clamp(14px,1.6vw,22px);border:1px solid var(--line)}
+.yp-emails .reel--shots .reel__card{height:clamp(420px,46vw,640px);overflow:hidden}
+.yp-emails .reel--shots .reel__card img{height:auto;width:clamp(240px,23vw,320px)}
+
+/* product cards: the hover effect from the handover notes */
+/* the shop's product cards, built as cards so the hover moves type and colour, not two flat pictures */
+.yp-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(.6rem,1.4vw,1.25rem);margin-top:clamp(.75rem,1.6vw,1.5rem)}
+.yp-card{display:flex;flex-direction:column;padding:.75rem .75rem 1rem;border:0;border-radius:22px;cursor:pointer;text-align:left;font-family:inherit;background:#fff;color:#333;transition:box-shadow .45s ease,transform .5s cubic-bezier(.23,1,.32,1)} /* fixed */
+.yp-card__art{display:block;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#f8f8f8} /* fixed */
+.yp-card__art img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.23,1,.32,1)}
+.yp-card__name{margin:.85rem .1rem 0;font-size:1.3rem;font-weight:500;letter-spacing:-.01em;line-height:1.2;transition:color .3s ease}
+.yp-card__price{margin:.15rem .1rem 0;font-size:1rem;font-weight:600;transition:color .3s ease}
+.yp-card__row{display:flex;flex:1;align-items:flex-end;justify-content:space-between;gap:.75rem;margin:.6rem .1rem 0}
+.yp-card__desc{font-size:.95rem;line-height:1.45;color:#666;transition:color .3s ease} /* fixed */
+.yp-card__go{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid #ddd;transition:background .3s ease,border-color .3s ease,color .3s ease} /* fixed */
+.yp-card__go svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s cubic-bezier(.23,1,.32,1)}
+.yp-card:focus-visible{box-shadow:0 22px 40px -24px rgba(0,0,0,.35);transform:translateY(-4px)} /* fixed */
+.yp-card:focus-visible .yp-card__art img{transform:scale(1.06)}
+.yp-card:focus-visible .yp-card__name,.yp-card:focus-visible .yp-card__price{color:#7a3df5} /* fixed */
+.yp-card:focus-visible .yp-card__desc{color:#1a1a1a} /* fixed */
+.yp-card:focus-visible .yp-card__go{background:#7a3df5;border-color:#7a3df5;color:#fff} /* fixed */
+.yp-card:focus-visible .yp-card__go svg{transform:translateX(2px)}
+.yp-card.is-on{box-shadow:0 22px 40px -24px rgba(0,0,0,.35);transform:translateY(-4px)} /* fixed */
+.yp-card.is-on .yp-card__art img{transform:scale(1.06)}
+.yp-card.is-on .yp-card__name,.yp-card.is-on .yp-card__price{color:#7a3df5} /* fixed */
+.yp-card.is-on .yp-card__desc{color:#1a1a1a} /* fixed */
+.yp-card.is-on .yp-card__go{background:#7a3df5;border-color:#7a3df5;color:#fff} /* fixed */
+.yp-card.is-on .yp-card__go svg{transform:translateX(2px)}
+@media (hover:hover){
+.yp-card:hover{box-shadow:0 22px 40px -24px rgba(0,0,0,.35);transform:translateY(-4px)} /* fixed */
+.yp-card:hover .yp-card__art img{transform:scale(1.06)}
+.yp-card:hover .yp-card__name,.yp-card:hover .yp-card__price{color:#7a3df5} /* fixed */
+.yp-card:hover .yp-card__desc{color:#1a1a1a} /* fixed */
+.yp-card:hover .yp-card__go{background:#7a3df5;border-color:#7a3df5;color:#fff} /* fixed */
+.yp-card:hover .yp-card__go svg{transform:translateX(2px)}
+}
+@media (max-width:1100px){.yp-cards{grid-template-columns:1fr 1fr}}
+/* one and a bit on phones, so the type stays readable */
+@media (max-width:760px){.yp-cards{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 0 30px;margin-bottom:-30px}.yp-card{scroll-snap-align:start}}
+.yp-heroes > .st:last-child{margin-top:clamp(1.5rem,3vw,2.5rem)}
+@media (prefers-reduced-motion:reduce){.yp-step.is-on,.yp-box li,.yp-quiz .yp-step .yp-drop .l,.yp-quiz .yp-step .yp-drop .w{animation:none!important}.yp-card,.yp-card *,.yp-quiz__prog,.yp-opt i{transition:none}}
+
+/* Create your plan, playable. The product's own colours in both themes. */
+.yp-quiz{
+  max-width:560px;margin:0 auto;border-radius:24px;overflow:hidden;
+  background:#fff;color:#1a1a1a; /* fixed */
+  border:1px solid var(--line);box-shadow:0 30px 60px -40px rgba(0,0,0,.35); /* fixed */
+}
+.yp-quiz__bar{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border-bottom:1px solid #e7e7e7;font-size:.85rem} /* fixed */
+.yp-quiz__logo{font-weight:800;letter-spacing:.28em;color:#055671} /* fixed */
+.yp-quiz__prog{height:3px;background:#ff002f;width:20%;transition:width .5s cubic-bezier(.23,1,.32,1)} /* fixed */
+.yp-step{display:none;box-sizing:border-box;height:560px;padding:clamp(1.75rem,5vw,2.25rem) 1.25rem 1.5rem;text-align:center}
+.yp-step.is-on{display:flex;flex-direction:column;align-items:center;animation:yp-in .45s cubic-bezier(.23,1,.32,1)}
+@keyframes yp-in{from{opacity:0;transform:translateY(10px)}}
+.yp-step h3{margin:0 0 .5rem;font:italic 400 2.4rem/1.05 "Fraunces",serif;outline:none}
+.yp-step p{margin:0 0 1.5rem;font-size:.95rem;line-height:1.5;color:#555;max-width:34ch} /* fixed */
+.yp-opts{display:flex;flex-wrap:wrap;justify-content:center;gap:.9rem}
+.yp-opt{border:0;background:none;padding:0;cursor:pointer;font:600 .8rem/1.3 "Inter",sans-serif;color:#1a1a1a;width:88px} /* fixed */
+.yp-opt i{display:block;width:76px;height:76px;margin:0 auto .5rem;border-radius:50%;background:#f6f6f6;border:3px solid transparent;transition:border-color .25s,transform .35s cubic-bezier(.23,1,.32,1)} /* fixed */
+.yp-opt i img{width:100%;height:100%;padding:6px;box-sizing:border-box}
+.yp-opt i img + img,.yp-opt[aria-pressed="true"] i img{display:none}
+.yp-opt[aria-pressed="true"] i img + img{display:inline}
+.yp-opt[aria-pressed="true"] i{border-color:#ff002e;transform:scale(1.06)} /* fixed */
+.yp-opts.is-text{flex-direction:column;width:100%;max-width:260px}
+.yp-opts.is-text .yp-opt{width:auto;padding:.85rem 1rem;border:2px solid #e7e7e7;border-radius:999px;font-size:.95rem} /* fixed */
+.yp-opts.is-text .yp-opt[aria-pressed="true"]{border-color:#ff002e;color:#ff002e} /* fixed */
+.yp-step .yp-say{min-height:2.8em;margin:1.25rem 0}
+.yp-nav{display:flex;gap:1rem;align-items:center;margin-top:auto}
+.yp-go{border:0;border-radius:999px;padding:.85rem 1.75rem;font:600 .95rem "Inter",sans-serif;cursor:pointer;background:#ff002f;color:#fff} /* fixed */
+.yp-back{border:0;background:none;cursor:pointer;font-size:1.2rem;color:#1a1a1a;width:44px;height:44px} /* fixed */
+.yp-box{width:100%;max-width:400px;list-style:none;margin:0 0 1rem;padding:0;text-align:left}
+.yp-box li{display:grid;grid-template-columns:56px 1fr auto;gap:.9rem;align-items:center;padding:.6rem 0;border-top:1px solid #e7e7e7;font-size:.95rem;font-weight:600;animation:yp-in .5s both} /* fixed */
+.yp-box li:nth-child(2){animation-delay:.1s}.yp-box li:nth-child(3){animation-delay:.2s}
+.yp-box img{width:56px;height:56px;object-fit:contain}
+.yp-step .yp-total{display:flex;justify-content:space-between;width:100%;max-width:400px;font-weight:700;margin:0 0 1.25rem;color:#1a1a1a} /* fixed */
+.yp-built{padding-top:var(--cs-sec,clamp(2.5rem,5vw,4rem))}
+.yp-hint{font-size:var(--fs-sm);color:var(--muted-strong);margin:-1rem 0 1.5rem}
+
+.yp-phones.is-four{grid-template-columns:repeat(4,1fr);max-width:1100px}
+@media (max-width:760px){.yp-phones.is-four{grid-template-columns:1fr 1fr}}
+.yp-phones{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.6rem,1.4vw,1.25rem);max-width:820px;margin:0 auto}
+.yp-phones figure{margin:0}
+.yp-phones img{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--line)}
+.st.st-quote{text-align:center}
+.st.yp-range{padding-bottom:var(--yp-sec)}
+.yp-range img{display:block;width:100%;height:auto;border-radius:16px}
+.st.st-quote p{margin-inline:auto;text-wrap:balance}
+.st.st-quote p.yp-done{max-width:46ch;margin:1.25rem auto 0;font-size:1.125rem;font-weight:400;letter-spacing:0;line-height:1.55}
+@media (max-width:760px){
+  .st.st-hero .film{aspect-ratio:16/9}
+  .yp-strip .reel__card{height:auto}
+  .yp-strip .reel__card img{width:78vw;height:auto}
+}
+
+/* design QA, 29 Dec 2026: one gap between sections (88px desktop, 72px phone) and no lines
+   between them; a line belongs to content (the reels, the before and after) */
+.page{--yp-sec:clamp(4.5rem,7vw,7rem)}
+section.st-m{padding-top:calc(var(--yp-sec) / 2);padding-bottom:calc(var(--yp-sec) / 2)}
+section.st-m:has(> .reel:last-child){padding-bottom:0}
+section.st-m.yp-emails,section.st-m:has(> .reel:last-child) + section.st-m{padding-top:var(--yp-sec)}
+main,.page{overflow-x:clip}
+.yp-order + .yp-phones{margin-top:clamp(2.5rem,5vw,4rem)}
+
+/* longer page: grids of work */
+.yp-grid{display:grid;gap:clamp(.6rem,1.4vw,1.25rem);margin-top:clamp(.6rem,1.4vw,1.25rem)}
+.yp-grid img{display:block;width:100%;height:auto;border-radius:clamp(10px,1.2vw,18px);border:1px solid var(--line)}
+.yp-grid.is-two{grid-template-columns:1fr 1fr;align-items:start}
+.yp-grid.is-posts{grid-template-columns:repeat(4,1fr)}
+.yp-grid.is-pages{grid-template-columns:repeat(3,1fr)}
+.yp-grid.is-pages img{aspect-ratio:9/16;object-fit:cover;object-position:top}
+.yp-grid + .yp-grid,.yp-shot + .yp-grid,.yp-grid + .yp-shot,.yp-grid + .desk,.desk + .yp-grid,.yp-shot + .yp-phones,.yp-grid + .yp-phones{margin-top:clamp(.75rem,1.6vw,1.5rem)}
+.yp-cardreel .reel__card img{width:clamp(220px,24vw,330px);height:auto}
+.yp-heroes .reel__card img{width:clamp(320px,52vw,760px);height:auto}
+.yp-phones.is-one{grid-template-columns:1fr;max-width:300px}
+.yp-phones.is-two{grid-template-columns:1fr 1fr;max-width:620px}
+.yp-phones figcaption,.yp-cap{margin-top:var(--cap-gap);text-align:center}
+.page .st figcaption,.page .reel__cap,.page .yp-phones figcaption,.page .yp-cap{font-size:15px;color:var(--muted-strong)}
+@media (max-width:760px){.page .st figcaption,.page .reel__cap,.page .yp-phones figcaption,.page .yp-cap{font-size:14.4px}}
+.yp-phones-only{display:none}
+.st-reel.yp-heroes .reel__card,.st-reel.yp-heroes .reel--shots .reel__card{height:auto}
+.st-reel.yp-emails .reel--shots .reel__card{cursor:pointer;align-self:flex-start;transition:height .6s cubic-bezier(.23,1,.32,1);position:relative}
+/* before and after, side by side: the old screen, then the new one in a phone you can use */
+.yp-ba{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(1.5rem,5vw,5rem);align-items:start;margin-top:clamp(2rem,4vw,3rem)}
+.yp-ba__label{margin:0;padding-top:1rem;border-top:2px solid var(--line);font-size:1.75rem;letter-spacing:-.02em;line-height:1.1}
+.yp-ba__label.is-after{border-top-color:var(--ink)}
+.yp-ba__line{margin:.35rem 0 1.25rem;color:var(--muted-strong);line-height:1.45;min-height:2.9em}
+.yp-before{margin:0}
+.yp-before img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line)}
+.yp-ba__list{list-style:none;margin:1.25rem 0 0;padding:0}
+.yp-ba__list li{padding:.6rem 0;font-size:1.125rem}
+.yp-handset{box-sizing:border-box;width:100%;max-width:300px;margin:0 auto;padding:10px;border-radius:52px;background:#111;box-shadow:0 30px 60px -34px rgba(0,0,0,.5)} /* fixed */
+.yp-handset__screen{border-radius:42px;overflow:hidden;background:#fff;color:#111} /* fixed */
+.yp-handset__status{display:flex;justify-content:space-between;align-items:center;padding:10px 22px 0 28px;font-size:.85rem;font-weight:700}
+.yp-handset__status i{width:82px;height:24px;border-radius:14px;background:#111} /* fixed */
+.yp-handset__status svg{width:54px;height:10px;fill:currentColor}
+.yp-handset .yp-step{padding-top:1.75rem}
+.yp-handset .yp-quiz{max-width:none;border:0;border-radius:0;box-shadow:none;padding-bottom:8px}
+/* the answers are a carousel, as designed: the chosen one sits in the middle and both edges fade */
+.yp-handset .yp-step{height:500px;padding:1.5rem 1rem 1.25rem}
+.yp-handset .yp-step h3{font-size:2.05rem}
+.yp-handset .yp-opts:not(.is-text){position:relative;box-sizing:border-box;width:100%;flex:none;flex-wrap:nowrap;justify-content:flex-start;gap:.5rem;padding:6px calc(50% - 44px);overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent)} /* fixed */
+.yp-handset .yp-opts:not(.is-text)::-webkit-scrollbar{display:none}
+.yp-handset .yp-opts:not(.is-text) .yp-opt{flex:none;width:88px;scroll-snap-align:center}
+/* the main button stays centred whether or not Back shows */
+.yp-handset .yp-nav{position:relative;width:100%;justify-content:center}
+.yp-handset .yp-back{position:absolute;left:0}
+/* the quiz ends on the same basket as the site */
+.yp-handset .yp-plan{padding-top:0;text-align:left;align-items:stretch}
+.yp-handset .yp-plan::before{content:"Free shipping when you subscribe";flex:none;margin:0 -1rem .9rem;padding:.45rem;background:#c9f2e0;color:#191919;font-size:.68rem;font-weight:700;text-align:center} /* fixed */
+.yp-handset .yp-plan h3{margin:0 0 .5rem;font:400 1.6rem/1.1 "Inter",sans-serif;letter-spacing:-.02em}
+.yp-handset .yp-plan p[data-sum]{margin:0 0 .25rem;max-width:none;font-size:.85rem;font-weight:700;color:#191919} /* fixed */
+.yp-handset .yp-plan .yp-box{margin:0 0 .75rem;padding:0;border:0}
+.yp-handset .yp-plan .yp-box li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:.75rem;row-gap:.2rem;align-items:center;padding:.4rem 0;border:0}
+.yp-handset .yp-plan .yp-box img{grid-row:1 / 3;width:56px;height:56px;box-sizing:border-box;padding:5px;border-radius:9px;object-fit:contain}
+.yp-handset .yp-plan .yp-box li > span:nth-of-type(1){grid-column:2 / 4;font-size:.84rem;font-weight:600;line-height:1.25}
+.yp-handset .yp-plan .yp-box small{display:block;font-size:.72rem;font-weight:400;color:#6b6b6b} /* fixed */
+.yp-handset .yp-plan .yp-qty{grid-column:2;justify-self:start;display:flex;align-items:center;gap:.35rem}
+.yp-handset .yp-plan .yp-qty button{width:24px;height:24px;border:0;background:none;padding:0;font-size:.95rem}
+.yp-handset .yp-plan [data-price]{grid-column:3;justify-self:end;font-size:.82rem;font-weight:400}
+.yp-handset .yp-plan .yp-freq button{border-width:1px;border-radius:6px}
+.yp-handset .yp-plan .yp-total{max-width:none;margin:0 0 .5rem;padding-top:.6rem;border-top:1px solid #d9d9d9;color:#055671;align-items:center} /* fixed */
+.yp-handset .yp-plan .yp-total span:last-child{font-size:1.45rem}
+.yp-handset .yp-plan .yp-go{width:100%;background:#8148ff;border-color:#8148ff} /* fixed */
+@media (max-width:900px){.yp-ba{grid-template-columns:1fr;gap:3rem}.yp-ba > div{width:100%;max-width:560px;margin:0 auto}.yp-ba__line{min-height:0}}
+.yp-phonedesk{max-width:300px;margin-left:auto;margin-right:auto}
+.desk.yp-phonedesk .desk__screen{aspect-ratio:9/17}
+.yp-zoom{overflow-x:auto;scrollbar-width:thin;border-radius:clamp(10px,1.2vw,18px)}
+.yp-flips{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(.6rem,1.4vw,1.25rem)}
+.yp-flip{padding:0;border:0;background:none;cursor:pointer;perspective:900px}
+.yp-flip span{display:grid;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.23,1,.32,1)}
+.yp-flip img{grid-area:1/1;width:100%;height:auto;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.yp-flip img + img{transform:rotateY(180deg)}
+.yp-flip[aria-pressed="true"] span{transform:rotateY(180deg)}
+@media (hover:hover){.yp-flip:hover span{transform:rotateY(12deg)}.yp-flip[aria-pressed="true"]:hover span{transform:rotateY(168deg)}}
+.yp-seg{display:flex;flex-wrap:wrap;gap:4px;width:max-content;max-width:100%;margin:0 0 1.25rem;padding:4px;border:1px solid var(--line);border-radius:999px}
+.yp-seg button{min-height:44px;padding:0 1.1rem;border:0;border-radius:999px;background:none;color:var(--ink);font-family:inherit;font-size:1rem;font-weight:600;cursor:pointer;transition:background var(--dur) ease,color var(--dur) ease}
+.yp-seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.yp-switch .desk__screen{display:grid;align-content:start}
+.yp-switch picture{grid-area:1/1;opacity:0;transition:opacity .5s ease}
+.yp-switch picture.is-on{opacity:1}
+.yp-menu{border-radius:clamp(14px,1.6vw,22px);overflow:hidden;border:1px solid var(--line);background:#fff;color:#1a1a1a} /* fixed */
+.yp-menu__bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.75rem;padding:.5rem 1.25rem;background:#c7f0df} /* fixed */
+.yp-menu__bar button{justify-self:start;min-height:44px;padding:0;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;font-family:inherit;font-size:.95rem;font-weight:600;color:#055671} /* fixed */
+.yp-menu__bar button[aria-expanded="true"]{border-color:#055671} /* fixed */
+.yp-menu__logo{font-weight:800;letter-spacing:.28em;color:#055671} /* fixed */
+.yp-menu__cta{justify-self:end;padding:.5rem 1rem;border-radius:999px;background:#8148ff;color:#fff;font-size:.8rem;font-weight:600;text-align:center} /* fixed */
+.yp-menu__drop{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.23,1,.32,1)}
+.yp-menu.is-open .yp-menu__drop{grid-template-rows:1fr}
+.yp-menu__inner{overflow:hidden;display:grid;grid-template-columns:1fr 2fr}
+.yp-menu__list{display:flex;flex-direction:column;align-items:flex-start;padding:1.25rem}
+.yp-menu__list b{font-size:.85rem;margin-bottom:.5rem}
+.yp-menu__list button{min-height:44px;padding:0;border:0;background:none;cursor:pointer;font-family:inherit;font-size:1rem;font-weight:400;color:#555;transition:color .25s,transform .35s cubic-bezier(.23,1,.32,1)} /* fixed */
+.yp-menu__list button[aria-pressed="true"]{color:#8148ff;font-weight:600;transform:translateX(8px)} /* fixed */
+.yp-menu__show{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.25rem;background:#f4fbf8} /* fixed */
+.yp-menu__show img{height:clamp(150px,24vw,300px);width:100%;object-fit:contain;transition:opacity .25s ease,transform .45s cubic-bezier(.23,1,.32,1)}
+.yp-menu__show img.is-out{opacity:0;transform:translateY(8px)}
+.yp-menu__show p{margin:.75rem 0 0;font-size:.9rem;text-align:center}
+@media (max-width:760px){.yp-menu__cta{font-size:.7rem;padding:.4rem .6rem}.yp-menu__inner{grid-template-columns:1fr 1fr}}
+.yp-qty{display:flex;align-items:center;gap:.25rem}
+.yp-qty button{width:32px;height:32px;border:1px solid #e7e7e7;border-radius:50%;background:none;cursor:pointer;color:#1a1a1a} /* fixed */
+.yp-box li{grid-template-columns:44px 1fr auto 3.4rem;gap:.7rem;padding:.4rem 0;font-size:.9rem}
+.yp-box img{width:44px;height:44px}
+.yp-quiz .yp-freq{flex-wrap:nowrap;width:100%;max-width:400px;gap:.3rem}
+.yp-quiz .yp-freq button{flex:1;padding:0 .2rem;white-space:nowrap;font-size:.75rem}
+/* page buttons: one label style */
+.page .desk__go,.page .yp-map__more,.next .next__cta{font-size:1rem;font-weight:600}
+@media (max-width:760px){.yp-seg button{padding:0 .7rem}}
+@media (max-width:420px){.yp-seg button{padding:0 .55rem;font-size:.875rem}}
+/* small controls keep their look and get a 44px hit area */
+.yp-gal__arrow::after,.yp-gal__thumb::after,.yp-qty button::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+.yp-gal__thumb{position:relative}
+.yp-qty button{position:relative}
+/* the flow drops fill up to their level */
+.yp-drop .l{transform:translateY(var(--y));}
+.yp-drop .w{fill:#ff002e} /* fixed */
+.yp-drop .o{fill:none;stroke:#939393;stroke-width:2.5} /* fixed */
+.yp-opt[aria-pressed="true"] .yp-drop .o{stroke:#ff002e} /* fixed */
+.yp-quiz.is-seen .yp-step.is-on .yp-drop .l{animation:yp-fill 1.4s cubic-bezier(.3,.7,.2,1) var(--d) both}
+.yp-quiz.is-seen .yp-step.is-on .yp-drop .w{animation:yp-wave 1.4s cubic-bezier(.3,.7,.2,1) var(--d) both}
+@keyframes yp-fill{from{transform:translateY(102px)}}
+@keyframes yp-wave{from{transform:translateX(-44px)}}
+.yp-opt i svg{width:100%;height:100%}
+.yp-freq{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin:0 0 1.25rem}
+.yp-freq button{min-height:40px;padding:0 .9rem;border:2px solid #e7e7e7;border-radius:999px;background:none;cursor:pointer;font-family:inherit;font-size:.8rem;font-weight:600;color:#1a1a1a} /* fixed */
+.yp-freq button[aria-pressed="true"]{border-color:#ff002e;color:#ff002e} /* fixed */
+.js-rise > *{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .8s cubic-bezier(.23,1,.32,1)}
+.js-rise.is-in > *{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.yp-flip span,.yp-menu__drop,.yp-switch picture,.yp-menu__show img{transition:none}}
+@media (max-width:760px){
+  .yp-flips{grid-template-columns:1fr 1fr}
+  .yp-grid.is-two{grid-template-columns:1fr}
+  .yp-grid.is-posts{grid-template-columns:repeat(3,1fr);gap:4px}
+  .yp-grid.is-posts img{border-radius:8px}
+  .yp-grid.is-pages{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:74%;overflow-x:auto;scroll-snap-type:x mandatory}
+  .yp-grid.is-pages > *{scroll-snap-align:start}
+  .yp-heroes .reel__card img{width:86vw}
+  .yp-cardreel .reel__card img{width:62vw}
+  .yp-wide-only{display:none!important}
+  .desk.yp-phonedesk.yp-phones-only{display:block}
+  .desk.yp-switch{max-width:300px;margin-left:auto;margin-right:auto}
+  .desk.yp-switch .desk__screen{aspect-ratio:9/16}
+  .yp-zoom img{width:760px;max-width:none}
+  .yp-phones:not(.is-one):not(.is-two){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .yp-phones:not(.is-one):not(.is-two) > *{scroll-snap-align:center}
+  .yp-opts:not(.is-text){gap:.6rem}
+  .yp-opt{width:78px}
+  .yp-phones.yp-phones-only{display:grid}
+  .yp-phones.is-one.yp-phones-only{max-width:280px}
+}
+
+/* no rule straight under the tool icons: it read as a stray line */
+section.st-m.yp-emails::before{display:none}
+/* separate pieces of work get one clear gap between them; last so it beats the older spacing rules */
+section.st-m{--yp-gap:clamp(2rem,4.5vw,4rem)}
+section.st-m .yp-flips + .yp-grid,section.st-m .yp-grid + .yp-grid,section.st-m .yp-grid + .yp-phones,section.st-m .yp-shot + .yp-phones,section.st-m .desk + .yp-phones,section.st-m .yp-phones + .yp-hint,section.st-m .yp-phones.is-two + div,section.st-m .reel + .st,section.st-m > .st + .st{margin-top:var(--yp-gap)}
+
+/* the product page's picture gallery works: it sits exactly over the one in the screenshot (positions measured from tools/yoppie/screens) */
+.yp-live{position:relative}
+.yp-live > img{display:block;width:100%;height:auto}
+.yp-gal{position:absolute;container-type:inline-size;overflow:hidden;touch-action:pan-y;cursor:grab;background:radial-gradient(70% 60% at 50% 45%,#eef8ef,#f6fbe0)} /* fixed */
+/* runs to the edge of the screen, over the page margin, so no white strip sits beside the photo */
+.yp-gal.is-desk{left:1px;top:9.858%;width:calc(49.93% - 1px);height:67.887%}
+.yp-gal.is-phone{left:0;top:23.77%;width:100%;height:40.15%}
+.yp-gal__track{display:flex;height:100%;transition:transform .55s cubic-bezier(.23,1,.32,1)}
+.yp-gal__slide{flex:none;width:100%;height:100%;position:relative}
+.yp-gal__slide img{position:absolute;left:50%;transform:translateX(-50%);top:7.96%;height:59.7%;width:auto;max-width:none;border:0;border-radius:0;filter:drop-shadow(14px 20px 22px rgba(20,60,40,.18));user-select:none} /* fixed */
+.yp-gal.is-phone .yp-gal__slide img{top:7.4%;height:66.9%}
+.yp-gal .yp-gal__slide.is-photo img{left:0;top:0;transform:none;width:100%;height:100%;object-fit:cover;filter:none}
+.yp-gal__arrow{position:absolute;top:35.8%;display:grid;place-items:center;width:max(32px,5.83cqw);height:max(32px,5.83cqw);padding:0 0 .15em;border:1px solid #191919;border-radius:.7cqw;background:#fff;color:#8148ff;font:700 max(18px,3.4cqw)/1 "Inter",sans-serif;cursor:pointer;transition:background .25s,color .25s} /* fixed */
+.yp-gal__arrow.is-prev{left:6.5%}
+.yp-gal__arrow.is-next{right:6.5%}
+.yp-gal__arrow:hover,.yp-gal__arrow:focus-visible{background:#8148ff;color:#fff} /* fixed */
+.yp-gal.is-phone .yp-gal__arrow{display:none}
+.yp-gal__thumbs{position:absolute;left:0;right:0;bottom:4.4%;display:flex;justify-content:center;gap:2.56cqw}
+.yp-gal__thumb{width:8.53cqw;height:8.53cqw;padding:0;border:2px solid transparent;border-radius:1.7cqw;background:#fff;box-shadow:0 10px 16px rgba(0,0,0,.1);cursor:pointer;transition:border-color .25s} /* fixed */
+.yp-gal__thumb img{display:block;width:100%;height:100%;object-fit:contain;padding:8%;box-sizing:border-box;border:0;border-radius:inherit}
+.yp-gal__thumb.is-photo img{object-fit:cover;padding:0}
+.yp-gal__thumb[aria-pressed="true"]{border-color:#8148ff} /* fixed */
+.yp-gal.is-phone .yp-gal__thumbs{bottom:5.5%;gap:3.73cqw}
+.yp-gal.is-phone .yp-gal__thumb{width:12.8cqw;height:12.8cqw;border-radius:3.2cqw}
+@media (prefers-reduced-motion:reduce){.yp-gal__track{transition:none}}
+
+/* sitemap */
+.yp-map{container-type:inline-size;grid-column:1/-1;min-width:0;padding:clamp(1rem,2.5vw,2rem);border:1px solid var(--line);border-radius:16px;background:var(--paper);font-size:.8125rem;line-height:1.4;text-align:left}
+.yp-map ul{margin:0;padding:0;list-style:none}
+.yp-map p{margin:0}
+.yp-map h3{margin:0 0 .75rem;font-size:.9375rem;letter-spacing:0}
+.yp-map__node{padding:.6em .5em;border:1px solid var(--ink);border-radius:8px;background:var(--paper);font-weight:600;text-align:center}
+.yp-map__in{display:grid;gap:1.5rem}
+.yp-map__tree > .is-home{width:max-content;padding-inline:1.75em}
+.yp-map__branches{margin-left:1rem !important}
+.yp-map__branches > li{position:relative;padding:.75rem 0 0 1.25rem}
+.yp-map__branches > li::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px solid var(--ink)}
+.yp-map__branches > li:last-child::before{bottom:auto;height:calc(.75rem + 1.25em)}
+.yp-map__branches > li::after{content:"";position:absolute;left:0;top:calc(.75rem + 1.25em);width:1.25rem;border-top:1px solid var(--ink)}
+.yp-map__list{padding-top:.5rem !important;color:var(--muted-strong)}
+.yp-map__list li{margin-top:.35rem}
+.yp-map__list span{display:block;padding-left:.75em;color:var(--muted)}
+.is-start .yp-map__pair{display:grid;grid-template-columns:1fr 1.4fr;gap:6px;margin-top:8px}
+.yp-map__pair .yp-map__node{display:grid;place-items:center}
+.is-start .is-step{position:relative;margin-top:16px}
+.is-start .is-step::before{content:"";position:absolute;left:50%;bottom:100%;height:16px;border-left:1px solid var(--ink)}
+.yp-map__foot{padding-top:1rem;border-top:1px solid var(--line);color:var(--muted-strong)}
+.yp-map__foot li{margin-top:.5rem}
+.yp-map__sub{margin:2rem 0 1rem !important;padding-top:1.5rem;border-top:1px solid var(--line)}
+.yp-map__products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem .75rem}
+.yp-map__products div{display:grid;gap:6px;margin-left:.75rem;padding:.5rem 0 0 .75rem;border-left:1px solid var(--ink);color:var(--muted-strong)}
+.yp-map__products span{padding:.35em .25em;border:1px solid var(--line);border-radius:6px;color:var(--ink);font-size:.75rem;text-align:center}
+.yp-map__products{align-content:start}
+.yp-map__more{display:none;width:100%;min-height:44px;margin-top:1.25rem;border:1px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);font-family:inherit;font-size:.875rem;font-weight:600;cursor:pointer}
+@container (max-width:639px){
+  .yp-map__more:not([hidden]){display:block}
+  .yp-map.is-folded .yp-map__products li:nth-child(n+5){display:none}
+}
+@container (min-width:640px){
+  .yp-map__products{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@container (min-width:940px){
+  .yp-map__in{grid-template-columns:minmax(0,1fr) 9.5rem;gap:1.25rem}
+  .yp-map__tree > .is-home{position:relative;margin:0 auto 32px}
+  .yp-map__tree > .is-home::after{content:"";position:absolute;left:50%;top:100%;height:33px;border-left:1px solid var(--ink)}
+  .yp-map__branches{display:grid;grid-template-columns:1.25fr 1.25fr 1fr 1fr .9fr .7fr 1.75fr;margin-left:0 !important}
+  .yp-map__branches > li,.yp-map__branches > li:last-child{padding:16px 4px 0}
+  /* the bar across the top: each branch draws its share, the ends stop at their own drop */
+  .yp-map__branches > li::before,.yp-map__branches > li:last-child::before{left:0;right:0;top:0;bottom:auto;height:0;border-left:0;border-top:1px solid var(--ink)}
+  .yp-map__branches > li:first-child::before{left:50%}
+  .yp-map__branches > li:last-child::before{right:50%}
+  .yp-map__branches > li::after{left:50%;top:0;width:0;height:16px;border-top:0;border-left:1px solid var(--ink)}
+  .yp-map__branches > .is-start{position:relative}
+  .yp-map__list li{margin-top:.5rem}
+  .yp-map__foot{padding:0 0 0 1.25rem;border-top:0;border-left:1px solid var(--line)}
+}
+</style>
+{% endblock %}
+
+{% block caseBody %}
+<div class="st st-hero">
+  <div class="film">
+    <img src="assets/yoppie/video/hero.webp?v=2" width="1920" height="1080" alt="" loading="eager" fetchpriority="high" />
+    <video data-src="assets/yoppie/video/hero.mp4?v=2" muted loop playsinline preload="none" aria-label="Yoppie on three phones: the homepage, Create your plan and the basket"></video>
+  </div>
+</div>
+
+{% include "partials/tool-strip.njk" %}
+
+<section class="st-m st-reel yp-emails">
+  <div class="st">
+    <div class="st-m__head">
+      <h2>It started with one email.</h2>
+      <div>
+        <p>Yoppie sells organic period care, supplements and skincare. They needed a week’s help with their emails.</p>
+        <p>Each had its own job: welcome, edit your box, summer, gifts, birthdays and delivery. Tap one to read it all.</p>
+      </div>
+    </div>
+  </div>
+  {% reel "Six Yoppie emails", "shots" %}
+  {%- for e in emails %}
+  {% reel_card "assets/yoppie/" + e.file + ".webp", e.cap + " email", e.cap %}
+  {%- endfor %}
+  {% endreel %}
+</section>
+
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>A landing page for every campaign.</h2>
+    <p>The first thing I designed after the emails. Each email linked to its own page, and so did the Google Ads we ran. Every page stuck to its campaign, navigation included. The headline, colour and packs change, and the structure stays put.</p>
+  </div>
+  <p class="yp-hint">Switch products, then scroll: the structure stays where it is.</p>
+  <div class="yp-seg" data-switch role="group" aria-label="Choose a product"><button type="button" data-v="mood" aria-pressed="true">Mood Food</button><button type="button" data-v="hormone" aria-pressed="false">Hormone Hero</button><button type="button" data-v="tampons" aria-pressed="false">Tampons</button></div>
+  <div class="desk yp-switch" data-scroll>
+    <div class="desk__screen" role="region" aria-label="The landing page" tabindex="-1">
+      <picture class="yp-v is-on" data-v="mood"><source media="(max-width:760px)" srcset="assets/yoppie/lp-mood-food-phone.webp" /><img src="assets/yoppie/lp-mood-food.webp" srcset="assets/yoppie/lp-mood-food-sm.webp 800w, assets/yoppie/lp-mood-food.webp 1800w" sizes="1180px" width="1800" height="8838" loading="lazy" alt="The Mood Food landing page" /></picture>
+      <picture class="yp-v" data-v="hormone"><source media="(max-width:760px)" srcset="assets/yoppie/lp-hormone-hero-phone.webp" /><img src="assets/yoppie/lp-hormone-hero.webp" srcset="assets/yoppie/lp-hormone-hero-sm.webp 800w, assets/yoppie/lp-hormone-hero.webp 1800w" sizes="1180px" width="1800" height="8838" loading="lazy" alt="The Hormone Hero landing page" /></picture>
+      <picture class="yp-v" data-v="tampons"><source media="(max-width:760px)" srcset="assets/yoppie/lp-tampons-phone.webp" /><img src="assets/yoppie/lp-tampons.webp" srcset="assets/yoppie/lp-tampons-sm.webp 800w, assets/yoppie/lp-tampons.webp 1800w" sizes="1180px" width="1800" height="8864" loading="lazy" alt="The Tampons landing page" /></picture>
+    </div>
+    <button class="desk__go" type="button">Scroll the page <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3.5 9.5 8 14l4.5-4.5"/></svg></button>
+  </div>
+</section>
+
+<section class="st-m st-reel yp-strip">
+  <div class="st">
+    <div class="st-m__head">
+      <h2>Then they asked me to take over the brand.</h2>
+      <p>The look had dated and shopping the range wasn’t easy. They wanted a whole shopping experience, plus a better “help me choose” quiz. So I stayed and took it on: a new direction, the brand book, their emails and a web design system, as well as the shop and the quiz.</p>
+    </div>
+  </div>
+  {% reel "Eight pages from the Yoppie brand guidelines", "cards" %}
+  {%- for p in brandPages %}
+  {% reel_card "assets/yoppie/" + p.file + ".webp", p.cap + " page of the Yoppie brand guidelines", p.cap %}
+  {%- endfor %}
+  {% endreel %}
+</section>
+
+<section class="st-m st-reel yp-strip yp-cardreel">
+  <div class="st">
+    <div class="st-m__head">
+      <h2>The brand had to work inside the box.</h2>
+      <p>A subscription arrives through the letterbox, so that was a place to say hello: insert cards, stickers, icons and a set of affirmation cards.</p>
+    </div>
+  </div>
+  <div class="st">
+    <p class="yp-hint">Tap a card to turn it over.</p>
+    <div class="yp-flips yp-rise">
+    <button class="yp-flip" type="button" aria-pressed="false" aria-label="Turn over the card: Today is going to be a good day">
+      <span><img src="assets/yoppie/kit-card-good-day-sm.webp" width="800" height="1235" loading="lazy" alt="Affirmation card: Today is going to be a good day" /><img src="assets/yoppie/kit-card-good-day-back-sm.webp" width="800" height="1235" loading="lazy" alt="" /></span>
+    </button>
+    <button class="yp-flip" type="button" aria-pressed="false" aria-label="Turn over the card: It’s okay to put yourself first">
+      <span><img src="assets/yoppie/kit-card-yourself-first-sm.webp" width="800" height="1235" loading="lazy" alt="Affirmation card: It’s okay to put yourself first" /><img src="assets/yoppie/kit-card-yourself-first-back-sm.webp" width="800" height="1235" loading="lazy" alt="" /></span>
+    </button>
+    <button class="yp-flip" type="button" aria-pressed="false" aria-label="Turn over the card: It’s bloody normal">
+      <span><img src="assets/yoppie/kit-card-bloody-normal-sm.webp" width="800" height="1235" loading="lazy" alt="Affirmation card: It’s bloody normal" /><img src="assets/yoppie/kit-card-bloody-normal-back-sm.webp" width="800" height="1235" loading="lazy" alt="" /></span>
+    </button>
+    <button class="yp-flip" type="button" aria-pressed="false" aria-label="Turn over the card: Go with your flow">
+      <span><img src="assets/yoppie/kit-card-your-flow-sm.webp" width="800" height="1235" loading="lazy" alt="Affirmation card: Go with your flow" /><img src="assets/yoppie/kit-card-your-flow-back-sm.webp" width="800" height="1235" loading="lazy" alt="" /></span>
+    </button>
+    </div>
+  </div>
+  <div class="st">
+    <div class="yp-grid is-two">
+      <figure style="margin:0"><img src="assets/yoppie/kit-insert-front.webp" srcset="assets/yoppie/kit-insert-front-sm.webp 800w, assets/yoppie/kit-insert-front.webp 1700w" sizes="(max-width:760px) 100vw, 1180px" width="1700" height="1202" loading="lazy" alt="Insert card front: Good news, a free gift with your third box" /><figcaption class="yp-cap">In the box: a gift with box three</figcaption></figure>
+      <figure style="margin:0"><img src="assets/yoppie/kit-insert-back.webp" srcset="assets/yoppie/kit-insert-back-sm.webp 800w, assets/yoppie/kit-insert-back.webp 1700w" sizes="(max-width:760px) 100vw, 1180px" width="1700" height="1202" loading="lazy" alt="Insert card back: Did you know, with what else Yoppie does" /><figcaption class="yp-cap">And what else is in the range</figcaption></figure>
+    </div>
+    <div class="yp-grid is-two">
+      <img src="assets/yoppie/kit-stickers.webp" srcset="assets/yoppie/kit-stickers-sm.webp 800w, assets/yoppie/kit-stickers.webp 1800w" sizes="(max-width:760px) 100vw, 1180px" width="1800" height="960" loading="lazy" alt="Eight Yoppie stickers in mint and navy" />
+      <img src="assets/yoppie/kit-icons.webp" srcset="assets/yoppie/kit-icons-sm.webp 800w, assets/yoppie/kit-icons.webp 1800w" sizes="(max-width:760px) 100vw, 1180px" width="1800" height="1013" loading="lazy" alt="Product badges and line icons" />
+    </div>
+  </div>
+</section>
+
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>Social and ads from the same parts.</h2>
+    <p>Three product ranges could easily look like three companies. Each got its own background colours, and the same packs ran through into the ads.</p>
+  </div>
+  <div class="yp-grid is-posts yp-rise" role="group" aria-label="Twelve Instagram posts">
+    <img src="assets/yoppie/kit-post-01-sm.webp" srcset="assets/yoppie/kit-post-01-sm.webp 800w, assets/yoppie/kit-post-01.webp 1080w" sizes="(max-width:760px) 33vw, 290px" width="1080" height="1080" loading="lazy" alt="A tampon held up on mint" />
+    <img src="assets/yoppie/kit-post-02-sm.webp" srcset="assets/yoppie/kit-post-02-sm.webp 800w, assets/yoppie/kit-post-02.webp 1080w" sizes="(max-width:760px) 33vw, 290px" width="1080" height="1080" loading="lazy" alt="Liners and their box" />
+    <img src="assets/yoppie/kit-post-03-sm.webp" srcset="assets/yoppie/kit-post-03-sm.webp 800w, assets/yoppie/kit-post-03.webp 1080w" sizes="(max-width:760px) 33vw, 290px" width="1080" height="1080" loading="lazy" alt="A sheet mask being peeled back" />
+    <img src="assets/yoppie/kit-post-04-sm.webp" srcset="assets/yoppie/kit-post-04-sm.webp 800w, assets/yoppie/kit-post-04.webp 1080w" sizes="(max-width:760px) 33vw, 290px" width="1080" height="1080" loading="lazy" alt="Hormone Hero pouch and capsules" />
+    <img src="assets/yoppie/kit-post-05-sm.webp" srcset="assets/yoppie/kit-post-05-sm.webp 800w, assets/yoppie/kit-post-05.webp 1080w" sizes="(max-width:760px) 33vw, 290px" width="1080" height="1080" loading="lazy" alt="A black sheet mask held up" />
+    <img src="assets/yoppie/kit-post-06-sm.webp" srcset="assets/yoppie/kit-post-06-sm.webp 800w, assets/yoppie/kit-post-06.webp 1080w" sizes="(max-width:760px) 33vw, 290px" width="1080" height="1080" loading="lazy" alt="Pads and their box" />
+    <img src="assets/yoppie/kit-post-07-sm.webp" srcset="assets/yoppie/kit-post-07-sm.webp 800w, assets/yoppie/kit-post-07.webp 1080w" sizes="(max-width:760px) 33vw, 290px" width="1080" height="1080" loading="lazy" alt="Winter Revival mask" />
+    <img src="assets/yoppie/kit-post-08-sm.webp" srcset="assets/yoppie/kit-post-08-sm.webp 800w, assets/yoppie/kit-post-08.webp 1080w" sizes="(max-width:760px) 33vw, 290px" width="1080" height="1080" loading="lazy" alt="Mood Food held in a hand" />
+    <img src="assets/yoppie/kit-post-09-sm.webp" srcset="assets/yoppie/kit-post-09-sm.webp 800w, assets/yoppie/kit-post-09.webp 1080w" sizes="(max-width:760px) 33vw, 290px" width="1080" height="1080" loading="lazy" alt="Applicator tampons and their box" />
+    <img src="assets/yoppie/kit-post-10-sm.webp" srcset="assets/yoppie/kit-post-10-sm.webp 800w, assets/yoppie/kit-post-10.webp 1080w" sizes="(max-width:760px) 33vw, 290px" width="1080" height="1080" loading="lazy" alt="A sheet mask, close up" />
+    <img src="assets/yoppie/kit-post-11-sm.webp" srcset="assets/yoppie/kit-post-11-sm.webp 800w, assets/yoppie/kit-post-11.webp 1080w" sizes="(max-width:760px) 33vw, 290px" width="1080" height="1080" loading="lazy" alt="Super Soother pouch and capsules" />
+    <img src="assets/yoppie/kit-post-12-sm.webp" srcset="assets/yoppie/kit-post-12-sm.webp 800w, assets/yoppie/kit-post-12.webp 1080w" sizes="(max-width:760px) 33vw, 290px" width="1080" height="1080" loading="lazy" alt="Spring Renewal mask" />
+  </div>
+  <div class="yp-grid">
+    <img src="assets/yoppie/kit-ad-mpu.webp" srcset="assets/yoppie/kit-ad-mpu-sm.webp 800w, assets/yoppie/kit-ad-mpu.webp 1800w" sizes="(max-width:760px) 100vw, 1180px" width="1800" height="624" loading="lazy" alt="Display ad: Menstrual health, made easy" />
+    <img src="assets/yoppie/kit-ad-header.webp" srcset="assets/yoppie/kit-ad-header-sm.webp 800w, assets/yoppie/kit-ad-header.webp 1800w" sizes="(max-width:760px) 100vw, 1180px" width="1800" height="450" loading="lazy" alt="LinkedIn header with the Yoppie range" />
+  </div>
+</section>
+
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>One homepage for three ranges.</h2>
+    <p>Period care, supplements and skincare, on one page, tied to the thing they share: your cycle.</p>
+  </div>
+  <div class="desk yp-wide-only" data-scroll>
+    <div class="desk__screen" role="region" aria-label="The Yoppie homepage" tabindex="-1"><img src="assets/yoppie/home-desktop.webp" srcset="assets/yoppie/home-desktop-sm.webp 900w, assets/yoppie/home-desktop.webp 1800w" sizes="(max-width:760px) 300px, 1180px" loading="lazy" alt="The whole redesigned Yoppie homepage" /></div>
+    <button class="desk__go" type="button">Scroll the page <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3.5 9.5 8 14l4.5-4.5"/></svg></button>
+  </div>
+  <div class="desk yp-phonedesk yp-phones-only" data-scroll>
+    <div class="desk__screen" role="region" aria-label="The Yoppie homepage on a phone" tabindex="-1"><img src="assets/yoppie/home-phone.webp" loading="lazy" alt="The whole redesigned homepage on a phone" /></div>
+    <button class="desk__go" type="button">Scroll the page <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3.5 9.5 8 14l4.5-4.5"/></svg></button>
+  </div>
+</section>
+
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>A menu that helps you choose.</h2>
+    <p>The header went through several rounds, from a plain menu button to shopping by symptom or by product. On phones the menu also offers Create your plan.</p>
+  </div>
+  <div class="yp-grid">
+    {% include "partials/yoppie-sitemap.njk" %}
+    <div class="yp-zoom" tabindex="0"><img src="assets/yoppie/flow-headers.webp" srcset="assets/yoppie/flow-headers-sm.webp 800w, assets/yoppie/flow-headers.webp 1800w" sizes="(max-width:760px) 100vw, 1180px" width="1800" height="823" loading="lazy" alt="Four rounds of the header, stacked" /></div>
+    <div class="yp-menu">
+      <div class="yp-menu__bar"><button type="button" class="yp-menu__shop" aria-expanded="true">Shop</button><span class="yp-menu__logo">YOPPIE</span><span class="yp-menu__cta">Create your plan</span></div>
+      <div class="yp-menu__drop">
+        <div class="yp-menu__inner">
+          <div class="yp-menu__list"><b>Shop by product</b><button type="button" data-p="pads" data-d="Organic cotton pads" aria-pressed="true">Pads</button><button type="button" data-p="liners" data-d="Everyday liners" aria-pressed="false">Liners</button><button type="button" data-p="tampons" data-d="Applicator and non-applicator" aria-pressed="false">Tampons</button><button type="button" data-p="mask-winter" data-d="Four sheet masks" aria-pressed="false">Skincare</button><button type="button" data-p="mood-food" data-d="Three pouches" aria-pressed="false">Supplements</button></div>
+          <div class="yp-menu__show"><img src="assets/yoppie/pack-pads.webp" alt="" loading="lazy" /><p aria-live="polite">Organic cotton pads</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="yp-phones is-one">
+    <figure><img src="assets/yoppie/flow-phone-menu.webp" srcset="assets/yoppie/flow-phone-menu-sm.webp 800w, assets/yoppie/flow-phone-menu.webp 1080w" sizes="(max-width:760px) 80vw, 300px" width="1080" height="2340" loading="lazy" alt="The menu on a phone" /><figcaption>The menu on a phone</figcaption></figure>
+  </div>
+</section>
+
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>Shop by what’s bothering you.</h2>
+    <p>Not everyone knows which product they want. So the shop opens two ways: by symptom or by product.</p>
+  </div>
+  <div class="yp-shot yp-wide-only"><img src="assets/yoppie/shop-after.webp" width="1600" height="1000" loading="lazy" alt="The redesigned shop, with products listed under Symptom" /></div>
+  <div class="yp-phones is-one"><figure><img src="assets/yoppie/flow-phone-shop.webp" srcset="assets/yoppie/flow-phone-shop-sm.webp 800w, assets/yoppie/flow-phone-shop.webp 1080w" sizes="(max-width:760px) 80vw, 300px" width="1080" height="2340" loading="lazy" alt="Shop by symptom on a phone" /><figcaption>On a phone</figcaption></figure></div>
+  <p class="yp-hint">Tap or hover a card.</p>
+  <div class="yp-cards">
+    {%- for c in [["tampons", "Tampons", "£2.99", "Organic cotton tampons, no applicator"], ["pads", "Pads", "£2.99", "Organic cotton pads, day and night"], ["mood", "Mood Food", "£10.00", "Food supplement in vegan capsules"], ["mask", "Hydrating Mask", "£2.99", "Winter Revival hydrating sheet mask"]] %}
+    <button class="yp-card" type="button" aria-pressed="false">
+      <span class="yp-card__art"><img src="assets/yoppie/card-{{ c[0] }}-art.webp" width="744" height="744" alt="" loading="lazy" /></span>
+      <span class="yp-card__name">{{ c[1] }}</span>
+      <span class="yp-card__price">From {{ c[2] }}</span>
+      <span class="yp-card__row"><span class="yp-card__desc">{{ c[3] }}</span><span class="yp-card__go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></span></span>
+    </button>
+    {%- endfor %}
+  </div>
+</section>
+
+<section class="st-m st-reel yp-strip yp-heroes">
+  <div class="st">
+    <div class="st-m__head">
+      <h2>One product page for the whole range.</h2>
+      <p>Tampons, masks and supplements need different details. One layout holds them all, with a colour for each product.</p>
+    </div>
+  </div>
+  {% reel "Eleven product page headers", "shots" %}
+  {% reel_card "assets/yoppie/kit-pdp-applicator.webp", "Applicator tampons product page", "Applicator tampons" %}
+  {% reel_card "assets/yoppie/kit-pdp-tampons.webp", "Tampons product page", "Tampons" %}
+  {% reel_card "assets/yoppie/kit-pdp-pads.webp", "Pads product page", "Pads" %}
+  {% reel_card "assets/yoppie/kit-pdp-liners.webp", "Liners product page", "Liners" %}
+  {% reel_card "assets/yoppie/kit-pdp-winter.webp", "Winter Revival product page", "Winter Revival" %}
+  {% reel_card "assets/yoppie/kit-pdp-spring.webp", "Spring Renewal product page", "Spring Renewal" %}
+  {% reel_card "assets/yoppie/kit-pdp-summer.webp", "Summer Sensation product page", "Summer Sensation" %}
+  {% reel_card "assets/yoppie/kit-pdp-autumn.webp", "Autumn Refiner product page", "Autumn Refiner" %}
+  {% reel_card "assets/yoppie/kit-pdp-mood.webp", "Mood Food product page", "Mood Food" %}
+  {% reel_card "assets/yoppie/kit-pdp-soother.webp", "Super Soother product page", "Super Soother" %}
+  {% reel_card "assets/yoppie/kit-pdp-hormone.webp", "Hormone Hero product page", "Hormone Hero" %}
+  {% endreel %}
+  <div class="st">
+    <div class="st-m__head yp-built">
+      <p><strong>Then I built it.</strong> This was before vibe coding and Claude Code, so I rebuilt my designs in Webflow, the shop navigation included, to prototype them at different breakpoints and hand them over to the development team.</p>
+    </div>
+    <p class="yp-hint yp-wide-only">Flick through the pictures with the arrows.</p>
+    <div class="yp-shot yp-wide-only"><div class="yp-live"><img src="assets/yoppie/product-desktop.webp" width="1800" height="1851" loading="lazy" alt="The redesigned Yoppie product page for Mood Food" /><div class="yp-gal is-desk" data-gal role="group" aria-label="Product pictures"><div class="yp-gal__track"><div class="yp-gal__slide"><img src="assets/yoppie/pdp-pack.webp" alt="Mood Food pouch" loading="lazy" draggable="false" /></div><div class="yp-gal__slide is-photo"><img src="assets/yoppie/pdp-hand.webp" alt="Mood Food held in a hand" loading="lazy" draggable="false" /></div><div class="yp-gal__slide is-photo"><img src="assets/yoppie/pdp-ingredients.webp" alt="Bowls of dried ingredients" loading="lazy" draggable="false" /></div><div class="yp-gal__slide is-photo"><img src="assets/yoppie/pdp-comfort.webp" alt="Tea, a hot water bottle and folded cloths" loading="lazy" draggable="false" /></div></div><button type="button" class="yp-gal__arrow is-prev" data-step="-1" aria-label="Previous picture">‹</button><button type="button" class="yp-gal__arrow is-next" data-step="1" aria-label="Next picture">›</button><div class="yp-gal__thumbs"><button type="button" class="yp-gal__thumb" aria-label="Show picture 1: Mood Food pouch" aria-pressed="true"><img src="assets/yoppie/pdp-pack.webp" alt="" loading="lazy" /></button><button type="button" class="yp-gal__thumb is-photo" aria-label="Show picture 2: Mood Food held in a hand" aria-pressed="false"><img src="assets/yoppie/pdp-hand.webp" alt="" loading="lazy" /></button><button type="button" class="yp-gal__thumb is-photo" aria-label="Show picture 3: Bowls of dried ingredients" aria-pressed="false"><img src="assets/yoppie/pdp-ingredients.webp" alt="" loading="lazy" /></button><button type="button" class="yp-gal__thumb is-photo" aria-label="Show picture 4: Tea, a hot water bottle and folded cloths" aria-pressed="false"><img src="assets/yoppie/pdp-comfort.webp" alt="" loading="lazy" /></button></div></div></div></div>
+    <div class="yp-phones is-one yp-phones-only"><figure><div class="yp-live"><img src="assets/yoppie/flow-phone-product.webp" srcset="assets/yoppie/flow-phone-product-sm.webp 800w, assets/yoppie/flow-phone-product.webp 1080w" sizes="(max-width:760px) 80vw, 300px" width="1080" height="2340" loading="lazy" alt="The Mood Food product page on a phone" /><div class="yp-gal is-phone" data-gal role="group" aria-label="Product pictures"><div class="yp-gal__track"><div class="yp-gal__slide"><img src="assets/yoppie/pdp-pack.webp" alt="Mood Food pouch" loading="lazy" draggable="false" /></div><div class="yp-gal__slide is-photo"><img src="assets/yoppie/pdp-hand.webp" alt="Mood Food held in a hand" loading="lazy" draggable="false" /></div><div class="yp-gal__slide is-photo"><img src="assets/yoppie/pdp-ingredients.webp" alt="Bowls of dried ingredients" loading="lazy" draggable="false" /></div><div class="yp-gal__slide is-photo"><img src="assets/yoppie/pdp-comfort.webp" alt="Tea, a hot water bottle and folded cloths" loading="lazy" draggable="false" /></div></div><button type="button" class="yp-gal__arrow is-prev" data-step="-1" aria-label="Previous picture">‹</button><button type="button" class="yp-gal__arrow is-next" data-step="1" aria-label="Next picture">›</button><div class="yp-gal__thumbs"><button type="button" class="yp-gal__thumb" aria-label="Show picture 1: Mood Food pouch" aria-pressed="true"><img src="assets/yoppie/pdp-pack.webp" alt="" loading="lazy" /></button><button type="button" class="yp-gal__thumb is-photo" aria-label="Show picture 2: Mood Food held in a hand" aria-pressed="false"><img src="assets/yoppie/pdp-hand.webp" alt="" loading="lazy" /></button><button type="button" class="yp-gal__thumb is-photo" aria-label="Show picture 3: Bowls of dried ingredients" aria-pressed="false"><img src="assets/yoppie/pdp-ingredients.webp" alt="" loading="lazy" /></button><button type="button" class="yp-gal__thumb is-photo" aria-label="Show picture 4: Tea, a hot water bottle and folded cloths" aria-pressed="false"><img src="assets/yoppie/pdp-comfort.webp" alt="" loading="lazy" /></button></div></div></div><figcaption>On a phone. Swipe the pictures.</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>Create your plan.</h2>
+    <p>There was already a questionnaire. The new one guides you through one simple question at a time, teaches you as you go and recommends the right products.</p>
+  </div>
+  <div class="yp-ba">
+    <div>
+      <h3 class="yp-ba__label">Before</h3>
+      <p class="yp-ba__line">The old questionnaire, on desktop.</p>
+      <figure class="yp-before"><img src="assets/yoppie/quiz-before.webp" width="790" height="493" loading="lazy" alt="The old questionnaire: a desktop page asking about flow, with three illustrated drops and a paragraph under each" /></figure>
+      <ul class="yp-ba__list">
+        <li>Clunky</li>
+        <li>Hard to get through</li>
+        <li>Didn’t follow the new direction</li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="yp-ba__label is-after">After</h3>
+      <p class="yp-ba__line">Have a go. It’s a simplified version, and nothing is saved.</p>
+      <div class="yp-handset">
+        <div class="yp-handset__screen">
+          <div class="yp-handset__status" aria-hidden="true"><span>12:38</span><i></i><svg viewBox="0 0 66 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="2.5" width="3" height="8.500" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1"/><rect x="42" y="1" width="20" height="9" rx="2.5" fill="none" stroke="currentColor"/><rect x="44" y="3" width="15" height="5" rx="1"/></svg></div>
+          <div class="yp-quiz" data-quiz></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>Finding the right one.</h2>
+    <p>A few rounds of design got us to one we all liked. We tried chips, a list and buttons, then icons: more visual and easier to use.</p>
+  </div>
+  <div class="yp-phones is-four">
+    {%- for x in [["a", "Chips"], ["b", "A list"], ["c", "Buttons"], ["win", "Icons, the one we chose"]] %}
+    <figure><img src="assets/yoppie/{% if x[0] == "win" %}quiz-pms{% else %}quiz-old-pms-{{ x[0] }}{% endif %}.webp" loading="lazy" alt="A version of the PMS question: {{ x[1] | lower }}" /><figcaption>{{ x[1] }}</figcaption></figure>
+    {%- endfor %}
+  </div>
+</section>
+
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>A simpler basket.</h2>
+    <p>The basket ran on Shopify and was quite confusing. I helped them rework the layout on desktop and phones to make it simpler: what’s in your box, how often it arrives and what it costs, all easy to change.</p>
+  </div>
+  <div class="yp-grid yp-order yp-wide-only">
+    <img src="assets/yoppie/flow-basket-desktop.webp" srcset="assets/yoppie/flow-basket-desktop-sm.webp 800w, assets/yoppie/flow-basket-desktop.webp 1800w" sizes="(max-width:1400px) 100vw, 1290px" width="1800" height="1926" loading="lazy" alt="The basket, with the order, order details and delivery frequency" />
+  </div>
+  <div class="yp-phones yp-rise">
+    <figure><img src="assets/yoppie/flow-phone-basket.webp" srcset="assets/yoppie/flow-phone-basket-sm.webp 800w, assets/yoppie/flow-phone-basket.webp 1080w" sizes="(max-width:760px) 80vw, 300px" width="1080" height="2340" loading="lazy" alt="The basket on a phone, with quantities, delivery frequency and total" /><figcaption>Basket</figcaption></figure>
+    <figure><img src="assets/yoppie/flow-phone-basket-total.webp" srcset="assets/yoppie/flow-phone-basket-total-sm.webp 800w, assets/yoppie/flow-phone-basket-total.webp 1080w" sizes="(max-width:760px) 80vw, 300px" width="1080" height="2340" loading="lazy" alt="The basket scrolled down: total, checkout and delivery" /><figcaption>Total and delivery</figcaption></figure>
+    <figure><img src="assets/yoppie/flow-phone-payment.webp" srcset="assets/yoppie/flow-phone-payment-sm.webp 800w, assets/yoppie/flow-phone-payment.webp 1080w" sizes="(max-width:760px) 80vw, 300px" width="1080" height="2340" loading="lazy" alt="Payment on a phone" /><figcaption>Checkout</figcaption></figure>
+  </div>
+</section>
+
+<section class="st st-m">
+  <div class="st-m__head">
+    <h2>Out in Revolut.</h2>
+    <p>The partnership put Yoppie in front of Revolut members. I designed the offer screens inside the app, and a landing page to explain it.</p>
+  </div>
+  <div class="yp-phones is-two yp-rise">
+    {%- for x in [["1", "a tampon held up"], ["3", "a pouch of Mood Food"]] %}
+    <figure><img src="assets/yoppie/revolut-{{ x[0] }}.webp" width="600" height="1298" loading="lazy" alt="Yoppie cashback offer in the Revolut app, headed by {{ x[1] }}" /></figure>
+    {%- endfor %}
+  </div>
+  <div>
+  <div class="desk" data-scroll>
+    <div class="desk__screen" role="region" aria-label="The Revolut partner landing page" tabindex="-1"><img src="assets/yoppie/lp-revolut.webp" srcset="assets/yoppie/lp-revolut-sm.webp 800w, assets/yoppie/lp-revolut.webp 1800w" sizes="(max-width:760px) 300px, 1180px" width="1800" height="9468" loading="lazy" alt="The landing page for Yoppie’s Revolut partnership" /></div>
+    <button class="desk__go" type="button">Scroll the page <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3.5 9.5 8 14l4.5-4.5"/></svg></button>
+  </div>
+  </div>
+</section>
+
+<section class="st-m st-reel yp-strip">
+  <div class="st">
+    <div class="st-m__head">
+      <h2>Handed over ready to build.</h2>
+      <p>I didn’t want the designs stuck in Figma. I made a design system, wrote notes for hovers and menus, and handed designs over in Webflow for the team to reuse.</p>
+    </div>
+  </div>
+  {% reel "Four boards from the Yoppie design system", "cards" %}
+  {%- for p in [["system-1", "Core"], ["system-2", "Atoms"], ["system-3", "Components"], ["system-4", "Icons"]] %}
+  {% reel_card "assets/yoppie/" + p[0] + ".webp", p[1] + " board of the Yoppie design system", p[1] %}
+  {%- endfor %}
+  {% endreel %}
+</section>
+
+<section class="st st-m st-say st-quote">
+  <p>Hired for a week. Stayed a year.</p>
+  <p class="yp-done">By the end I’d handed over a brand book, emails, a web design system, and designs for a shop and a quiz.</p>
+</section>
+
+<div class="st yp-range">
+  <picture>
+    <source media="(max-width:760px)" srcset="assets/yoppie/range-end-tall.webp" width="1092" height="1316" />
+    <img src="assets/yoppie/range-end.webp" srcset="assets/yoppie/range-end-sm.webp 1200w, assets/yoppie/range-end.webp 2400w" sizes="(max-width:1440px) 92vw, 1320px" width="2400" height="1080" loading="lazy" alt="The Yoppie range together: supplement pouches, seasonal sheet masks, pads and tampons" />
+  </picture>
+</div>
+
+{% include "partials/film-script.njk" %}
+{% include "partials/desk-script.njk" %}
+<script>
+/* product pictures: arrows, thumbnails, arrow keys and a swipe or drag */
+document.querySelectorAll("[data-gal]").forEach((gal) => {
+  const track = gal.querySelector(".yp-gal__track"), thumbs = [...gal.querySelectorAll(".yp-gal__thumb")];
+  let at = 0, from = null;
+  const show = (i) => {
+    at = (i + thumbs.length) % thumbs.length;
+    track.style.transform = `translateX(${-100 * at}%)`;
+    thumbs.forEach((t, k) => t.setAttribute("aria-pressed", k === at));
+  };
+  gal.addEventListener("click", (e) => {
+    const step = e.target.closest("[data-step]"), thumb = e.target.closest(".yp-gal__thumb");
+    if (step) show(at + +step.dataset.step);
+    else if (thumb) show(thumbs.indexOf(thumb));
+  });
+  gal.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") show(at - 1); if (e.key === "ArrowRight") show(at + 1); });
+  gal.addEventListener("pointerdown", (e) => { from = e.target.closest("button") ? null : e.clientX; });
+  gal.addEventListener("pointerup", (e) => { if (from !== null && Math.abs(e.clientX - from) > 35) show(at + (e.clientX < from ? 1 : -1)); from = null; });
+  gal.addEventListener("pointercancel", () => { from = null; });
+});
+</script>
+<script>
+(() => {
+  document.querySelectorAll(".yp-card").forEach((c) => c.addEventListener("click", () => c.setAttribute("aria-pressed", c.classList.toggle("is-on"))));
+
+  document.querySelectorAll(".yp-flip").forEach((c) => c.addEventListener("click", () => c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") !== "true")));
+  document.querySelectorAll("[data-switch] button").forEach((b) => b.addEventListener("click", () => {
+    b.parentNode.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    document.querySelectorAll(".yp-switch picture").forEach((p) => p.classList.toggle("is-on", p.dataset.v === b.dataset.v));
+  }));
+  const menu = document.querySelector(".yp-menu");
+  const shop = menu.querySelector(".yp-menu__shop"), shot = menu.querySelector(".yp-menu__show img");
+  const open = (v) => { menu.classList.toggle("is-open", v); shop.setAttribute("aria-expanded", v); menu.querySelector(".yp-menu__drop").inert = !v; };
+  shop.addEventListener("click", () => open(!menu.classList.contains("is-open")));
+  open(false);
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { open(true); o.disconnect(); } }, { threshold: 1 }).observe(shop);
+  menu.querySelectorAll("[data-p]").forEach((b) => {
+    const show = () => {
+      if (b.getAttribute("aria-pressed") === "true") return;
+      menu.querySelectorAll("[data-p]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      shot.classList.add("is-out");
+      setTimeout(() => { shot.src = `assets/yoppie/pack-${b.dataset.p}.webp`; menu.querySelector(".yp-menu__show p").textContent = b.dataset.d; shot.decode().catch(() => {}).then(() => shot.classList.remove("is-out")); }, 200);
+    };
+    b.addEventListener("click", show);
+    b.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && show());
+  });
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const rise = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); rise.unobserve(e.target); } }), { threshold: 0.08 });
+    document.querySelectorAll(".yp-rise").forEach((el) => { el.classList.add("js-rise"); [...el.children].forEach((c, i) => (c.style.transitionDelay = Math.min(i, 8) * 60 + "ms")); rise.observe(el); });
+  }
+
+  document.querySelectorAll(".yp-emails .reel__card").forEach((c) => {
+    const img = c.querySelector("img");
+    c.tabIndex = 0; c.setAttribute("role", "button"); c.setAttribute("aria-expanded", "false");
+    let x = 0;
+    const toggle = () => {
+      const open = c.getAttribute("aria-expanded") !== "true";
+      c.style.height = c.offsetHeight + "px"; c.offsetHeight;
+      c.style.height = open ? img.offsetTop + img.offsetHeight + 24 + "px" : "";
+      c.setAttribute("aria-expanded", open);
+    };
+    c.addEventListener("pointerdown", (e) => (x = e.clientX));
+    c.addEventListener("click", (e) => Math.abs(e.clientX - x) < 8 && toggle());
+    c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  });
+
+  /* Create your plan */
+  const root = document.querySelector("[data-quiz]");
+  const Q = [
+    { key: "flow", h: "Period care", p: "Which describes your flow best?", opts: [
+      ["none", "No periods", "No period products in your box."], ["light", "Light", "Mainly light throughout."],
+      ["regular", "Regular", "Somewhere in the middle."], ["heavy", "Heavy", "Heavier on most days."],
+      ["very-heavy", "Very heavy", "Heavy from start to finish."]] },
+    { key: "days", h: "How long?", p: "How many days does your period normally last?", text: true, opts: [
+      ["short", "4 days or less", ""], ["mid", "5 to 6 days", ""], ["long", "More than 6 days", ""]] },
+    { key: "use", h: "Your usual", p: "What do you reach for?", text: true, opts: [
+      ["tampons", "Tampons", "Organic cotton tampons."], ["pads", "Pads", "Organic cotton pads."], ["liners", "Liners", "Everyday liners."]] },
+    { key: "pms", h: "PMS", p: "Which affects you the most?", opts: [
+      ["none", "No PMS", "I do not get PMS symptoms."], ["pain", "Period pain", "I mainly get cramps, headaches and/or breast tenderness."],
+      ["digestion", "Digestion", "I tend to feel bloated, tired and have issues with digestion."], ["mood", "Mood", "I get mood swings, can feel irritable and anxious."]] },
+    { key: "skin", h: "Skincare", p: "What are your hormonal skin complaints?", opts: [
+      ["none", "None", "No mask in your box."], ["dry", "Dry", "Winter Revival, a hydrating sheet mask."],
+      ["oily", "Oily", "Autumn Refiner, a balancing sheet mask."], ["breakouts", "Breakouts", "Spring Renewal, an exfoliating sheet mask."],
+      ["dull", "Dull", "Summer Sensation, a dewy glow sheet mask."]] },
+  ];
+  const P = {
+    tampons: ["Tampons", 2.99, "pack-tampons", "16 regular, organic cotton", "#b4e0e6"], pads: ["Pads", 2.99, "pack-pads", "Organic cotton pads", "#fbe3e6"], liners: ["Liners", 2.99, "pack-liners", "14 liners, organic cotton", "#fbe3e6"],
+    pain: ["Super Soother", 10, "pack-super-soother", "Food supplement, vegan", "#d9e9f6"], digestion: ["Hormone Hero", 10, "pack-hormone-hero", "Food supplement", "#e8f4ea"], mood: ["Mood Food", 10, "pack-mood-food", "Food supplement, vegan", "#e8f4ea"],
+    dry: ["Winter Revival", 2.99, "pack-mask-winter", "Hydrating sheet mask", "#e6f0fb"], oily: ["Autumn Refiner", 2.99, "pack-mask-autumn", "Balancing sheet mask", "#fdeedd"], breakouts: ["Spring Renewal", 2.99, "pack-mask-spring", "Exfoliating sheet mask", "#e8f4ea"], dull: ["Summer Sensation", 2.99, "pack-mask-summer", "Glow sheet mask", "#fdf3d6"],
+  };
+  /* How full each drop gets; the outline and fill are drawn here so the level can rise */
+  const LEVEL = { light: .24, regular: .46, heavy: .7, "very-heavy": .92 };
+  const DROP = "M64.5 30C94.8 62.5 97 99.2 64.5 99.2S34.2 62.5 64.5 30Z";
+  const drop = (k) => `<svg class="yp-drop" viewBox="10 10 110 110" aria-hidden="true" style="--y:${(99.2 - 69.2 * LEVEL[k]).toFixed(1)}px;--d:${Object.keys(LEVEL).indexOf(k) * 110}ms"><clipPath id="yp-d-${k}"><path d="${DROP}"/></clipPath><g clip-path="url(#yp-d-${k})"><g class="l"><path class="w" d="M20 0q11-5 22 0t22 0 22 0 22 0 22 0V90H20Z"/></g></g><path class="o" d="${DROP}"/></svg>`;
+  const total = Q.length, ans = {};
+  let at = 0, qty = [], box = [];
+  const price = () => {
+    root.querySelectorAll(".yp-box li").forEach((li, i) => {
+      li.querySelector("output").textContent = qty[i];
+      li.querySelector("[data-price]").textContent = `£${(box[i][1] * qty[i]).toFixed(2)}`;
+    });
+    const sum = box.reduce((a, x, i) => a + x[1] * qty[i], 0);
+    root.querySelector(".yp-total").innerHTML = box.length ? `<span>Total</span><span>£${sum.toFixed(2)}</span>` : "";
+  };
+  root.innerHTML = `<div class="yp-quiz__bar"><span class="yp-quiz__logo">YOPPIE</span><span data-n aria-live="polite"></span></div><div class="yp-quiz__prog"></div>` +
+    Q.map((q) => `<div class="yp-step"><h3 tabindex="-1">${q.h}</h3><p>${q.p}</p><div class="yp-opts${q.text ? " is-text" : ""}">${q.opts.map((o) => `<button type="button" class="yp-opt" aria-pressed="false" data-k="${q.key}" data-v="${o[0]}">${q.text ? "" : q.key === "flow" && LEVEL[o[0]] ? `<i>${drop(o[0])}</i>` : `<i><img src="assets/yoppie/icons/quiz-${q.key}-${o[0]}.svg" alt=""><img src="assets/yoppie/icons/quiz-${q.key}-${o[0]}-on.svg" alt=""></i>`}${o[1]}</button>`).join("")}</div><p class="yp-say" aria-live="polite"></p><div class="yp-nav"><button type="button" class="yp-back" aria-label="Back">←</button><button type="button" class="yp-go">Next question</button></div></div>`).join("") +
+    `<div class="yp-step yp-plan"><h3 tabindex="-1">My basket</h3><p data-sum></p><ul class="yp-box"></ul><div class="yp-freq" role="group" aria-label="How often it arrives">${["3 weeks", "4 weeks", "5 weeks", "Just once"].map((f, i) => `<button type="button" aria-pressed="${i === 1}">${f}</button>`).join("")}</div><p class="yp-total"></p><div class="yp-nav"><button type="button" class="yp-go" data-again>Start again</button></div></div>`;
+  const steps = [...root.querySelectorAll(".yp-step")];
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { root.classList.add("is-seen"); o.disconnect(); } }, { threshold: .4 }).observe(root);
+  /* a tap fills that drop again */
+  root.addEventListener("click", (e) => {
+    e.target.closest(".yp-opt")?.querySelectorAll(".yp-drop .l, .yp-drop .w").forEach((n) => { n.style.setProperty("--d", "0s"); n.style.animation = "none"; n.getBoundingClientRect(); n.style.animation = ""; });
+  });
+  const pick = (k, v) => {
+    ans[k] = v;
+    const i = Q.findIndex((q) => q.key === k);
+    steps[i].querySelectorAll(".yp-opt").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
+    steps[i].querySelector(".yp-say").textContent = Q[i].opts.find((o) => o[0] === v)[2];
+  };
+  const centre = (smooth) => {
+    const row = steps[at]?.querySelector(".yp-opts:not(.is-text)"), b = row?.querySelector('[aria-pressed="true"]');
+    if (b) row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+  };
+  steps.forEach((step) => {
+    const row = step.querySelector(".yp-opts:not(.is-text)");
+    let idle, held = false;
+    if (!row) return;
+    /* only a finger, wheel or trackpad chooses by scrolling, never our own centring */
+    ["touchstart", "wheel"].forEach((t) => row.addEventListener(t, () => { held = true; }, { passive: true }));
+    row.addEventListener("click", () => { held = false; });
+    row.addEventListener("scroll", () => {
+      if (!held) return;
+      clearTimeout(idle);
+      idle = setTimeout(() => {
+        const mid = row.scrollLeft + row.clientWidth / 2;
+        const away = (x) => Math.abs(x.offsetLeft + x.offsetWidth / 2 - mid);
+        const b = [...row.children].sort((x, y) => away(x) - away(y))[0];
+        if (b && b.getAttribute("aria-pressed") !== "true") pick(b.dataset.k, b.dataset.v);
+      }, 120);
+    }, { passive: true });
+  });
+  const show = (n, dir) => {
+    at = n;
+    while (Q[at] && (Q[at].key === "days" || Q[at].key === "use") && ans.flow === "none") at += dir || 1;
+    steps.forEach((s, i) => s.classList.toggle("is-on", i === at));
+    const steps_ = Q.map((q, i) => i).filter((i) => !(ans.flow === "none" && (Q[i].key === "days" || Q[i].key === "use")));
+    root.querySelector("[data-n]").textContent = at === Q.length ? "Done" : `Step ${steps_.indexOf(at) + 1} of ${steps_.length}`;
+    root.querySelector(".yp-quiz__prog").style.width = Math.min(1, (at + 1) / total) * 100 + "%";
+    const back = steps[at].querySelector(".yp-back");
+    if (back) back.style.visibility = at ? "visible" : "hidden";
+    if (at === Q.length) {
+      const items = [ans.flow !== "none" && ans.use, ans.pms !== "none" && ans.pms, ans.skin !== "none" && ans.skin].filter(Boolean).map((k) => P[k]);
+      steps[at].querySelector("h3").textContent = `My basket (${items.length})`;
+      root.querySelector("[data-sum]").textContent = items.length ? "Your order" : "Nothing in your box yet. Start again and pick something.";
+      qty = items.map(() => 1);
+      box = items;
+      root.querySelector(".yp-box").innerHTML = items.map((x, i) => `<li><img style="background:${x[4]}" src="assets/yoppie/${x[2]}.webp" alt="" /><span>${x[0]}<small>${x[3]}</small></span><span class="yp-qty"><button type="button" data-q="-1" data-i="${i}" aria-label="One fewer ${x[0]}">−</button><output>1</output><button type="button" data-q="1" data-i="${i}" aria-label="One more ${x[0]}">+</button></span><span data-price></span></li>`).join("");
+      root.querySelector(".yp-freq").hidden = !items.length;
+      price();
+    }
+    centre(false);
+    if (dir) {
+      steps[at].querySelector("h3").focus({ preventScroll: true });
+      if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+  };
+  const start = () => [["flow", "light"], ["days", "short"], ["use", "tampons"], ["pms", "pain"], ["skin", "dry"]].forEach(([k, v]) => pick(k, v));
+  root.addEventListener("click", (e) => {
+    const o = e.target.closest(".yp-opt");
+    if (o) { pick(o.dataset.k, o.dataset.v); return centre(true); }
+    const q = e.target.closest("[data-q]");
+    if (q) { const i = +q.dataset.i; qty[i] = Math.max(0, Math.min(9, qty[i] + +q.dataset.q)); return price(); }
+    const f = e.target.closest(".yp-freq button");
+    if (f) return f.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === f));
+    if (e.target.closest("[data-again]")) { start(); return show(0, -1); }
+    if (e.target.closest(".yp-go")) show(at + 1, 1);
+    else if (e.target.closest(".yp-back")) show(at - 1, -1);
+  });
+  start(); show(0);
+})();
+</script>
+{% endblock %}

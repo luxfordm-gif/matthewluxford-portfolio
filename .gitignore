@@ -21,3 +21,12 @@ src/assets/playground/insta-drop.js
 src/assets/playground/insta-drop-game.js
 src/assets/playground/elf-post-game.js
 src/assets/playground/reps-loop.js
+src/assets/playground/play-word.js
+
+# Yoppie screen sources: licensed fonts and raw originals stay on this Mac
+tools/yoppie/fonts/
+tools/yoppie/raw/
+tools/yoppie/img/
+tools/yoppie/screens/brand-img/
+tools/yoppie/screens/email-img/
+tools/yoppie/screens/revolut/

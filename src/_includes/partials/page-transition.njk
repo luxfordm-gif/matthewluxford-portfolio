@@ -18,11 +18,53 @@
    Below 760px both halves become a short crossfade instead — see the mobile
    media query. The no-JS guarantee holds there too: the fade-out is CSS, so
    the panel still clears itself if the script never runs.
+
+   The circle (Playground card -> play.html -> Enter): a link with
+   data-circle="<colour>" skips the panel and the logo. Leaving play.html the
+   next page is loaded at once with that colour (and a picture of the toy)
+   over it, which shrinks in a circle to the middle of the page. With data-grow the
+   circle first grows out from the click, then does the same on arrival.
 --------------------------------------------------------------------------- #}
 <div class="pt" aria-hidden="true">
   <div class="pt__bar"></div>
   <span class="pt__logo">matthew.</span>
 </div>
+<script>
+/* arriving by circle: set up before the page is first painted. A page that
+   was loaded ahead of time (prerendered) waits under a plain cover until it
+   is actually shown, then reads what it was sent. */
+(function(){
+  var p=document.querySelector(".pt");
+  if(!p)return;
+  function arrive(){
+    var d=null;
+    try{d=JSON.parse(sessionStorage.getItem("pt-circle"));sessionStorage.removeItem("pt-circle")}catch(e){}
+    var bare=function(u){return String(u).replace(/\.html$/,"")};
+    if(!d||Date.now()-d.t>8000||bare(d.to)!==bare(location.pathname))return false;
+    p.removeAttribute("style");
+    /* the card's circle has already covered the screen in this colour, and the
+       page underneath is that colour too: nothing left to do */
+    if(!d.img){p.style.animation="none";p.style.transform="translateY(-100%)";return true}
+    p.classList.add("pt--circle");
+    p.style.backgroundColor=d.bg;
+    p.style.backgroundImage="url("+d.img+")";
+    /* closes into the middle of the page: percentages, so a scrollbar on this
+       page doesn't push it off-centre */
+    p.style.setProperty("--x","50%");
+    p.style.setProperty("--y","50%");
+    p.style.setProperty("--r",Math.hypot(innerWidth,innerHeight)/2+"px");
+    var open=function(){requestAnimationFrame(function(){requestAnimationFrame(function(){p.classList.add("is-open")})})};
+    if(document.readyState==="loading")addEventListener("DOMContentLoaded",open);else open();
+    return true;
+  }
+  if(document.prerendering){
+    p.style.animation="none";p.style.transform="none";p.style.background="#1524d6";
+    document.addEventListener("prerenderingchange",function(){
+      if(!arrive()){p.style.transform="translateY(-100%)"}
+    },{once:true});
+  }else arrive();
+})();
+</script>
 <style>
 .pt{
   position:fixed;inset:0;z-index:300;
@@ -77,6 +119,12 @@
   0%{transform:scaleX(0)}
   100%{transform:scaleX(.35)}
 }
+/* the circle: no panel slide, logo or bar. --r reaches the farthest corner */
+.pt.pt--circle{animation:none;background-size:100% 100%;clip-path:circle(var(--r) at var(--x) var(--y));transition:clip-path .55s cubic-bezier(.4,0,.2,1)}
+.pt.pt--circle.is-open{clip-path:circle(0px at var(--x) var(--y))}
+.pt.pt--circle.is-growing{clip-path:circle(0px at var(--x) var(--y));transition-duration:.3s}
+.pt.pt--circle.is-growing.is-grown{clip-path:circle(var(--r) at var(--x) var(--y))}
+.pt.pt--circle .pt__logo,.pt.pt--circle .pt__bar{display:none}
 /* Mobile — you navigate far more on a phone, so the full choreography (280ms
    out + 1s hold + 500ms slide = ~1.78s a tap) becomes a tax rather than a
    flourish. Below 760px it's a plain crossfade instead: no hold, no progress
@@ -126,11 +174,52 @@
   function leaveMs() { return fast.matches ? 160 : 280; }
   var leaving = false;
 
+  function clear() {
+    panel.classList.remove("pt--circle", "is-open", "is-growing", "is-grown");
+    panel.removeAttribute("style");
+    // off-screen again, without replaying the arrival
+    if (arrived) { panel.style.animation = "none"; panel.style.transform = "translateY(-100%)"; }
+  }
+  var arrived = false;
+
+  function circle(link, url, e) {
+    var bg = link.dataset.circle, grow = link.hasAttribute("data-grow");
+    var box = link.getBoundingClientRect();
+    var x = grow && e.clientX ? e.clientX : box.left + box.width / 2;
+    var y = grow && e.clientY ? e.clientY : box.top + box.height / 2;
+    var go = function () {
+      var to = { to: url.pathname, bg: bg, t: Date.now(), img: !grow && window.ptShot ? window.ptShot() : "" };
+      try { sessionStorage.setItem("pt-circle", JSON.stringify(to)); }
+      catch (err) { to.img = ""; try { sessionStorage.setItem("pt-circle", JSON.stringify(to)); } catch (e2) {} }
+      location.href = url.href;
+    };
+    if (!grow) return go();
+    clear();
+    panel.style.animation = "none"; panel.style.transform = "none";
+    panel.style.backgroundColor = bg;
+    panel.style.setProperty("--x", x + "px");
+    panel.style.setProperty("--y", y + "px");
+    panel.style.setProperty("--r", Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + "px");
+    panel.classList.add("pt--circle", "is-growing");
+    panel.offsetWidth;
+    panel.classList.add("is-grown");
+    setTimeout(go, 300);
+  }
+
   // Back/forward can restore this page from the bfcache with the panel still
   // covering it. Clear it whenever the page is shown again.
-  window.addEventListener("pageshow", function () {
+  window.addEventListener("pageshow", function (e) {
+    // (only on a restore: on a first load the arriving circle is mid-flight)
     leaving = false;
     panel.classList.remove("is-leaving");
+    if (e.persisted) clear();
+  });
+
+  // once an arriving circle has closed, put the panel away
+  panel.addEventListener("transitionend", function (e) {
+    if (e.propertyName !== "clip-path" || !panel.classList.contains("is-open")) return;
+    arrived = true;
+    clear();
   });
 
   document.addEventListener("click", function (e) {
@@ -156,6 +245,9 @@
 
     e.preventDefault();
     leaving = true;
+    if (link.dataset.circle) return circle(link, url, e);
+    clear();
+    panel.style.animation = ""; panel.style.transform = "";
     panel.classList.add("is-leaving");
     setTimeout(function () { location.href = url.href; }, leaveMs());
   });

@@ -1,50 +1,579 @@
 ---
 title: "The Collective · Case Study — Matthew Luxford"
-description: "Strategic redesign of The Collective's booking flow plus brand refresh and native app overhaul. +500% booking enquiries in the first month."
+description: "Lead product designer at The Collective, a co-living company, through COVID: website, booking, app, emails and Instagram."
 canonical: "https://matthewluxford.co.uk/collective.html"
 ogType: "article"
 ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
 ogImageAlt: "Hire me already! — Matthew Luxford"
-fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700;800"
+fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@0,400;1,300..500&family=Inter:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600"
 accent: "#1e293b"
 headVariant: "split"
 caseTitle: "The<br>Collective."
-caseLead: "Strategic redesign of the booking flow for the world's largest co-living operator, plus a refreshed brand positioning and native iOS / Android app overhaul. Within the first month post-launch, analytics showed a <strong>500% increase in booking enquiries</strong>."
+caseLead: "A short contract became the whole job. <strong>I took the long-stay enquiry from 18 clicks to 4</strong>, and booking enquiries rose 500% in the first month."
 meta:
-  role: "Lead Product Designer"
+  role: "Lead product designer"
   timeline: "2020 – 2021"
-  scope: "UX · UI · Brand · iOS · Android"
-prev:
-  slug: "skatefarm.html"
-  title: "The Skate Farm."
+  scope: "UX · UI · Brand · Web · iOS · Android · Email · Social"
 next:
   slug: "lifecake.html"
   title: "Lifecake."
+tools: ["figma", "webflow", "principle", "jira", "slack"]
 ---
 {% extends "layouts/case.njk" %}
 
+{% block pageStyles %}
+{{ super() }}
+{% include "partials/case-story.njk" %}
+{% include "partials/case-pattern.njk" %}
+<style>
+/* The Collective only. The head, icon strip, section heads, spacing, captions,
+   carousels and scrolling screen are the shared ones, as on Skate Farm. */
+/* one smaller gap between sections; drop when the shared pattern on claude/case-playbook lands */
+:root{--cs-chapter:var(--cs-sec)}
+/* Scope is long here, so it takes its own width and stays on one line */
+@media (min-width:1000px){.page .case__head--split .case__meta{grid-template-columns:1fr 1fr max-content}}
+section.tools{padding-top:clamp(2.75rem,5vw,4.5rem)}
+.tc figure{margin:0;min-width:0}
+.tc picture{display:block}
+.tc img.st-shot{width:100%;height:auto}
+.tc img.tc-lead{border-radius:clamp(10px,1.1vw,16px);border:1px solid var(--line)}
+/* every demo sits on the same full-width, faint ink panel */
+.tc-panel{padding:clamp(1.5rem,4vw,3.5rem) clamp(1rem,4vw,3.5rem);border-radius:clamp(14px,1.6vw,22px);background:color-mix(in srgb,var(--ink) 3%,var(--bg))}
+.tc-book{display:grid;grid-template-columns:360px minmax(0,1fr);gap:clamp(2rem,5vw,5rem);align-items:start}
+.tc-ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.9rem,3vw,3rem);align-items:start}
+.tc-way{border-top:2px solid var(--ink);padding-top:.8rem}
+.tc-way h3{margin:0;font-size:var(--fs-md);font-weight:600}
+.tc-way__n{margin:.2rem 0 .9rem;font-weight:700;font-size:clamp(1.6rem,1.1rem + 2.2vw,3rem);letter-spacing:-.04em;line-height:1}
+.tc-way ol{list-style:none;counter-reset:s;margin:0;padding:0}
+.tc-way li{counter-increment:s;display:grid;grid-template-columns:1.8em minmax(0,1fr);border-top:1px solid var(--line);padding:.55rem 0;font-size:var(--fs-md);line-height:1.35}
+.tc-way--old li{padding:.34rem 0}
+.tc-way li::before{content:counter(s);font-weight:600;font-variant-numeric:tabular-nums}
+.tc-way__type{margin:0;border-top:1px solid var(--line);padding-top:.6rem;font-size:var(--fs-sm);line-height:1.45;color:var(--muted-strong)}
+.tap{display:flex;flex-direction:column;align-items:center;gap:var(--g-4)}
+.tap p{margin:0;line-height:1.4}
+.tap .tc-sub{margin-top:calc(.25rem - var(--g-4))}
+.tap__phone{cursor:pointer;position:relative;width:min(100%,360px);aspect-ratio:900/1640;border-radius:28px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.tap__phone img{display:block;width:100%;height:100%}
+/* laptops: the lists are shorter, so the phone is too, and both end level */
+@media (min-width:761px) and (max-width:1599px){.page .tc-book{grid-template-columns:336px minmax(0,1fr)}.page .tap__phone{width:min(100%,336px)}}
+.tap__phone img[hidden]{display:none}
+.tap__spot{position:absolute;padding:0;border:3px solid #ff8a65; /* fixed */
+  border-radius:999px;background:transparent;cursor:pointer;animation:tap-pulse 1.8s ease-out infinite}
+.tap__spot.is-done{left:0;top:0;width:100%;height:100%;border:0;border-radius:0;animation:none}
+@keyframes tap-pulse{0%{box-shadow:0 0 0 0 rgba(255,138,101,.7)}100%{box-shadow:0 0 0 16px rgba(255,138,101,0)}} /* fixed */
+/* the phone menu, built from the three stills */
+.menu-demo{display:flex;flex-direction:column;align-items:center;gap:var(--g-4)}
+.menu-demo__phone{position:relative;width:min(100%,300px);aspect-ratio:750/1454;border-radius:28px;overflow:hidden;border:1px solid var(--line);background:#062521} /* fixed */
+.menu-demo__phone img{display:block;width:100%;height:100%}
+.menu-demo__shade{position:absolute;inset:0;background:#96a09c;opacity:0;pointer-events:none;transition:opacity var(--dur-slow) ease} /* fixed */
+.menu-demo__drawer{position:absolute;top:0;bottom:0;left:0;width:88.27%;transform:translateX(-101%);transition:transform var(--dur-slow) cubic-bezier(.3,.7,.2,1),visibility var(--dur-slow);visibility:hidden}
+.menu-demo__list{position:absolute;inset:0;opacity:0;clip-path:inset(0 0 100% 0);transition:opacity var(--dur) ease,clip-path var(--dur-slow) ease}
+.menu-demo.is-open .menu-demo__drawer{transform:none;visibility:visible}
+.menu-demo.is-open .menu-demo__shade{opacity:.55}
+.menu-demo.is-list .menu-demo__list{opacity:1;clip-path:inset(0 0 0 0)}
+.menu-demo button{position:absolute;padding:0;border:0;background:transparent;cursor:pointer;border-radius:10px}
+.menu-demo button:focus-visible{outline:2px solid #ff8a65;outline-offset:2px} /* fixed */
+.menu-demo__phone button{min-width:44px;min-height:44px;transform:translateY(-50%)}
+.menu-demo__open{left:2%;top:5.4%;width:12%;height:4.8%}
+.menu-demo__close{right:1.5%;top:4.1%;width:14%;height:5%}
+.menu-demo__loc{left:3%;top:11.2%;width:52%;height:5.2%}
+.menu-demo:not(.is-open) .menu-demo__open,.menu-demo.is-open:not(.is-list) .menu-demo__loc{box-shadow:0 0 0 3px #ff8a65;animation:tap-pulse 1.8s ease-out infinite} /* fixed */
+.menu-demo.is-open .menu-demo__open{display:none}
+.tc-nav{display:grid;grid-template-columns:300px minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem);align-items:center}
+/* the enquiry panel, playing over the homepage */
+.bp-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,3vw,3rem);align-items:start}
+.bp-pair__label{width:100%;margin:0;font-size:var(--fs-sm);font-weight:600}
+.bp-old,.bp{display:grid;gap:var(--g-4);align-content:start;margin:0}
+.bp-old__card{container-type:inline-size;aspect-ratio:4/5;overflow:hidden;border-radius:clamp(10px,1.1vw,16px);border:1px solid var(--line);background:#fff} /* fixed */
+.bp-old__card img{display:block;width:100%;height:auto;animation:bp-old 16s ease-in-out infinite paused}
+.bp-pair.is-playing .bp-old__card img{animation-play-state:running}
+/* the whole page passes through the 4:5 frame (125cqw tall) */
+@keyframes bp-old{0%,10%{transform:translateY(0)}85%,100%{transform:translateY(calc(var(--bp-h,125cqw) - 100%))}}
+@media (prefers-reduced-motion:reduce){.bp-old__card{overflow-y:auto}.bp-old__card img{animation:none}}
+.bp__stage{position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;border-radius:clamp(10px,1.1vw,16px);border:1px solid var(--line);background:#062521} /* fixed */
+.bp__stage img.bp__bg{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:0 0}
+.bp__shade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s ease} /* fixed */
+.bp__panel{position:absolute;top:0;bottom:0;right:0;width:80%;container-type:inline-size;background:#fff;color:#181631;transform:translateX(105%);transition:transform .8s cubic-bezier(.22,.8,.24,1);box-shadow:-18px 0 50px rgba(0,0,0,.35)} /* fixed */
+.bp.is-open .bp__panel{transform:none}
+.bp.is-open .bp__shade{opacity:.28}
+.bp__in{position:relative;padding:3.5cqw 7.5cqw;font-family:"DM Sans",Inter,sans-serif;font-size:3.5cqw;line-height:1.47}
+.bp__in p{margin:0}
+.bp__x{width:8cqw;height:8cqw;margin-left:auto!important;display:grid;place-items:center;border:1px solid #d9d9d9;border-radius:1.2cqw;font-size:3.8cqw;line-height:1} /* fixed */
+.bp__tabs{display:flex;gap:9cqw;margin:3cqw 0 4cqw!important;font-size:3.75cqw;font-weight:600}
+.bp__tabs span{color:#939393} /* fixed */
+.bp__tabs b{border-bottom:2px solid currentColor;padding-bottom:1cqw}
+.bp__intro{color:#555} /* fixed */
+.bp__req{margin:3.5cqw 0!important;color:#555} /* fixed */
+.bp__f{position:relative;border:1px solid #d9d9d9;border-radius:1.9cqw;padding:2.3cqw 4.1cqw;margin-bottom:2.6cqw;line-height:1.35;transition:border-color .2s,box-shadow .2s} /* fixed */
+.bp__f small{display:block;font-size:2.45cqw;font-weight:600;text-transform:uppercase;letter-spacing:.02em;color:#8f8f8f} /* fixed */
+.bp__f span{display:block;white-space:nowrap;min-height:1.35em;font-size:3.3cqw;color:#666} /* fixed */
+.bp__f.is-filled span{color:#181631} /* fixed */
+.bp__f.is-on{border-color:#4b17b5;box-shadow:0 0 0 1px #4b17b5} /* fixed */
+.bp__f--sel::after{content:"";position:absolute;right:5cqw;top:50%;width:1.6cqw;height:1.6cqw;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}
+.bp__list{position:absolute;z-index:1;left:0;right:0;top:calc(100% + 1cqw);margin:0;padding:1.5cqw 0;list-style:none;background:#fff;border-radius:2cqw;box-shadow:0 10px 28px rgba(0,0,0,.2);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s} /* fixed */
+.bp__list li{padding:1.8cqw 4.1cqw}
+.bp__list li.is-pick{background:#eef7ec} /* fixed */
+.bp__f.is-list .bp__list{opacity:1;visibility:visible}
+.bp__go{margin-top:5cqw!important;padding:3.8cqw;border-radius:999px;background:#072521;color:#fff;text-align:center;font-weight:600;font-size:3.5cqw;transition:transform .15s,background .15s} /* fixed */
+.bp__go.is-press{transform:scale(.96);background:#134a40} /* fixed */
+.bp__done,.bp__next{position:absolute;inset:15cqw 7.5cqw auto;display:grid;gap:4cqw;opacity:0;visibility:hidden;transform:translateX(12cqw);transition:opacity .4s,visibility .4s,transform .5s cubic-bezier(.22,.8,.24,1)}
+.bp__done img,.bp__next img{width:100%;height:auto;border-radius:2.5cqw}
+.bp__ask{font-size:6.4cqw;font-weight:600;line-height:1.2;letter-spacing:-.01em}
+.bp__go--tour{margin-top:1cqw!important}
+.bp__link{border:1px solid #d9d9d9;border-radius:999px;padding:3.6cqw;text-align:center;font-weight:600} /* fixed */
+.bp.is-done .bp__done,.bp.is-next .bp__next{opacity:1;visibility:visible;transform:none}
+.bp.is-next .bp__done{opacity:0;visibility:hidden;transform:translateX(-12cqw)}
+.bp.is-done .bp__form,.bp.is-next .bp__form{visibility:hidden}
+/* the site map, in type */
+.sm{background:#3b6ed4;color:#fff;border-radius:clamp(14px,1.6vw,22px);padding:clamp(1.25rem,4vw,3.5rem);font-size:var(--fs-sm)} /* fixed */
+.sm p,.sm ul{margin:0;padding:0;list-style:none}
+.sm__top{text-align:center;line-height:1.4}
+.sm__top b{display:block;font-size:clamp(1.15rem,.9rem + 1.4vw,2rem);letter-spacing:-.02em}
+.sm__label{margin:clamp(1.75rem,4vw,3rem) 0 1rem!important;font-weight:600}
+.sm__tree{display:grid;grid-template-columns:1fr 3fr 1.3fr 1.2fr 1fr;gap:.75rem;align-items:start;text-align:center}
+.sm__tree span{display:block;border:1px solid rgba(255,255,255,.7);border-radius:6px;padding:.6rem .4rem;line-height:1.3} /* fixed */
+.sm__tree ul{display:grid;gap:.75rem;margin-top:.75rem}
+.sm__wide > ul{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sm__tree ul li{position:relative}
+.sm__tree ul li::before{content:"";position:absolute;left:50%;bottom:100%;height:.75rem;border-left:1px solid rgba(255,255,255,.7)} /* fixed */
+.sm__foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;border-top:1px solid rgba(255,255,255,.4);padding-top:1.25rem;line-height:2} /* fixed */
+.sm__foot h4{margin:0 0 .25rem;font-size:var(--fs-sm);font-weight:600}
+@media (max-width:760px){
+  .sm__tree{grid-template-columns:minmax(0,1fr);text-align:left}
+  .sm__tree span{padding:.55rem .8rem}
+  .sm__tree ul,.sm__wide > ul{grid-template-columns:minmax(0,1fr);margin:.5rem 0 0 1.25rem;gap:.5rem}
+  .sm__tree ul li::before{left:-.75rem;bottom:auto;top:1.2rem;width:.75rem;height:0;border-left:0;border-top:1px solid rgba(255,255,255,.7)} /* fixed */
+  .sm__foot{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bp-pair{grid-template-columns:minmax(0,1fr)}
+  .bp__stage{aspect-ratio:900/1520}
+  .bp-old__card{aspect-ratio:900/1520}
+  .bp-old__card img{--bp-h:168.9cqw}
+  .bp__panel{width:90%}
+}
+/* phone screens in the carousels: tall enough to read */
+.tc-tall .reel.reel--cards .reel__card{height:clamp(420px,36vw,560px)}
+.tc-tall .reel .film{height:clamp(420px,36vw,560px);border-radius:clamp(14px,1.4vw,20px)}
+.tc-tall .reel .reel__item .film{width:auto}
+.tc .desk__screen img{width:100%}
+.tc-route{margin:0 0 var(--g-4);border-top:1px solid var(--line);padding-top:.8rem;font-size:var(--fs-md);font-weight:600}
+/* one caption style: grey, 16px under its picture; centred under centred media, left under full width */
+.page .tc figcaption,.page .tc .tap__now,.page .tc .tc-sub{font-size:15px;color:var(--muted-strong)}
+.page .tc .st figcaption{margin-top:16px}
+.page .tc .reel__item{gap:16px}
+.page .tc .tap__now,.page .tc .tc-sub{width:100%;text-align:center}
+@media (max-width:760px){
+  .page .tc figcaption,.page .tc .tap__now,.page .tc .tc-sub{font-size:14.4px}
+  /* slides of different heights sit on one baseline, so the captions line up */
+  .page .tc .reel--cards .reel__item,.page .tc .reel--shots .reel__item{justify-content:flex-end}
+}
+@media (prefers-reduced-motion:reduce){.bp__panel,.bp__shade{transition:none}.tap__spot,.menu-demo button{animation:none!important}.menu-demo__drawer,.menu-demo__list,.menu-demo__shade{transition:none}}
+@media (max-width:1100px){
+  .tc-book{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .tc-nav{grid-template-columns:minmax(0,1fr)}
+  .menu-demo__phone{width:min(100%,280px)}
+  .tap__phone{width:min(100%,310px)}
+  .tc-tall .reel.reel--cards .reel__card,.tc-tall .reel .film{height:min(118vw,460px)}
+  .tc-tall .reel.reel--cards .reel__card.reel__card--wide{height:auto} /* landscape keeps its shape */
+}
+</style>
+{% endblock %}
+
 {% block caseBody %}
-{% case_hero_image "assets/collective/hero.webp", "The Collective — co-living booking flow redesign" %}
+{% case_hero_image "assets/collective/hero.webp", "Three pages from The Collective’s redesigned website" %}
 
-{% case_body "The brief." %}
-  <p>The Collective ran the world's largest co-living operations — multiple locations, thousands of members, an active events programme and a complex booking journey from "I'm interested" through to "I've moved in." The booking flow was leaking enquiries at every step, the brand positioning needed a refresh, and the native member app — events, payments, account management — needed a full overhaul.</p>
-  <p>The brief: <strong>strategically rework the booking flow</strong>, refresh the brand visually and verbally, and rebuild the native app for both iOS and Android.</p>
-{% endcase_body %}
+{% include "partials/tool-strip.njk" %}
 
-{% case_body "The approach." %}
-  <p>Started with the analytics. The booking flow had clear drop-off points — too many decisions before the user understood what The Collective actually offered. The redesign collapsed early-stage enquiry friction (asking only what was strictly needed), pushed location and lifestyle storytelling earlier in the journey, and made the "Book a viewing" CTA unmissable.</p>
-  <p>The brand refresh leaned into <strong>parallax-driven editorial layouts</strong>, generous typography, and richer location-led storytelling — making the experience match the lifestyle being sold rather than reading like a real-estate spreadsheet.</p>
-  <p>The native app overhaul rebuilt the events tab, the booking section, the account management flows and the payments path. Worked closely with iOS and Android engineers to keep the experience feeling native on each platform while staying brand-coherent.</p>
-{% endcase_body %}
+<section class="st-m st-reel cs tc" aria-labelledby="tc-start">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="tc-start">A short contract became the whole job.</h2>
+      <p>The Collective ran co-living buildings. You rented your own studio, shared the big spaces and paid one bill.</p>
+      <p>I came in on a short contract. Then COVID hit and the other designers left. I was brought back as the <strong>only web designer</strong>.</p>
+      <p>I worked fully remote with a project manager. Wireframes first, then screens in Figma and prototypes in Principle, then handover to the developers. Jira held the work. Slack held everything else.</p>
+    </div>
+  </div>
 
-{% case_body "The result." %}
-  <p>Within the first month post-launch, analytics showed a <strong>500% increase in booking enquiries</strong>. The booking flow was doing the heavy lifting it was always supposed to do.</p>
-  <p>The brand refresh and app overhaul shipped alongside, both reinforcing the same lifestyle-first positioning. The Collective went from a co-living operator with a website to a co-living brand with a digital experience.</p>
-{% endcase_body %}
+</section>
 
-{% outcomes %}
-  {% outcome "<em>↑</em> 500%", "Booking enquiries in the first month post-launch", "featured" %}
-  {% outcome "2", "Native apps shipped (iOS &amp; Android)" %}
-  {% outcome "<em>1</em>", "Brand refresh delivered alongside the rebuild" %}
-{% endoutcomes %}
+<section class="st-m st-reel cs tc" aria-labelledby="tc-book">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="tc-book">Booking. 18 clicks down to 4.</h2>
+      <p>The enquiry now opens in a panel <strong>over the page you’re on</strong>. Say how long, pick a building, leave your details. That’s <strong>4 clicks</strong> for a long stay, not counting typing.</p>
+      <p>Someone wants to move in for a few months and ask a question. The old route took <strong>18 clicks</strong> and led them away from the building they were looking at.</p>
+    </div>
+  </div>
+  <div class="st">
+    <div class="bp-pair">
+<figure class="bp-old"><p class="bp-pair__label">Before</p><div class="bp-old__card" tabindex="0" role="region" aria-label="The old booking page, top to bottom"><img src="assets/collective/old-booking.webp" srcset="assets/collective/old-booking-sm.webp 800w, assets/collective/old-booking.webp 1440w" sizes="(max-width: 760px) 92vw, 600px" width="1440" height="3627" loading="lazy" decoding="async" alt="The old booking page, rebuilt from a screenshot: choose one of four rooms, read about it, choose 3 to 12 months, choose to book or tour first, then eight form fields and Submit."></div></figure>
+<div class="bp" data-bp>
+      <p class="bp-pair__label">After</p>
+      <div class="bp__stage" role="img" aria-label="The new enquiry, played through: the panel slides out over the homepage, the form is filled in, Canary Wharf is picked, a thank you appears, then a second screen offers a 3D tour while you wait.">
+        <picture><source media="(max-width: 760px)" srcset="assets/collective/step-0.webp" width="900" height="1520"><img class="bp__bg" src="assets/collective/booking-bg.webp" srcset="assets/collective/booking-bg-sm.webp 1000w, assets/collective/booking-bg.webp 2000w" sizes="(max-width:760px) 200vw, 1300px" width="2000" height="1114" loading="lazy" decoding="async" alt=""></picture>
+        <div class="bp__shade"></div>
+        <div class="bp__panel">
+          <div class="bp__in">
+            <p class="bp__x">&#10005;</p>
+            <div class="bp__form">
+              <p class="bp__tabs"><span>Book for a few nights</span><b>Move in for a month</b></p>
+              <p class="bp__intro">Become a Collective member. This is renting as it should be: a furnished private apartment, incredible shared spaces, daily events, great people and everything included in one easy bill.</p>
+              <p class="bp__req">* Fields required</p>
+              <div class="bp__f" data-f="name"><small>* Full name</small><span data-hint="Name">Name</span></div><div class="bp__f" data-f="number"><small>* Contact number</small><span data-hint="Number">Number</span></div><div class="bp__f" data-f="email"><small>* Email address</small><span data-hint="Email">Email</span></div>
+              <div class="bp__f bp__f--sel" data-f="location"><small>* Location</small><span data-hint="Where would you like to stay?">Where would you like to stay?</span><ul class="bp__list"><li>Canary Wharf</li><li>Old Oak</li></ul></div>
+              <div class="bp__f bp__f--sel" data-f="date"><small>Move in</small><span>Add dates</span></div>
+              <p class="bp__go">Request information</p>
+            </div>
+            <div class="bp__done">
+              <img src="assets/collective/booking-thanks.webp" width="558" height="456" loading="lazy" decoding="async" alt="">
+              <p>Thank you for your enquiry at The Collective <b>Canary Wharf</b>.</p>
+              <p>We’re looking forward to showing you around. We’ll be in touch soon with all the details.</p>
+            </div>
+            <div class="bp__next">
+              <p class="bp__ask">While you wait, do you want to book a 3D tour?</p>
+              <img src="assets/collective/booking-tour.webp" width="600" height="400" loading="lazy" decoding="async" alt="">
+              <p class="bp__go bp__go--tour">Book a 3D tour</p>
+              <p class="bp__link">Schedule a call with our team</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+  </div>
+  <div class="cs-gap"></div>
+  <div class="st">
+    <div class="tc-book">
+<div class="tap" data-tap>
+<div class="tap__phone"><img src="assets/collective/step-0-tall.webp" width="900" height="1640" loading="lazy" decoding="async" alt="Homepage on a phone with two buttons, Book for a few nights and Move in for a month."><img src="assets/collective/step-1.webp" width="900" height="1640" loading="lazy" decoding="async" alt="The enquiry panel open on Move in for a month, with its short list of fields." hidden><img src="assets/collective/step-2.webp" width="900" height="1640" loading="lazy" decoding="async" alt="The location list open, showing Canary Wharf and Old Oak." hidden><img src="assets/collective/step-3.webp" width="900" height="1640" loading="lazy" decoding="async" alt="The panel filled in, with Canary Wharf picked, ready to request information." hidden><img src="assets/collective/step-4.webp" width="900" height="1640" loading="lazy" decoding="async" alt="A thank you message with buttons to schedule a call or take a 360 tour." hidden><button class="tap__spot" type="button" aria-label="Open the enquiry"></button></div>
+<p class="tap__now" aria-live="polite"></p>
+<p class="tc-sub">Tap through the new one.</p>
+</div>
+<div class="tc-ways">
+<div class="tc-way tc-way--old"><h3>Old</h3><p class="tc-way__n">18 clicks</p><ol><li>Press Book</li><li>Press Book under Canary Wharf</li><li>Pick a room size</li><li>Pick how many months</li><li>Choose ready to book</li><li>Click into first name</li><li>Click into last name</li><li>Click into phone number</li><li>Click into email</li><li>Open preferred contact method</li><li>Pick a method</li><li>Open preferred contact time</li><li>Pick a time</li><li>Click into monthly budget</li><li>Open the move-in date</li><li>Go to the next month</li><li>Pick a date</li><li>Press Submit</li></ol><p class="tc-way__type">Plus typing: first name, last name, phone, email and budget.</p></div>
+<div class="tc-way"><h3>New</h3><p class="tc-way__n">4 clicks</p><ol><li>Press Move in for a month</li><li>Open Location</li><li>Pick a building</li><li>Press Request information</li></ol><p class="tc-way__type">Plus typing: name, number and email.</p></div>
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="st-m st-reel cs tc" aria-labelledby="tc-nav">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="tc-nav">Finding your way round.</h2>
+      <p>Several buildings in two cities, with more on the way. Some took long stays, some short, some both.</p>
+      <p>I mapped the site first, then made the menu lead with <strong>the buildings themselves</strong>. It slides out on phones and drops down on desktop, with room for more as they opened.</p>
+    </div>
+  </div>
+  <div class="st">
+    <div class="tc-panel tc-nav">
+<div class="menu-demo" data-menu>
+<div class="menu-demo__phone">
+<img src="assets/collective/menu-home.webp" width="750" height="1454" loading="lazy" decoding="async" alt="The homepage on a phone, with a menu button.">
+<div class="menu-demo__shade"></div>
+<div class="menu-demo__drawer" inert>
+<img src="assets/collective/menu-drawer.webp" width="662" height="1454" loading="lazy" decoding="async" alt="The slide-out menu: Our Locations, About us, The Journal and Book Now.">
+<img class="menu-demo__list" src="assets/collective/menu-open.webp" width="662" height="1454" loading="lazy" decoding="async" alt="Our Locations open: Old Oak, Canary Wharf and Paper Factory, each with a photo, area and length of stay.">
+<button class="menu-demo__close" type="button" aria-label="Close the menu"></button>
+<button class="menu-demo__loc" type="button" aria-label="Our Locations" aria-expanded="false"></button>
+</div>
+<button class="menu-demo__open" type="button" aria-label="Open the menu" aria-expanded="false"></button>
+</div>
+<p class="tap__now" aria-live="polite">Open the menu.</p>
+</div>
+<figure><picture><source media="(max-width: 760px)" srcset="assets/collective/nav-desktop-m.webp" width="900" height="1465"><img class="st-shot" src="assets/collective/nav-desktop.webp" srcset="assets/collective/nav-desktop-sm.webp 800w, assets/collective/nav-desktop.webp 2200w" sizes="(max-width: 760px) 90vw, 1200px" width="2200" height="544" loading="lazy" decoding="async" alt="Desktop drop-down showing five buildings, two marked as coming soon."></picture><figcaption>On desktop. Five buildings, open now and coming soon.</figcaption></figure>
+    </div>
+  </div>
+  <div class="st cs-gap">
+    <figure><div class="sm">
+<p class="sm__top"><b>www.thecollective.com</b>Consumer site</p>
+<p class="sm__label">Main navigation</p>
+<ul class="sm__tree"><li><span>Homepage</span></li><li class="sm__wide"><span>Our Locations</span><ul><li><span>Old Oak</span><ul><li><span>Explore West London</span></li></ul></li><li><span>Canary Wharf</span><ul><li><span>Explore East London</span></li></ul></li><li><span>Paper Factory</span><ul><li><span>Explore New York</span></li></ul></li></ul></li><li><span>About Us</span><ul><li><span>What is Co-living</span></li></ul></li><li><span>The Journal</span><ul><li><span>Article page</span></li></ul></li><li><span>Book Now</span></li></ul>
+<p class="sm__label">Footer navigation</p>
+<div class="sm__foot"><div><h4>Discover</h4><ul><li>About Us</li><li>What is Co-living</li><li>Our Locations</li><li>The Journal</li><li>Co-working space</li><li>Venue hire</li><li>Serviced living</li></ul></div><div><h4>Company</h4><ul><li>Press</li><li>Investors</li><li>Careers</li><li>Impact</li><li>TC Foundation</li><li>Our community partners</li></ul></div><div><h4>Useful links</h4><ul><li>Contact us</li><li>COVID response</li><li>FAQs</li></ul></div></div>
+</div><figcaption>Then I looked at the site’s information architecture and started work on the location pages, The Journal and About Us.</figcaption></figure>
+  </div>
+</section>
+
+<section class="st-m st-reel cs tc" aria-labelledby="tc-brand">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="tc-brand">A brand that feels like home.</h2>
+      <p>The look had drifted. I audited the logo, shapes, colour and type, and wrote down what to keep and what to change.</p>
+      <p>I kept some of the original colours and added depth around them. Then I tried it on the homepage, more than once.</p>
+    </div>
+  </div>
+<div class="tc-strip">
+{% reel "Three early homepage routes", "cards" %}
+  {% reel_card "assets/collective/route-outline.webp", "Early homepage route with an outlined logo over a photo of members.", "Route one.", { width: 1800, height: 1579 } %}
+  {% reel_card "assets/collective/route-red.webp", "Early homepage route in white and red with building cards.", "Route two.", { width: 1186, height: 1550 } %}
+  {% reel_card "assets/collective/route-green.webp", "Early homepage route in deep green and yellow.", "Route three.", { width: 1800, height: 1121 } %}
+{% endreel %}
+</div>
+</section>
+
+<section class="st-m st-reel cs tc" aria-labelledby="tc-kit">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="tc-kit">One kit, every screen.</h2>
+      <p>One designer and a lot of surfaces. So I set out the colours, the type scale for two screen widths, icons at four sizes, and buttons, fields and cards with their states.</p>
+    </div>
+  </div>
+<div class="tc-strip">
+{% reel "The design system", "shots" %}
+  {% reel_card "assets/collective/ds-colour.webp", "Five colours: dark green, lime green, wheat, midnight blue and peach.", "Colour.", { width: 1200, height: 1500 } %}
+  {% reel_card "assets/collective/ds-type.webp", "Type scale from h1 to h5 at two screen widths.", "Type.", { width: 1200, height: 1500 } %}
+  {% reel_card "assets/collective/ds-controls.webp", "Solid and outline buttons in default, hover and disabled, radios, and a date field in default, focused, disabled and error.", "Buttons and fields.", { width: 1200, height: 1500 } %}
+  {% reel_card "assets/collective/ds-icons.webp", "A grid of the site’s line icons: rooms, gym, pool, laundry, cinema and more.", "Icons.", { width: 1200, height: 1500 } %}
+  {% reel_card "assets/collective/ds-forms.webp", "The enquiry panel with its fields, and the location list.", "Forms.", { width: 1200, height: 1500 } %}
+  {% reel_card "assets/collective/ds-nav.webp", "The phone menu, closed and with Our Locations open.", "Navigation.", { width: 1200, height: 1500 } %}
+  {% reel_card "assets/collective/ds-buildings.webp", "Building card for Old Oak with a photo, area and links.", "Building cards.", { width: 1200, height: 1500 } %}
+  {% reel_card "assets/collective/ds-rooms.webp", "An ensuite card with its monthly price, and a local coffee shop card.", "Room and place cards.", { width: 1200, height: 1500 } %}
+  {% reel_card "assets/collective/ds-blocks.webp", "A commitments block, a travel time badge and the desktop menu bar.", "Blocks.", { width: 1200, height: 1500 } %}
+{% endreel %}
+</div>
+</section>
+
+<section class="st-m st-reel cs tc" aria-labelledby="tc-site">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="tc-site">A site that looks like home.</h2>
+      <p>The website needed an overhaul. It had to show the rooms, the shared spaces and the people, and say plainly what you pay for. I started on the location pages, The Journal and About Us, which also explains what co-living is.</p>
+      <p>The homepage leads with two buttons, <strong>a few nights, or months</strong>. Then COVID, and the commitments got their own clear block.</p>
+    </div>
+  </div>
+  <div class="st">
+    <div class="desk" data-scroll>
+      <div class="desk__screen" role="region" aria-label="The new homepage" tabindex="-1"><picture><source media="(max-width: 760px)" srcset="assets/collective/home-desktop-m.webp" width="900" height="1715"><img src="assets/collective/home-desktop.webp" srcset="assets/collective/home-desktop-sm.webp 800w, assets/collective/home-desktop.webp 2000w" sizes="(max-width: 760px) 90vw, 1200px" width="2000" height="2267" loading="lazy" decoding="async" alt="New homepage on desktop: headline, two booking buttons and four reasons to live there."></picture></div>
+      <button class="desk__go" type="button">Scroll the page <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3.5 9.5 8 14l4.5-4.5"/></svg></button>
+    </div>
+  </div>
+  <div class="cs-gap">
+<div class="tc-strip">
+{% reel "Pages of the new site", "shots" %}
+  {% reel_card "assets/collective/desk-about.webp", "About page on desktop: Urban living redefined, over a photo of three members playing chess on a sofa.", "About Us.", { width: 1600, height: 1067 } %}
+  {% reel_card "assets/collective/desk-included.webp", "What’s included on desktop: eighteen things covered by one monthly bill, each with an icon.", "What you pay for.", { width: 1600, height: 900 } %}
+  {% reel_card "assets/collective/wireframe-coliving.webp", "Wireframe of the co-living page with grey boxes and notes on each section.", "Wireframe.", { width: 1600, height: 1510 } %}
+  {% reel_card "assets/collective/what-is-coliving.webp", "What is co-living page header with three photos.", "The designed page.", { width: 1920, height: 1210 } %}
+  {% reel_card "assets/collective/desk-map.webp", "Map of the area around Canary Wharf with filters for food, places, shopping and travel.", "Your local area.", { width: 1600, height: 945 } %}
+  {% reel_card "assets/collective/desk-essentials.webp", "Essentials in the area: rows of places to eat, visit and shop, each with a walking time.", "What’s nearby.", { width: 1600, height: 1599 } %}
+  {% reel_card "assets/collective/desk-commute.webp", "A block asking for your commute time, with a place to type an address.", "Commute time.", { width: 1600, height: 400 } %}
+  {% reel_card "assets/collective/map-phone.webp", "The local area map on a phone with the filter list open.", "The map on a phone.", { width: 750, height: 1393 } %}
+  {% reel_card "assets/collective/commitments-top.webp", "The opening of the block setting out the company’s commitments during COVID.", "Our commitments during COVID.", { width: 670, height: 838 } %}
+{% endreel %}
+</div>
+  </div>
+</section>
+
+<section class="st-m st-reel cs tc" aria-labelledby="tc-build">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="tc-build">A page for each building.</h2>
+      <p>The location pages came out of that map. Each building had to answer the same questions. What does it look like? What’s in the rooms? What’s included? Where is it?</p>
+      <p>One order on every page, with a bar that stays with you and jumps between sections. Neighbourhood pages show what’s on the doorstep.</p>
+    </div>
+  </div>
+  <div class="st">
+    <figure><div class="film film--page" style="--ar:1440/840;--ar-sm:800/640">
+  <video data-src="assets/collective/video/building-nav.mp4" data-src-sm="assets/collective/video/building-nav-sm.mp4" data-poster-sm="assets/collective/video/building-nav-sm.webp" poster="assets/collective/video/building-nav.webp" muted loop playsinline preload="none" aria-label="Scrolling the Old Oak page: the lounge, gym, spa, café and rooms, with a section bar that stays at the top."></video>
+  <button class="film__btn" type="button" aria-label="Play: Scrolling the Old Oak page: the lounge, gym, spa, café and rooms, with a section bar that stays at the top."><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+</div><figcaption>Old Oak, top to bottom. The section bar stays with you.</figcaption></figure>
+  </div>
+  <div class="cs-gap">
+<div class="tc-strip">
+{% reel "Building and neighbourhood pages", "cards" %}
+  {% reel_card "assets/collective/desk-oldoak.webp", "Old Oak building page on desktop: headline, two buttons and a photo of the lounge.", "Old Oak.", { width: 1600, height: 907 } %}
+  {% reel_card "assets/collective/desk-neighbourhood.webp", "Neighbourhood page on desktop: Explore your new neighbourhood in East London, over a wall of local photos.", "East London.", { width: 1600, height: 827 } %}
+  {% reel_card "assets/collective/canary-top-m.webp", "Canary Wharf building page: headline, booking buttons and section bar.", "Canary Wharf.", { width: 900, height: 1184 } %}
+  {% reel_card "assets/collective/canary-rooms-m.webp", "Room cards at Canary Wharf with weekly and monthly prices.", "Rooms and prices.", { width: 900, height: 616 } %}
+  {% reel_card "assets/collective/neighbourhood-phone.webp", "Neighbourhood page on a phone, opening with Explore your new neighbourhood in East London.", "The neighbourhood.", { width: 750, height: 1286 } %}
+{% endreel %}
+</div>
+  </div>
+</section>
+
+<section class="st-m st-reel cs tc" aria-labelledby="tc-app">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="tc-app">The member app, iOS and Android.</h2>
+      <p>Members needed to see what was on in their building and what had changed, so I redid the UX.</p>
+      <p>Sign in with an email address, no password. Your building’s news first. Events you can join. Screens for no events, no connection and errors too. I took it two ways. These are the iPhone screens.</p>
+    </div>
+  </div>
+<div class="st"><h3 class="tc-route">What shipped: big headlines, your building first.</h3></div>
+<div class="tc-tall">
+{% reel "The Collective app, as shipped", "cards" %}
+  {% reel_card "assets/collective/app-welcome-navy.webp", "App welcome screen in deep blue with an orange circle, asking for your name.", "Welcome, in blue.", { width: 750, height: 1624 } %}
+  {% reel_card "assets/collective/app-welcome-purple.webp", "The same welcome screen in purple with a photo.", "Welcome, in purple.", { width: 750, height: 1624 } %}
+  {% reel_card "assets/collective/app-welcome-photo.webp", "Welcome screen over a full photo of a member cooking.", "Welcome, over a photo.", { width: 750, height: 1624 } %}
+<figure class="reel__item"><div class="film" style="aspect-ratio:374/812">
+  <video data-src="assets/collective/video/app-sign-in.mp4" poster="assets/collective/video/app-sign-in.webp" muted loop playsinline preload="none" aria-label="The app’s welcome screen, then the sign-in screen asking for an email address."></video>
+  <button class="film__btn" type="button" aria-label="Play: The app’s welcome screen, then the sign-in screen asking for an email address."><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+</div><figcaption class="reel__cap">Sign in. No password.</figcaption></figure>
+  {% reel_card "assets/collective/app-2.webp", "App home screen in light mode with building announcements.", "Home, light header.", { width: 750, height: 1624 } %}
+  {% reel_card "assets/collective/app-3.webp", "The same home screen with a dark header and a white panel for announcements.", "Home, dark header.", { width: 750, height: 1624 } %}
+  {% reel_card "assets/collective/app-4.webp", "App events screen with today and this week.", "Events.", { width: 750, height: 1624 } %}
+  {% reel_card "assets/collective/app-5.webp", "An announcement in the app.", "An announcement.", { width: 750, height: 1624 } %}
+  {% reel_card "assets/collective/app-6.webp", "A member’s profile in the app.", "Profile.", { width: 750, height: 1624 } %}
+{% endreel %}
+</div>
+<div class="st cs-gap"><h3 class="tc-route">The other direction: lighter, with illustrations and payments.</h3></div>
+<div class="tc-tall">
+{% reel "The Collective app, the other direction", "cards" %}
+  {% reel_card "assets/collective/app-b-home.webp", "Home screen saying Hi Joe, welcome home, with announcement cards and orange tab icons.", "Home.", { width: 750, height: 1624 } %}
+  {% reel_card "assets/collective/app-b-payments.webp", "Payment history with paid and unpaid months.", "Payments.", { width: 750, height: 1624 } %}
+  {% reel_card "assets/collective/app-no-events.webp", "Events screen with an illustration and nothing on yet.", "No events.", { width: 750, height: 1624 } %}
+  {% reel_card "assets/collective/app-no-connection.webp", "No connection screen with an illustration.", "No connection.", { width: 750, height: 1624 } %}
+  {% reel_card "assets/collective/app-error.webp", "Error screen with an illustration and a try again button.", "Something went wrong.", { width: 750, height: 1624 } %}
+{% endreel %}
+</div>
+</section>
+
+<section class="st-m st-reel cs tc" aria-labelledby="tc-mail">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="tc-mail">Then everyone stayed in.</h2>
+      <p>Events were a big part of living there. In lockdown, people couldn’t gather, so the events moved online.</p>
+      <p>I designed the emails: the week’s programme up top, then a plain <strong>how to join</strong>.</p>
+    </div>
+  </div>
+<div class="tc-tall">
+{% reel "The virtual events emails", "cards" %}
+  {% reel_card "assets/collective/programme.webp", "The top of the week’s virtual events programme, with how to join on Zoom or Twitch.", "The week’s programme.", { width: 1574, height: 1262 } %}
+  {% reel_card "assets/collective/email-poster.webp", "The full week on one page: every virtual event from 1 to 5 April, with times and links.", "The whole week.", { width: 1000, height: 1785 } %}
+  {% reel_card "assets/collective/email-top.webp", "The virtual events email, with a short welcome, a button and this week’s highlights.", "The email.", { width: 660, height: 1292 } %}
+  {% reel_card "assets/collective/email-intro.webp", "Email opening: we believe people are better together, even if they’re not in the same room.", "The welcome.", { width: 900, height: 557 } %}
+  {% reel_card "assets/collective/email-dream.webp", "Email headed Dream Yourself Awake, with two photos of people at an event.", "A themed week.", { width: 900, height: 749 } %}
+{% endreel %}
+</div>
+</section>
+
+<section class="st-m st-reel cs tc" aria-labelledby="tc-insta">
+  <div class="st">
+    <div class="st-m__head">
+      <h2 id="tc-insta">And Instagram, from home.</h2>
+      <p>Everyone was working from the kitchen table, members and team alike. So that became the story. Send us your setup, be featured.</p>
+      <p>I made the templates, so each new photo could drop straight in. The stories were used publicly.</p>
+    </div>
+  </div>
+<div class="tc-tall">
+{% reel "Work from home Instagram stories", "cards" %}
+  {% reel_card "assets/collective/story-1.webp", "Story introducing the work from home series.", "The intro.", { width: 720, height: 1280 } %}
+
+  {% reel_card "assets/collective/story-2.webp", "Story asking members to send in their setup.", "The ask.", { width: 720, height: 1280 } %}
+
+  {% reel_card "assets/collective/story-3.webp", "Story showing Joe from the team working at a dining table.", "The team at home.", { width: 720, height: 1280 } %}
+
+  {% reel_card "assets/collective/story-4.webp", "Story showing Jack from the team working in a garden.", "The team at home.", { width: 720, height: 1280 } %}
+
+  {% reel_card "assets/collective/story-5.webp", "Story showing Oli from the team at a standing desk.", "The team at home.", { width: 720, height: 1280 } %}
+
+  {% reel_card "assets/collective/story-6.webp", "Template with the logo, two photos and the work from home hashtag.", "The template.", { width: 720, height: 1280 } %}
+{% endreel %}
+</div>
+</section>
+
+<section class="st st-m cs tc" aria-labelledby="tc-end">
+  <div class="st-m__head">
+    <h2 id="tc-end">What came of it.</h2>
+    <p>A short contract became the whole job. One designer, working from home, across the site, the app, the inbox and the feed.</p>
+  </div>
+  <dl class="st-nums">
+<div><dt>18→4</dt><dd><strong>Clicks to make a long-stay enquiry.</strong></dd></div>
+<div><dt>500%</dt><dd><strong>Rise in booking enquiries</strong> in the first month, from the site’s analytics.</dd></div>
+</dl>
+</section>
+<figure class="cs-banner cs"><picture><source media="(max-width: 760px)" srcset="assets/collective/banner-oldoak-sm.webp" width="1000" height="285"><img src="assets/collective/banner-oldoak.webp" width="2400" height="683" loading="lazy" decoding="async" alt="The double-height lounge at Old Oak, with members on velvet sofas under a copper light."></picture></figure>
+{% include "partials/film-script.njk" %}
+{% include "partials/desk-script.njk" %}
+<script>
+(() => {
+  const bp = document.querySelector("[data-bp]");
+  if (bp) {
+    const $ = (q) => bp.querySelector(q), f = (k) => $(`[data-f="${k}"]`);
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let timers = [], playing = false;
+    const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+    const reset = () => {
+      timers.forEach(clearTimeout); timers = [];
+      bp.classList.remove("is-open", "is-done", "is-next");
+      bp.querySelectorAll(".bp__f").forEach((el) => {
+        el.classList.remove("is-on", "is-filled", "is-list");
+        const t = el.querySelector("span[data-hint]"); if (t) t.textContent = t.dataset.hint;
+      });
+      bp.querySelectorAll(".is-pick,.is-press").forEach((el) => el.classList.remove("is-pick", "is-press"));
+    };
+    const type = (at, k, text) => {
+      later(at, () => { bp.querySelectorAll(".bp__f").forEach((el) => el.classList.remove("is-on")); f(k).classList.add("is-on", "is-filled"); f(k).querySelector("span").textContent = ""; });
+      [...text].forEach((c, n) => later(at + 120 + n * 45, () => { f(k).querySelector("span").textContent += c; }));
+      return at + 120 + text.length * 45 + 350;
+    };
+    const run = () => {
+      reset();
+      later(1400, () => bp.classList.add("is-open"));
+      let t = type(2800, "name", "Sam Taylor");
+      t = type(t, "number", "07700 900123");
+      t = type(t, "email", "sam@example.com");
+      later(t, () => { f("email").classList.remove("is-on"); f("location").classList.add("is-on", "is-list"); });
+      later(t + 900, () => $(".bp__list li").classList.add("is-pick"));
+      later(t + 1500, () => { const el = f("location"); el.classList.remove("is-list", "is-on"); el.classList.add("is-filled"); el.querySelector("span").textContent = "Canary Wharf"; });
+      later(t + 2300, () => $(".bp__go").classList.add("is-press"));
+      later(t + 2700, () => bp.classList.add("is-done"));
+      later(t + 5300, () => { bp.classList.remove("is-done"); bp.classList.add("is-next"); });
+      later(t + 9800, run);
+    };
+    const set = (on) => {
+      if (on === playing) return;
+      playing = on;
+      bp.parentElement.classList.toggle("is-playing", on);
+      if (on) run(); else { timers.forEach(clearTimeout); timers = []; }
+    };
+    const inView = new Set();
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { e.isIntersecting ? inView.add(e.target) : inView.delete(e.target); });
+      set(inView.size > 0 && !still);
+    }, {threshold: .45});
+    io.observe($(".bp__stage"));
+    io.observe(bp.parentElement.querySelector(".bp-old__card"));
+    if (still) { bp.classList.add("is-open"); }
+  }
+  const box = document.querySelector("[data-tap]");
+  if (box) {
+    const imgs = [...box.querySelectorAll("img")], spot = box.querySelector(".tap__spot"), now = box.querySelector(".tap__now");
+    const spots = [{x: .064, y: .6740, w: .5514, h: .0702}, {x: .2147, y: .6204, w: .7197, h: .0654}, {x: .2286, y: .6935, w: .6925, h: .0490}, {x: .2147, y: .8265, w: .2684, h: .0698}, null];
+    const labels = ["Press Move in for a month", "Open Location", "Pick a building", "Press Request information"];
+    let i = 0;
+    const show = () => {
+      imgs.forEach((el, k) => { el.hidden = k !== i; });
+      const h = spots[i];
+      spot.classList.toggle("is-done", !h);
+      spot.setAttribute("aria-label", h ? labels[i] : "Start again");
+      spot.style.cssText = h ? `left:${h.x * 100}%;top:${h.y * 100}%;width:${h.w * 100}%;height:${h.h * 100}%` : "";
+      now.textContent = h ? `Click ${i + 1} of 4: ${labels[i]}` : "Sent in 4. Tap to start again.";
+    };
+    box.querySelector(".tap__phone").addEventListener("click", () => {
+      i = (i + 1) % imgs.length; imgs[i].loading = "eager"; show();
+    });
+    show();
+  }
+  const menu = document.querySelector("[data-menu]");
+  if (menu) {
+    const drawer = menu.querySelector(".menu-demo__drawer"), open = menu.querySelector(".menu-demo__open");
+    const close = menu.querySelector(".menu-demo__close"), loc = menu.querySelector(".menu-demo__loc"), now = menu.querySelector(".tap__now");
+    const set = (isOpen, isList) => {
+      menu.classList.toggle("is-open", isOpen);
+      menu.classList.toggle("is-list", isList);
+      drawer.inert = !isOpen;
+      open.setAttribute("aria-expanded", isOpen);
+      loc.setAttribute("aria-expanded", isList);
+      now.textContent = !isOpen ? "Open the menu." : isList ? "Buildings first, photos and all." : "Now open Our Locations.";
+    };
+    open.addEventListener("click", () => { set(true, false); loc.focus({preventScroll: true}); });
+    close.addEventListener("click", () => { set(false, false); open.focus({preventScroll: true}); });
+    loc.addEventListener("click", () => set(true, !menu.classList.contains("is-list")));
+    menu.addEventListener("keydown", (e) => { if (e.key === "Escape") { set(false, false); open.focus(); } });
+  }
+})();
+</script>
 {% endblock %}

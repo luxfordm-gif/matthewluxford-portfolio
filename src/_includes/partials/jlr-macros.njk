@@ -1,0 +1,12 @@
+{% macro film(file, alt, cls) -%}
+{%- set old = "film--short" in cls or "film--hmc" in cls %}{% if old %}<div class="ph-old">{% endif %}
+<div class="film {{ cls }}">
+  <video data-src="assets/jlr/video/{{ file }}.mp4" poster="assets/jlr/video/{{ file }}.webp" muted loop playsinline preload="none" aria-label="{{ alt }}"></video>
+  <button class="film__btn" type="button" aria-label="Play: {{ alt }}"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+</div>
+{% if old %}</div>{% endif %}
+{%- endmacro %}
+
+{% macro shot(file, w, h, alt) -%}
+<img class="st-shot" src="assets/jlr/{{ file }}.webp" srcset="assets/jlr/{{ file }}-sm.webp 900w, assets/jlr/{{ file }}.webp {{ w }}w" sizes="(max-width: 760px) 92vw, 1300px" width="{{ w }}" height="{{ h }}" loading="lazy" alt="{{ alt }}" />
+{%- endmacro %}

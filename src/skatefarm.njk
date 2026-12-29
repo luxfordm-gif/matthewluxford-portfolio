@@ -9,7 +9,7 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700;800"
 accent: "#0f4d3a"
 accent2: "#34d399"
 headVariant: "split"
-caseTitle: "The Skate Farm"
+caseTitle: "The Skate Farm."
 caseLead: "The Skate Farm is an indoor skatepark in Haywards Heath that was hard to find online. I rebuilt its website, gave it a digital brand and helped turn it into <strong>one of the most visible skateparks in the South East</strong>."
 meta:
   role: "Design, build and SEO"
@@ -52,7 +52,6 @@ next:
    carousels are the shared ones (layouts/case.njk, partials/case-story.njk). */
 :root{
   --sf-sun:#ffe02e;                       /* the park's own yellow */
-  --cs-btn:#ffe02e; --cs-btn-ink:#102d1a;  /* fixed */
   --sf-r:clamp(14px,1.6vw,22px);
 }
 
@@ -81,7 +80,7 @@ next:
 /* the figures: two big totals, then a titled block each for the listing and the visits */
 .sf-block{margin-top:var(--cs-sec)} /* each table reads as its own section */
 .sf-block header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.4rem var(--g-6);padding-bottom:1rem;border-bottom:1px solid var(--ink)}
-.sf .sf-block h3{margin:0;font-size:clamp(1.5rem,1.2rem + 1vw,2.1rem);letter-spacing:-.025em;line-height:1.2}
+.sf .sf-block h3{margin:0;font-size:clamp(1.1875rem,1.1rem + .3vw,1.3rem);letter-spacing:-.025em;line-height:1.2}
 .sf .sf-block header p{margin:0;font-size:var(--fs-md);color:var(--muted)}
 .sf .sf-fine{max-width:80ch;margin:1rem 0 0;font-size:var(--fs-sm);line-height:1.55;color:var(--muted)}
 .sf .sf-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -145,9 +144,8 @@ next:
 @media (max-width:760px){.st.sf-ba{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);scrollbar-width:none}.sf-ba figure{scroll-snap-align:start}}
 .sf .sf-ba figure{--cap:clamp(1.5rem,2.4vw,2rem);margin:0;text-align:center;padding:clamp(.5rem,3vw,3rem) 0 var(--cap);border-radius:var(--sf-r);background:color-mix(in srgb,var(--ink) 3%,var(--bg))}
 .sf .sf-ba img{width:min(100%,400px);margin:0 auto}
-/* the label sits midway between the phone's shadow and the card's edge; the
-   render carries ~7.5% of its width in see-through shadow tail below that */
-.st.sf-ba figcaption{margin-top:calc(var(--cap) - min(7.5%,30px));line-height:1.4}
+/* the render carries 18.8% of its width in see-through shadow below the phone */
+.st.sf-ba figcaption{margin-top:calc(var(--cap-gap) - min(18.8%,75px));line-height:1.4}
 .sf-ba strong{display:block;color:var(--ink);font-size:var(--fs-xl)}
 
 /* the calendar's carousel sits on yellow */
@@ -165,12 +163,11 @@ next:
 .sf-vid.is-playing .i-play{display:none}
 .sf-vid.is-playing .i-pause{display:block}
 /* a film on a rendered phone: the figures are the screen's place in the render */
-.sf-ph{position:relative;display:block;margin:-1.2rem -1rem -2.4rem}
+.sf-ph{position:relative;display:block;margin:-1.2rem -1rem calc(var(--phone-cap) - 20px - clamp(440px,40vw,620px) * .105)}
 .sf .sf-ph > img{margin:0}
 .sf-ph > video{position:absolute;left:15.7%;width:68.6%;top:10.37%;height:77.8%;object-fit:cover;border-radius:0 0 13% 13%/0 0 6.4% 6.4%}
 .sf-ph .film__btn{right:6%;bottom:14%;background:#102d1a} /* fixed */
 .sf-torn{margin-top:0}
-.page .sf .cs-visit{padding-bottom:var(--cs-sec)}
 .sf-sun + .sf-torn{display:block;line-height:0}
 @media (min-width:1600px){.sf .st-bleed img{object-position:55% 15%}} /* wide crops keep the rider's head */
 /* the fun */
@@ -374,7 +371,7 @@ next:
       <li><strong>Lessons</strong>Redone, with the options and prices up front.</li>
       <li><strong>Parties</strong>Three packages side by side, and a form to ask for a date.</li>
     </ul>
-    <p class="cs-visit"><a class="cs-btn" href="https://theskatefarmcic.co.uk/" target="_blank" rel="noopener">Visit The Skate Farm</a></p>
+    <p class="cs-visit"><a class="cs-btn cs-btn--yellow" href="https://theskatefarmcic.co.uk/" target="_blank" rel="noopener">Visit The Skate Farm</a></p>
   </div>
 </section>
 

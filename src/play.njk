@@ -1,0 +1,65 @@
+---
+title: "Playground — have a play first"
+description: "Knock some chrome balloon letters about, then step into the Playground."
+canonical: "https://matthewluxford.co.uk/play.html"
+ogType: "website"
+ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
+ogImageAlt: "Playground — animation ideas by Matthew Luxford"
+fonts: "Inter:wght@400;500;600;700"
+noTheme: true
+---
+{% extends "layouts/base.njk" %}
+
+{% block pageStyles %}
+<style>
+/* the toy keeps its own blue in both themes */
+.play{position:fixed;inset:0;font-family:'Inter',system-ui,sans-serif;background:#1524d6/* fixed */;color:#fff/* fixed */;overflow:hidden}
+.play__stage{position:absolute;inset:0;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.play__stage canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .5s ease}
+.play__stage.is-live canvas{opacity:1}
+.play__stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.play__stage.is-live img{display:none}
+.play__vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.play__back,.play__enter{position:absolute;z-index:1;display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;color:inherit;text-decoration:none;font-size:1rem;font-weight:600;line-height:1}
+.play__back{top:max(1rem,env(safe-area-inset-top));left:1.25rem;opacity:.85}
+.play__enter{left:50%;bottom:max(9vh,calc(env(safe-area-inset-bottom) + 2rem));translate:-50% 0;min-width:11rem;padding:0 2.4rem;border:1.5px solid rgba(255,255,255,.6);transition:background .25s ease,color .25s ease,border-color .25s ease}
+.play__enter:hover{background:#fff/* fixed */;color:#1524d6/* fixed */;border-color:#fff/* fixed */}
+.play__back:focus-visible,.play__enter:focus-visible{outline:2px solid #fff/* fixed */;outline-offset:3px}
+</style>
+{% endblock %}
+
+{% block content %}
+<link rel="modulepreload" href="assets/playground/play-word.js" />
+<main class="play">
+  <h1 class="play__vh">Playground</h1>
+  <div class="play__stage">
+    <picture>
+      <source media="(max-aspect-ratio: 5/4)" srcset="assets/playground/play-poster-tall.webp" />
+      <img src="assets/playground/play-poster-wide.webp" alt="“playground” in chrome balloon letters with a smiley coin" fetchpriority="high" />
+    </picture>
+  </div>
+  <a class="play__back" href="index.html#work">← Back</a>
+  <a class="play__enter" href="playground.html" data-circle="#1524d6">Enter</a>
+</main>
+<script type="module">
+  const stage = document.querySelector('.play__stage');
+  try {
+    const { mount } = await import('./assets/playground/play-word.js');
+    const toy = mount(stage);
+    // a picture of the toy as it is, for the circle that closes over the next page
+    window.ptShot = () => toy.snapshot();
+    requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('is-live')));
+  } catch (e) {}
+
+  // once the toy is up, build the Playground out of sight, so Enter is instant.
+  // Where a browser can't do that (Safari, Firefox), fetch the page at least.
+  if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+    const rules = document.createElement('script');
+    rules.type = 'speculationrules';
+    rules.textContent = JSON.stringify({ prerender: [{ urls: ['playground.html'], eagerness: 'immediate' }] });
+    document.body.appendChild(rules);
+  } else {
+    document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'prefetch', href: 'playground.html' }));
+  }
+</script>
+{% endblock %}

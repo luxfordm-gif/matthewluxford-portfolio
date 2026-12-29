@@ -1,0 +1,273 @@
+---
+title: "Jaguar Land Rover products · Case Study — Matthew Luxford"
+description: "Navigation, the owner portal, Help Me Choose, comparison, electric cars and a design system for Jaguar Land Rover."
+canonical: "https://matthewluxford.co.uk/jlr-products.html"
+ogType: "article"
+ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
+ogImageAlt: "Hire me already! — Matthew Luxford"
+fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@0,400;1,300..500&family=Inter:wght@400;500;600;700;800"
+accent: "#2563eb"
+headVariant: "split"
+tools: ["sketch", "figma", "photoshop"]
+caseTitle: "JLR<br>products."
+caseLead: "I was booked at Jaguar Land Rover for a long time over the years, on some of the high-priority projects across 27 markets: the navigation, the owner portal, Help Me Choose and the design system. It’s <strong>one of my favourite contracts</strong> to date."
+meta:
+  role: "Senior, then lead designer"
+  timeline: "2016 – 2021"
+  scope: "Navigation · UX · Design system"
+system:
+  - { file: "ds-type-lr", w: 1270, h: 1500, cap: "Land Rover type", alt: "Land Rover web type: the three typefaces and when to use each" }
+  - { file: "ds-scale-lr", w: 1790, h: 1500, cap: "Land Rover type scale", alt: "The Land Rover type scale on desktop, tablet and mobile" }
+  - { file: "ds-type-jag", w: 1418, h: 1500, cap: "Jaguar type", alt: "Jaguar web type: the two typefaces and when to use each" }
+  - { file: "ds-scale-jag", w: 1511, h: 1500, cap: "Jaguar type scale", alt: "The Jaguar type scale on desktop, tablet and mobile, with core colours" }
+  - { file: "ds-buttons", w: 1299, h: 1500, cap: "Buttons", alt: "Button states on light, medium and dark themes" }
+  - { file: "ds-colours", w: 1535, h: 1500, cap: "Colours", alt: "Core colours, strokes, alerts and four theme examples" }
+  - { file: "ds-icons", w: 1454, h: 1500, cap: "Icons", alt: "The icon set, with a row of electric vehicle pictograms" }
+grid:
+  - { n: "Range Rover", v: "0122000012002" }
+  - { n: "Range Rover LWB", v: "0122000012002" }
+  - { n: "Range Rover Sport", v: "0122020012002" }
+  - { n: "Range Rover Velar", v: "0122000120120" }
+  - { n: "Range Rover Evoque", v: "0122000200200" }
+  - { n: "Discovery", v: "1210002002002" }
+  - { n: "Discovery Sport", v: "1200020120120" }
+  - { n: "Defender 90", v: "2100200002002" }
+  - { n: "Defender 110", v: "2100200002002" }
+  - { n: "Defender 130", v: "2100200002002" }
+questions:
+  - { q: "What matters", at: 0, o: ["Durability", "Versatility", "Refinement"], s: ["D", "V", "R"] }
+  - { q: "Seats", at: 3, o: ["5", "5+1", "5+2", "7"], s: ["5", "5+1", "5+2", "7"], art: ["hmc-seat-5", "hmc-seat-5", "hmc-seat-7", "hmc-seat-7"] }
+  - { q: "Luggage", at: 7, o: ["Low", "Medium", "High"], s: ["L", "M", "H"], art: ["hmc-lug-l", "hmc-lug-m", "hmc-lug-h"] }
+  - { q: "Capability", at: 10, o: ["Good", "Better", "Best"], s: ["G", "BTR", "BST"] }
+prev:
+  slug: "jlr.html"
+  title: "Jaguar Land Rover."
+next:
+  slug: "collective.html"
+  title: "The Collective."
+---
+{% extends "layouts/case.njk" %}
+{% from "partials/jlr-macros.njk" import film %}
+
+{% macro phone(file, alt, cap) -%}
+<figure><img src="assets/jlr/jlr-{{ file }}-iphone.webp" width="700" height="1256" loading="lazy" alt="{{ alt }}" /><figcaption>{{ cap }}</figcaption></figure>
+{%- endmacro %}
+
+{% macro pic(file, w, h, alt, cap, sm) -%}
+<figure class="jl-fig"><img class="st-shot" src="assets/jlr/{{ file }}.webp"{% if sm %} srcset="assets/jlr/{{ file }}-sm.webp {{ sm }}w, assets/jlr/{{ file }}.webp {{ w }}w" sizes="(max-width: 760px) 92vw, 1300px"{% endif %} width="{{ w }}" height="{{ h }}" loading="lazy" alt="{{ alt }}" />{% if cap %}<figcaption>{{ cap }}</figcaption>{% endif %}</figure>
+{%- endmacro %}
+
+{# a prototype recording playing inside our iPhone render #}
+{% macro device(file, alt, cap) -%}
+<figure class="jl-dev"><div class="jl-dev__frame"><img src="assets/jlr/jlr-blank-iphone.webp" width="700" height="1256" loading="lazy" alt="" /><div class="film">
+  <video data-src="assets/jlr/video/{{ file }}.mp4" poster="assets/jlr/video/{{ file }}.webp" muted loop playsinline preload="none" aria-label="{{ alt }}"></video>
+  <button class="film__btn" type="button" aria-label="Play: {{ alt }}"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+</div></div><figcaption>{{ cap }}</figcaption></figure>
+{%- endmacro %}
+
+{% macro wide(file, alt, cap) -%}
+<figure class="jl-rec">{{ film(file, alt, "film--wide" if file == "nav-search" else "film--wide film--desk") }}<figcaption>{{ cap }}</figcaption></figure>
+{%- endmacro %}
+
+{% block pageStyles %}
+{{ super() }}
+{% include "partials/case-story.njk" %}
+{% include "partials/case-pattern.njk" %}
+{% include "partials/jlr-styles.njk" %}
+{% endblock %}
+
+{% block caseBody %}
+
+<div class="st-hero jl-bleed jl-top">
+<div class="film film--def">
+  <video data-src="assets/jlr/defender-bg.mp4" poster="assets/jlr/defender-bg-poster.webp" muted loop playsinline preload="none" aria-label="A Land Rover Defender driving through a forest"></video>
+  <button class="film__btn" type="button" aria-label="Play the Defender film"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+</div>
+</div>
+
+{% include "partials/tool-strip.njk" %}
+
+<section class="st st-m cs jl-sec">
+  <div class="st-m__head">
+    <h2>One navigation for two brands.</h2>
+    <p>A crowded top bar, and menus that behaved differently from desktop to phone. I did the UX, UI and prototypes for both brands, across 27 markets.</p>
+  </div>
+  <div class="jl-split">
+    <figure>{{ pic("menu-first", 2560, 1396, "The first Land Rover menu: cars on the left, the car and its stats in the middle, next steps on the far right", "", 1100) }}<figcaption><strong>First version.</strong> Cars, picture, then what to do next on the far right. A/B testing showed people weren’t going that far.</figcaption></figure>
+    <figure>{{ pic("menu-after", 2560, 1396, "The menu after testing: cars on the left, next steps right beside them, the car and its stats on the far right", "", 1100) }}<figcaption><strong>After testing.</strong> What to do next sits beside the list, and the car moves to the right. A cleaner layout.</figcaption></figure>
+  </div>
+  {{ wide("nav-desktop", "A prototype of the Land Rover menu opening over the homepage and moving between cars", "The prototype: moving through the vehicles menu.") }}
+  <div class="jl-row jl-row--4">
+    {{ device("nav-mobile", "The navigation on a phone, opening and closing the InControl menu", "On a phone, in use") }}
+    {{ phone("menu", "The menu on a phone: vehicles, build, purchase, ownership", "The menu") }}
+    {{ phone("vehicles", "The list of Land Rover vehicles with prices", "Vehicles") }}
+    {{ phone("model", "Range Rover Sport with price, seats, boot space, speed and economy", "One car") }}
+  </div>
+  {{ wide("nav-search", "Typing in the search bar and suggestions appearing", "Search, with suggestions as you type.") }}
+  <div class="jl-grid">{{ pic("nav-german", 1209, 758, "The proposed menu in German", "Germany.", 900) }}{{ pic("nav-au", 1209, 758, "The proposed menu for Australia, with a state picker", "Australia, with a state picker.", 900) }}</div>
+</section>
+
+<section class="st st-m cs jl-sec">
+  <div class="st-m__head">
+    <h2>After you’ve bought the car.</h2>
+    <p>One place for what the sensors say, what expires next and who your retailer is. I did the first concepts and a working Principle prototype, and presented it to global stakeholders.</p>
+  </div>
+  <div class="jl-row">
+    {{ phone("portal-home", "My Land Rover: a Range Rover Evoque, its plate, profile and InControl", "Your garage") }}
+    {{ phone("portal-health", "Vehicle health: oil, brake pads, coolant and service, with distance travelled", "Vehicle health") }}
+    {{ phone("portal-reminders", "Reminders colour-coded by how soon they are due", "Reminders") }}
+  </div>
+  <div class="jl-row jl-row--live">
+    {{ device("portal-reminders", "The reminders list opening, with due dates coloured by how urgent they are", "Reminders, from the prototype") }}
+    <figure class="jl-dev jl-try"><div class="jl-dev__frame"><img src="assets/jlr/jlr-blank-iphone.webp" width="700" height="1256" loading="lazy" alt="" /><div class="pa" data-pa><div class="pa-head"><span><img src="assets/jlr/portal-logo.webp" width="180" height="96" loading="lazy" alt="Land Rover" /></span><span>My Land Rover <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span></div><div class="pa-scroll"><p class="pa-hello"><b>Hello</b> Laura</p><div class="pa-pick"><b>1/1</b><span><strong>Range Rover Evoque</strong><small>Family car</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></div><img class="pa-car" src="assets/jlr/portal-car.webp" width="960" height="540" loading="lazy" alt="A white Range Rover Evoque" /><div class="pa-name"><strong>Range Rover Evoque</strong><span>L1 URA</span></div><div class="pa-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-3a5 5 0 015-5h4a5 5 0 015 5v3z"/></svg><span><strong>My profile</strong><small>Your profile is 40% complete</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></div><div class="pa-acc"><button type="button" class="pa-row is-hint" aria-expanded="false" aria-controls="pa-rem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg><span><strong>Reminders</strong><small><mark>Two need your attention</mark></small></span><em aria-hidden="true"></em></button><div class="pa-body" id="pa-rem"><div><ul><li class="pa-r red"><i><b>26</b>days</i><span><strong>Service</strong><small>Due 22/02/2017</small></span></li><li class="pa-r amber"><i><b>2</b>months</i><span><strong>Road tax</strong><small>Due 17/03/2017</small></span></li><li class="pa-r "><i><b>9</b>months</i><span><strong>Service plan</strong><small>Expires 17/10/2017</small></span></li><li class="pa-r "><i><b>9</b>months</i><span><strong>Roadside assistance</strong><small>Due 17/10/2017</small></span></li><li class="pa-r "><i><b>12</b>months</i><span><strong>Finance contract</strong><small>Expires 17/01/2018</small></span></li><li class="pa-r "><i><b>12</b>months</i><span><strong>Manufacturer warranty</strong><small>Due 17/01/2018</small></span></li></ul><p class="pa-next">Next steps for alerts are in the information panels. If you’re unsure, please get in touch.</p></div></div></div><div class="pa-acc"><button type="button" class="pa-row" aria-expanded="false" aria-controls="pa-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="11" r="2"/><path d="M8 15a6 6 0 118 0M5.5 18a10 10 0 1113 0M12 13v9"/></svg><span><strong>InControl</strong><small><mark>No alerts, updated 25/01/2017</mark></small></span><em aria-hidden="true"></em></button><div class="pa-body" id="pa-ic"><div><ul><li class="pa-r ok"><span><strong>Brake fluid</strong><small>Normal</small></span></li><li class="pa-r ok"><span><strong>Brake pads</strong><small>Normal</small></span></li><li class="pa-r ok"><span><strong>Coolant</strong><small>Normal</small></span></li><li class="pa-r ok"><span><strong>Oil</strong><small>Normal</small></span></li><li class="pa-r ok"><span><strong>Tyre pressure</strong><small>Normal</small></span></li><li class="pa-r ok"><span><strong>Washer fluid</strong><small>Normal</small></span></li></ul></div></div></div></div><i class="pa-bar" aria-hidden="true"></i></div></div><figcaption>Try it. Tap Reminders.</figcaption></figure>
+    {{ device("portal-incontrol", "Vehicle health alerts for brake fluid and oil", "Vehicle health alerts") }}
+  </div>
+  <div class="jl-grid">{{ pic("portal-board", 2000, 1687, "Parts of the owner dashboard: vehicle health, reminders, your car, the account menu and your profile", "Parts of the dashboard, 2016.", 900) }}{{ pic("my-builds", 1276, 1076, "Two saved builds side by side, each with a show price button and features", "Saved builds, added by the team in 2021.", 900) }}</div>
+</section>
+
+<section class="st st-m cs jl-sec">
+  <div class="st-m__head">
+    <h2>Help Me Choose.</h2>
+    <p>Plenty of people want a Land Rover without knowing which one. A few plain questions, then a match. I did the first concepts in 2016.</p>
+  </div>
+  <div class="jl-row jl-row--4">
+    {{ phone("hmc-start", "Help Me Choose start screen with the Land Rover range in the desert", "Start") }}
+    {{ phone("hmc-seats", "Choosing seats, with a car seen from above", "Seats") }}
+    {{ phone("hmc-luggage", "Choosing boot space, with a pile of luggage", "Space") }}
+    {{ phone("hmc-engine", "Choosing an engine", "Engine") }}
+  </div>
+  <div class="jl-row">
+    {{ device("hmc-flow", "The 2016 prototype: choosing seats, then boot space, then the matched car", "The 2016 prototype") }}
+    {{ device("hmc-seats", "Choosing how many seats, with line drawings that add rows", "Seats, drawn in 2021") }}
+    {{ device("hmc-luggage", "Choosing luggage: the pile of bags grows from low to high", "The pile grows as you choose") }}
+  </div>
+  {{ pic("hmc-drawings", 1900, 740, "Line drawings for landscapes, seats, luggage, fuel types and wheels", "The 2021 illustration set.", 900) }}
+  <h3 class="jl-h3">How answers map to cars.</h3>
+  <p class="jl-story">Every car is marked against every answer: solid for a strong fit, grey for a weaker one. Each thing you choose narrows the list. Try it.</p>
+  <div class="jl-hmc" data-hmc>
+    <div class="jl-hmc__q">
+      <div class="jl-hmc__art" aria-hidden="true">
+        {%- for art in ["hmc-seat-5", "hmc-seat-7", "hmc-lug-l", "hmc-lug-m", "hmc-lug-h"] %}
+        <img src="assets/jlr/{{ art }}.webp" width="900" height="{{ 556 if "lug" in art else 555 }}" loading="lazy" alt="" data-art="{{ art }}"{% if loop.first %} class="is-on"{% endif %} />
+        {%- endfor %}
+      </div>
+      {%- for q in questions %}
+      <div class="jl-hmc__row" role="group" aria-label="{{ q.q }}">
+        <p>{{ q.q }}</p>
+        {%- for o in q.o %}
+        <button type="button" aria-pressed="false" data-col="{{ q.at + loop.index0 }}" data-q="{{ q.at }}"{% if q.art %} data-pic="{{ q.art[loop.index0] }}"{% endif %}>{{ o }}</button>
+        {%- endfor %}
+      </div>
+      {%- endfor %}
+    </div>
+    <div class="jl-hmc__a">
+      <p class="jl-hmc__n" aria-live="polite"><b data-hmc-n>10</b> of 10 cars still in</p>
+      <table>
+        <thead><tr><th scope="col" aria-label="Car"></th>{% for q in questions %}{% for h in q.s %}<th scope="col" data-head="{{ q.at + loop.index0 }}"{% if loop.first %} class="g"{% endif %}>{{ h }}</th>{% endfor %}{% endfor %}</tr></thead>
+        <tbody>
+          {%- for c in grid %}
+          <tr data-v="{{ c.v }}"><th scope="row">{{ c.n }}</th>{% for x in c.v %}<td{% if loop.index0 in [3, 7, 10] or loop.first %} class="g"{% endif %}><i class="v{{ x }}"></i></td>{% endfor %}</tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="st st-m cs jl-sec">
+  <div class="st-m__head">
+    <h2>Comparing models and trims.</h2>
+    <p>Trim names don’t tell you what you get. In 2016 the comparison tool let you pick up to three models and read them line by line on a phone.</p>
+  </div>
+  <div class="jl-row jl-match">
+    {{ device("compare", "Picking three Range Rover models, then comparing them line by line", "Pick three, then compare. 2016.") }}
+    {{ pic("compare-pick", 1280, 1500, "Help me compare: the range, then choosing up to three vehicles", "Pick your vehicles.", 800) }}
+    {{ pic("compare-table", 1280, 1500, "Choosing models and comparing three Range Rovers side by side", "Then the models, side by side.", 800) }}
+  </div>
+  <h3 class="jl-h3">Choose my model, 2020.</h3>
+  <p class="jl-story">Back to it on the model pages. Trims run across the top, cars sit side by side, the detail stays folded away until you want it and the full spec opens over the page you were on.</p>
+  <div class="jl-grid">{{ pic("m-evoque", 1440, 976, "Range Rover Evoque 2021: four trims side by side, with price, fuel types and build buttons", "Evoque: every trim in a row.", 900) }}{{ pic("m-evoque-spec", 1440, 1149, "Two Evoque models large, side by side, with trim tabs above", "Two side by side.", 900) }}{{ pic("m-defender", 1440, 1058, "Defender 2021: pick a bodystyle and model, then four cars in a row", "Defender: pick a bodystyle first.", 900) }}{{ pic("m-defender-spec", 1440, 1149, "Defender 90 S beside the X-Dynamic S", "Spec packs compared.", 900) }}{{ pic("model-choose", 2000, 1851, "Choose my model: Evoque trims and prices across the top, two cars side by side and folded feature lists", "Feature lists, folded away.", 900) }}{{ pic("model-spec", 2000, 1806, "Technical specifications over the model page, with line drawings of the Evoque", "The full spec, over the page you were on.", 900) }}</div>
+</section>
+
+<section class="st st-m cs jl-sec jl-ev">
+  <div class="st-m__head">
+    <h2>Electric cars and range.</h2>
+    <p>A first electric car brings two new questions: how far will it go, and where do I charge it? I did the concepts for the I-PACE.</p>
+  </div>
+  <figure class="jl-band jl-bleed"><img src="assets/jlr/ev-range-wide.webp" width="2400" height="932" loading="lazy" alt="The range calculator concept: speed and temperature dials, 236 miles, and switches that add miles" /></figure>
+  <div class="jl-row jl-row--ev">
+    {{ device("ev-journey", "A phone app tracking a journey, then showing chargers along the route", "Track a journey, find a charger") }}
+    <figure><div class="jl-panel"><div class="rg" data-rg>
+    <p class="rg__num" aria-live="polite"><strong data-rg-num>236</strong> mi<span>Distance range on a single charge</span></p>
+    <p class="rg__h">Extend the range</p>
+    <div class="rg__toggles">
+      <button type="button" aria-pressed="false" data-add="50"><b>+50 mi</b>Heating off</button>
+      <button type="button" aria-pressed="false" data-add="27"><b>+27 mi</b>Entertainment off</button>
+    </div>
+  </div></div><figcaption>The range calculator concept, working. Try the switches.</figcaption></figure>
+  </div>
+  <div class="jl-grid">{{ pic("charge-radius", 1400, 1050, "A two mile search radius drawn around Covent Garden", "Set how far you’ll go.", 800) }}{{ pic("charge-hover", 1400, 1050, "A charging point opened on the map, with its speed and time to charge", "Open a point.", 800) }}</div>
+</section>
+
+<section class="st st-m cs jl-sec">
+  <div class="st-m__head">
+    <h2>Galleries and order tracking.</h2>
+    <p>Two jobs either side of buying. The Jaguar gallery sorts exterior, interior, video and accessories, full screen. The Land Rover order tracker gave people something to read while they waited: how their car is designed, built and developed, linked from emails.</p>
+  </div>
+  <div class="jl-grid"><figure class="jl-fig"><img class="st-shot" src="assets/jlr/gal-options.webp" srcset="assets/jlr/gal-options-sm.webp 900w, assets/jlr/gal-options.webp 1366w" sizes="(max-width: 760px) 92vw, 1300px" width="1366" height="768" loading="lazy" alt="Four gallery categories over photos: exterior, interior, videos and accessories" /><figcaption>The Jaguar gallery.</figcaption></figure><figure class="jl-fig"><img class="st-shot" src="assets/jlr/gal-menu.webp" srcset="assets/jlr/gal-menu-sm.webp 900w, assets/jlr/gal-menu.webp 1366w" sizes="(max-width: 760px) 92vw, 1300px" width="1366" height="768" loading="lazy" alt="A full-screen F-PACE photo with a strip of thumbnails" /><figcaption>Full screen, with thumbnails.</figcaption></figure></div>
+  <div class="jl-orders" tabindex="0" role="region" aria-label="Three order tracker stories">
+    <figure><img src="assets/jlr/order-design.webp" width="900" height="1758" loading="lazy" alt="The order tracker story page about design" /><figcaption>Design</figcaption></figure>
+    <figure><img src="assets/jlr/order-make.webp" width="900" height="1758" loading="lazy" alt="The order tracker story page about manufacturing" /><figcaption>Manufacturing</figcaption></figure>
+    <figure><img src="assets/jlr/order-dev.webp" width="900" height="1758" loading="lazy" alt="The order tracker story page about product development" /><figcaption>Product development</figcaption></figure>
+  </div>
+</section>
+<section class="st-m st-reel cs jl-last jl-sec">
+  <div class="st">
+    <div class="st-m__head">
+      <h2>The design system, and the people using it.</h2>
+      <p>Two brands and a lot of designers need one set of parts. I built and ran the design system for Jaguar Land Rover in Sketch: type, colour, icons, buttons, forms and components. The UI designers at Spark44, the Jaguar Land Rover agency, worked from it.</p>
+      <p>I trained them in Sketch and Principle, managed other designers and led workshops. Later I came back for a few days at a time to run Figma and Principle sessions.</p>
+    </div>
+    <figure class="jl-fig"><img class="st-shot" src="assets/jlr/ds-cover.webp" srcset="assets/jlr/ds-cover-sm.webp 900w, assets/jlr/ds-cover.webp 1900w" sizes="(max-width: 760px) 92vw, 1300px" width="1900" height="966" loading="lazy" alt="The cover of the Land Rover UI kit" /><figcaption>The Land Rover UI kit.</figcaption></figure>
+  </div>
+  <div class="st-sites jl-ds">
+  {% reel "Seven pages from the design system", "shots" %}
+  {%- for p in system %}
+  {% reel_card "assets/jlr/" + p.file + ".webp", p.alt, p.cap, { width: p.w, height: p.h } %}
+  {%- endfor %}
+  {% endreel %}
+  </div>
+  <div class="st">
+    <figure class="jl-fig"><img class="st-shot" src="assets/jlr/ds-evo.webp" srcset="assets/jlr/ds-evo-sm.webp 900w, assets/jlr/ds-evo.webp 2000w" sizes="(max-width: 760px) 92vw, 1300px" width="2000" height="1549" loading="lazy" alt="Jaguar Land Rover component pages reviewed side by side" /><figcaption>Components for both brands, reviewed side by side, 2017.</figcaption></figure>
+  </div>
+</section>
+
+<div class="jl-end">
+  <img src="assets/jlr/end-defender.webp" srcset="assets/jlr/end-defender-sm.webp 1000w, assets/jlr/end-defender.webp 2880w" sizes="100vw" width="2880" height="1100" loading="lazy" alt="A Land Rover Defender crossing a desert" />
+</div>
+
+{% include "partials/jlr-scripts.njk" %}
+<script>
+(() => {
+  const box = document.querySelector("[data-hmc]");
+  if (!box) return;
+  const buttons = [...box.querySelectorAll("button[data-col]")], rows = [...box.querySelectorAll("tbody tr")];
+  const heads = [...box.querySelectorAll("th[data-head]")], n = box.querySelector("[data-hmc-n]");
+  const arts = [...box.querySelectorAll("[data-art]")];
+  buttons.forEach((b) => b.addEventListener("click", () => {
+    const on = b.getAttribute("aria-pressed") !== "true";
+    buttons.filter((o) => o.dataset.q === b.dataset.q).forEach((o) => o.setAttribute("aria-pressed", on && o === b));
+    if (b.dataset.pic) arts.forEach((a) => a.classList.toggle("is-on", a.dataset.art === b.dataset.pic));
+    const picked = buttons.filter((o) => o.getAttribute("aria-pressed") === "true").map((o) => +o.dataset.col);
+    let left = 0;
+    rows.forEach((r) => {
+      const fits = picked.every((c) => r.dataset.v[c] !== "0");
+      if (fits) left += 1;
+      r.classList.toggle("is-out", !fits);
+    });
+    n.textContent = left;
+    heads.forEach((h) => h.classList.toggle("is-on", picked.includes(+h.dataset.head)));
+  }));
+})();
+</script>
+{% endblock %}
