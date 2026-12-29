@@ -5,11 +5,11 @@ const path = require("path");
 
 // the figure each case shows; a new case shows its year until it has one here
 const FIGURES = {
-  "elfpost.html": ["24", "nights of elf ideas"],
+  "elfpost.html": ["160+", "elf ideas"],
   "skatefarm.html": ["38,000", "people since launch"],
   "riverfox.html": ["31", "enquiries, from none"],
-  "reps.html": ["4", "years of PDF plans"],
-  "jlr.html": ["35%", "less build time"],
+  "reps.html": ["PDF", "into training days"],
+  "jlr.html": ["35%", "less authoring time"],
   "collective.html": ["500%", "more enquiries"],
   "lifecake.html": ["2019", "Apple\u2019s Best of"],
 };

@@ -18,10 +18,11 @@ const ICONS = {
 const CSS = `
 .cdial{position:absolute;inset:0;overflow:hidden;border-radius:inherit;font-family:var(--sans);
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.cdial--play{background:var(--paper);touch-action:none;
+.cdial--play{background:var(--paper);touch-action:none}
+.cdial{
   --seg:color-mix(in srgb, var(--ink) 9%, var(--paper));--seg-ico:var(--ink-2);
   --seg-on:#0c0c0d;--glow-a:#ff8a1f;--glow-b:#2f8bff} /* fixed */
-html[data-theme="dark"] .cdial--play{--seg:color-mix(in srgb, var(--ink) 17%, var(--paper));--seg-on:#000;--seg-rim:rgba(243,241,236,.42);--disc:#32312e} /* fixed */
+html[data-theme="dark"] .cdial{--seg:color-mix(in srgb, var(--ink) 17%, var(--paper));--seg-on:#000;--seg-rim:rgba(243,241,236,.42);--disc:#32312e} /* fixed */
 .cdial svg.cdial__svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;visibility:hidden}
 .cdial.is-live svg.cdial__svg{visibility:visible}
 .cdial__svg a{outline:none}
@@ -67,14 +68,75 @@ html[data-theme="dark"] .cdial--play{--seg:color-mix(in srgb, var(--ink) 17%, va
 .cdial__hint{position:absolute;left:0;right:0;margin:0;padding:0 var(--g-3);text-align:center;font-size:var(--fs-sm);line-height:1.4;color:var(--muted);pointer-events:none}
 .pg-modal .cdial__hint{margin:0;color:var(--muted)}
 .cdial__say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* the tile: the closed button on a ring of ticks */
-.cdial--tile{display:grid;place-items:center;pointer-events:none;background:var(--paper)}
-.cdial--tile>svg{position:absolute;inset:6%;width:88%;height:88%;stroke:var(--ink);stroke-width:1;opacity:.28;stroke-linecap:round;fill:none}
-.cdial--tile .cdial__pill{height:52px;font-size:var(--fs-md);padding-right:1.25rem}
-.cdial--tile .cdial__ring{width:36px;height:36px}
-.cdial--tile kbd{display:none}
+/* the tile: the dial mid-use on a soft halo that fades out before any edge */
+.cdial--tile{pointer-events:none;background:none}
+html:not([data-theme="dark"]) .cdial--tile{--seg:var(--paper)}
+.cdial--tile svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cdial--tile .seg{fill:var(--seg)}
+.cdial--tile .on{fill:var(--seg-on);stroke:var(--seg-rim,none);stroke-width:1.5}
+.cdial--tile .gl{fill:none;stroke:url(#cdialt-glow);stroke-linejoin:round}
+.cdial--tile .gl--wide{filter:blur(12px)}
+.cdial--tile .gl--near{filter:blur(5px)}
+.cdial--tile .gl--in{filter:blur(4.5px)}
+.cdial--tile .ticks{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;fill:none;opacity:.42}
+.cdial--tile .ico{fill:none;stroke:var(--seg-ico);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cdial--tile text{font-family:var(--sans);font-weight:600;letter-spacing:-.01em;dominant-baseline:central}
+.cdial--tile .lab text{font-size:19px;fill:#fff} /* fixed: on the black segment */
+.cdial--tile .is-on .ico{stroke:#fff} /* fixed */
+.cdial--tile .fig{font-size:58px;letter-spacing:-.04em;text-anchor:middle;fill:var(--ink);font-variant-numeric:tabular-nums}
+.cdial--tile .line{font-size:19px;font-weight:400;text-anchor:middle;fill:var(--muted)}
 @media (prefers-reduced-motion:reduce){ .cdial__ring::before{animation:none} }
 `;
+
+const RAD = Math.PI / 180;
+/* ring R0-R1 round a disc; the choice stands prouder (ON0-ON1) and is widest,
+   the others narrowing to chips on the far side */
+const DISC = 80, R0 = 90, R1 = 166, ON0 = 87, ON1 = 177;
+const SELW = 85, NEAR = [63, 47, 27.5];
+/* an annular sector with rounded corners; g is the straight-sided gap to
+   its neighbours */
+function sectorAt(at, r0, r1, a0, a1, c, g) {
+  const { cx, cy, s } = at;
+  const pt = (r, a) => (cx + r * s * Math.sin(a * RAD)).toFixed(2) + ' ' + (cy - r * s * Math.cos(a * RAD)).toFixed(2);
+  var span = (a1 - a0) * RAD;
+  if (r1 - r0 < 1 || span < .02) return '';
+  c = Math.min(c, (r1 - r0) / 2 - .1);
+  /* small enough that two corners fit along the inner arc */
+  var si = Math.sin(Math.min(span / 2, 1.5)) , cmax = (si * r0 - g / 2) / (1 - si);
+  if (c > cmax) c = Math.max(cmax, .5);
+  var h = c + g / 2;
+  var o = Math.asin(Math.min(.99, h / (r1 - c))), n = Math.asin(Math.min(.99, h / (r0 + c)));
+  var to = (r1 - c) * Math.cos(o), ti = (r0 + c) * Math.cos(n);
+  var side = function (t, a, dir) { /* a point t along the edge at angle a, pushed g/2 into the sector */
+    var u = a * RAD, x = t * Math.sin(u) + dir * g / 2 * Math.cos(u), y = -t * Math.cos(u) + dir * g / 2 * Math.sin(u);
+    return (cx + x * s).toFixed(2) + ' ' + (cy + y * s).toFixed(2);
+  };
+  var od = o / RAD, nd = n / RAD, C = (c * s).toFixed(2), O = (r1 * s).toFixed(2), I = (r0 * s).toFixed(2);
+  return 'M' + pt(r1, a0 + od) +
+    'A' + O + ' ' + O + ' 0 ' + (a1 - a0 - 2 * od > 180 ? 1 : 0) + ' 1 ' + pt(r1, a1 - od) +
+    'A' + C + ' ' + C + ' 0 0 1 ' + side(to, a1, -1) +
+    'L' + side(ti, a1, -1) +
+    'A' + C + ' ' + C + ' 0 0 1 ' + pt(r0, a1 - nd) +
+    'A' + I + ' ' + I + ' 0 ' + (a1 - a0 - 2 * nd > 180 ? 1 : 0) + ' 0 ' + pt(r0, a0 + nd) +
+    'A' + C + ' ' + C + ' 0 0 1 ' + side(ti, a0, 1) +
+    'L' + side(to, a0, 1) +
+    'A' + C + ' ' + C + ' 0 0 1 ' + pt(r1, a0 + od) + 'Z';
+}
+function wrap(a) { return ((a + 180) % 360 + 360) % 360 - 180; }
+function upright(a) { var r = wrap(a); return r > 92 ? r - 180 : r < -92 ? r + 180 : r; }
+/* with segment i chosen, each one's [offset from rest, half width] */
+function spreadOf(i, N) {
+  const STEP = 360 / N;
+  return Array.from({ length: N }, (_, j) => {
+    if (i < 0) return [0, STEP / 2];
+    let o = ((j - i) % N + N) % N; if (o > N / 2) o -= N;
+    if (!o) return [0, SELW / 2];
+    const n = Math.abs(o);
+    let at = SELW / 2;
+    for (let k = 0; k < n - 1; k++) at += NEAR[k];
+    return [(o > 0 ? 1 : -1) * (at + NEAR[n - 1] / 2) - o * STEP, NEAR[n - 1] / 2];
+  });
+}
 
 function style() {
   if (document.getElementById('cdial-css')) return;
@@ -86,22 +148,192 @@ function style() {
 
 const pillInner = '<span class="cdial__ring" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M12 12h.01"/></svg></span><span>Jump</span><kbd aria-hidden="true">Space</kbd>';
 
-function tile(root) {
+function spring(v, k, c) { return { v: v, t: v, d: 0, k: k || 420, c: c || 29 }; }
+/* colour is quick and doesn't bounce: 80ms on, 50ms off */
+function ramp(v) { return { v: v, t: v, d: 0, ramp: true }; }
+/* one frame of a spring or ramp; true while it's still moving */
+function advance(q, dt, reduced) {
+  if (reduced) { q.v = q.t; q.d = 0; return false; }
+  if (q.ramp) {
+    q.v = q.t > q.v ? Math.min(q.t, q.v + dt / .08) : Math.max(q.t, q.v - dt / .05);
+    return q.v !== q.t;
+  }
+  for (let t = dt; t > 0; t -= 1 / 240) {
+    const h = Math.min(t, 1 / 240);
+    q.d += ((q.t - q.v) * q.k - q.d * q.c) * h; q.v += q.d * h;
+  }
+  if (Math.abs(q.t - q.v) < .002 && Math.abs(q.d) < .02) { q.v = q.t; q.d = 0; return false; }
+  return true;
+}
+
+/* The tile: the dial mid-use, Work chosen. Pointing at it (or tabbing to it)
+   sends the choice round the ring; on touch it nudges one step and back now
+   and then. Silent, and it takes no pointer events: the tile is the button. */
+function tile(host, api) {
+  const data = JSON.parse(document.getElementById('command-dial-data').textContent);
+  const N = data.length, STEP = 360 / N, reduced = !!api.reduced;
+  const at = { cx: 0, cy: 0, s: 1 };
   const el = document.createElement('div');
   el.className = 'cdial cdial--tile';
-  let d = '';
-  for (let a = 0; a < 360; a += 6) {
-    const r = a % 30 ? 92 : 88, s = Math.sin(a * Math.PI / 180), c = -Math.cos(a * Math.PI / 180);
-    d += `M${(100 + r * s).toFixed(1)} ${(100 + r * c).toFixed(1)}L${(100 + 97 * s).toFixed(1)} ${(100 + 97 * c).toFixed(1)}`;
+  el.innerHTML = `<svg viewBox="-215 -215 430 424" aria-hidden="true">
+    <defs>
+      <radialGradient id="cdialt-shade"><stop offset=".78" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <linearGradient id="cdialt-glow" gradientUnits="userSpaceOnUse"><stop offset=".18" style="stop-color:var(--glow-a)"/><stop offset=".5" stop-color="#ffd9b0"/><stop offset=".82" style="stop-color:var(--glow-b)"/></linearGradient>
+      <clipPath id="cdialt-out"><path clip-rule="evenodd"/></clipPath>
+      <clipPath id="cdialt-in"><path/></clipPath>
+      <clipPath id="cdialt-disc"><circle r="${DISC}"/></clipPath>
+    </defs>
+    <path class="ticks"/>
+    ${data.map((d) => `<g class="item"><path class="seg"/><path class="on"/><g class="lab"><g class="ico">${ICONS[d.icon]}</g><text></text></g></g>`).join('')}
+    <g clip-path="url(#cdialt-out)"><path class="gl gl--wide" stroke-width="22"/><path class="gl gl--near" stroke-width="9"/></g>
+    <g clip-path="url(#cdialt-in)"><path class="gl gl--in" stroke-width="10"/></g>
+    <circle cy="4" r="${DISC * 1.2}" fill="url(#cdialt-shade)"/>
+    <circle class="cdial__disc" r="${DISC}"/>
+    <g clip-path="url(#cdialt-disc)" class="read"></g>
+  </svg>`;
+  host.appendChild(el);
+  const $ = (q) => el.querySelector(q);
+  const items = [...el.querySelectorAll('.item')].map((g, i) => ({
+    g, seg: g.querySelector('.seg'), lit: g.querySelector('.on'), lab: g.querySelector('.lab'),
+    ico: g.querySelector('.ico'), text: g.querySelector('text'), label: data[i].label,
+    delta: spring(0), half: spring(STEP / 2), on: ramp(0), grow: spring(0, 460, 28), tw: 0
+  }));
+  const glows = el.querySelectorAll('.gl'), glow = $('#cdialt-glow'), clipOut = $('#cdialt-out path'), clipIn = $('#cdialt-in path'),
+    ticks = $('.ticks'), readBox = $('.read');
+
+  /* ---------- the centre: figure and line, rolling past */
+  const NS = 'http://www.w3.org/2000/svg';
+  function roll(i, dir) {
+    const d = data[i], g = document.createElementNS(NS, 'g');
+    const add = (cls, text, y) => {
+      const n = document.createElementNS(NS, 'text');
+      n.setAttribute('class', cls); n.setAttribute('y', y); n.textContent = text;
+      g.appendChild(n); return n;
+    };
+    const fig = add('fig', d.fig, -10), line = add('line', d.line, 34);
+    const prev = readBox.lastElementChild;
+    while (readBox.childElementCount > 1) readBox.firstElementChild.remove();
+    readBox.appendChild(g);
+    [[fig, 136], [line, 146]].forEach(([n, room]) => {
+      n.style.fontSize = '';
+      const w = n.getComputedTextLength();
+      if (w > room) n.style.fontSize = parseFloat(getComputedStyle(n).fontSize) * room / w + 'px';
+    });
+    if (!prev) return;
+    if (!dir || reduced || !g.animate) { prev.remove(); return; }
+    const opt = { duration: 130, easing: 'cubic-bezier(.25,.7,.3,1)', fill: 'forwards' };
+    prev.getAnimations().forEach((x) => x.cancel());
+    prev.animate([{ transform: 'translateX(0px)' }, { transform: `translateX(${-dir * 160}px)` }], opt).onfinish = () => prev.remove();
+    g.animate([{ transform: `translateX(${dir * 160}px)` }, { transform: 'translateX(0px)' }], opt);
   }
-  el.innerHTML = `<svg viewBox="0 0 200 200"><path d="${d}"/></svg><span class="cdial__pill">${pillInner}</span>`;
-  root.appendChild(el);
-  return { destroy: () => el.remove() };
+
+  /* ---------- drawing */
+  let sel = 0, raf = 0, last = 0, dead = false;
+  function paint() {
+    items.forEach((it, i) => {
+      const k = Math.max(0, Math.min(1, it.on.v)), gr = it.grow.v, a = i * STEP + it.delta.v, half = it.half.v;
+      const r0 = R0 + (ON0 - R0) * gr, r1 = R1 + (ON1 - R1) * gr;
+      const d = sectorAt(at, r0, r1, a - half, a + half, 15, 4.5);
+      it.seg.setAttribute('d', d); it.lit.setAttribute('d', d);
+      it.lit.style.opacity = k;
+      it.g.classList.toggle('is-on', k > .5);
+      const mid = (r0 + r1) / 2, iw = 25, total = iw + 7 + it.tw;
+      it.lab.setAttribute('transform', `translate(${(mid * Math.sin(a * RAD)).toFixed(2)} ${(-mid * Math.cos(a * RAD)).toFixed(2)}) rotate(${(upright(a) * k).toFixed(2)})`);
+      it.ico.setAttribute('transform', `translate(${(-iw / 2 + (-total / 2 + iw / 2) * k).toFixed(2)} ${-iw / 2}) scale(${iw / 24})`);
+      it.text.setAttribute('x', -total / 2 + iw + 7);
+      it.text.style.opacity = Math.max(0, (k - .3) / .7);
+      if (i === sel) {
+        const m = (r0 + r1) / 2, p = (q) => [m * Math.sin(q * RAD), -m * Math.cos(q * RAD)];
+        const [x1, y1] = p(a - half), [x2, y2] = p(a + half);
+        glow.setAttribute('x1', x1); glow.setAttribute('y1', y1); glow.setAttribute('x2', x2); glow.setAttribute('y2', y2);
+        glows.forEach((g) => g.setAttribute('d', d));
+        clipOut.setAttribute('d', 'M-600 -600H600V600H-600Z' + d);
+        clipIn.setAttribute('d', d);
+      }
+    });
+    /* three ticks across from the choice */
+    const back = sel * STEP + items[sel].delta.v + 180;
+    ticks.setAttribute('d', [[-6, 7], [0, 11], [6, 7]].map(([off, len]) => {
+      const q = (back + off) * RAD, p = (r) => `${(r * Math.sin(q)).toFixed(1)} ${(-r * Math.cos(q)).toFixed(1)}`;
+      return 'M' + p(174) + 'L' + p(174 + len);
+    }).join(''));
+  }
+  function step(now) {
+    raf = 0;
+    if (dead) return;
+    const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = Math.max(last, now);
+    let moving = false;
+    items.forEach((it) => [it.delta, it.half, it.on, it.grow].forEach((q) => { if (advance(q, dt, reduced)) moving = true; }));
+    paint();
+    if (moving) raf = requestAnimationFrame(step);
+  }
+  const kick = () => { if (!raf && !dead) { last = performance.now(); raf = requestAnimationFrame(step); } };
+  function choose(i, dir, still) {
+    if (i === sel && !still) return;
+    sel = i;
+    const lay = spreadOf(i, N);
+    items.forEach((it, j) => {
+      it.delta.t = lay[j][0]; it.half.t = lay[j][1]; it.on.t = it.grow.t = j === i ? 1 : 0;
+      if (still) [it.delta, it.half, it.on, it.grow].forEach((q) => { q.v = q.t; q.d = 0; });
+    });
+    roll(i, still ? 0 : dir);
+    if (still) paint(); else kick();
+  }
+  const measure = () => { items.forEach((it) => { it.text.textContent = it.label; it.tw = it.text.getComputedTextLength(); }); roll(sel, 0); paint(); };
+  choose(0, 0, true);
+  measure();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!dead) measure(); });
+
+  /* ---------- the sweep and the idle nudge */
+  const off = new AbortController(), signal = off.signal;
+  const button = host.closest('.pg-item');
+  let timer = 0, sweeping = false, seen = false, io = null;
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  const rest = () => { stop(); sweeping = false; if (sel) choose(0, sel > N / 2 ? 1 : -1); idle(4000); };
+  function sweep() {
+    if (reduced || sweeping) return;
+    stop(); sweeping = true;
+    const next = () => { choose((sel + 1) % N, 1); timer = setTimeout(next, 620); };
+    timer = setTimeout(next, 120);
+  }
+  const touch = matchMedia('(hover: none)').matches;
+  /* one step along and back, only while the tile is on screen and nothing is
+     open over it */
+  function idle(wait) {
+    if (!touch || reduced || sweeping || !seen || document.hidden) return;
+    stop();
+    timer = setTimeout(() => {
+      if (document.documentElement.classList.contains('is-toy')) return idle(4000);
+      choose(1, 1);
+      timer = setTimeout(() => { choose(0, -1); idle(7000 + Math.random() * 3000); }, 700);
+    }, wait);
+  }
+  if (button) {
+    button.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') sweep(); }, { signal });
+    button.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') rest(); }, { signal });
+    button.addEventListener('focus', () => { if (button.matches(':focus-visible')) sweep(); }, { signal });
+    button.addEventListener('blur', () => { if (sweeping) rest(); }, { signal });
+  }
+  const halt = () => { stop(); sweeping = false; if (sel) choose(0, 0, true); };
+  if ('IntersectionObserver' in window) {
+    io = new IntersectionObserver((es) => {
+      const now = es[es.length - 1].intersectionRatio >= .6;
+      if (now === seen) return;
+      seen = now;
+      if (seen) idle(2500); else halt();
+    }, { threshold: [0, .6] });
+    io.observe(el);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else idle(2500); }, { signal });
+
+  return {
+    destroy() { dead = true; stop(); cancelAnimationFrame(raf); off.abort(); if (io) io.disconnect(); el.remove(); }
+  };
 }
 
 export default function mount(host, api) {
   style();
-  if (api.mode !== 'play') return tile(host);
+  if (api.mode !== 'play') return tile(host, api);
 
   const data = JSON.parse(document.getElementById('command-dial-data').textContent);
   const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -152,12 +384,10 @@ export default function mount(host, api) {
 
   /* ---------- geometry (units): ring R0-R1, the choice stands prouder
      (ON0-ON1), the outer ring starts at S0 and is \`deep\` px thick */
-  const DISC = 80, R0 = 90, R1 = 166, ON0 = 87, ON1 = 177, S0 = 182, TICK = 174, DEAD = 84, OUT = 146;
-  const SELW = 85, NEAR = [63, 47, 27.5];
-  let deep = 56, reach = 260;
-  function spring(v, k, c) { return { v: v, t: v, d: 0, k: k || 420, c: c || 29 }; }
-  /* colour is quick and doesn't bounce: 80ms on, 50ms off */
-  function ramp(v) { return { v: v, t: v, d: 0, ramp: true }; }
+  const S0 = 182, TICK = 174, DEAD = 84, OUT = 160;
+  /* invisible reach past the drawn outer ring, px */
+  const HIT = 24;
+  let deep = 38, reach = 260;
   var open = spring(0, 320, 24), discS = spring(0, 340, 25), bloom = ramp(0);
 
   function parts(a, d) {
@@ -195,8 +425,8 @@ export default function mount(host, api) {
     W = root.clientWidth; H = root.clientHeight;
     if (!W || !H) return;
     const room = H >= 380;
-    const R = Math.min(W / 2 - 3, (H - (room ? 58 : 8)) / 2, 290);
-    deep = Math.max(52, Math.min(78, R * .31));
+    const R = Math.min(W / 2 - 10, (H - (room ? 58 : 8)) / 2, 290);
+    deep = W < 500 ? 38 : 40;
     s = (R - deep) / S0;
     reach = R / s;
     cx = W / 2; cy = room ? (H - 34) / 2 : H / 2;
@@ -241,35 +471,8 @@ export default function mount(host, api) {
   }
 
   /* ---------- paths */
-  const RAD = Math.PI / 180;
+  const sector = (...a) => sectorAt({ cx, cy, s }, ...a);
   const pt = (r, a) => (cx + r * s * Math.sin(a * RAD)).toFixed(2) + ' ' + (cy - r * s * Math.cos(a * RAD)).toFixed(2);
-  /* an annular sector with rounded corners; g is the straight-sided gap to
-     its neighbours */
-  function sector(r0, r1, a0, a1, c, g) {
-    var span = (a1 - a0) * RAD;
-    if (r1 - r0 < 1 || span < .02) return '';
-    c = Math.min(c, (r1 - r0) / 2 - .1);
-    /* small enough that two corners fit along the inner arc */
-    var si = Math.sin(Math.min(span / 2, 1.5)) , cmax = (si * r0 - g / 2) / (1 - si);
-    if (c > cmax) c = Math.max(cmax, .5);
-    var h = c + g / 2;
-    var o = Math.asin(Math.min(.99, h / (r1 - c))), n = Math.asin(Math.min(.99, h / (r0 + c)));
-    var to = (r1 - c) * Math.cos(o), ti = (r0 + c) * Math.cos(n);
-    var side = function (t, a, dir) { /* a point t along the edge at angle a, pushed g/2 into the sector */
-      var u = a * RAD, x = t * Math.sin(u) + dir * g / 2 * Math.cos(u), y = -t * Math.cos(u) + dir * g / 2 * Math.sin(u);
-      return (cx + x * s).toFixed(2) + ' ' + (cy + y * s).toFixed(2);
-    };
-    var od = o / RAD, nd = n / RAD, C = (c * s).toFixed(2), O = (r1 * s).toFixed(2), I = (r0 * s).toFixed(2);
-    return 'M' + pt(r1, a0 + od) +
-      'A' + O + ' ' + O + ' 0 ' + (a1 - a0 - 2 * od > 180 ? 1 : 0) + ' 1 ' + pt(r1, a1 - od) +
-      'A' + C + ' ' + C + ' 0 0 1 ' + side(to, a1, -1) +
-      'L' + side(ti, a1, -1) +
-      'A' + C + ' ' + C + ' 0 0 1 ' + pt(r0, a1 - nd) +
-      'A' + I + ' ' + I + ' 0 ' + (a1 - a0 - 2 * nd > 180 ? 1 : 0) + ' 0 ' + pt(r0, a0 + nd) +
-      'A' + C + ' ' + C + ' 0 0 1 ' + side(ti, a0, 1) +
-      'L' + side(to, a0, 1) +
-      'A' + C + ' ' + C + ' 0 0 1 ' + pt(r1, a0 + od) + 'Z';
-  }
   function draw(o, d, on) {
     if (d !== o.d) { o.d = d; o.seg.setAttribute('d', d); o.on_.setAttribute('d', d); }
     var v = Math.max(0, Math.min(1, on));
@@ -292,8 +495,6 @@ export default function mount(host, api) {
     clipOut.setAttribute('d', 'M0 0H' + W + 'V' + H + 'H0Z' + d);
     clipIn.setAttribute('d', d);
   }
-  function wrap(a) { return ((a + 180) % 360 + 360) % 360 - 180; }
-  function upright(a) { var r = wrap(a); return r > 92 ? r - 180 : r < -92 ? r + 180 : r; }
   var WHITE = [255, 255, 255];
   function tone(k) {
     var c = root.ink.map(function (v, i) { return Math.round(v + (WHITE[i] - v) * Math.max(0, Math.min(1, k))); });
@@ -368,23 +569,24 @@ export default function mount(host, api) {
     /* ticks: every 6 degrees, longer every 30, arriving with their segment,
        standing back from the choice and stepping aside for the fan */
     var d = '', grown = sel >= 0 ? Math.max(0, items[sel].grow.v) : 0;
+    var wide = items.some(function (it) { return it.span > 300 && it.fan.v > .3; });
     for (var a = 0; a < 360; a += 6) {
       var seg = Math.round(a / STEP) % N, here = Math.max(0, Math.min(1, items[seg].p.v));
       if (here < .15) continue;
       var len = (a % 30 === 0 ? 9 : 5) * here, tr = 130 + (TICK - 130) * here;
       if (sel >= 0 && Math.abs(wrap(a - items[sel].rest - items[sel].delta.v)) < items[sel].half.v + 3) { tr += (ON1 - R1) * grown; len += 2; }
       var hidden = false;
-      for (var j = 0; j < N; j++) if (items[j].subs.length && items[j].fan.v > .3 && Math.abs(wrap(a - items[j].rest)) < items[j].span / 2 + 3) hidden = true;
-      if (!hidden) d += 'M' + pt(tr, a) + 'L' + pt(tr + len, a);
+      for (var j = 0; j < N; j++) if (items[j].subs.length && items[j].fan.v > .3 && Math.abs(wrap(a - fanMid(items[j]))) < items[j].span / 2 + 3) hidden = true;
+      if (!hidden && !wide) d += 'M' + pt(tr, a) + 'L' + pt(tr + len, a);
     }
     tickPath.setAttribute('d', d);
     tickPath.style.opacity = .42;
     /* and three blue ones at the pointer's own angle */
     var b = '';
-    if (isOpen && ptr !== null && !keys && !(sub >= 0)) {
+    if (isOpen && ptr !== null && !keys && !wide && !(sub >= 0)) {
       var base = TICK + (sel >= 0 && Math.abs(wrap(ptr - items[sel].rest - items[sel].delta.v)) < items[sel].half.v + 3 ? (ON1 - R1) * grown + 1 : 0);
       [[0, 15], [-4, 9], [4, 9]].forEach(function (t) {
-        var h2 = fan >= 0 && Math.abs(wrap(ptr + t[0] - items[fan].rest)) < items[fan].span / 2 + 3;
+        var h2 = fan >= 0 && Math.abs(wrap(ptr + t[0] - fanMid(items[fan]))) < items[fan].span / 2 + 3;
         if (!h2) b += 'M' + pt(base, ptr + t[0]) + 'L' + pt(base + t[1], ptr + t[0]);
       });
     }
@@ -402,19 +604,7 @@ export default function mount(host, api) {
     /* the first frame's stamp can be earlier than the kick: never run back */
     var dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = Math.max(last, now);
     var moving = false;
-    all(function (q) {
-      if (reduced) { q.v = q.t; q.d = 0; return; }
-      if (q.ramp) {
-        q.v = q.t > q.v ? Math.min(q.t, q.v + dt / .08) : Math.max(q.t, q.v - dt / .05);
-        if (q.v !== q.t) moving = true;
-        return;
-      }
-      for (var t = dt; t > 0; t -= 1 / 240) {
-        var h = Math.min(t, 1 / 240);
-        q.d += ((q.t - q.v) * q.k - q.d * q.c) * h; q.v += q.d * h;
-      }
-      if (Math.abs(q.t - q.v) < .002 && Math.abs(q.d) < .02) { q.v = q.t; q.d = 0; } else moving = true;
-    });
+    all(function (q) { if (advance(q, dt, reduced)) moving = true; });
     paint();
     if (moving) raf = requestAnimationFrame(step);
     else {
@@ -426,16 +616,7 @@ export default function mount(host, api) {
 
   /* the ring's widths with segment i chosen: widest there, narrowing to
      chips on the far side. Returns [offset from rest, half width] each */
-  function spread(i) {
-    return items.map(function (it, j) {
-      if (i < 0) return [0, STEP / 2];
-      var o = ((j - i) % N + N) % N; if (o > N / 2) o -= N;
-      if (!o) return [0, SELW / 2];
-      var n = Math.abs(o), at = SELW / 2;
-      for (var k = 0; k < n - 1; k++) at += NEAR[k];
-      return [(o > 0 ? 1 : -1) * (at + NEAR[n - 1] / 2) - o * STEP, NEAR[n - 1] / 2];
-    });
-  }
+  const spread = (i) => spreadOf(i, N);
   function retarget() {
     var lay = spread(sel);
     items.forEach(function (it, i) {
@@ -500,7 +681,7 @@ export default function mount(host, api) {
       else t = 'Drag to a place. Keep going for more.';
     }
     else if (sub >= 0) t = items[sel].label + ' · ' + items[sel].subs[sub].label;
-    else if (items[sel].subs.length) t = items[sel].label + (tapMode && fan === sel ? '. ' + (tap ? 'Tap' : 'Click') + ' again to open it.' : '. Pull farther for more.');
+    else if (items[sel].subs.length) t = items[sel].label + (fan !== sel ? '. Pull farther for more.' : tapMode ? '. ' + (tap ? 'Tap' : 'Click') + ' again to open it.' : '. Now out to the one you want.');
     else t = items[sel].label + (dragging ? '. Let go to open.' : tap ? '. Tap to open.' : '. Click to open.');
     hintEl.textContent = t;
   }
@@ -527,7 +708,12 @@ export default function mount(host, api) {
     const x = (e.clientX - r.left) / k - cx, y = (e.clientY - r.top) / k - cy;
     return { r: Math.sqrt(x * x + y * y) / s, a: (Math.atan2(x, -y) / RAD + 360) % 360 };
   }
-  const subAngle = (it, k, f) => it.rest + (k - (it.subs.length - 1) / 2) * it.step * f;
+  /* the first sits at the parent, the rest alternate either side of it */
+  const slot = (k) => (k % 2 ? (k + 1) / 2 : -k / 2);
+  const atSlot = (m) => (m > 0 ? 2 * m - 1 : -2 * m);
+  const lo = (it) => -Math.floor((it.subs.length - 1) / 2), hi = (it) => Math.floor(it.subs.length / 2);
+  const subAngle = (it, k, f) => it.rest + slot(k) * it.step * f;
+  const fanMid = (it) => it.rest + (lo(it) + hi(it)) * it.step / 2;
   function within(a, lay) {
     let best = 0, miss = 1e9;
     for (let j = 0; j < N; j++) {
@@ -539,39 +725,75 @@ export default function mount(host, api) {
   /* which of the open ring is at angle a; a wide ring holds its end item
      across the small gap between its two ends */
   function subAt(a) {
-    const it = items[fan], rel = wrap(a - it.rest), over = Math.abs(rel) - it.span / 2;
+    const it = items[fan], rel = wrap(a - fanMid(it)), over = Math.abs(rel) - it.span / 2;
     if (over > 8 && it.span <= 200) return -1;
-    return Math.max(0, Math.min(it.subs.length - 1, Math.floor((rel + it.span / 2) / it.step)));
+    const m = Math.round(wrap(a - it.rest) / it.step);
+    return atSlot(Math.max(lo(it), Math.min(hi(it), over > 0 && rel < 0 ? lo(it) : over > 0 ? hi(it) : m)));
   }
-  /* dragging and hovering: settle on the segment that will be under the
-     pointer once the ring has moved for it */
+  /* dragging and hovering. While an outer ring is open its parent stays put,
+     so a straight line to any item works whatever it crosses; resting on
+     another segment (or the disc) is what changes it */
+  const drawn = () => items.map((it) => [it.delta.v, it.half.v]);
   function point(e) {
-    const p = polar(e);
-    atCentre = p.r < DEAD; outside = p.r > reach + 30 / s;
+    const p = polar(e), px = 1 / s, past = p.r > ON1 + 14 * px;
+    atCentre = p.r < DEAD;
+    let i = sel;
+    if (fan < 0) {
+      for (let n = 0; n < N; n++) {
+        const next = within(p.a, spread(i));
+        if (next === i) break;
+        i = next;
+      }
+      const b = root.getBoundingClientRect();
+      const edge = Math.min(e.clientX - b.left, b.right - e.clientX, e.clientY - b.top, b.bottom - e.clientY) < 14;
+      /* just past the ring (unless there's more out there), or at the edge
+         of the view: dragged away */
+      outside = p.r > reach + HIT * px || (edge && p.r > R0) || (past && !items[i].subs.length);
+    } else outside = p.r > reach + HIT * px;
     ptr = atCentre || outside ? null : p.a;
     kick();
+    rest(e);
+    if (fan >= 0) {
+      /* once one is chosen it takes a clear step inwards to let go of it */
+      if (!outside && p.r >= S0 - (sub >= 0 ? 28 : 6) * px) {
+        const k = subAt(p.a);
+        if (k >= 0) return choose(fan, k, fan);
+      }
+      wandered = true;
+      return choose(fan, -1, fan);
+    }
     if (atCentre || outside) return choose(-1, -1, -1);
     wandered = true;
-    if (fan >= 0 && p.r >= S0 - 6) { const k = subAt(p.a); if (k >= 0) return choose(fan, k, fan); }
-    let i = sel;
-    for (let n = 0; n < N; n++) {
-      const next = within(p.a, spread(i));
-      if (next === i) break;
-      i = next;
-    }
-    const f = items[i].subs.length && (p.r >= OUT || fan === i) ? i : -1;
-    choose(i, -1, f);
+    choose(i, -1, items[i].subs.length && p.r >= OUT ? i : -1);
+  }
+  /* resting (not just passing): on a segment opens its ring or moves the open
+     one there; on the disc closes it */
+  let dwell = 0, anchor = null;
+  const settle = () => { clearTimeout(dwell); dwell = 0; anchor = null; };
+  function rest(e) {
+    if (anchor && Math.hypot(e.clientX - anchor.x, e.clientY - anchor.y) < 8) return;
+    settle();
+    anchor = { x: e.clientX, y: e.clientY };
+    const at = { clientX: e.clientX, clientY: e.clientY };
+    dwell = setTimeout(() => {
+      if (!isOpen || keys) return;
+      const p = polar(at);
+      if (p.r < DEAD) return choose(-1, -1, -1);
+      if (p.r > ON1 + 6) return;
+      const j = within(p.a, drawn());
+      if (items[j].subs.length) choose(j, -1, j);
+      else if (fan >= 0) choose(j, -1, -1);
+    }, 380);
   }
   /* a press on an open dial: exactly what's drawn under it, or nothing */
   function under(e) {
     const p = polar(e);
-    if (p.r < DEAD || p.r > reach + 4) return null;
-    if (fan >= 0 && p.r >= S0 - 2) {
+    if (fan >= 0 && p.r >= S0 - 2 && p.r <= reach + HIT / s) {
       const it = items[fan];
-      if (Math.abs(wrap(p.a - it.rest)) <= it.span / 2 + 1) return { i: fan, k: subAt(p.a) };
+      if (Math.abs(wrap(p.a - fanMid(it))) <= it.span / 2 + 1) return { i: fan, k: subAt(p.a) };
     }
-    if (p.r > (sel >= 0 ? ON1 : R1) + 6) return null;
-    return { i: within(p.a, items.map((it) => [it.delta.v, it.half.v])), k: -1 };
+    if (p.r < DEAD || p.r > (sel >= 0 ? ON1 : R1) + 8) return null;
+    return { i: within(p.a, drawn()), k: -1 };
   }
 
   /* ---------- open, close, go */
@@ -605,7 +827,7 @@ export default function mount(host, api) {
   function hide(quiet) {
     if (!isOpen) return;
     const inside = svg.contains(document.activeElement);
-    dragging = false; keys = false; tapMode = false; ptr = null;
+    dragging = false; keys = false; tapMode = false; ptr = null; settle();
     setOpen(false);
     sel = sub = fan = -1;
     retarget(); hint();
@@ -632,7 +854,7 @@ export default function mount(host, api) {
      every move is the dial's; a flick too quick to have been aimed only
      opens it */
   let press = null;
-  const drop = () => { press = null; dragging = false; };
+  const drop = () => { press = null; dragging = false; settle(); };
   on(root, 'pointerdown', (e) => {
     if (e.button > 0 || press) return;
     const fromPill = pill.contains(e.target);
@@ -640,7 +862,7 @@ export default function mount(host, api) {
     if (e.pointerType === 'mouse') e.preventDefault();
     keys = false; lastType = e.pointerType;
     api.audio();
-    press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false, fromPill, fanWas: fan, on: fromPill ? null : under(e) };
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, still: { x: e.clientX, y: e.clientY, t: performance.now() }, moved: false, fromPill, fanWas: fan, on: fromPill ? null : under(e) };
     if (fromPill) { dragging = true; show(); hint(); }
   });
   on(window, 'pointermove', (e) => {
@@ -652,19 +874,34 @@ export default function mount(host, api) {
         if (!press.fromPill && !press.on) return drop();
         press.moved = true; dragging = true; tapMode = false; keys = false;
       }
+      if (Math.hypot(e.clientX - press.still.x, e.clientY - press.still.y) > 6) press.still = { x: e.clientX, y: e.clientY, t: performance.now() };
       point(e);
     } else if (isOpen && e.pointerType === 'mouse' && !keys) {
-      const p = polar(e);
-      if (p.r <= reach + 10) point(e);
-      else { ptr = null; if (sel >= 0) choose(-1, -1, -1); kick(); }
+      const p = polar(e), far = p.r > reach + HIT / s;
+      /* a ring that was clicked open only lights its own items on hover */
+      if (tapMode && fan >= 0) {
+        const k = !far && p.r >= S0 - (sub >= 0 ? 28 : 6) / s ? subAt(p.a) : -1;
+        ptr = far || p.r < DEAD ? null : p.a;
+        choose(fan, k, fan);
+        kick();
+      } else if (!far) point(e);
+      else { ptr = null; settle(); if (sel >= 0) choose(-1, -1, -1); kick(); }
     }
   });
   on(window, 'pointerup', (e) => {
     if (!press || e.pointerId !== press.id) return;
     const was = press;
     if (was.moved) {
+      /* still moving as it lifted: a swipe or a flick, so go nowhere */
+      const moving = performance.now() - was.still.t < 90;
       point(e); drop();
-      if (performance.now() - was.t < 150) { tapMode = true; hint(); return; }
+      if (moving) { tapMode = true; hint(); return; }
+      if (sub >= 0) return go(current());
+      if (atCentre || outside) return hide();
+      if (fan >= 0) {
+        const p = polar(e);
+        return p.r > ON1 + 14 / s ? hide() : go(items[within(p.a, drawn())]);
+      }
       return sel < 0 ? hide() : go(current());
     }
     const o = was.fromPill ? null : under(e);
@@ -734,13 +971,16 @@ export default function mount(host, api) {
     if (dir) {
       e.preventDefault();
       if (sel < 0) return focusOn(0, -1);
-      if (sub >= 0) return focusOn(sel, (sub + dir + items[sel].subs.length) % items[sel].subs.length);
+      if (sub >= 0) {
+        const it = items[sel], m = slot(sub) + dir;
+        return focusOn(sel, atSlot(m > hi(it) ? lo(it) : m < lo(it) ? hi(it) : m));
+      }
       return focusOn((sel + dir + N) % N, -1);
     }
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault();
       if (sel < 0) return focusOn(0, -1);
-      if (e.key === 'ArrowUp' && sub < 0 && items[sel].subs.length) focusOn(sel, Math.floor((items[sel].subs.length - 1) / 2));
+      if (e.key === 'ArrowUp' && sub < 0 && items[sel].subs.length) focusOn(sel, 0);
       else if (e.key === 'ArrowDown' && sub >= 0) focusOn(sel, -1);
     }
   }, { capture: true });
@@ -801,6 +1041,7 @@ export default function mount(host, api) {
       off.abort(); size.disconnect(); theme.disconnect();
       cancelAnimationFrame(raf); clearTimeout(later);
       items.forEach((it) => clearTimeout(it.timer));
+      settle();
       root.remove();
     }
   };
