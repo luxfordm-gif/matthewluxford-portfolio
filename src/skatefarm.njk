@@ -5,7 +5,7 @@ canonical: "https://matthewluxford.co.uk/skatefarm.html"
 ogType: "article"
 ogImage: "https://matthewluxford.co.uk/assets/skatefarm/og-image.jpg"
 ogImageAlt: "The words Now booking is the easy bit, above a week of the Skate Farm’s new calendar on yellow."
-fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700;800"
+fonts: "Fraunces:ital,wght@0,400;1,300..500&family=Inter:wght@400;500;600;700;800"
 accent: "#0f4d3a"
 accent2: "#34d399"
 headVariant: "split"
@@ -79,18 +79,44 @@ calendar:
 .sf-block header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.4rem var(--g-6);padding-bottom:1rem;border-bottom:1px solid var(--ink)}
 .sf .sf-block h3{margin:0;font-size:clamp(1.1875rem,1.1rem + .3vw,1.3rem);letter-spacing:-.025em;line-height:1.2}
 .sf .sf-block header p{margin:0;font-size:var(--fs-md);color:var(--muted)}
-.sf .sf-fine{max-width:80ch;margin:1rem 0 0;font-size:var(--fs-sm);line-height:1.55;color:var(--muted)}
-.sf .sf-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.sf .sf-fine{max-width:80ch;margin:var(--g-6) 0 0;font-size:var(--fs-sm);line-height:1.55;color:var(--muted)}
 .sf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.sf-table th,.sf-table tbody td{padding:1.1rem 0 1.1rem 1rem;border-bottom:1px solid var(--line);text-align:right;vertical-align:baseline}
-.sf-table tbody th{text-align:left;font-weight:500;color:var(--ink);padding-left:0}
-.sf-table thead td,.sf-table thead th{border-bottom:1px solid var(--line);vertical-align:top}
-.sf-table thead th{padding:1rem 0 .9rem 1rem;font-size:var(--fs-lg);font-weight:600;color:var(--ink)}
-.sf-table small{display:block;font-weight:400;font-size:var(--fs-sm);color:var(--muted)}
-.sf-table tbody td,.sf-table thead th{width:18%}
-.sf-table tbody td{font-size:1.6rem;color:var(--muted)}
-.sf-table tbody td:nth-child(3){font-size:2rem;font-weight:700;color:var(--ink)}
-.sf-table tbody td:last-child{font-size:var(--fs-xl);font-weight:700;color:var(--ink);white-space:nowrap}
+.sf-fig{margin:var(--cs-gap) 0 0}
+.sf-times + .sf-fig{margin-top:clamp(3.5rem,7vw,6rem)}
+/* a titled block already has its own rule */
+.sf-block .sf-totals{margin-top:var(--g-6);padding-top:0;border-top:0}
+.sf-block .sf-fig{margin-top:var(--g-6)}
+.sf-fig .rf-line{margin-top:clamp(2.5rem,5vw,4rem)}
+.sf-fig .rf-line{margin-inline:var(--g-4)}
+.sf-fig .rf-line__dot--left b{transform:translateX(-85%)}
+.rf-line__live{position:absolute;top:0;bottom:0;border-left:1px dashed var(--muted)}
+.rf-line__live em{position:absolute;bottom:var(--g-3);left:var(--g-3);font-style:normal;font-size:var(--fs-sm);color:var(--muted-strong);white-space:nowrap;line-height:1}
+/* the first month hangs right of its point, so it is not cut off on a phone */
+.sf-fig .rf-line__month[style^="left:2.38%"]{transform:translateX(-25%)}
+.sf-cols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(.4rem,2vw,1.5rem);margin:var(--g-6) 0 0;padding:0;list-style:none}
+.sf-col{display:flex;flex-direction:column;align-items:center;gap:var(--g-3);min-width:0}
+.sf-col__track{display:flex;align-items:flex-end;width:100%;height:clamp(150px,18vw,230px);padding-top:1.6rem;border-bottom:1px solid var(--line)}
+.sf-col__track > span{position:relative;display:block;width:100%;border-radius:var(--r-xs) var(--r-xs) 0 0;background:var(--muted)}
+.sf-col:last-child .sf-col__track > span{background:var(--ink)}
+.sf-col b{position:absolute;bottom:calc(100% + var(--g-1));left:50%;transform:translateX(-50%);font-size:var(--fs-sm);font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.sf-col em{font-style:normal;font-size:var(--fs-sm);color:var(--muted-strong)}
+.sf-ab{margin:0;font-variant-numeric:tabular-nums}
+.sf-ab__row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:var(--g-6);align-items:center;padding:1.25rem 0;border-bottom:1px solid var(--line)}
+.sf-ab dt{grid-row:span 2;font-weight:500;color:var(--ink)}
+.sf-ab dt strong{display:block;margin-top:var(--g-1);font-size:clamp(1.5rem,1.2rem + 1vw,2.1rem);font-weight:700;letter-spacing:-.025em;line-height:1.1}
+.sf-ab dd{display:grid;grid-template-columns:minmax(0,1fr) 3.5rem 2.5rem;gap:var(--g-3);align-items:center;margin:var(--g-1) 0}
+.sf-ab dd span{display:block}
+.sf-ab i{display:block;height:12px;border-radius:var(--r-xs);background:var(--muted)}
+.sf-ab dd + dd i{background:var(--ink)}
+.sf-ab b{font-weight:600;text-align:right}
+.sf-ab small{font-size:var(--fs-sm);color:var(--muted)}
+@media (max-width:760px){
+  .sf-cols{gap:var(--g-2)}
+  .sf-col b{font-size:var(--fs-xs)}
+  .sf-ab__row{grid-template-columns:1fr}
+  .sf-ab dt{grid-row:auto;display:flex;justify-content:space-between;align-items:baseline;gap:var(--g-4);margin-bottom:var(--g-2)}
+  .sf-ab dt strong{margin:0}
+}
 /* the growth leads; totals and reviews are quieter */
 .sf-grew > div + div{position:relative}
 .sf-grew > div + div::before{content:"→";position:absolute;right:100%;bottom:2.2rem;width:clamp(2rem,7vw,7rem);text-align:center;font-size:clamp(1.2rem,.5rem + 2.5vw,2.8rem);color:var(--muted)}
@@ -103,13 +129,6 @@ calendar:
 .sf .sf-rate{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem var(--g-4);margin:1.5rem 0 0;color:var(--muted)}
 .sf-rate strong{font-size:clamp(2.6rem,1.5rem + 3vw,4rem);letter-spacing:-.035em;line-height:1;color:var(--ink)}
 @media (max-width:760px){
-  .sf-table th,.sf-table tbody td{padding-left:.5rem}
-  .sf-table tbody th{font-size:.9rem;line-height:1.3}
-  .sf-table tbody td,.sf-table thead th{width:1%;white-space:nowrap}
-  .sf-table thead th{font-size:.9rem}
-  .sf-table tbody td{font-size:1.1rem}
-  .sf-table tbody td:nth-child(3){font-size:1.35rem}
-  .sf-table tbody td:last-child{font-size:.9rem}
   .sf-grew > div + div::before{display:none}
 }
 
@@ -119,12 +138,6 @@ calendar:
 .sf .st-nums dt{font-size:clamp(2.6rem,1rem + 5.4vw,6.5rem)}
 .sf .st-nums dd{margin-top:.75rem}
 
-
-/* the two totals roll into place, one reel a digit */
-.sf-slot{display:inline-block;height:1em;overflow:hidden;vertical-align:top}
-.sf-slot > span{display:block;transition:transform var(--t) cubic-bezier(.16,.8,.24,1)}
-.sf-slot i{display:block;height:1em;font-style:normal;text-align:center}
-.cs-big dd .sf-char{display:inline-block;height:1em;vertical-align:top}
 
 /* website screens in a carousel */
 .sf-wide .sf-desk{width:clamp(290px,54vw,860px);box-shadow:none}
@@ -167,6 +180,11 @@ calendar:
 .sf-torn{margin-top:0}
 .sf-sun + .sf-torn{display:block;line-height:0}
 @media (min-width:1600px){.sf .st-bleed img{object-position:55% 15%}} /* wide crops keep the rider's head */
+/* the last word: someone in the air */
+.cs.sf .sf-air{margin-top:var(--cs-chapter)}
+.sf-air .sf-tear--top{top:-2px;bottom:auto;transform:scaleY(-1);z-index:1}
+.sf .st-bleed.sf-air img{object-position:50% 30%} /* keeps the rider in frame */
+@media (max-width:760px){.sf .st-bleed.sf-air img{object-position:56% 40%}}
 /* the fun */
 .sf-fun .film__btn{background:#102d1a} /* fixed */
 .sf-fun .film__btn:focus-visible{outline-color:#102d1a} /* fixed */
@@ -206,6 +224,16 @@ calendar:
   .sf-ollie canvas{width:120%;max-width:none;margin-top:-32%}
   .sf-marks{transform:scaleX(-1);transform-origin:130px 130px} /* clear of the button */
 }
+/* the copy under each point, one size down (Matthew, 30 Dec 2026) */
+.page .cs-why li{font-size:var(--fs-md);line-height:1.55}
+.page .cs-why strong{font-size:var(--fs-lg)}
+/* the same before and after on a laptop; phones have the phone reel above */
+.sf-deskba{display:grid;grid-template-columns:1fr 1fr;gap:var(--g-4);padding-block:clamp(2rem,4vw,3.5rem)}
+.sf-deskba figure{margin:0}
+.sf-deskba .film{display:block;border-radius:12px;background:var(--bg)}
+.sf-deskba .film video{display:block;width:100%;height:auto;aspect-ratio:1600/1475}
+.sf-deskba figcaption{margin-top:var(--cap-gap);font-size:var(--fs-sm);color:var(--dark)}
+@media (max-width:900px){.sf-deskba{display:none}}
 </style>
 {% endblock %}
 
@@ -261,6 +289,10 @@ calendar:
     {%- for p in calendar %}<figure class="reel__item{% if p[0] == "bookwhen" %} sf-old{% else %} sf-new{% endif %}"><p class="sf-tag">{{ p[4] }}</p>{{ iphone("cal-" + p[0], p[3], "st-screens__phone") }}<figcaption class="reel__cap">{{ p[1] }}</figcaption></figure>{% endfor -%}
     <figure class="reel__item sf-new"><p class="sf-tag">Off you go</p><span class="sf-ph sf-vid"><img class="st-screens__phone" src="assets/skatefarm/cal-go-iphone.webp" width="1000" height="1794" alt="" loading="lazy" decoding="async" draggable="false"><video data-src="assets/skatefarm/lets-roll.mp4" width="600" height="1220" muted loop playsinline preload="none" aria-label="Let’s roll: a wheel spins while the park hands you to Bookwhen."></video><button class="film__btn" type="button" aria-label="Play: Let’s roll, taking you to Bookwhen."><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></span><figcaption class="reel__cap">Book now, and you’re off to Bookwhen</figcaption></figure>
     {% endreel %}
+    <div class="st sf-deskba">
+    <figure><span class="film sf-vid"><video data-src="assets/skatefarm/book-old.mp4" poster="assets/skatefarm/book-old-poster.webp" width="1600" height="1475" muted loop playsinline preload="none" aria-label="The old Bookwhen booking page scrolling from its banner and welcome text down to a long list of sessions."></video><button class="film__btn" type="button" aria-label="Play: The old Bookwhen booking page scrolling from its banner and welcome text down to a long list of sessions."><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></span><figcaption><strong>Before</strong> The Bookwhen list</figcaption></figure>
+    <figure><span class="film sf-vid"><video data-src="assets/skatefarm/book-new.mp4" poster="assets/skatefarm/book-new-poster.webp" width="1600" height="1475" muted loop playsinline preload="none" aria-label="Clicking a session on the new calendar, which opens its price, age, level and spaces left."></video><button class="film__btn" type="button" aria-label="Play: Clicking a session on the new calendar, which opens its price, age, level and spaces left."><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></span><figcaption><strong>After</strong> A calendar: tap a session to see price and spaces</figcaption></figure>
+  </div>
   </div>
   <div class="st-bleed sf-torn">{{ paper("") }}<img src="assets/skatefarm/park-sm.webp" srcset="assets/skatefarm/park-sm.webp 1200w, assets/skatefarm/park.webp 2400w" sizes="(max-width:760px) 190vw, 100vw" width="2400" height="1600" alt="A rider on a scooter on the park’s rail, with ramps and sponsor banners behind." loading="lazy" decoding="async"></div>
 </section>
@@ -268,38 +300,108 @@ calendar:
 <section class="st st-m cs sf" aria-labelledby="sf-nums">
   <div class="st-m__head">
     <h2 id="sf-nums">More people are finding it.</h2>
-    <p>Monthly visits, from launch to the busiest month.</p>
+    <p>Monthly visits, from before the rebuild to the busiest month.</p>
   </div>
   <dl class="cs-big sf-grew">
-    <div><dt>June 2025, at launch</dt><dd>3,009</dd></div>
+    <div><dt>April 2025, before the rebuild</dt><dd>934</dd></div>
     <div><dt>January 2026, busiest month</dt><dd>6,910</dd></div>
   </dl>
-  <p class="sf-times"><strong>2.3×</strong> the monthly visits</p>
+  <p class="sf-times"><strong>Up 640%</strong> in monthly visits</p>
+  <figure class="sf-fig">
+  <div class="rf-line" role="group" aria-label="Website visits a month: 934 in April 2025, 3,009 in June 2025, a high of 6,910 in January 2026, 5,249 in December 2026, to the 30th. The new website went live in June 2025.">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path class="rf-line__base" d="M0 100H100"/>
+      <path class="rf-line__avg" d="M2.38 87.03L11.9 58.21"/>
+      <path class="rf-line__data" d="M11.9 58.21L16.67 48.92L21.43 50.71L26.19 41.82L30.95 16.76L35.71 20.88L40.48 27.07L45.24 4.03L50.0 11.67L54.76 35.6L59.52 41.6L64.29 40.47L69.05 41.25L73.81 44.79L78.57 38.24L83.33 41.53L88.1 26.01L92.86 34.44L97.62 27.1"/>
+    </svg>
+    <span class="rf-line__live" style="left:9.52%" aria-hidden="true"><em>New website, June 2025</em></span>
+    <span class="rf-line__dot" style="left:2.38%;top:87.03%" data-tip="April 2025: 934 visitors" aria-label="April 2025: 934 visitors"><b>934</b></span>
+    <span class="rf-line__dot rf-line__dot--left" style="left:11.9%;top:58.21%" data-tip="June 2025: 3,009 visits" aria-label="June 2025: 3,009 visits"><b>3,009</b></span>
+    <span class="rf-line__dot rf-line__dot--small" style="left:16.67%;top:48.92%" data-tip="July 2025: 3,678 visits" aria-label="July 2025: 3,678 visits"></span>
+    <span class="rf-line__dot rf-line__dot--small" style="left:21.43%;top:50.71%" data-tip="August 2025: 3,549 visits" aria-label="August 2025: 3,549 visits"></span>
+    <span class="rf-line__dot rf-line__dot--small" style="left:26.19%;top:41.82%" data-tip="September 2025: 4,189 visits" aria-label="September 2025: 4,189 visits"></span>
+    <span class="rf-line__dot rf-line__dot--small" style="left:30.95%;top:16.76%" data-tip="October 2025: 5,993 visits" aria-label="October 2025: 5,993 visits"></span>
+    <span class="rf-line__dot rf-line__dot--small" style="left:35.71%;top:20.88%" data-tip="November 2025: 5,697 visits" aria-label="November 2025: 5,697 visits"></span>
+    <span class="rf-line__dot rf-line__dot--small" style="left:40.48%;top:27.07%" data-tip="December 2025: 5,251 visits" aria-label="December 2025: 5,251 visits"></span>
+    <span class="rf-line__dot" style="left:45.24%;top:4.03%" data-tip="January 2026: 6,910 visits" aria-label="January 2026: 6,910 visits"><b>6,910</b></span>
+    <span class="rf-line__dot rf-line__dot--small" style="left:50.0%;top:11.67%" data-tip="February 2026: 6,360 visits" aria-label="February 2026: 6,360 visits"></span>
+    <span class="rf-line__dot rf-line__dot--small" style="left:54.76%;top:35.6%" data-tip="March 2026: 4,637 visits" aria-label="March 2026: 4,637 visits"></span>
+    <span class="rf-line__dot rf-line__dot--small" style="left:59.52%;top:41.6%" data-tip="April 2026: 4,205 visits" aria-label="April 2026: 4,205 visits"></span>
+    <span class="rf-line__dot rf-line__dot--small" style="left:64.29%;top:40.47%" data-tip="May 2026: 4,286 visits" aria-label="May 2026: 4,286 visits"></span>
+    <span class="rf-line__dot rf-line__dot--small" style="left:69.05%;top:41.25%" data-tip="June 2026: 4,230 visits" aria-label="June 2026: 4,230 visits"></span>
+    <span class="rf-line__dot rf-line__dot--small" style="left:73.81%;top:44.79%" data-tip="July 2026: 3,975 visits" aria-label="July 2026: 3,975 visits"></span>
+    <span class="rf-line__dot rf-line__dot--small" style="left:78.57%;top:38.24%" data-tip="August 2026: 4,447 visits" aria-label="August 2026: 4,447 visits"></span>
+    <span class="rf-line__dot rf-line__dot--small" style="left:83.33%;top:41.53%" data-tip="September 2026: 4,210 visits" aria-label="September 2026: 4,210 visits"></span>
+    <span class="rf-line__dot rf-line__dot--small" style="left:88.1%;top:26.01%" data-tip="October 2026: 5,327 visits" aria-label="October 2026: 5,327 visits"></span>
+    <span class="rf-line__dot rf-line__dot--small" style="left:92.86%;top:34.44%" data-tip="November 2026: 4,720 visits" aria-label="November 2026: 4,720 visits"></span>
+    <span class="rf-line__dot" style="left:97.62%;top:27.1%" data-tip="December 2026: 5,249 visits, to the 30th" aria-label="December 2026: 5,249 visits, to the 30th"><b>5,249</b></span>
+    <span class="rf-line__month" style="left:2.38%" aria-hidden="true">Apr 25</span>
+    <span class="rf-line__month" style="left:45.24%" aria-hidden="true">Jan 26</span>
+    <span class="rf-line__month" style="left:97.62%" aria-hidden="true">Dec</span>
+  </div>
+  <figcaption class="sf-fine">Website visits a month, from Google Analytics. December runs to the 30th.</figcaption>
+  </figure>
   <dl class="sf-totals">
-    <div><dt>People since launch</dt><dd>38,000</dd></div>
-    <div><dt>Visits since launch</dt><dd>89,000</dd></div>
+    <div><dt>People signed up, December 2026</dt><dd>100,000+</dd></div>
+    <div><dt>Visits since launch</dt><dd>90,000</dd></div>
   </dl>
-  <p class="sf-fine">Google Analytics, June 2025 to December 2026. Before the rebuild, in April 2025, Tom counted 934 visits; that may not be counted the same way.</p>
+  <p class="sf-fine">Visits: Google Analytics, June 2025 to December 2026. Sign-ups: the park’s website.</p>
+
+  <div class="sf-block">
+    <header><h3>Found through AI, too.</h3><p>Google’s AI answers and assistants like ChatGPT</p></header>
+    <dl class="sf-totals">
+      <div><dt>More appearances in Google’s AI answers, June to December</dt><dd>+173%</dd></div>
+      <div><dt>Visits from AI assistants in 2026</dt><dd>238</dd></div>
+    </dl>
+    <figure class="sf-fig">
+    <ul class="sf-cols" aria-label="Appearances in Google’s AI answers a month, June to December">
+      <li class="sf-col" data-tip="June: 2,161 appearances"><span class="sf-col__track"><span style="height:36.7%"><b>2,161</b></span></span><em>Jun</em></li>
+      <li class="sf-col" data-tip="July: 2,660 appearances"><span class="sf-col__track"><span style="height:45.1%"><b>2,660</b></span></span><em>Jul</em></li>
+      <li class="sf-col" data-tip="August: 2,709 appearances"><span class="sf-col__track"><span style="height:46.0%"><b>2,709</b></span></span><em>Aug</em></li>
+      <li class="sf-col" data-tip="September: 2,276 appearances"><span class="sf-col__track"><span style="height:38.6%"><b>2,276</b></span></span><em>Sep</em></li>
+      <li class="sf-col" data-tip="October: 3,218 appearances"><span class="sf-col__track"><span style="height:54.6%"><b>3,218</b></span></span><em>Oct</em></li>
+      <li class="sf-col" data-tip="November: 3,945 appearances"><span class="sf-col__track"><span style="height:66.9%"><b>3,945</b></span></span><em>Nov</em></li>
+      <li class="sf-col" data-tip="December: 5,895 appearances, to the 28th"><span class="sf-col__track"><span style="height:100.0%"><b>5,895</b></span></span><em>Dec</em></li>
+    </ul>
+    <figcaption class="sf-fine">Appearances in Google’s AI answers a month, from Google Search Console. December is counted to the 28th. Visits from assistants: Google Analytics.</figcaption>
+    </figure>
+  </div>
 
   <div class="sf-block">
     <header><h3>From discovery to action.</h3><p>Google Business Profile · per four weeks</p></header>
-    <table class="sf-table">
-      <caption class="sf-sr">What people did from the park’s Google listing, per four weeks</caption>
-      <thead><tr><td></td><th scope="col">Old site<small>2025</small></th><th scope="col">New site<small>2026</small></th><th scope="col">Change</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Call-button clicks</th><td>24</td><td>53</td><td>2.2×</td></tr>
-        <tr><th scope="row">Website clicks</th><td>96</td><td>445</td><td>4.6×</td></tr>
-        <tr><th scope="row">Direction requests</th><td>144</td><td>524</td><td>3.6×</td></tr>
-        <tr><th scope="row">Searches showing the listing</th><td>37</td><td>903</td><td>24×</td></tr>
-        <tr><th scope="row">Listing views</th><td>829</td><td>3,400</td><td>4.1×</td></tr>
-      </tbody>
-    </table>
+    <dl class="sf-ab">
+      <div class="sf-ab__row" data-tip="Call-button clicks: 24 to 53 every four weeks, up 121%">
+        <dt>Call-button clicks<strong>+121%</strong></dt>
+        <dd><span><i style="width:45.3%"></i></span><b>24</b><small>2025</small></dd>
+        <dd><span><i style="width:100%"></i></span><b>53</b><small>2026</small></dd>
+      </div>
+      <div class="sf-ab__row" data-tip="Website clicks: 96 to 445 every four weeks, up 364%">
+        <dt>Website clicks<strong>+364%</strong></dt>
+        <dd><span><i style="width:21.6%"></i></span><b>96</b><small>2025</small></dd>
+        <dd><span><i style="width:100%"></i></span><b>445</b><small>2026</small></dd>
+      </div>
+      <div class="sf-ab__row" data-tip="Direction requests: 144 to 524 every four weeks, up 264%">
+        <dt>Direction requests<strong>+264%</strong></dt>
+        <dd><span><i style="width:27.5%"></i></span><b>144</b><small>2025</small></dd>
+        <dd><span><i style="width:100%"></i></span><b>524</b><small>2026</small></dd>
+      </div>
+      <div class="sf-ab__row" data-tip="Searches showing the listing: 37 to 903 every four weeks, up 2,341%">
+        <dt>Searches showing the listing<strong>+2,341%</strong></dt>
+        <dd><span><i style="width:4.1%"></i></span><b>37</b><small>2025</small></dd>
+        <dd><span><i style="width:100%"></i></span><b>903</b><small>2026</small></dd>
+      </div>
+      <div class="sf-ab__row" data-tip="Listing views: 829 to 3,400 every four weeks, up 310%">
+        <dt>Listing views<strong>+310%</strong></dt>
+        <dd><span><i style="width:24.4%"></i></span><b>829</b><small>2025</small></dd>
+        <dd><span><i style="width:100%"></i></span><b>3,400</b><small>2026</small></dd>
+      </div>
+    </dl>
     <p class="sf-fine">Old site: four weeks in April 2025, estimated from Google’s percentages. New site: average four weeks, September–November 2026; searches and listing views use four weeks in spring 2026. The park was new and growing too, so not all of this is down to the website.</p>
   </div>
 
   <div class="sf-block">
     <header><h3>And people rate it.</h3><p>Google reviews</p></header>
-    <p class="sf-rate"><strong>343</strong> <span>reviews, up from about 20 when I started</span></p>
+    <p class="sf-rate"><strong>349</strong> <span>reviews, averaging 4.9 stars, on 30 December 2026. About 20 when I started.</span></p>
   </div>
 </section>
 
@@ -370,6 +472,7 @@ calendar:
     </ul>
     <p class="cs-visit"><a class="cs-btn cs-btn--yellow" href="https://theskatefarmcic.co.uk/" target="_blank" rel="noopener">Visit The Skate Farm</a></p>
   </div>
+  <div class="st-bleed sf-torn sf-air">{{ paper("sf-tear--top") }}<img src="assets/skatefarm/half-pipe-air-sm.webp" srcset="assets/skatefarm/half-pipe-air-sm.webp 1000w, assets/skatefarm/half-pipe-air.webp 2000w" sizes="(max-width:760px) 190vw, 100vw" width="2000" height="1333" alt="A skateboarder in mid-air above the half pipe, one hand on the board." loading="lazy" decoding="async"></div>
 </section>
 
 
@@ -519,33 +622,6 @@ calendar:
     for (const e of entries) { const f = films.find((x) => x.el === e.target); f.seen = e.isIntersecting; sync(f); }
   }, { threshold: .15 });
   films.forEach((f) => io.observe(f.el));
-})();
-</script>
-<script>
-// the big totals spin up like a fruit machine, once, when they're first seen
-(() => {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-  const list = document.querySelector(".sf .cs-big");
-  const figures = [...list.querySelectorAll("dd")].map((dd) => {
-    const text = dd.textContent;
-    dd.setAttribute("aria-label", text);
-    let n = 0;
-    dd.innerHTML = [...text].map((c) => {
-      if (!/\d/.test(c)) return '<span class="sf-char" aria-hidden="true">' + c + "</span>";
-      // two or more full turns, each reel a little longer than the one before
-      const end = 20 + +c, i = n++;
-      const strip = Array.from({ length: end + 1 }, (_, k) => "<i>" + (k % 10) + "</i>").join("");
-      return '<span class="sf-slot" aria-hidden="true" style="--t:' + (1.1 + i * .22) + 's"><span data-end="' + end + '">' + strip + "</span></span>";
-    }).join("");
-    return { dd, text };
-  });
-  new IntersectionObserver(([e], io) => {
-    if (!e.isIntersecting) return;
-    io.disconnect();
-    list.querySelectorAll("[data-end]").forEach((r) => { r.style.transform = "translateY(-" + r.dataset.end + "em)"; });
-    // back to plain text once it's landed, so kerning and copying are normal
-    setTimeout(() => figures.forEach(({ dd, text }) => { dd.textContent = text; dd.removeAttribute("aria-label"); }), 2400);
-  }, { threshold: .9 }).observe(list);
 })();
 </script>
 <script>

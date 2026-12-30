@@ -1,4 +1,5 @@
 ---
+indexable: false
 title: "Insta Drop · Playground — Matthew Luxford"
 description: "A starship built one hull panel for every Instagram account I unfollowed, 1,523 of them, in three.js. Drag time to launch day, then beat the boss."
 canonical: "https://matthewluxford.co.uk/playground/insta-drop.html"
@@ -84,7 +85,7 @@ dusk:
 /* the head sits close to the how-to line and the stage */
 body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
 /* the intro above the stage: two short paragraphs in the content column */
-.ship-intro{max-width:var(--w-content);margin:0 auto var(--sp-md);padding:0 var(--pad);display:grid;gap:var(--sp-sm)}
+.ship-intro{max-width:var(--w-content);margin:0 auto clamp(3rem,5vw,4.5rem);padding:0 var(--pad);display:grid;gap:var(--sp-sm)}
 .ship-intro p{margin:0;max-width:var(--w-prose);font-size:var(--fs-body-lg);line-height:1.5;color:var(--ink-2)}
 .ship-intro p:last-child{font-size:var(--fs-body);color:var(--muted-strong)}
 /* everything on this page hangs off the left edge: no 1fr/2fr indent */

@@ -6,7 +6,7 @@ ogType: "article"
 ogImage: "https://matthewluxford.co.uk/assets/river-fox-events/og-image.jpg"
 ogImageAlt: "River Fox Events, a Christmas campaign and website"
 twitterImageAlt: "River Fox Events, a Christmas campaign and website"
-fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700;800"
+fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@0,400;1,300..500&family=Inter:wght@400;500;600;700;800"
 accent: "#b9846a"
 accent2: "#b9846a"
 headVariant: "split"
@@ -16,7 +16,7 @@ meta:
   role: "Design, build, films and ads"
   timeline: "2026"
   scope: "Brand · Web · SEO · Film"
-tools: ["claude-code", "chatgpt", "higgsfield", "lovable", "react", "github", "netlify", "google-ads"]
+tools: ["claude-code", "chatgpt", "higgsfield", "lovable", "react", "github", "netlify", "google-search-console", "google-analytics", "google-business-profile", "google-ads", "meta-ads"]
 events:
   - { file: "event-jungle-table", w: 882, h: 1100, cap: "A jungle birthday", alt: "A children’s jungle party table with leaves, animals and a giraffe behind it" }
   - { file: "event-wonka", w: 825, h: 1100, cap: "Willy Wonka", alt: "A Willy Wonka set with a giant chocolate bar, lollipops and purple balloons under a chandelier" }
@@ -66,7 +66,7 @@ diy:
 
 {% block pageStyles %}
 {{ super() }}
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400&text=Be%20Christmas%20ready.Garlands%20so%20good%20your%20neighbours%20will%20take%20it%20personally.&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400&text=Be%20Christmas%20ready.Garlands%20so%20good%20your%20neighbours%20will%20take%20it%20personally.HireAlready%21&display=swap" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Great+Vibes&text=BChristmaedyHRISTMAEDY.%20&display=swap" />
 {% include "partials/case-story.njk" %}
 {% include "partials/case-pattern.njk" %}
@@ -97,11 +97,43 @@ diy:
   .rf-flow .reel--cards .reel__card img,.rf-pack .reel--cards .reel__card img{width:min(66vw,290px);height:auto}
 }
 /* the same job in two voices */
-.rf-voices{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(2rem,5vw,5rem);margin:clamp(3rem,6vw,5rem) 0 0}
-.rf-voices div{padding:1.5rem 0;border-top:1px solid var(--line)}
+.rf-voices{display:grid;grid-template-columns:1fr 1fr;gap:var(--g-4);margin:clamp(3rem,6vw,5rem) 0 0}
+.rf-voices div{padding:clamp(1.25rem,2.2vw,2rem);border-radius:var(--r-lg);background:var(--paper);box-shadow:var(--shadow-card)}
 .rf-voices dt{font-size:var(--fs-md);color:var(--muted-strong)}
-.rf-voices dd{margin:.6rem 0 0;font-weight:600;font-size:clamp(1.25rem,1.05rem + .8vw,1.75rem);line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
+.rf-voices dt strong{display:block;color:var(--ink);font-weight:600}
+.rf-voices dt{display:grid;grid-template-columns:auto 1fr;column-gap:.85rem;align-items:center}
+.rf-voices dt strong{grid-column:2}
+.rf-voices .rf-app{grid-row:1 / span 2;width:40px;height:40px;object-fit:contain;border-radius:22.5%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)} /* fixed */
+.rf-voices__head{margin-top:clamp(3rem,6vw,5rem)}
+.rf-voices__head h3{margin:0;font-size:var(--fs-h4);letter-spacing:-.015em}
+.rf-voices__head p{margin:.6rem 0 0;max-width:56ch;color:var(--ink-2)}
+.rf-voices__head + .rf-voices{margin-top:clamp(1.5rem,3vw,2.5rem)}
+/* what I did, each with its app */
+.rf-did .ruled__row dt{display:flex;align-items:center;gap:.75rem;align-self:start}
+.rf-did .rf-app{flex:none;width:32px;height:32px;border-radius:22.5%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)} /* fixed */
+.rf-did .ruled__row{align-items:center}
+.rf-did .ruled__row dt{align-self:center}
+.page .rf-did + p{padding-top:8px}
+@media (min-width:761px){.page .cs-visit.rf-visit{text-align:center}}
+.rf-voices dd{margin:.6rem 0 0;font-weight:600;font-size:var(--fs-h4);line-height:1.35;letter-spacing:-.015em;text-wrap:pretty}
 .rf-voices__note{margin:0;color:var(--ink-2)}
+.page .rf-h3{margin:clamp(4.5rem,8vw,7rem) 0 var(--g-6);padding-bottom:1rem;border-bottom:1px solid var(--ink);font-size:var(--fs-h3);letter-spacing:-.02em;line-height:1.2}
+/* the Reels run edge to edge like every other carousel; its own top rule is the divider */
+.page .rf-reelsec .rf-h3{margin:0;padding:0;border:0}
+.page .rf-reelsec .rf-reelsec__lead{margin-top:var(--g-3);color:var(--muted-strong)}
+.page .rf-reelsec .reel{margin-top:var(--g-6)}
+.page .st-nums dd strong{display:block;margin-bottom:var(--g-2)}
+.page .st-nums dd{color:var(--muted-strong)}
+.page .rf-found .rf-found__note--reel{margin-top:var(--g-5)}
+.page .rf-found .rf-found__note{margin:var(--g-6) 0 0;font-size:var(--fs-md);color:var(--muted-strong)}
+.rf-split{display:flex;gap:2px;height:14px;margin-bottom:var(--g-4)}
+.rf-split i{border-radius:var(--r-xs);background:var(--ink)}
+.rf-split i+i{background:var(--muted)}
+.rf-split__key{display:grid;grid-template-columns:115fr 58fr;gap:var(--g-5)}
+.page .rf-found .rf-split__key p{margin:0}
+@media (max-width:760px){
+  .rf-split__key{grid-template-columns:1fr;gap:var(--g-2)}
+}
 @media (max-width:760px){.rf-voices{grid-template-columns:1fr}}
 
 /* design QA, 29 Dec 2026: one section gap, one caption, one button weight, two quote sizes */
@@ -111,10 +143,10 @@ diy:
 .page .rf-compare figcaption{text-align:center}
 .page .cs-btn{font-weight:600;font-size:1rem}
 .page .st-quote p{font-size:clamp(28px,18px + 2.6vw,51px)} /* the statement, once a page */
-.page .rf-voices dd{font-size:clamp(21px,18px + .8vw,28px)} /* pull quote */
 /* figures: heading to figures is the same step as heading to picture */
 .page .st-m__head:has(+ .st-nums){margin-bottom:clamp(40px,33px + 1.8vw,56px)}
 .st-nums{border-top:0}
+.page .st:has(+ .st-sites) .st-nums div:last-child{border-bottom:0} /* the carousel's own rule sits right there */
 .page .st-nums:not(.st-nums--sm) div:first-child{padding-top:0}
 /* the other figures: small, two up */
 .page .st-nums--sm{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(1rem,5vw,5rem)}
@@ -184,8 +216,8 @@ diy:
       </div>
     </div>
   <dl class="st-nums">
-    <div><dt>91</dt><dd><strong>Clicks from Google search in November,</strong> up from 46 in October. Adverts not counted.</dd></div>
-    <div><dt>2,159</dt><dd><strong>Times River Fox showed up</strong> in those searches, up from 1,484.</dd></div>
+    <div><dt>+54%</dt><dd><strong>More clicks from Google than last November</strong>91, up from 59 under the old name (46 in October). Adverts not counted.</dd></div>
+    <div><dt>+98%</dt><dd><strong>More appearances in Google searches</strong>2,159, up from 1,092 the November before (1,484 in October).</dd></div>
   </dl>
   </div>
   <div class="st-sites">
@@ -215,10 +247,10 @@ diy:
         <p>We had no bookings, and Laura nearly skipped garlands altogether. So in one evening I churned out new landing pages, set up Google Ads and started on the video campaigns.</p>
         <div class="rf-did">
         {% ruled %}
-          {% ruled_row "Landing pages", "New pages just for garlands, so anyone searching landed on exactly that." %}
-          {% ruled_row "Google Ads", "I checked them every day and updated them every three or four." %}
-          {% ruled_row "Meta ads", "I promoted some of Laura’s stories, so they reached further than her own followers." %}
-          {% ruled_row "Video", "Adverts for homes and for shops, then short films for social." %}
+          {% ruled_row "<img class='rf-app' src='assets/tools/tile-claude.webp' alt='' width='32' height='32'>Landing pages", "New pages just for garlands, so anyone searching landed on exactly that." %}
+          {% ruled_row "<img class='rf-app' src='assets/tools/tile-google-ads.webp' alt='' width='32' height='32'>Google Ads", "I checked them every day and updated them every three or four." %}
+          {% ruled_row "<img class='rf-app' src='assets/tools/tile-meta-ads.webp' alt='' width='32' height='32'>Meta ads", "I promoted some of Laura’s stories, so they reached further than her own followers." %}
+          {% ruled_row "<img class='rf-app' src='assets/tools/tile-higgsfield.webp' alt='' width='32' height='32'>Video", "Adverts for homes and for shops, then short films for social." %}
         {% endruled %}
         </div>
         <p><strong>It all paid off.</strong> Through November and into early December she was suddenly busy.</p>
@@ -263,6 +295,59 @@ diy:
       <figcaption>For shops and restaurants</figcaption>
     </figure>
   </div>
+</section>
+
+<section class="st st-m rf-found">
+  <div class="st-m__head">
+    <h2>And people found them.</h2>
+    <p>Search, ads, social and even AI assistants all sent people to the new garland pages.</p>
+  </div>
+  <dl class="st-nums">
+    <div><dt>+463%</dt><dd><strong>More website visits than a normal month</strong>411 in November, up from an average of 73 from July to October.</dd></div>
+    <div><dt>243</dt><dd><strong>Visits to the front door garland page</strong>In November. The page for shops and restaurants had another 34.</dd></div>
+    <div><dt>10th</dt><dd><strong>Average place on Google</strong>For the garland page, 1 November to 28 December.</dd></div>
+  </dl>
+  <h3 class="rf-h3">Against a normal month.</h3>
+  <div class="rf-line" role="group" aria-label="Website visits a month: July 63, August 62, September 93, October 73, then 411 in November. The average before November was 73.">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path class="rf-line__base" d="M0 100H100"/>
+      <path class="rf-line__avg" d="M0 83.8H100"/>
+      <path class="rf-line__data" d="M10 86L30 86.2L50 79.3L70 83.8L90 8.7"/>
+    </svg>
+    {%- for r in [["Jul", 63, 10, 86], ["Aug", 62, 30, 86.2], ["Sep", 93, 50, 79.3], ["Oct", 73, 70, 83.8], ["Nov", 411, 90, 8.7]] %}
+    <span class="rf-line__dot" style="left:{{ r[2] }}%;top:{{ r[3] }}%" data-tip="{{ r[0] }}: {{ r[1] }} visits, {% if r[1] > 100 %}up 463% on the average{% else %}{{ (r[1] / 73 * 100) | round }}% of the average{% endif %}" aria-label="{{ r[0] }}: {{ r[1] }} visits"><b>{{ r[1] }}</b></span>
+    <span class="rf-line__month" style="left:{{ r[2] }}%" aria-hidden="true">{{ r[0] }}</span>
+    {%- endfor %}
+  </div>
+  <p class="rf-found__note">Website visits a month, from Google Analytics. The dashed line is the average before November: 73.</p>
+  <h3 class="rf-h3">How people arrived.</h3>
+  <div class="rf-split"><i style="flex:115" data-tip="Google Ads: 115 of 173 visits (66%)" aria-label="Google Ads: 115 of 173 visits, 66%"></i><i style="flex:58" data-tip="Free: 58 of 173 visits (34%)" aria-label="Free: 58 of 173 visits, 34%"></i></div>
+  <div class="rf-split__key">
+    <p><strong>115 from Google Ads</strong></p>
+    <p><strong>58 came free:</strong> 22 typed in or saved, 15 Google search, 11 Instagram and Facebook, 10 AI assistants.</p>
+  </div>
+  <p class="rf-found__note">Visits that started on the front door garland page in November, from Google Analytics. It only counts people who accepted cookies.</p>
+  <h3 class="rf-h3">AI search.</h3>
+  <dl class="st-nums st-nums--sm">
+    <div><dt>+407%</dt><dd><strong>More appearances in Google’s AI answers</strong>Up from 73 in August to 370 in December, counted to the 28th.</dd></div>
+    <div><dt>97</dt><dd><strong>Visits from ChatGPT</strong>Since May.</dd></div>
+  </dl>
+</section>
+
+<section class="st-m rf-found rf-reelsec">
+  <div class="st"><h3 class="rf-h3">Her Christmas Reels.</h3><p class="rf-reelsec__lead">Her usual Reel gets about <strong>260 views</strong>. Her 16 Christmas ones averaged <strong>750</strong>, nearly three times as many.</p></div>
+  {% reel "Six of her Christmas Reels and their views", "cards" %}
+  {%- for v in [
+    ["video/christmas-ready-family-tall", "2,579", "Our Christmas advert", "A family cheering under a Christmas garland in the advert"],
+    ["pack/cover-wholesalers", "1,426", "At the wholesalers", "Reel cover: Come with me to the wholesalers"],
+    ["pack/cover-own-door", "923", "Her own front door", "Reel cover: My most hated door, over a garland round a front door"],
+    ["pack/cover-wreath", "805", "Making a wreath", "Reel cover: Making a Christmas wreath"],
+    ["flow/cover-reel", "719", "A finished porch in Worplesdon", "Reel cover: A Worplesdon welcome"],
+    ["pack/cover-carols", "662", "Carol singers", "Reel cover for the carol singers joke"]] %}
+  {% reel_card "assets/river-fox-events/" + v[0] + ".webp", v[3], "<strong>" + v[1] + " views</strong><br>" + v[2], { width: 720, height: 1280 } %}
+  {%- endfor %}
+  {% endreel %}
+  <div class="st"><p class="rf-found__note rf-found__note--reel">Views on Instagram and Facebook, including any that were promoted. Her usual figure is the average of 48 Reels, January to October 2026.</p></div>
 </section>
 
 <section class="st st-m">
@@ -355,11 +440,16 @@ diy:
   {% reel_card "assets/river-fox-events/flow/review-card.webp", "A client review card from Sarah in Worplesdon about her garland and wreath", "<strong>Review card.</strong> Her client’s words, set in her type.", { width: 810, height: 1080 } %}
   {% endreel %}
   <div class="st">
+    <div class="rf-voices__head">
+      <h3>One upload, the words for everywhere.</h3>
+      <p>Each place has its own tone of voice. She adds the photos once, and the skill writes the copy for each one to match.</p>
+    </div>
     <dl class="rf-voices">
-      <div><dt>For Instagram</dt><dd>“All finished and I looove it!”</dd></div>
-      <div><dt>For Google</dt><dd>“A fresh Christmas door garland and matching wreath for a lovely timber porch in Worplesdon.”</dd></div>
+      <div><dt><img class="rf-app" src="assets/tools/tile-instagram.webp" alt="" width="40" height="40"><strong>Instagram</strong> Playful, how she talks</dt><dd>All finished and I looove it! A fresh garland for this gorgeous timber porch in Worplesdon, with a wreath on the door to match.</dd></div>
+      <div><dt><img class="rf-app" src="assets/tools/tile-google-business.webp" alt="" width="40" height="40"><strong>Google business update</strong> Friendly, with a clear ask</dt><dd>I have a few December dates left. Send me a photo of your door and your postcode for a quote.</dd></div>
+      <div><dt><img class="rf-app" src="assets/tools/tile-google-ads.webp" alt="" width="40" height="40"><strong>Google Ads</strong> Calm and to the point</dt><dd>Fresh door garlands and wreaths, designed for your doorway and built on site.</dd></div>
+      <div><dt><img class="rf-app" src="assets/tools/tile-river-fox.webp" alt="" width="40" height="40"><strong>Her website</strong> Calm, says what’s in the picture</dt><dd>Porch garland glowing with warm fairy lights at dusk around a black timber door and a small wreath.</dd></div>
     </dl>
-    <p class="rf-voices__note">The words come with it: same job, written to suit where it’s going.</p>
   </div>
 </section>
 
@@ -415,13 +505,12 @@ diy:
   <div class="st-m__head"><h2>What happened next.</h2></div>
   <dl class="st-nums">
     <div><dt>31</dt><dd><strong>Enquiries through the website,</strong> 7&nbsp;to&nbsp;29&nbsp;November. September and October: none.</dd></div>
-    <div><dt>411</dt><dd><strong>Website visits in November,</strong> up from 73 in October. Only a third came from Google Ads. (A few were me, checking.)</dd></div>
     <div><dt>22</dt><dd><strong>Garlands hung,</strong> give or take. One of Laura’s busiest seasons in six years, with help from ads on Google, Facebook and Instagram.</dd></div>
   </dl>
   <dl class="st-nums st-nums--sm">
-    <div><dt>6,221</dt><dd><strong>People reached on Instagram in November,</strong> up from 1,006 in October.</dd></div>
-    <div><dt>393</dt><dd><strong>Visits to the Facebook page,</strong> up from 79. That includes one post boosted for about £35.</dd></div>
-    <div><dt>10K</dt><dd><strong>Facebook views</strong> in the four weeks to 16&nbsp;November, up 231% on the four before.</dd></div>
+    <div><dt>+518%</dt><dd><strong>More people reached on Instagram</strong>6,221 in November, up from 1,006 in October.</dd></div>
+    <div><dt>+397%</dt><dd><strong>More visits to the Facebook page</strong>393, up from 79. That includes one post boosted for about £35.</dd></div>
+    <div><dt>+231%</dt><dd><strong>More Facebook views</strong>10K in the four weeks to 16&nbsp;November, against the four before.</dd></div>
   </dl>
 </section>
 
@@ -433,7 +522,7 @@ diy:
   <div class="cs-visit rf-visit"><a class="cs-btn" href="https://riverfoxevents.co.uk/" target="_blank" rel="noopener">Visit River Fox Events</a></div>
 </section>
 
-<div class="st-bleed st-bleed--end"><img src="assets/river-fox-events/closing-safari-jeep.webp" srcset="assets/river-fox-events/closing-safari-jeep-sm.webp 1400w, assets/river-fox-events/closing-safari-jeep.webp 2528w" sizes="(max-width: 760px) 134vw, 100vw" width="2528" height="1423" alt="A safari party set seen through palm leaves: a white jeep full of balloons, a lion cub, a giraffe and a zebra" loading="lazy" decoding="async" /></div>
+<div class="st-bleed st-bleed--end case-end"><img src="assets/river-fox-events/closing-safari-jeep.webp" srcset="assets/river-fox-events/closing-safari-jeep-sm.webp 1400w, assets/river-fox-events/closing-safari-jeep.webp 2528w" sizes="(max-width: 760px) 134vw, 100vw" width="2528" height="1423" alt="A safari party set seen through palm leaves: a white jeep full of balloons, a lion cub, a giraffe and a zebra" loading="lazy" decoding="async" /></div>
 
 {% include "partials/split-view.njk" %}
 {% include "partials/film-script.njk" %}

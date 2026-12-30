@@ -32,6 +32,8 @@
   .tools__name{font-size:var(--fs-sm);white-space:nowrap}
   .tools__head{text-align:left;margin-bottom:1.5rem}
 }
+/* twelve: two even rows of six once there is room */
+@media (min-width:761px){.tools__list:has(> :nth-child(12):last-child){display:grid;grid-template-columns:repeat(6,1fr)}}
 /* nine can't share one tablet row: keep them three by three */
 @media (min-width:761px) and (max-width:1023px){.tools__list:has(> :nth-child(9):last-child){display:grid}}
 </style>

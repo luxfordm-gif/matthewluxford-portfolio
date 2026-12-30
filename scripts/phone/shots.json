@@ -675,5 +675,23 @@
     "pitch": 0,
     "device": "pixel",
     "metal": 11842744
+  },
+  {
+    "id": "reps-rest-iphone",
+    "page": "src/assets/reps/screen-rest.webp",
+    "top": "#0a0a0a",
+    "topInk": "#fff",
+    "base": "#0a0a0a",
+    "yaw": 0,
+    "pitch": 0
+  },
+  {
+    "id": "reps-legs-iphone",
+    "page": "src/assets/reps/screen-legs.webp",
+    "top": "#0b0b0b",
+    "topInk": "#fff",
+    "base": "#f9f9f9",
+    "yaw": 0,
+    "pitch": 0
   }
 ]

@@ -13,7 +13,7 @@ expTitle: "Elf Post"
 dialLabel: "Elf game"
 dialFig: "Play"
 dialLine: "film and game"
-lead: "My Christmas planner app launches this month. Here's the film, the North Pole it was made on, and a game with Bernard, the head elf."
+lead: "My Christmas planner app is live. Here's the film, the North Pole it was made on, and a game with Bernard, the head elf."
 blurb: "The launch film, the floating North Pole and a game: catch the presents, dodge the coal."
 still: "/assets/playground/elf-post/tile"
 stillWide: "/assets/playground/elf-post/tile-wide"
@@ -27,7 +27,7 @@ stillAlt: "A floating North Pole island of little blocks with a post office, tre
 {% include "partials/dusk-css.njk" %}
 /* the head sits close to the intro */
 body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
-.ep-intro{max-width:var(--w-content);margin:0 auto var(--sp-md);padding:0 var(--pad);display:grid;gap:var(--sp-sm)}
+.ep-intro{max-width:var(--w-content);margin:0 auto clamp(3rem,5vw,4.5rem);padding:0 var(--pad);display:grid;gap:var(--sp-sm)}
 .ep-intro p{margin:0;max-width:var(--w-prose);font-size:var(--fs-body-lg);line-height:1.5;color:var(--ink-2)}
 .ep-intro p:last-child{font-size:var(--fs-body);color:var(--muted-strong)}
 .ep-intro a{color:inherit;text-decoration:underline;text-underline-offset:.2em}
@@ -87,7 +87,7 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
       Catch (scenes/elf-post/game.js, partials/elf-game.njk). Built the way 05 Insta Drop is. -#}
   <section class="pg-exp" id="elf-post" aria-labelledby="elf-post-title">
     <div class="ep-intro">
-      <p>Elf Post plans the Elf on the Shelf's nights so you're not inventing mischief at 11pm. It launches this month at <a href="https://elfpost.app" rel="noopener">elfpost.app</a>.</p>
+      <p>Elf Post plans the Elf on the Shelf's nights so you're not inventing mischief at 11pm. It’s live at <a href="https://elfpost.app" rel="noopener">elfpost.app</a>.</p>
       <p>This page is the island it's all planned on, the launch film, and a game.</p>
     </div>
 
@@ -153,7 +153,7 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
       <div>
         <p class="ha-close">Elf Post is the one launch. Everything around it, the film, the island and the game, is a side project run by the elves, with Bernard, the head elf, keeping them in line.</p>
         <dl class="ruled">
-          <div class="ruled__row"><dt>What it is</dt><dd>A planner for the Elf on the Shelf, as a phone app. It has Tonight, a calendar and Discover, so there's always an idea ready and the elf has already been somewhere by the time the kids are up. It launches this month at <a href="https://elfpost.app" rel="noopener">elfpost.app</a>.</dd></div>
+          <div class="ruled__row"><dt>What it is</dt><dd>A planner for the Elf on the Shelf, as a phone app. It has Tonight, a calendar and Discover, so there's always an idea ready and the elf has already been somewhere by the time the kids are up. It’s live at <a href="https://elfpost.app" rel="noopener">elfpost.app</a>.</dd></div>
           <div class="ruled__row"><dt>Why I'm doing it</dt><dd>It's a real product with a date that can't move: Christmas. That makes it a good test of how far one person and AI can get. I don't write the code or draw the pictures. I decide what's worth building, and what isn't.</dd></div>
           <div class="ruled__row"><dt>How it's set up</dt><dd>Claude Code runs the build as a crew of elves, each an AI agent with one job: the builder, the words, the pictures, the checking. Bernard hands out the work from a board of jobs. I read what comes back, mostly on my phone, and say yes or no.</dd></div>
           <div class="ruled__row"><dt>The island</dt><dd>The floating North Pole at the top is that board, as a place. It's a 3D scene of little blocks: the post office, the sleigh, the elves at their benches and a notice board. Drag to spin it, and use the slider to zoom.</dd></div>

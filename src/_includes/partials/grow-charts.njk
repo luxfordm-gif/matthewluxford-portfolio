@@ -1,0 +1,83 @@
+{# Hovering, tapping or tabbing to anything with data-tip reads it out (the second script).
+   Charts grow in the first time they are reached: bars slide out, the line draws itself.
+   Without JS, or with reduced motion, they are simply there. #}
+<style>
+.rf-line{position:relative;height:clamp(180px,20vw,260px);margin:2.5rem 0 4rem}
+.rf-line svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rf-line path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.rf-line__base{stroke:var(--line);stroke-width:1}
+.rf-line__avg{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+.rf-line__data{stroke:var(--ink);stroke-width:2}
+.rf-line__dot{position:absolute;width:10px;height:10px;margin:-5px;border-radius:var(--r-pill);background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.rf-line__dot b{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.rf-line__month{position:absolute;top:calc(100% + var(--g-3));transform:translateX(-50%);color:var(--muted-strong);line-height:1}
+.rf-line__dot--small{width:6px;height:6px;margin:-3px}
+.rf-line__dot--open{background:var(--bg);border:2px solid var(--ink)}
+/* a bigger target than the dot */
+.rf-line__dot::after{content:"";position:absolute;inset:-7px}
+.grow{transition:clip-path 1.1s cubic-bezier(.22,1,.36,1) var(--grow-wait,0s)}
+.grow-x{clip-path:inset(-24px 100% -24px 0)}
+.grow-y{clip-path:inset(100% 0 0 0)}
+.grow-x.is-grown{clip-path:inset(-24px -24px -24px 0)}
+.grow-y.is-grown{clip-path:inset(-2rem 0 0 0)} /* room for the number above the bar */
+.rf-line.grow{transition-duration:1.8s}
+.rf-line.grow-x{clip-path:inset(-28px 100% -48px -12px)}
+.rf-line.is-grown{clip-path:inset(-28px -24px -48px -12px)}
+[data-tip]:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.chart-tip{position:fixed;z-index:300;left:0;top:0;max-width:min(18rem,calc(100vw - 24px));padding:var(--g-2) var(--g-3);border-radius:var(--r-sm);background:var(--ink);color:var(--bg);box-shadow:var(--shadow-card);font-size:var(--fs-md);line-height:1.35;pointer-events:none;opacity:0;transition:opacity .15s}
+.chart-tip.is-on{opacity:1}
+/* the other bars step back so the one being read stands out */
+.ep-bars:has(.ep-bar:hover) .ep-bar:not(:hover),.rf-split:has(i:hover) i:not(:hover){opacity:.45}
+.ep-bar,.rf-split i{transition:opacity .2s}
+</style>
+<script>
+(() => {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const x = '.ep-fun__track i, .ep-ab dd span, .rf-bars__track i, .rf-split, .rf-line, .sf-ab dd span';
+  const y = '.ep-bar__col > span, .sf-col__track > span';
+  const bars = [...document.querySelectorAll(x + ', ' + y)];
+  bars.forEach(b => b.classList.add('grow', b.matches(y) ? 'grow-y' : 'grow-x'));
+  /* watch the parent: a bar clipped to nothing never counts as on screen */
+  const io = new IntersectionObserver(entries => {
+    let i = 0;
+    entries.filter(e => e.isIntersecting).forEach(e => {
+      bars.filter(b => b.parentElement === e.target).forEach(b => {
+        b.style.setProperty('--grow-wait', (i++ * .08) + 's');
+        b.classList.add('is-grown');
+      });
+      io.unobserve(e.target);
+    });
+  }, { rootMargin: '0px 0px -10% 0px' });
+  new Set(bars.map(b => b.parentElement)).forEach(p => io.observe(p));
+})();
+</script>
+<script>
+(() => {
+  const marks = [...document.querySelectorAll('[data-tip]')];
+  if (!marks.length) return;
+  const tip = document.createElement('div');
+  tip.className = 'chart-tip'; tip.setAttribute('role', 'status');
+  document.body.append(tip);
+  let on = null;
+  const show = (el, x) => {
+    on = el; tip.textContent = el.dataset.tip;
+    const r = (el.matches('.ep-bar, .sf-col') ? el.querySelector('b, em') : el).getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    const left = Math.min(innerWidth - w - 12, Math.max(12, (x ?? r.left + r.width / 2) - w / 2));
+    const top = r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8;
+    tip.style.transform = 'translate(' + left + 'px,' + top + 'px)';
+    tip.classList.add('is-on');
+  };
+  const hide = () => { on = null; tip.classList.remove('is-on'); };
+  marks.forEach(m => {
+    m.tabIndex = 0;
+    m.addEventListener('pointermove', e => e.pointerType === 'mouse' && show(m, e.clientX));
+    m.addEventListener('pointerleave', e => e.pointerType === 'mouse' && hide());
+    m.addEventListener('focus', () => show(m));
+    m.addEventListener('blur', hide);
+    m.addEventListener('click', () => show(m));
+  });
+  addEventListener('pointerdown', e => on && !e.target.closest('[data-tip]') && hide(), { passive: true });
+  addEventListener('scroll', () => on && hide(), { passive: true });
+  addEventListener('keydown', e => e.key === 'Escape' && hide());
+})();
+</script>

@@ -1,0 +1,39 @@
+{# Big figures roll into place like a fruit machine, once, when first seen.
+   One source for every case study and the Playground count. data-turns sets how
+   many full spins a reel makes (2 unless it says otherwise). #}
+<style>
+/* spinning digits are wider than the settled figure: never let one wrap */
+.cs-big dd,.st-nums dt,[data-roll]{white-space:nowrap}
+.fig-slot{display:inline-block;height:1em;line-height:1;overflow:hidden;vertical-align:top}
+.fig-slot > span{display:block;transition:transform var(--t) cubic-bezier(.16,.8,.24,1)}
+.fig-slot i{display:block;height:1em;font-style:normal;text-align:center}
+.fig-char{display:inline-block;height:1em;line-height:1;vertical-align:top}
+</style>
+<script>
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    seen.unobserve(e.target);
+    const el = e.target, text = el.dataset.text;
+    el.querySelectorAll("[data-end]").forEach((r) => { r.style.transform = "translateY(-" + r.dataset.end + "em)"; });
+    // back to plain text once it has landed, so kerning and copying are normal
+    setTimeout(() => { el.textContent = text; el.removeAttribute("aria-label"); }, el.dataset.ms);
+  }), { threshold: .9 });
+  document.querySelectorAll(".cs-big dd, .st-nums dt, [data-roll]").forEach((el) => {
+    const text = el.textContent.trim(), turns = +(el.dataset.turns || 2);
+    let n = 0;
+    el.dataset.text = text;
+    el.setAttribute("aria-label", text);
+    el.innerHTML = [...text].map((c) => {
+      if (!/\d/.test(c)) return '<span class="fig-char" aria-hidden="true">' + c + "</span>";
+      // each reel runs a little longer than the one before
+      const end = turns * 10 + +c, t = 1.1 + n++ * .22;
+      const strip = Array.from({ length: end + 1 }, (_, k) => "<i>" + (k % 10) + "</i>").join("");
+      el.dataset.ms = Math.round(t * 1000) + 150;
+      return '<span class="fig-slot" aria-hidden="true" style="--t:' + t + 's"><span data-end="' + end + '">' + strip + "</span></span>";
+    }).join("");
+    if (n) seen.observe(el); else el.textContent = text;
+  });
+})();
+</script>

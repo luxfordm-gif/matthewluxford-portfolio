@@ -1,4 +1,5 @@
 ---
+indexable: true
 title: "Playground — Matthew Luxford"
 description: "Ideas I want to see move, built in the browser. Christmas scenes, games and small toys to play with on the spot."
 canonical: "https://matthewluxford.co.uk/playground.html"
@@ -21,7 +22,8 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 </script>
 <style>
 :root{--out:cubic-bezier(.23,1,.32,1);--sheet:cubic-bezier(.32,.72,0,1)}
-footer.terms-footer{max-width:none}
+footer.terms-footer{padding-left:var(--pad);padding-right:var(--pad)}
+footer.terms-footer::before{left:var(--pad);right:var(--pad)}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ============================================================== board
@@ -32,15 +34,11 @@ footer.terms-footer{max-width:none}
 .pg-side .case__head{display:block;margin:0;max-width:none;padding-bottom:var(--sp-md)}
 .pg-side .case__lead{margin:1.25rem 0 0}
 /* how many there are, big, at the foot of the column */
-.pg-count{--n:clamp(6rem,11vw,13rem);display:flex;align-items:flex-end;gap:var(--g-4);margin:0;padding:1.5rem var(--pad) 0;color:var(--ink)}
-.pg-count b{display:flex;font-size:var(--n);font-weight:600;letter-spacing:-.06em;line-height:.8;font-variant-numeric:tabular-nums}
-.pg-count i{display:block;overflow:hidden;font-style:normal;padding:.04em .03em}
-.pg-count i span{display:block;animation:pg-roll .9s var(--out) both}
-.pg-count i+i span{animation-delay:.09s}
-@keyframes pg-roll{from{transform:translateY(105%)}}
+.pg-count{--n:clamp(6rem,11vw,13rem);display:flex;align-items:flex-end;gap:var(--g-2);margin:0;padding:1.5rem var(--pad) 0;color:var(--ink)}
+.pg-count b{display:flex;font-size:var(--n);font-weight:600;letter-spacing:-.06em;line-height:1;margin-bottom:-.1em;font-variant-numeric:tabular-nums}
 .pg-count small{font-size:var(--fs-md);font-weight:500;color:var(--muted-strong);line-height:1;
-  /* its baseline sits on the foot of the figures */
-  margin-bottom:calc(var(--n) * .076 - .14em)}
+  /* its baseline sits on the figures' baseline, tucked in under the last one */
+  margin:0 0 calc(var(--n) * .0765 - var(--fs-md) * .1365) -.2rem}
 .pg-work{container-type:inline-size;padding:0 var(--pad) var(--sp-md)}
 .pg-end{display:none}
 @media (max-width:1099px){ .pg-count{padding-bottom:var(--sp-md)} }
@@ -64,7 +62,7 @@ footer.terms-footer{max-width:none}
 
 /* ============================================================== wall
    A bento: big, tall (the upright films) and wide cards among squares, tight.
-   17 tiles with these shapes fill 9 full rows three across. */
+   18 tiles with these shapes fill 10 full rows three across. */
 .pg-wall{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--g-2);grid-auto-flow:row dense}
 .pg-item{display:block;position:relative;min-width:0;border:0;padding:0;margin:0;background:none;font:inherit;color:inherit;width:100%}
 .pg-media{display:block;position:relative;overflow:hidden;aspect-ratio:1;border-radius:var(--r-md);background:var(--bar);transition:transform var(--dur-fast) var(--out)}
@@ -126,6 +124,9 @@ a.pg-item:active .pg-media,button.pg-item:active .pg-media{transform:scale(.98)}
    A sheet from the bottom on a phone; a card that grows out of its tile on
    a laptop. */
 html.is-toy{overflow:hidden}
+/* locking <html> would otherwise turn <body> (overflow-x hidden) into its own
+   scroller, which unpins the left column while a sheet is open */
+html.is-toy body{overflow:visible}
 .pg-modal{
   --side:min(100vw, calc(92vh - 190px));
   --side:min(100vw, calc(92svh - 190px));
@@ -177,7 +178,6 @@ html.is-toy{overflow:hidden}
   .pg-item.is-moving{transition:opacity var(--dur-fast)}
   .pg-media,.pg-media img{transition:none}
   .pg-name{transform:none}
-  .pg-count i span{animation:none}
 }
 </style>
 {% endblock %}
@@ -227,7 +227,7 @@ html.is-toy{overflow:hidden}
       </div>
     </header>
     {%- set count = (exps.length + toys.length + videos.length) | string %}
-    <p class="pg-count"><b aria-hidden="true">{% for d in count %}<i><span>{{ d }}</span></i>{% endfor %}</b><small><span class="visually-hidden">{{ count }} </span>prototypes</small></p>
+    <p class="pg-count"><b data-roll data-turns="1">{{ count }}</b><small>prototypes</small></p>
   </div>
 
   <div class="pg-work">
@@ -237,14 +237,15 @@ html.is-toy{overflow:hidden}
     <div class="pg-wall">
       {#- the newest thing leads: the command dial -#}
       {{- toy(toys[6], "is-wide") }}
+      {{- toy(toys[7]) }}
       {{- page(exps[0], "is-big", true) }}
       {{- toy(toys[5]) }}
       {{- page(exps[1], "", true) }}
       {{- toy(toys[1]) }}
       {{- film(videos[2], "is-tall") }}
-      {{- page(exps[2]) }}
+      {{- page(exps[2], "is-wide") }}
       {{- toy(toys[2]) }}
-      {{- page(exps[3]) }}
+      {{- page(exps[3], "is-wide") }}
       {{- toy(toys[3]) }}
       {{- film(videos[0], "is-big") }}
       {{- toy(toys[0]) }}
@@ -254,7 +255,7 @@ html.is-toy{overflow:hidden}
       {{- toy(toys[4]) }}
       {{- page(exps[5]) }}
       {%- for e in exps %}{% if loop.index0 > 5 %}{{ page(e) }}{% endif %}{% endfor %}
-      {%- for t in toys %}{% if loop.index0 > 6 %}{{ toy(t) }}{% endif %}{% endfor %}
+      {%- for t in toys %}{% if loop.index0 > 7 %}{{ toy(t) }}{% endif %}{% endfor %}
     </div>
     <p class="pg-end"><span>© 2026 Matthew Luxford</span><a href="#top">↑ Top of page</a></p>
   </div>
@@ -271,7 +272,7 @@ html.is-toy{overflow:hidden}
     { label: "Email", fig: "Hello", line: "luxfordm@gmail.com", href: "mailto:luxfordm@gmail.com" },
     { label: "LinkedIn", fig: "Connect", line: "on LinkedIn", href: "https://linkedin.com/in/matthewluxford/" },
     { label: "Instagram", fig: "Grill", line: "on Instagram", href: "https://instagram.com/grillmaster_of_surrey" } ] },
-  { label: "CV", icon: "page", fig: "18+", line: "years designing", href: "/cv.html" },
+  { label: "CV", icon: "page", fig: years + "+", line: "years designing", href: "/cv.html" },
   { label: "Life", icon: "bike", fig: "2", line: "kids, plus Bella", href: "/#beyond" },
   { label: "Skills", icon: "nib", fig: dial.skills, line: "things I do", href: "/#skills" },
   { label: "About", icon: "person", fig: "Matt", line: "senior web designer", href: "/#hello" },
@@ -299,5 +300,6 @@ html.is-toy{overflow:hidden}
 {% endblock %}
 
 {% block scripts %}
+{% include "partials/roll-figures.njk" %}
 <script src="/assets/playground/wall.js" defer></script>
 {% endblock %}

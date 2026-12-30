@@ -84,9 +84,9 @@ html:not([data-theme="dark"]) .cdial--tile{--seg:var(--paper)}
 .cdial--tile .lab text{font-size:19px;fill:var(--seg-ico)}
 .cdial--tile .is-on .lab text{fill:#fff} /* fixed: on the black segment */
 .cdial--tile .is-on .ico{stroke:#fff} /* fixed */
-.cdial--tile .fig{font-size:58px;letter-spacing:-.04em;text-anchor:middle;fill:var(--ink);font-variant-numeric:tabular-nums}
-.cdial--tile .fig.is-word{font-size:44px}
-.cdial--tile .line{font-size:19px;font-weight:400;text-anchor:middle;fill:var(--muted)}
+.cdial--tile .fig{font-size:50px;letter-spacing:-.04em;text-anchor:middle;fill:var(--ink);font-variant-numeric:tabular-nums}
+.cdial--tile .fig.is-word{font-size:36px}
+.cdial--tile .line{font-size:16px;font-weight:400;text-anchor:middle;fill:var(--muted)}
 @media (prefers-reduced-motion:reduce){ .cdial__ring::before{animation:none} }
 `;
 
@@ -271,11 +271,11 @@ function tile(host, api) {
       n.setAttribute('class', cls); n.setAttribute('y', y); n.textContent = text;
       g.appendChild(n); return n;
     };
-    const fig = add(isWord(String(d.fig)) ? 'fig is-word' : 'fig', d.fig, -10), line = add('line', d.line, 34);
+    const fig = add(isWord(String(d.fig)) ? 'fig is-word' : 'fig', d.fig, -10), line = add('line', d.line, 28);
     const prev = readBox.lastElementChild;
     while (readBox.childElementCount > 1) readBox.firstElementChild.remove();
     readBox.appendChild(g);
-    [[fig, 136], [line, 132]].forEach(([n, room]) => {
+    [[fig, 116], [line, 112]].forEach(([n, room]) => {
       n.style.fontSize = '';
       const w = n.getComputedTextLength();
       if (w > room) n.style.fontSize = parseFloat(getComputedStyle(n).fontSize) * room / w + 'px';
@@ -724,9 +724,9 @@ export default function mount(host, api) {
     var size = DISC * 2 * s;
     var bs = o ? Math.min(46 * s, 62) : Math.min(25 * s, 34);
     const word = o && isWord(String(fig));
-    b.style.fontSize = Math.max(o ? (word ? 19 : 24) : 17, word ? bs * .76 : bs) + 'px';
+    b.style.fontSize = Math.max(o ? (word ? 19 : 24) : 17, word ? bs * .66 : bs * .9) + 'px';
     var sp = null;
-    if (line) { sp = document.createElement('span'); sp.textContent = line; el.appendChild(sp); sp.style.fontSize = Math.max(12, Math.min(14 * s, 18)) + 'px'; }
+    if (line) { sp = document.createElement('span'); sp.textContent = line; el.appendChild(sp); sp.style.fontSize = Math.max(12, Math.min(12.5 * s, 16)) + 'px'; }
     /* only ever two: the one leaving and the one arriving */
     var old = [].slice.call(centre.children), prev = old.pop();
     old.forEach(function (x) { x.remove(); });
@@ -739,7 +739,7 @@ export default function mount(host, api) {
     centre.appendChild(el);
     /* fit: a long figure shrinks, a long line takes two lines, an address
        breaks at the @; nothing goes under 12px */
-    var room = size - 8;
+    var room = size * .76; /* clear air either side of the disc */
     if (b.scrollWidth > room) b.style.fontSize = parseFloat(b.style.fontSize) * room / b.scrollWidth + 'px';
     if (sp && sp.scrollWidth > room) {
       if (line.indexOf('@') > 0) { sp.textContent = line.slice(0, line.indexOf('@')); sp.appendChild(document.createElement('br')); sp.appendChild(document.createTextNode(line.slice(line.indexOf('@')))); }

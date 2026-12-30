@@ -384,7 +384,8 @@
   /* stacked, not swiped: the one phone and its caption sit in the middle */
   .page .jl-row.jl-row--ev figure.jl-dev{width:min(340px,100%);margin-inline:auto;align-self:center}}
 /* closing picture: a full section gap above, and its top fades out of the page */
-.page .jl-end{margin-top:calc(var(--cs-sec) - 18px)}
+.page .jl-end{position:relative;z-index:0;margin-top:calc(-3vw);pointer-events:none}
+@media (min-width:761px){.page .jl-end img{aspect-ratio:2880/1180;object-position:50% 100%}} /* less sky */
 .page .jl-end img{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 45%);mask-image:linear-gradient(to bottom,transparent,#000 45%)} /* fixed */
 /* screen frames: one solid edge. The pale outer rings and tight blur read as fuzz */
 .page .desk{box-shadow:0 0 0 1px #000,0 18px 36px -12px rgba(15,14,20,.3),0 50px 80px -34px rgba(15,14,20,.34)} /* fixed */
