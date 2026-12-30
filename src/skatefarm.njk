@@ -88,7 +88,7 @@ calendar:
 .sf-block .sf-fig{margin-top:var(--g-6)}
 .sf-fig .rf-line{margin-top:clamp(2.5rem,5vw,4rem)}
 .sf-fig .rf-line{margin-inline:var(--g-4)}
-.sf-fig .rf-line__dot--left b{transform:translateX(-85%)}
+.sf-fig .rf-line__dot--left b{left:var(--g-2);top:var(--g-3);bottom:auto;transform:none} /* under and right of the dot, clear of the launch line */
 .rf-line__live{position:absolute;top:0;bottom:0;border-left:1px dashed var(--muted)}
 .rf-line__live em{position:absolute;bottom:var(--g-3);left:var(--g-3);font-style:normal;font-size:var(--fs-sm);color:var(--muted-strong);white-space:nowrap;line-height:1}
 /* the first month hangs right of its point, so it is not cut off on a phone */
@@ -311,7 +311,7 @@ calendar:
   <div class="rf-line" role="group" aria-label="Website visits a month: 934 in April 2025, 3,009 in June 2025, a high of 6,910 in January 2026, 5,249 in December 2026, to the 30th. The new website went live in June 2025.">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <path class="rf-line__base" d="M0 100H100"/>
-      <path class="rf-line__avg" d="M2.38 87.03L11.9 58.21"/>
+      <path class="rf-line__avg" d="M2.38 87.03H9.52L11.9 58.21"/>
       <path class="rf-line__data" d="M11.9 58.21L16.67 48.92L21.43 50.71L26.19 41.82L30.95 16.76L35.71 20.88L40.48 27.07L45.24 4.03L50.0 11.67L54.76 35.6L59.52 41.6L64.29 40.47L69.05 41.25L73.81 44.79L78.57 38.24L83.33 41.53L88.1 26.01L92.86 34.44L97.62 27.1"/>
     </svg>
     <span class="rf-line__live" style="left:9.52%" aria-hidden="true"><em>New website, June 2025</em></span>
