@@ -51,6 +51,13 @@ footer.terms-footer::before{left:var(--pad);right:var(--pad)}
   .pg-side .case__title{font-size:min(var(--fs-h1),13cqi)}
   .pg-count{margin-top:auto;padding-bottom:2.5rem}
   .pg-work{padding:clamp(6rem,7vw,7.5rem) var(--pad) 10px 10px}
+  /* the title starts level with the top of the wall, not half way down the
+     column (Matthew, 30 Dec 2026) */
+  .pg-side .case__head--top{padding-top:clamp(6rem,7vw,7.5rem)}
+  .pg-side .case__title{margin-top:-.14em}
+  /* at the very top it sits a little lower, clear of the edge, and rides up
+     to that line with the first of the scroll (the script sets --drop) */
+  .pg-side .case__head--top{translate:0 var(--drop,3rem)}
 }
 /* nothing sits below the board on a big screen, so the left column never
    moves; the small print goes under the grid instead */
@@ -229,6 +236,13 @@ html.is-toy body{overflow:visible}
     {%- set count = (exps.length + toys.length + videos.length) | string %}
     <p class="pg-count"><b data-roll data-turns="1">{{ count }}</b><small>prototypes</small></p>
   </div>
+  <script>
+  (function(){
+    var h=document.querySelector('.pg-side .case__head--top');
+    function drop(){ h.style.setProperty('--drop','max(0px, calc(3rem - '+Math.max(0,window.scrollY)+'px))'); }
+    addEventListener('scroll',drop,{passive:true}); drop();
+  })();
+  </script>
 
   <div class="pg-work">
     {#- the order is the layout: the newest page and the homes film are big,

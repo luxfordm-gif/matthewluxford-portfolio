@@ -49,6 +49,7 @@
 
   /* content widths */
   --w-content:1400px;
+  --w-page:1200px; /* the homepage column: work, brands */
   --w-prose:62ch;
   --w-narrow:48ch;
 
@@ -76,6 +77,8 @@
   /* motion */
   --dur-fast:.2s; --dur:.35s; --dur-slow:.55s;
 }
+/* laptops: a little more margin either side (Matthew, 30 Dec 2026) */
+@media (min-width:1100px) and (max-width:1799px){:root{--w-page:1120px}}
 
 {%- if not noTheme %}
 /* dark theme — same tokens, night values. Warm near-blacks to match the

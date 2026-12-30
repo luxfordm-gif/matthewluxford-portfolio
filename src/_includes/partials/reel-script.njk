@@ -54,12 +54,16 @@
   // Phones: a slide wider than the screen can't snap to the middle (the
   // browser pins it to an edge), so shrink its picture until it fits.
   const phone = matchMedia("(max-width:760px)");
+  // What snaps: each card, except where two share a slide (.reel__pair, which
+  // has no box of its own on wider screens)
+  const slides = (track) => [...track.querySelectorAll(".reel__item, .reel__pair")]
+    .filter((el) => el.offsetWidth && !(el.parentElement.offsetWidth && el.parentElement.classList.contains("reel__pair")));
   const fit = () => document.querySelectorAll(".reel__track").forEach((track) => {
     track.style.paddingInline = track.style.scrollPaddingInline = "";
     track.querySelectorAll("[data-fit]").forEach((el) => { el.style.width = el.style.height = el.style.imageRendering = ""; el.removeAttribute("data-fit"); });
     if (!phone.matches) return;
     const room = track.clientWidth - 2 * parseFloat(getComputedStyle(track).paddingLeft);
-    track.querySelectorAll(".reel__item").forEach((item) => {
+    slides(track).filter((el) => el.classList.contains("reel__item")).forEach((item) => {
       const card = item.querySelector(".reel__card");
       // --no-fit: the page sizes these itself, every slide one height (Reps merch)
       if (!card || item.offsetWidth <= room + 1 || getComputedStyle(card).getPropertyValue("--no-fit")) return;
@@ -72,7 +76,7 @@
       if (card.classList.contains("reel__card--pixel")) card.querySelector("img").style.imageRendering = "auto";
     });
     // room at both ends, so the first and last slides rest centred too
-    const items = track.querySelectorAll(".reel__item");
+    const items = slides(track);
     if (!items.length) return;
     const side = (item) => Math.max(0, (track.clientWidth - item.offsetWidth) / 2) + "px";
     track.style.paddingLeft = side(items[0]);
@@ -101,7 +105,7 @@
       for (const type of ["pointerdown", "touchstart", "wheel"]) track.addEventListener(type, stop, { passive: true });
       addEventListener("keydown", stop);
       const nudge = () => {
-        const items = track.querySelectorAll(".reel__item");
+        const items = slides(track);
         if (done || items.length < 2 || track.scrollLeft > 1 || track.scrollWidth - track.clientWidth < 40) return;
         done = true;
         const next = items[1].querySelector(".reel__card, .phone, .film, img") || items[1];
@@ -166,7 +170,7 @@
     // differ in width, so not a fixed stride).
     track.addEventListener("keydown", (e) => {
       if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      const items = [...track.querySelectorAll(".reel__item")];
+      const items = slides(track);
       if (!items.length) return;
       e.preventDefault();
       // the scroll padding equals the track's own padding (both --reel-inset)

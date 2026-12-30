@@ -86,12 +86,14 @@ dusk:
           ["car", "The pizza car", 960, "The pizza car modelled in three.js, front and three-quarter above, side and back below: a small red hatchback with a blank sign on the roof", "pizza-car", 1536, 1310, "the pizza car: a small red 1980s hatchback with a sign on the roof and a panel on the door, both left blank, from the side, the front, the back, above and three-quarter"],
           ["house", "The house", 960, "The house modelled in three.js, front and three-quarter above, left end and right end below: red brick with black shutters, a hipped slate roof under snow with two dormers, the portico and steps, curved brick beds of shrubs, a little bronze jockey either side of the foot of the steps, the wings and the garage with its door up on a red bike", "house", 1536, 1310, "the house: a red-brick Georgian house in the snow with black shutters, two dormers and an arched portico, from the front, three-quarter, the left side, the back and the right side, with close-ups of the door, a dormer, a window, the chimney, the steps and a planter"]
         ] %}
+        {% reel_pair %}
         {%- if t[4] %}
         {%- set ref = "/assets/playground/home-alone/ref-" + t[4] %}
         {%- set rw = (480 * t[5] / t[6]) | round %}
         {% reel_card ref + ".webp", "An AI-generated costume reference made in ChatGPT for " + t[7], t[1] + " · ChatGPT reference", { width: t[5], height: t[6], srcset: ref + "-sm.webp 800w, " + ref + ".webp " + t[5] + "w", sizes: "(max-width: 760px) " + ((rw / 2) | round) + "px, " + rw + "px" } %}
         {%- endif %}
         {% reel_card "/assets/playground/home-alone/turnaround-" + t[0] + ".webp", t[3] + ", drawn in dithered dots", t[1] + " · three.js model", { pixel: true, width: t[2], height: 480 } %}
+        {% endreel_pair %}
         {%- endfor %}
       {% endreel %}
     </div>

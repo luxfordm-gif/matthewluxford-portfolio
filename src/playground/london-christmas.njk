@@ -86,12 +86,14 @@ dusk:
           ["cat", "The cat", 960, "The black cat modelled in three.js, front, three-quarter, side and back: sleek and black, pointed ears, green-amber eyes, its long tail held up with a curl at the tip"],
           ["row", "The street", 960, "The row of six houses modelled in three.js, front and three-quarter: blue, pink, yellow, sage, orange-brick and lilac fronts with bell, stepped, plain and neck gables edged in snow, window boxes and shutters, wreaths on the doors and three shops under striped awnings", "street", 1536, 1024, "the street: a row of six painted gabled townhouses in the snow at dusk with lamp posts, wreaths, striped shop awnings, a black cab and the clock tower behind, with an overview and top view of the street, camera angles, the façades, close-ups of a window, a shopfront, a door and a chimney, colour and material swatches, key props and architectural details"]
         ] %}
+        {% reel_pair %}
         {%- if t[4] %}
         {%- set ref = "/assets/playground/painted-row/ref-" + t[4] %}
         {%- set rw = (480 * t[5] / t[6]) | round %}
         {% reel_card ref + ".webp", "An AI-generated reference made in ChatGPT for " + t[7], t[1] + " · ChatGPT reference", { width: t[5], height: t[6], srcset: ref + "-sm.webp " + (800 if t[5] > 800 else t[5]) + "w, " + ref + ".webp " + t[5] + "w", sizes: "(max-width: 760px) " + ((rw / 2) | round) + "px, " + rw + "px" } %}
         {%- endif %}
         {% reel_card "/assets/playground/painted-row/turnaround-" + t[0] + ".webp", t[3] + ", drawn in dithered dots", t[1] + " · three.js model", { pixel: true, width: t[2], height: 480 } %}
+        {% endreel_pair %}
         {%- endfor %}
       {% endreel %}
     </div>
