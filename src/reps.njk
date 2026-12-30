@@ -6,7 +6,7 @@ ogType: "article"
 ogImage: "https://matthewluxford.co.uk/assets/reps/og-image.jpg"
 ogImageAlt: "Reps — a training app I designed and built for myself"
 twitterImageAlt: "Reps — a training app I designed and built for myself"
-fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700;800"
+fonts: "Caveat:wght@500;600&family=Fraunces:ital,wght@0,400;1,300..500&family=Inter:wght@400;500;600;700;800"
 accent: "#0d0d0d"
 accent2: "#a7c1b1"
 headVariant: "split"
@@ -29,6 +29,12 @@ tools: ["claude-code", "chatgpt", "supabase", "github", "netlify"]
 .rp-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 @media (max-width:760px){.rp-hero img{aspect-ratio:1}}
 .rp .ruled{margin:0}
+/* the closing picture: the gym carries on into the dark either side */
+/* the closing picture sits in a rounded box the width of the grid, like Yoppie’s, with the whole of him showing */
+.rp-end{max-width:var(--w-content);margin:var(--cs-chapter) auto 0;padding-inline:var(--pad)}
+.rp-end__box{background:#000;aspect-ratio:2/1;border-radius:16px;overflow:hidden} /* fixed */
+.rp-end img{display:block;margin-inline:auto;width:auto;max-width:100%;height:100%;-webkit-mask-image:linear-gradient(to right,transparent,#000 16% 84%,transparent);mask-image:linear-gradient(to right,transparent,#000 16% 84%,transparent)}
+@media (max-width:760px){.rp-end__box{aspect-ratio:992/1056}.rp-end img{width:100%;-webkit-mask-image:none;mask-image:none}}
 .rp-after{margin-top:var(--cs-sec)}
 .rp .rp-film{aspect-ratio:16/9;margin:0}
 /* phones get the app pane of the recording on its own, big enough to read */
@@ -312,6 +318,10 @@ tools: ["claude-code", "chatgpt", "supabase", "github", "netlify"]
     <p class="cs-visit"><a class="cs-btn" href="https://getrepsapp.app/" target="_blank" rel="noopener">Visit the Reps site</a></p>
   </div>
 </section>
+
+<div class="rp-end"><div class="rp-end__box">
+  <img src="assets/reps/merch-bag.webp" width="992" height="1056" loading="lazy" decoding="async" alt="A man walking into a dark gym in a Reps hoodie, a Reps holdall over his shoulder" />
+</div></div>
 
 {% include "partials/film-script.njk" %}
 {% endblock %}

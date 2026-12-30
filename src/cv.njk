@@ -2,12 +2,12 @@
 title: "CV — Matthew Luxford"
 description: "Curriculum Vitae of Matthew Luxford — senior web designer based in Surrey, UK."
 ogTitle: "CV — Matthew Luxford, Senior Web Designer"
-ogDescription: "Curriculum Vitae of Matthew Luxford — senior web designer based in Surrey, UK with 18+ years of experience."
+ogDescription: "Curriculum Vitae of Matthew Luxford — senior web designer based in Surrey, UK with {years}+ years of experience."
 canonical: "https://matthewluxford.co.uk/cv.html"
 ogType: "profile"
 ogImage: "https://matthewluxford.co.uk/assets/og-image.jpg"
 ogImageAlt: "Hire me already! — Matthew Luxford"
-fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700;800"
+fonts: "Fraunces:ital,wght@0,400;1,300..500&family=Inter:wght@400;500;600;700;800"
 ---
 {% extends "layouts/base.njk" %}
 
@@ -204,7 +204,7 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   margin:0 auto;
   display:grid;
   grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);
-  column-gap:clamp(2rem,4vw,4rem);
+  column-gap:calc(clamp(2rem,4vw,4rem) + var(--g-3));
   align-items:start;
 }
 h1.cv-hero__role{font-size:inherit;font-weight:inherit}
@@ -364,7 +364,7 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
 .cv-grid{
   display:grid;
   grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);
-  gap:clamp(2rem,4vw,4rem);
+  gap:calc(clamp(2rem,4vw,4rem) + var(--g-3));
   padding:clamp(2.5rem,5vw,4rem) var(--pad);
   max-width:1280px;margin:0 auto;
 }
@@ -447,7 +447,6 @@ h1.cv-hero__role{font-size:inherit;font-weight:inherit}
 
 .cv-job__desc a{text-decoration:underline;text-underline-offset:3px}
 .cv-hero__contact a{display:inline-block;padding:11px 0;margin:-11px 0}
-.secret-footer:not(.is-revealed) a{visibility:hidden}
 
 /* ===================================================== download CTA */
 .cv-download{
@@ -598,7 +597,7 @@ body.near-secret-footer .cv-download-fade{
   </div>
   <ul class="cv-proof">
     <li>
-      <b>18+</b>
+      <b><span data-years>{{ years }}</span>+</b>
       <span class="cv-proof__lab">Years experience</span>
       <span class="cv-proof__desc">UX, UI and front-end build</span>
     </li>
@@ -800,12 +799,10 @@ body.near-secret-footer .cv-download-fade{
     lastY = y;
   }, { passive: true });
 
-  // the secret footer reveals near the bottom; Download CV steps aside for it
-  const secretEl = document.querySelector(".secret-footer");
+  // Download CV steps aside for the secret footer
   const check = () => {
     const winH = window.innerHeight;
     const remaining = document.documentElement.scrollHeight - winH - window.scrollY;
-    if (secretEl) secretEl.classList.toggle("is-revealed", remaining < winH * 0.18);
     document.body.classList.toggle("near-secret-footer", remaining < winH * 0.4);
   };
   window.addEventListener("scroll", check, { passive: true });

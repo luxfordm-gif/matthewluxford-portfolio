@@ -26,11 +26,12 @@
 .page .cs.st-m{padding-top:var(--cs-chapter)}
 .cs-sec{margin-top:var(--cs-chapter)}
 .page .cs .cs-visit{margin:var(--cs-gap) 0 0}
-/* every page ends on a full section gap before the next-project rule */
-.page .next{margin-top:var(--cs-chapter)}
-/* the link out to the client's site, centred on every case study: the outlined
+/* every page ends on a picture, then the pager: the same space above its rule
+   as below the titles */
+.page .next{margin-top:0}
+/* the link out to the client's site, left with the words on every case study: the outlined
    (ghost) pill. Only the Skate Farm takes its own bright yellow (.cs-btn--yellow). */
-.cs-visit{text-align:center}
+.cs-visit{text-align:left}
 .cs-btn{display:inline-block;padding:14px 26px;line-height:1.5;border:1px solid color-mix(in srgb,var(--ink) 34%,transparent);border-radius:var(--r-pill);color:var(--ink);font-weight:500;font-size:var(--fs-md);text-align:center;text-decoration:none;transition:border-color .25s var(--ease),background .25s var(--ease),transform .25s var(--ease)}
 .cs-btn:hover{background:var(--paper);border-color:var(--ink);transform:translateY(-2px)}
 .cs-btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}

@@ -348,17 +348,19 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 }
 .pg-pager__in{
   display:grid;grid-template-columns:1fr auto 1fr;gap:var(--sp-md);align-items:baseline;
-  padding:1.4rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:1.4rem 0 0;border-top:1px solid var(--line);
 }
+.pg-pager__ar{font-style:normal}
 .pg-pager a{display:flex;flex-direction:column;gap:var(--g-1);transition:color var(--dur-fast) var(--ease)}
 .pg-pager__next{text-align:right;align-items:flex-end}
 .pg-pager__all{align-self:center;color:var(--muted-strong);font-size:var(--fs-md)}
 .pg-pager__k{font-size:var(--fs-xs);font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .pg-pager__t{font-size:var(--fs-h4);font-weight:600;letter-spacing:-.015em}
-.pg-pager__t .n{font-size:var(--fs-sm);font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;margin-right:.5rem}
 .pg-pager a:hover .pg-pager__t,.pg-pager__all:hover{color:var(--muted-strong)}
+.pg-pager a.pg-pager__all:hover,.pg-pager a.pg-pager__all:focus-visible{text-decoration:underline;text-underline-offset:.3em}
 @media (max-width:760px){
   .pg-pager__in{grid-template-columns:1fr 1fr;gap:var(--g-5) var(--g-4)}
+  .pg-pager__ar{display:none}
   .pg-pager__all{grid-column:1 / -1;grid-row:2;justify-self:center;padding-top:1rem;border-top:1px solid var(--line);width:100%;text-align:center;align-items:center}
 }
 
@@ -487,7 +489,7 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 {%- if headText %}
 {%- if expTitle %}
 <nav class="back" aria-label="Back navigation">
-  <a href="/playground.html">← Back to playground</a>
+  <a href="/playground.html" data-back>← Back to playground</a>
 </nav>
 {%- endif %}
 <header class="case__head case__head--split{% if not expTitle %} case__head--top{% endif %}">
@@ -507,11 +509,11 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   <nav class="pg-pager" aria-label="More experiments">
     <div class="pg-pager__in">
       {%- if prev %}
-      <a class="pg-pager__prev" href="{{ prev.url }}"><span class="pg-pager__k">← Previous</span><span class="pg-pager__t"><span class="n">{{ ("0" + (loop.index0 if not loop.first else exps.length)) if (loop.index0 if not loop.first else exps.length) < 10 else (loop.index0 if not loop.first else exps.length) }}</span>{{ prev.data.expTitle }}</span></a>
+      <a class="pg-pager__prev" href="{{ prev.url }}"><span class="pg-pager__k"><i class="pg-pager__ar" aria-hidden="true">← </i>{{ "Back to end" if loop.first else "Previous" }}</span><span class="pg-pager__t">{{ prev.data.expTitle }}</span></a>
       {%- else %}<span></span>{% endif %}
       <a class="pg-pager__all" href="/playground.html">All experiments</a>
       {%- if next %}
-      <a class="pg-pager__next" href="{{ next.url }}"><span class="pg-pager__k">Next →</span><span class="pg-pager__t"><span class="n">{{ ("0" + (loop.index0 + 2 if not loop.last else 1)) if (loop.index0 + 2 if not loop.last else 1) < 10 else (loop.index0 + 2) }}</span>{{ next.data.expTitle }}</span></a>
+      <a class="pg-pager__next" href="{{ next.url }}"><span class="pg-pager__k">{{ "Back to start" if loop.last else "Next" }}<i class="pg-pager__ar" aria-hidden="true"> →</i></span><span class="pg-pager__t">{{ next.data.expTitle }}</span></a>
       {%- else %}<span></span>{% endif %}
     </div>
   </nav>

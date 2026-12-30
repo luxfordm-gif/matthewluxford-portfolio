@@ -18,7 +18,7 @@ const FIGURES = {
 
 // deck cards that aren't case studies, and names the automatic shortening gets wrong
 const NOT_CASES = ["play.html"];
-const LABELS = { "jlr-products.html": "JLR products" };
+const LABELS = { "jlr.html": "JLR efficiency", "jlr-products.html": "JLR ownership" };
 
 module.exports = () => {
   const home = fs.readFileSync(path.join(__dirname, "..", "index.njk"), "utf8");

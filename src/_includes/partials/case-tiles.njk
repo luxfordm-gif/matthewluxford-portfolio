@@ -26,7 +26,8 @@
   .cs .cs-t-wide{grid-column:span 2;aspect-ratio:auto}
   .cs-t-xl .cs-desk{width:82%}
   .cs-t-tall img{width:78%;margin-top:14%}
-  .cs-t-wide .cs-desk{width:46%}
+  /* the same screen and frame as its single neighbours: a % padding is of the tile, which is twice as wide */
+  .cs-t-wide .cs-desk{width:32.5%;padding:.54%}
   .cs .cs-t-wide.cs-tile--art{grid-template-columns:repeat(6,13%)}
 }
 @media (max-width:760px){

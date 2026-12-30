@@ -1,6 +1,8 @@
 {#- The one copy of this footer: year left, top of page right, at every width. -#}
 <style>
-.terms-footer{padding:clamp(3rem,6vw,5rem) var(--pad) 2rem;border-top:1px solid var(--line);max-width:var(--w-content);margin:0 auto}
+/* the rule and the words share the column, the same edges as the pager's rule above */
+.terms-footer{padding:clamp(3rem,6vw,5rem) max(var(--pad),calc((100% - var(--w-content)) / 2 + var(--pad))) 2rem;position:relative}
+.terms-footer::before{content:"";position:absolute;top:0;left:max(var(--pad),calc((100% - var(--w-content)) / 2 + var(--pad)));right:max(var(--pad),calc((100% - var(--w-content)) / 2 + var(--pad)));border-top:1px solid var(--line)}
 .terms-footer__bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--g-4);font-size:var(--fs-sm);color:var(--muted)}
 .terms-footer__bottom a{position:relative}
 .terms-footer__bottom a::after{content:"";position:absolute;inset:-14px 0} /* 44px to tap */

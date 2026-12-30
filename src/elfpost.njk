@@ -6,7 +6,7 @@ ogType: "article"
 ogImage: "https://matthewluxford.co.uk/assets/elf-post/social-share.webp"
 ogImageAlt: "Elf Post: 24 nights, sorted"
 twitterImageAlt: "Elf Post: 24 nights, sorted"
-fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700;800"
+fonts: "Fraunces:ital,wght@0,400;1,300..500&family=Inter:wght@400;500;600;700;800"
 accent: "#a62836"
 accent2: "#a62836"
 headVariant: "split"
@@ -97,7 +97,15 @@ emails:
 @media (max-width:760px){.st-hero img{aspect-ratio:4/5}}
 .st-hero + .tools{padding-top:clamp(2.75rem,5vw,4.5rem)}
 .ep .ruled{margin:0}
-.ep-next{margin:var(--g-5) 0 0;font-size:var(--fs-md);color:var(--muted)}
+/* print-offs: three big ones on a wide screen, the whole set in one carousel on a phone */
+.ep-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.5rem,3vw,3rem);width:100%;max-width:var(--w-content);margin:clamp(3rem,6vw,5rem) auto 0;padding-inline:var(--pad);box-sizing:border-box}
+.ep-three figure{margin:0}
+.ep-three img{display:block;width:100%;height:auto;border-radius:var(--r-md);box-shadow:var(--shadow-card)}
+.page .ep .ep-three figcaption{margin-top:var(--cap-gap);text-align:center}
+.ep-allprints{display:none}
+@media (max-width:760px){.ep-three{display:none}.ep-allprints{display:block}}
+@media (min-width:761px){.page .ep .ep-more-styles{display:none}}
+.ep-next{margin:var(--g-6) 0 0;font-size:var(--fs-md);color:var(--muted)}
 .ep-next a{color:inherit}
 .ep-next:not(.ep-play){margin-bottom:var(--cs-gap)}
 /* a real link: underlined, with room for a thumb */
@@ -137,7 +145,8 @@ emails:
 .ep-vers span{display:block;font-size:var(--fs-sm,.85rem);color:var(--muted)}
 .ep-vers strong{display:block;color:var(--ink);margin:.25rem 0}
 .ep-chart{margin:0 0 var(--g-6)}
-.ep-chart figcaption{margin-bottom:var(--g-5);color:var(--muted)}
+.ep-chart{margin-top:clamp(3.5rem,7vw,6rem)}
+.ep-chart figcaption{margin-bottom:var(--g-6);color:var(--muted)}
 .ep-chart figcaption strong{display:block;color:var(--ink)}
 .ep-key{display:inline-flex;align-items:center;gap:.4rem;margin-right:1rem}
 .ep-key i{width:.8rem;height:.8rem;border-radius:3px;background:#e6c9ca} /* fixed */
@@ -192,6 +201,7 @@ emails:
 }
 @keyframes ep-bob{50%{transform:translateY(-8px)}}
 @keyframes ep-dot{40%{opacity:1;transform:scale(1.35)}}
+.ep-wall{margin-top:var(--cs-chapter)}
 .ep-wall img{aspect-ratio:15/4}
 @media (max-width:760px){
   .ep-vers,.ep-ab{grid-template-columns:1fr}
@@ -247,19 +257,24 @@ emails:
 .ep-fun__bar--app .ep-fun__track i{background:var(--accent)}
 .ep-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ep-ads__lead{margin:0 0 var(--g-5)}
-.page .ep .ep-ads li{display:grid;grid-template-columns:18rem 1fr;gap:var(--g-3) var(--g-5);align-items:center;padding:var(--g-4) 0;border-top:1px solid var(--line)}
-.page .ep .ep-ads li:last-child{border-bottom:1px solid var(--line)}
+.ep-ads__ad{display:block;width:100%;height:auto;grid-row:1/3;border-radius:var(--r-sm)}
+.page .ep .ep-ads{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(2rem,4vw,4rem)}
+.page .ep .ep-ads li{display:grid;grid-template-columns:9rem minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:var(--g-3) var(--g-5);padding:var(--g-5) 0;border-top:1px solid var(--line)}
 .ep-ads p{margin:0}
 .ep-ads p strong{display:block;color:var(--ink);font-weight:600}
-.ep-ads p strong em{font-style:normal;font-size:15px;color:var(--accent);margin-left:var(--g-2)}
+.ep-ads p strong em{display:inline-block;margin-left:var(--g-2);padding:2px var(--g-3);border-radius:var(--r-pill);background:var(--accent);color:var(--bg);font-style:normal;font-size:var(--fs-sm)}
+.ep-ads .is-win .ep-ads__ad{outline:4px solid var(--accent);outline-offset:4px;box-shadow:var(--shadow-card)}
 .ep-ads p span{display:block;color:var(--muted-strong);font-size:15px}
-.ep-ads__bar{display:grid;grid-template-columns:1fr 2.6rem;gap:var(--g-3);align-items:center}
+.ep-ads p{align-self:end}
+.ep-ads__bar{align-self:start;display:grid;grid-template-columns:1fr 2.6rem;gap:var(--g-3);align-items:center}
 .ep-ads__bar b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
 .ep-ads__bar .ep-fun__track i{background:#e6c9ca} /* fixed */
 .ep-ads .is-win .ep-fun__track i{background:var(--accent)}
 @media (max-width:760px){
   .ep-fun li{grid-template-columns:1fr;gap:var(--g-2)}
-  .page .ep .ep-ads li{grid-template-columns:1fr;gap:var(--g-2)}
+  .page .ep .ep-ads{display:block}
+  .page .ep .ep-ads li{grid-template-columns:6.5rem 1fr;gap:var(--g-2) var(--g-4);padding:var(--g-4) 0}
+  .page .ep .ep-ads li:last-child{border-bottom:1px solid var(--line)}
 }
 </style>
 {% endblock %}
@@ -322,26 +337,33 @@ emails:
     <div class="st-m__head">
       <h2>The print-offs sell it.</h2>
       <p>Letters, certificates and notes with your elf’s name and your children’s names on them.</p>
-      <p>Three art styles, so it never feels like the same sheet twice. The crayon ones are drawn in code, so they cost nothing to make.</p>
+      <p class="ep-more-styles">Three art styles, so it never feels like the same sheet twice. The crayon ones are drawn in code, so they cost nothing to make.</p>
     </div>
   </div>
-  {% reel "The letters", "cards" %}
-  {%- for l in [["welcome", "The welcome letter", "A welcome letter to Poppy from an elf called Jingle, beginning Hello from the North Pole"], ["welcome-two", "Two children, girl elf", "A welcome letter to Poppy and Teddy from a girl elf called Holly"], ["goodbye", "The goodbye letter", "A goodbye letter to Poppy and Teddy from two elves, remembering the zip wire, the snow angel and the marshmallow snowball fight"], ["nice-list", "The Nice List certificate", "A certificate saying the children are on the Nice List, signed by the elf and Father Christmas"]] %}
-  {% reel_card "assets/elf-post/letter-" + l[0] + ".webp", l[2], l[1], { width: 1002, height: 1419, srcset: "assets/elf-post/letter-" + l[0] + "-sm.webp 600w, assets/elf-post/letter-" + l[0] + ".webp 1002w", sizes: "(max-width:760px) 80vw, 480px" } %}
+  {% set letters = [["welcome", "The welcome letter", "A welcome letter to Poppy from an elf called Jingle, beginning Hello from the North Pole"], ["welcome-two", "Two children, girl elf", "A welcome letter to Poppy and Teddy from a girl elf called Holly"], ["goodbye", "The goodbye letter", "A goodbye letter to Poppy and Teddy from two elves, remembering the zip wire, the snow angel and the marshmallow snowball fight"], ["nice-list", "The Nice List certificate", "A certificate saying the children are on the Nice List, signed by the elf and Father Christmas"]] %}
+  <div class="ep-three">
+    {%- for l in letters %}{% if l[0] != "welcome-two" %}
+    <figure><img src="assets/elf-post/letter-{{ l[0] }}.webp" srcset="assets/elf-post/letter-{{ l[0] }}-sm.webp 600w, assets/elf-post/letter-{{ l[0] }}.webp 1002w" sizes="380px" width="1002" height="1419" loading="lazy" decoding="async" alt="{{ l[2] }}"><figcaption>{{ l[1] }}</figcaption></figure>
+    {%- endif %}{% endfor %}
+  </div>
+  <div class="ep-allprints">
+  {% reel "All the printables", "cards" %}
+  {%- for l in letters %}
+  {% reel_card "assets/elf-post/letter-" + l[0] + ".webp", l[2], l[1], { width: 1002, height: 1419, srcset: "assets/elf-post/letter-" + l[0] + "-sm.webp 600w, assets/elf-post/letter-" + l[0] + ".webp 1002w", sizes: "80vw" } %}
   {%- endfor %}
-  {% endreel %}
-  {% reel "More printables", "cards" %}
   {%- for p in prints %}
   {% reel_card "assets/elf-post/print-" + p.file + ".webp", p.alt, p.cap, { width: p.w, height: p.h } %}
   {%- endfor %}
   {% endreel %}
+  </div>
 </section>
 
 <section class="st-m st-reel cs ep">
   <div class="st">
     <div class="st-m__head">
       <h2>Every letter is theirs.</h2>
-      <p>Their names, your elf’s name, which elf, which night it leaves and what it got up to. On the free letter pages, type it in and the letter rewrites itself. The names here are made up.</p>
+      <p>Don’t want the app? I also made two free pages, one for a <strong>welcome letter</strong> and one for a <strong>goodbye letter</strong>, with no sign-up. Type in your details and the letter rewrites itself, ready to print as a PDF. The goodbye one comes with an official Nice List certificate.</p>
+        <p>Only once you’ve made it does a pop-up ask if you’d like a reminder about the app next year. No obligation. <em>The names here are made up.</em></p>
     </div>
   </div>
   <div class="st-screens">
@@ -371,7 +393,7 @@ emails:
       <figcaption><strong>People opening the app, day by day.</strong> <span class="ep-key"><i></i>Opened</span> <span class="ep-key ep-key--pay"><i></i>Reached the payment screen</span></figcaption>
       <div class="ep-bars" role="img" aria-label="Daily app opens from 7 to 18 December, rising from 21 to a high of 186 on 17 December, when 22 people reached the payment screen">
         {%- for d in [[7,21,0,""],[8,14,2,""],[9,7,2,""],[10,9,6,""],[11,47,2,"1"],[12,113,0,""],[13,131,3,"2"],[14,84,1,"3"],[15,70,4,""],[16,95,2,"4"],[17,186,22,"5"],[18,78,4,""]] %}
-        <div class="ep-bar">
+        <div class="ep-bar" data-tip="{{ d[0] }} December: {{ d[1] }} opened{% if d[2] %}, {{ d[2] }} reached the payment screen ({{ (d[2] / d[1] * 100) | round }}%){% else %}, none reached the payment screen{% endif %}">
           <div class="ep-bar__col">
             {% if d[3] %}<em>{{ d[3] }}</em>{% endif %}
             <b>{{ d[1] }}</b>
@@ -396,7 +418,7 @@ emails:
       <dl>
         <h4>{{ side[0] }}</h4>
         {%- for r in side[1] %}
-        <div><dt>{{ r[0] }}</dt><dd>{% if r[1] %}<span style="width:{{ r[1] / 149 * 100 }}%"></span>{% endif %}<b>{{ r[1] }}</b></dd></div>
+        <div data-tip="{{ r[0] }}: {{ r[1] }} of {{ side[1][0][1] }} who opened ({{ (r[1] / side[1][0][1] * 100) | round }}%)"><dt>{{ r[0] }}</dt><dd>{% if r[1] %}<span style="width:{{ r[1] / 149 * 100 }}%"></span>{% endif %}<b>{{ r[1] }}</b></dd></div>
         {%- endfor %}
       </dl>
       {%- endfor %}
@@ -424,8 +446,8 @@ emails:
     <li>
       <span class="ep-fun__step">{{ r[0] }}</span>
       <span class="ep-fun__bars">
-        <span class="ep-fun__bar ep-fun__bar--app"><span class="ep-fun__track"><i style="width:{{ r[1] / 299 * 100 }}%"></i></span><b><span class="ep-vh">Ad to app: </span>{{ r[1] }}</b></span>
-        <span class="ep-fun__bar"><span class="ep-fun__track"><i style="width:{{ r[2] / 264 * 100 }}%"></i></span><b><span class="ep-vh">Ad to website: </span>{{ r[2] }}</b></span>
+        <span class="ep-fun__bar ep-fun__bar--app" data-tip="Ad to app: {{ r[1] }} of 299 ({{ (r[1] / 299 * 100) | round }}%)"><span class="ep-fun__track"><i style="width:{{ r[1] / 299 * 100 }}%"></i></span><b><span class="ep-vh">Ad to app: </span>{{ r[1] }}</b></span>
+        <span class="ep-fun__bar" data-tip="Ad to website: {{ r[2] }} of 264 ({{ (r[2] / 264 * 100) | round }}%)"><span class="ep-fun__track"><i style="width:{{ r[2] / 264 * 100 }}%"></i></span><b><span class="ep-vh">Ad to website: </span>{{ r[2] }}</b></span>
       </span>
     </li>
     {%- endfor %}
@@ -435,10 +457,11 @@ emails:
   <h3 class="ep-ab__title">Which ad would win?</h3>
   <p class="ep-ads__lead">I ran four messages against each other to see which parents would tap. The letters won by a mile.</p>
   <ul class="ep-ads">
-    {%- for a in [["The letters", "Letters with your children’s names on", 510], ["An idea a night", "Tonight’s elf idea, sorted", 45], ["The whole month", "Your whole elf month, planned", 8], ["140+ ideas", "Find tonight’s elf idea", 0]] %}
+    {%- for a in [["The letters", "A letter from the North Pole.", 510, "letters", "an elf reading a letter that opens “Hello from the North Pole”"], ["An idea a night", "He’s made breakfast. Sort of.", 45, "cereal", "an elf pointing at cereal in a toilet bowl"], ["The whole month", "Your whole elf month, planned.", 8, "month", "an elf putting a sticker on a December calendar"], ["140+ ideas", "Out of elf ideas?", 0, "ideas", "an elf on a sofa beside the app on a phone"]] %}
     <li{% if loop.first %} class="is-win"{% endif %}>
+      <img class="ep-ads__ad" src="assets/elf-post/ad-{{ a[3] }}.webp" width="600" height="750" alt="The ad: {{ a[4] }}." loading="lazy" decoding="async">
       <p><strong>{{ a[0] }}{% if loop.first %} <em>Winner</em>{% endif %}</strong><span>“{{ a[1] }}”</span></p>
-      <span class="ep-ads__bar"><span class="ep-fun__track"><i style="width:{{ a[2] / 510 * 100 }}%"></i></span><b>{{ a[2] }}<span class="ep-vh"> taps</span></b></span>
+      <span class="ep-ads__bar" data-tip="{{ a[2] }} of 563 taps ({{ (a[2] / 563 * 100) | round }}%)"><span class="ep-fun__track"><i style="width:{{ a[2] / 510 * 100 }}%"></i></span><b>{{ a[2] }}<span class="ep-vh"> taps</span></b></span>
     </li>
     {%- endfor %}
   </ul>
@@ -595,7 +618,7 @@ emails:
   </div>
 </section>
 
-<div class="st-bleed ep-wall">
+<div class="st-bleed ep-wall case-end">
   <picture>
     <source media="(max-width: 760px)" srcset="assets/elf-post/wall-tall.webp" />
     <img src="assets/elf-post/wall-wide.webp" srcset="assets/elf-post/wall-wide-sm.webp 1200w, assets/elf-post/wall-wide.webp 2400w" sizes="100vw" width="2400" height="640" loading="lazy" alt="A wall of elf set-ups: cushion mountain, a zip wire, a marshmallow snowball fight and more" />

@@ -157,6 +157,8 @@ export function mount(el, opts = {}){
   // ---------- sound: a soft rubbery note, after the first touch only
   let ctx = null, last = 0;
   function boing(pitch, level = 0.12){
+    // inside the Playground's overlay its own sound button has the say
+    if (opts.audio) ctx = opts.audio();
     if (!ctx || ctx.state !== 'running') return;
     const now = ctx.currentTime;
     if (now - last < 0.06) return;
@@ -200,8 +202,10 @@ export function mount(el, opts = {}){
     if (l && Math.hypot(dx, dy) > 0.01) kick(l, dx * 6, dy * 6, l.s < 0.02 ? 0.07 : 0);
   }
   function down(e){
-    if (!ctx && window.AudioContext) ctx = new AudioContext();
-    if (ctx) ctx.resume();
+    if (!opts.audio){
+      if (!ctx && window.AudioContext) ctx = new AudioContext();
+      if (ctx) ctx.resume();
+    }
     at.on = false; move(e);
     if (Math.hypot(at.x - ball.x, at.y - ball.y) < ball.r * 1.8){ ball.held = true; el.setPointerCapture(e.pointerId); return; }
     const l = nearest(at.x, at.y, 1);
@@ -257,7 +261,8 @@ export function mount(el, opts = {}){
   }
 
   layout();
-  addEventListener('resize', layout);
+  const sized = new ResizeObserver(layout);
+  sized.observe(el);
   if (opts.record){
     // a seamless loop: the coin takes a set path and nudges what it passes
     return { loop(T){
@@ -283,7 +288,17 @@ export function mount(el, opts = {}){
   };
   raf = requestAnimationFrame(frame);
   return {
-    destroy(){ cancelAnimationFrame(raf); renderer.dispose(); },
+    destroy(){
+      cancelAnimationFrame(raf);
+      sized.disconnect();
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerdown', down);
+      removeEventListener('pointerup', up);
+      removeEventListener('pointercancel', up);
+      renderer.dispose();
+      renderer.forceContextLoss();
+      renderer.domElement.remove();
+    },
     snapshot(){
       // drawn and read in one go, so the buffer is still there; no bigger than it needs to be
       renderer.render(scene, camera);

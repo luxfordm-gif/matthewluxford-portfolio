@@ -19,6 +19,11 @@
    media query. The no-JS guarantee holds there too: the fade-out is CSS, so
    the panel still clears itself if the script never runs.
 
+   Going back gets the same panel: the browser's own back/forward, and any
+   link marked data-back ("← Back to work"), which steps back through history
+   when that is where you came from. The page is put where you left it while
+   the panel still covers it, so nothing is seen to move.
+
    The circle (Playground card -> play.html -> Enter): a link with
    data-circle="<colour>" skips the panel and the logo. Leaving play.html the
    next page is loaded at once with that colour (and a picture of the toy)
@@ -36,6 +41,34 @@
 (function(){
   var p=document.querySelector(".pt");
   if(!p)return;
+  /* going back: land where you were, hidden under the arriving panel */
+  var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
+  var back=0;
+  try{back=+sessionStorage.getItem("pt-back");sessionStorage.removeItem("pt-back")}catch(e){}
+  /* where you were on each page, kept as you leave it */
+  var key="pt-y:"+location.pathname.replace(/(index)?(\.html)?$/,"");
+  addEventListener("pagehide",function(){try{sessionStorage.setItem(key,scrollY);history.scrollRestoration="manual"}catch(e){}});
+  addEventListener("pageshow",function(){history.scrollRestoration="auto"});
+  if((nav&&nav.type==="back_forward")||Date.now()-back<8000){
+    /* arrive already in place: no glide down to it, nothing fading back in */
+    var root=document.documentElement,y=null,touched=false;
+    try{y=sessionStorage.getItem(key)}catch(e){}
+    root.classList.add("is-return");
+    ["wheel","touchstart","keydown","pointerdown"].forEach(function(t){addEventListener(t,function(){touched=true},{once:true,passive:true})});
+    var place=function(){
+      if(touched)return;
+      if(y!==null)return scrollTo(0,+y);
+      var el=location.hash&&document.getElementById(location.hash.slice(1));
+      if(el)el.scrollIntoView();
+    };
+    /* the page is still being built under us (the list, the fonts), so hold the
+       spot every frame until it has settled */
+    var done=false;
+    (function hold(){if(done)return;place();requestAnimationFrame(hold)})();
+    addEventListener("DOMContentLoaded",place);
+    addEventListener("load",function(){setTimeout(function(){place();done=true;root.classList.remove("is-return")},300)});
+    return;
+  }
   function arrive(){
     var d=null;
     try{d=JSON.parse(sessionStorage.getItem("pt-circle"));sessionStorage.removeItem("pt-circle")}catch(e){}
@@ -73,20 +106,20 @@
   /* never traps a click, even mid-animation */
   pointer-events:none;
   will-change:transform;
-  /* the 1s delay is the hold — `both` keeps the panel covering through it,
-     then it lifts away over .5s */
-  animation:ptReveal .5s cubic-bezier(.65,0,.35,1) 1s both;
+  /* the .8s delay is the hold — `both` keeps the panel covering through it,
+     then it lifts away over .42s */
+  animation:ptReveal .42s cubic-bezier(.65,0,.35,1) .8s both;
 }
 .pt__logo{
   font-family:var(--sans,system-ui);font-weight:700;
   font-size:1.27rem;letter-spacing:-.02em;color:var(--bg,#fff);
-  animation:ptLogoOut .35s ease-out .8s both;
+  animation:ptLogoOut .3s ease-out .62s both;
 }
 .pt__bar{
   position:absolute;top:0;left:0;right:0;height:2px;
   background:var(--bg,#fff);transform-origin:left;
   /* fills across the hold, completing just as the panel leaves */
-  animation:ptBar 1s cubic-bezier(.65,0,.35,1) both;
+  animation:ptBar .8s cubic-bezier(.65,0,.35,1) both;
 }
 /* arriving — panel lifts away, revealing the page from the bottom up */
 @keyframes ptReveal{
@@ -103,10 +136,10 @@
 }
 /* leaving — panel drops back over the page before the browser navigates */
 .pt.is-leaving{
-  animation:ptCover .28s cubic-bezier(.65,0,.35,1) both;
+  animation:ptCover .24s cubic-bezier(.65,0,.35,1) both;
 }
-.pt.is-leaving .pt__logo{animation:ptLogoIn .28s ease-out both}
-.pt.is-leaving .pt__bar{animation:ptBarIn .28s linear both}
+.pt.is-leaving .pt__logo{animation:ptLogoIn .24s ease-out both}
+.pt.is-leaving .pt__bar{animation:ptBarIn .24s linear both}
 @keyframes ptCover{
   0%{transform:translateY(-100%)}
   100%{transform:translateY(0)}
@@ -125,10 +158,10 @@
 .pt.pt--circle.is-growing{clip-path:circle(0px at var(--x) var(--y));transition-duration:.3s}
 .pt.pt--circle.is-growing.is-grown{clip-path:circle(var(--r) at var(--x) var(--y))}
 .pt.pt--circle .pt__logo,.pt.pt--circle .pt__bar{display:none}
-/* Mobile — you navigate far more on a phone, so the full choreography (280ms
-   out + 1s hold + 500ms slide = ~1.78s a tap) becomes a tax rather than a
+/* Mobile — you navigate far more on a phone, so the full choreography (240ms
+   out + .8s hold + 420ms slide = ~1.46s a tap) becomes a tax rather than a
    flourish. Below 760px it's a plain crossfade instead: no hold, no progress
-   bar, ~360ms round trip.
+   bar, ~300ms round trip.
 
    Fade rather than a faster slide on purpose — at this speed a panel crossing
    the whole viewport height reads as a jolt, while opacity stays smooth at any
@@ -136,10 +169,10 @@
    flashes the brand without adding a wait. Keep the durations here in step with
    LEAVE_MS in the script below. */
 @media (max-width:760px){
-  .pt{animation:ptFadeOut .2s ease-out both}
+  .pt{animation:ptFadeOut .17s ease-out both}
   .pt__bar{display:none}
   .pt__logo{animation:none}
-  .pt.is-leaving{animation:ptFadeIn .16s ease-out both}
+  .pt.is-leaving{animation:ptFadeIn .14s ease-out both}
   .pt.is-leaving .pt__logo{animation:none}
 }
 @keyframes ptFadeIn{
@@ -150,6 +183,11 @@
   0%{opacity:1}
   100%{opacity:0}
 }
+/* coming back: everything is simply there */
+html.is-return,html.is-return *{scroll-behavior:auto!important}
+html.is-return *{transition-duration:.001ms!important;transition-delay:0s!important}
+html.is-return main *,html.is-return .deck *{animation-delay:0s!important}
+html.is-return .deck *{animation-duration:.001ms!important}
 /* no motion preference — skip it entirely rather than flashing a black panel */
 @media (prefers-reduced-motion:reduce){
   .pt{display:none}
@@ -171,7 +209,7 @@
   // timer that outlasts it. Read per click so rotating the phone can't strand
   // the wrong value.
   var fast = window.matchMedia("(max-width: 760px)");
-  function leaveMs() { return fast.matches ? 160 : 280; }
+  function leaveMs() { return fast.matches ? 140 : 240; }
   var leaving = false;
 
   function clear() {
@@ -206,13 +244,32 @@
     setTimeout(go, 300);
   }
 
+  function goBack(url) {
+    try { sessionStorage.setItem("pt-back", Date.now()); } catch (err) {}
+    var bare = function (p) { return p.replace(/(index)?(\.html)?$/, ""); };
+    var from = null;
+    try { from = new URL(document.referrer); } catch (err) {}
+    if (from && from.origin === location.origin && bare(from.pathname) === bare(url.pathname) && history.length > 1) {
+      // if "back" only moved within this page, follow the link after all
+      var t = setTimeout(function () { location.href = url.href; leaving = false; panel.classList.remove("is-leaving"); clear(); }, 500);
+      window.addEventListener("pagehide", function () { clearTimeout(t); }, { once: true });
+      return history.back();
+    }
+    location.href = url.href;
+  }
+
   // Back/forward can restore this page from the bfcache with the panel still
   // covering it. Clear it whenever the page is shown again.
   window.addEventListener("pageshow", function (e) {
     // (only on a restore: on a first load the arriving circle is mid-flight)
     leaving = false;
     panel.classList.remove("is-leaving");
-    if (e.persisted) clear();
+    // restored from the cache: take the circle or cover off, then lift the panel
+    // again (hiding it for a moment restarts its animations)
+    if (e.persisted) {
+      arrived = false; clear();
+      panel.style.display = "none"; panel.offsetWidth; panel.style.display = "";
+    }
   });
 
   // once an arriving circle has closed, put the panel away
@@ -249,7 +306,10 @@
     clear();
     panel.style.animation = ""; panel.style.transform = "";
     panel.classList.add("is-leaving");
-    setTimeout(function () { location.href = url.href; }, leaveMs());
+    setTimeout(function () {
+      if (link.hasAttribute("data-back")) return goBack(url);
+      location.href = url.href;
+    }, leaveMs());
   });
 })();
 </script>

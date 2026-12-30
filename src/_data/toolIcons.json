@@ -31,6 +31,10 @@
     "name": "Google Ads",
     "icon": "google-ads.svg"
   },
+  "meta-ads": {
+    "name": "Meta Ads",
+    "icon": "meta-ads.svg"
+  },
   "framer": {
     "name": "Framer",
     "icon": "framer.webp"
