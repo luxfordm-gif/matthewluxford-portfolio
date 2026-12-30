@@ -39,7 +39,8 @@
       const r = z.getBoundingClientRect();
       return r.top <= probe && r.bottom >= probe;
     }));
-    lastY = y;
+    // only move the mark once a move counts, so a slow scroll still adds up
+    if (y < 24 || Math.abs(delta) > 6) lastY = y;
     ticking = false;
   };
   window.addEventListener("scroll", () => {

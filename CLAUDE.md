@@ -129,6 +129,8 @@ The theme is `html[data-theme]`, set before first paint by a script in base.njk'
 
 The site is designed at 1920. Between 761px and 1599px wide every page drops the rem base to 93.75% (`html{font-size}` in `layouts/base.njk`) so copy, gaps and paddings come in ~6% together. On the homepage section titles use `--h2`, a step below the hero's `--h1`; `--h1` is in px so the rem nudge can't touch it. The case-study title token `--fs-h1` (also in `base.njk`) has a lighter rem share so it actually comes down on laptops (~101px at 1280, 144px at 1920). Check changes at 1280×800 with the panel's Small laptop preset.
 
+Desktop (761px up) after the 15" review (30 Dec 2026): case titles top out at 6rem, case content shares the homepage column (`--w-content` follows `--w-page`), and windows up to 920px tall get a shorter nav. Don't scale the whole site down; the intro lead stays large (his call).
+
 ## CV layout
 
 Matthew chose the **Quiet** look (29 Dec 2026): plain section headings over a rule, one typeface (no serif italic), sentence-case labels, no dotted background, no App Store tile. Don't bring back the black pill headings. The hero is still the four-up proof strip. The printed CV (Download CV prints the page) is **two pages** and always light: check it after any change (the Contact box and Outside of Work are left off it). His current employer is never named: "a global investment platform". A new direction gets mocked and approved before it replaces this one.
