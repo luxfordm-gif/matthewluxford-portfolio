@@ -227,13 +227,13 @@ calendar:
 /* the copy under each point, one size down (Matthew, 30 Dec 2026) */
 .page .cs-why li{font-size:var(--fs-md);line-height:1.55}
 .page .cs-why strong{font-size:var(--fs-lg)}
-/* the same before and after on a laptop; phones have the phone reel above */
+/* the same before and after for the desktop pages; stacked on phones */
 .sf-deskba{display:grid;grid-template-columns:1fr 1fr;gap:var(--g-4);padding-block:clamp(2rem,4vw,3.5rem)}
 .sf-deskba figure{margin:0}
 .sf-deskba .film{display:block;border-radius:12px;background:var(--bg)}
 .sf-deskba .film video{display:block;width:100%;height:auto;aspect-ratio:1600/1475}
 .sf-deskba figcaption{margin-top:var(--cap-gap);font-size:var(--fs-sm);color:var(--dark)}
-@media (max-width:900px){.sf-deskba{display:none}}
+@media (max-width:900px){.sf-deskba{grid-template-columns:1fr;row-gap:var(--g-6)}}
 </style>
 {% endblock %}
 
