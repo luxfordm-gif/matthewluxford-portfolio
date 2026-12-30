@@ -75,11 +75,11 @@ flow:
   - { file: "name", cap: "Then name your elf", alt: "Choosing a name for the elf" }
   - { file: "paywall", cap: "Then pay, once", alt: "Two one-off prices and a button to continue to payment" }
 emails:
-  - { file: "welcome", w: 900, h: 1225, cap: "Welcome and receipt", alt: "The welcome email with a receipt" }
+  - { file: "welcome", w: 900, h: 1249, cap: "Welcome and receipt", alt: "The welcome email with a receipt" }
   - { file: "code", w: 900, h: 771, cap: "Sign-in code", alt: "An email with an eight digit sign-in code" }
-  - { file: "rating", w: 900, h: 1350, cap: "Rate a night", alt: "An email asking how the last few nights went" }
+  - { file: "rating", w: 900, h: 1249, cap: "Rate a night", alt: "An email asking how the last few nights went" }
   - { file: "january", w: 900, h: 1249, cap: "January thank you", alt: "A thank you email showing the elf’s packed suitcase" }
-  - { file: "reminder", w: 900, h: 1150, cap: "Back next year", alt: "An email saying the elf is back for year two" }
+  - { file: "reminder", w: 900, h: 1249, cap: "Back next year", alt: "An email saying the elf is back for year two" }
 ---
 {% extends "layouts/case.njk" %}
 
@@ -133,7 +133,8 @@ emails:
 .ep-live{position:relative}
 .ep-live__screen{position:absolute;left:15.875%;right:15.875%;top:10.662%;bottom:11.916%;display:flex;flex-direction:column;overflow:hidden;border-radius:0 0 13% 13%/0 0 6.4% 6.4%}
 .cs .ep-live img.st-screens__phone{margin-bottom:0}
-.ep-live{margin:-1.2rem -1rem -1rem}
+/* the same margins as the plain phones beside it, so the captions line up */
+.cs .ep-live{--ph:clamp(440px,40vw,620px);margin:-1.2rem -1rem calc(var(--phone-cap) - 20px - var(--ph) * .105)}
 .ep-live > .st-screens__phone{margin:0}
 .ep-live__scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;cursor:ns-resize}
 .ep-live__scroll::-webkit-scrollbar{display:none}
