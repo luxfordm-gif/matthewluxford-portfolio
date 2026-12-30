@@ -241,6 +241,13 @@ html.is-toy body{overflow:visible}
     {%- set count = (exps.length + toys.length + videos.length) | string %}
     <p class="pg-count"><b data-roll data-turns="1">{{ count }}</b><small>prototypes</small></p>
   </div>
+  <script>
+  (function(){
+    var h=document.querySelector('.pg-side .case__head--top');
+    function drop(){ h.style.setProperty('--drop','max(0px, calc(3rem - '+Math.max(0,window.scrollY)+'px))'); }
+    addEventListener('scroll',drop,{passive:true}); drop();
+  })();
+  </script>
 
   <div class="pg-work">
     {#- the order is the layout: the newest page and the homes film are big,
