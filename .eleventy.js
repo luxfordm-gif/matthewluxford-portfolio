@@ -258,6 +258,13 @@ module.exports = function (eleventyConfig) {
 </figure>`;
   });
 
+  // Two cards that share one slide on phones, one above the other (the
+  // turnarounds: a reference over its model). On wider screens the wrapper
+  // vanishes and they sit side by side. Styles: partials/dusk-css.njk.
+  eleventyConfig.addPairedShortcode("reel_pair", function (content) {
+    return `<div class="reel__pair">${content}</div>`;
+  });
+
   // Ruled rows — a definition list with hairlines between rows, for facts,
   // steps or numbers without boxes (Reps). Variants: "steps" numbers the
   // rows 01, 02…; "big" sets the term as a large figure.

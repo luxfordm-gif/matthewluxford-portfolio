@@ -25,10 +25,15 @@
   .cs .cs-t-tall{grid-row:span 2;aspect-ratio:auto}
   .cs .cs-t-wide{grid-column:span 2;aspect-ratio:auto}
   .cs-t-xl .cs-desk{width:82%}
-  .cs-t-tall img{width:78%;margin-top:14%}
+  /* a tall phone never sets the rows' height: it runs off the bottom of its tile,
+     or the rows stretch and leave the single tiles short of them */
+  .cs .cs-t-tall{position:relative;min-height:0}
+  .cs-t-tall img{position:absolute;top:0;left:0;right:0;width:78%;margin:14% auto 0}
   /* the same screen and frame as its single neighbours: a % padding is of the tile, which is twice as wide */
   .cs-t-wide .cs-desk{width:32.5%;padding:.54%}
   .cs .cs-t-wide.cs-tile--art{grid-template-columns:repeat(6,13%)}
+  /* nor do the drawings, in a row with no single tile to set the height */
+  .cs .cs-t-wide.cs-tile--art{aspect-ratio:3.07;min-height:0}
 }
 @media (max-width:760px){
   .cs-tiles{grid-template-columns:1fr 1fr;grid-auto-flow:row dense}.cs .cs-tile{aspect-ratio:1}

@@ -291,6 +291,19 @@
 .ha-sec__head h3{margin:0;font-size:var(--fs-h4);font-weight:600;letter-spacing:-.015em}
 .ha-sec__head p{margin:0;color:var(--ink-2)}
 .ha-sec .reel{margin-top:0}
+/* turnarounds: a reference and its model side by side; on phones one slide,
+   the model under the reference, both the full width of the screen */
+.reel__pair{display:contents}
+@media (min-width:761px){.reel__pair:not(:first-child) > .reel__item:first-child{border-left:0}}
+@media (max-width:760px){
+  .reel__pair{display:flex;flex-direction:column;justify-content:center;flex:0 0 min(calc(100vw - 88px),448px);gap:var(--g-6);
+    padding:2.25rem var(--g-4);scroll-snap-align:center;border-right:1px solid var(--line)}
+  .reel__pair:first-child{border-left:1px solid var(--line)}
+  .reel.reel--cards .reel__pair .reel__item{padding:0;border:0;scroll-snap-align:none}
+  .reel.reel--cards .reel__pair .reel__card{display:block;width:100%;height:auto;aspect-ratio:auto}
+  .reel.reel--cards .reel__pair .reel__card img{width:100%;height:auto;object-fit:contain}
+  .reel.reel--cards .reel__pair .reel__card--pixel img{image-rendering:auto}
+}
 
 /* the closing note: a short paragraph over the notes */
 .pg-exp__note p.ha-close{margin:0 0 var(--sp-md);font-size:var(--fs-body-lg);line-height:1.5}
