@@ -61,7 +61,8 @@
     const room = track.clientWidth - 2 * parseFloat(getComputedStyle(track).paddingLeft);
     track.querySelectorAll(".reel__item").forEach((item) => {
       const card = item.querySelector(".reel__card");
-      if (!card || item.offsetWidth <= room + 1) return;
+      // --no-fit: the page sizes these itself, every slide one height (Reps merch)
+      if (!card || item.offsetWidth <= room + 1 || getComputedStyle(card).getPropertyValue("--no-fit")) return;
       const cs = getComputedStyle(item);
       const k = (room - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2) / card.offsetWidth;
       // card and picture shrink together, whichever of the two sets the size

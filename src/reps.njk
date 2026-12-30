@@ -38,6 +38,11 @@ tools: ["claude-code", "chatgpt", "supabase", "github", "netlify"]
 .rp-hero img{object-position:50% 8%} /* very wide screens keep the logo */
 /* as roomy as the Skate Farm’s phone carousel: space above the phone and before its label */
 .page .rp .reel__item:has(.phone){padding-top:clamp(3.5rem,5.5vw,6rem);gap:clamp(3rem,4.5vw,4.5rem);padding-bottom:clamp(2rem,2.5vw,2.5rem)}
+/* phones: every merch slide the same height; a wider picture is trimmed at the sides */
+@media (max-width:760px){
+  .page .rp .reel.reel--cards:not(.reel--shots) .reel__card{height:auto;width:auto;max-width:calc(100vw - 112px);--no-fit:1;aspect-ratio:auto;display:flex;justify-content:center;flex:none}
+  .page .rp .reel.reel--cards:not(.reel--shots) .reel__card img{flex:none;width:auto;height:min(48vw,280px)}
+}
 /* the loop: a black stage, plain type */
 .lp{position:relative;height:clamp(600px,62vw,840px);background:#000;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none} /* fixed */
 .lp canvas{position:absolute;inset:0 0 14rem;width:100%;height:calc(100% - 14rem);display:block;touch-action:pan-y}
@@ -256,7 +261,9 @@ tools: ["claude-code", "chatgpt", "supabase", "github", "netlify"]
   {% reel_card "assets/reps/merch-hoodie.webp", "Black Reps hoodie with a small white chest logo", "Hoodie", { width: 1187, height: 995 } %}
   {% reel_card "assets/reps/merch-back.webp", "White tee with a large Reps logo across the back", "Tee, back print", { width: 443, height: 589 } %}
   {% reel_card "assets/reps/merch-shaker.webp", "Black Reps shaker bottle", "Shaker", { width: 519, height: 995 } %}
-  {% reel_card "assets/reps/merch-range.webp", "The range laid out — hoodies, tees and caps in black, grey, cream and sage", "The range", { width: 1535, height: 418 } %}
+  {% reel_card "assets/reps/merch-range-hoodies.webp", "Reps hoodies laid out, one black and one grey", "Hoodies", { width: 605, height: 418 } %}
+  {% reel_card "assets/reps/merch-range-tees.webp", "Reps tees laid out, one cream and one sage", "Tees", { width: 489, height: 418 } %}
+  {% reel_card "assets/reps/merch-range-caps.webp", "Reps caps, one black and one cream", "Caps", { width: 437, height: 418 } %}
   {% reel_card "assets/reps/merch-bag.webp", "Back of a black Reps hoodie and gym bag in a dark gym", "Gym bag", { width: 992, height: 1056 } %}
   {% reel_card "assets/reps/merch-card.webp", "Black business card with the Reps logo and a debossed R", "Card", { width: 715, height: 415 } %}
   {% reel_card "assets/reps/merch-tee.webp", "Cream tee with a small Reps chest logo", "Tee, chest print", { width: 715, height: 552 } %}

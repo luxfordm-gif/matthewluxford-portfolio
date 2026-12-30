@@ -256,7 +256,7 @@ main,.page{overflow-x:clip}
 /* phones: the switcher is full width in three equal parts, a long name takes two lines and is never cut;
    small type, 44px to tap, with air above and below */
 @media (max-width:760px){
-  .yp-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;margin:var(--g-5) 0 var(--g-6)}
+  .yp-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;margin:var(--g-6) 0 calc(var(--g-6) + var(--g-4))}
   .yp-seg button{min-height:44px;padding:.3rem .35rem;font-size:var(--fs-xs);line-height:1.2;text-wrap:balance}
 }
 /* small controls keep their look and get a 44px hit area */
@@ -550,7 +550,7 @@ section.st-m .yp-flips + .yp-grid,section.st-m .yp-grid + .yp-grid,section.st-m 
   </div>
   <div class="yp-shot yp-wide-only"><img src="assets/yoppie/shop-after.webp" width="1600" height="1000" loading="lazy" alt="The redesigned shop, with products listed under Symptom" /></div>
   <div class="yp-phones is-one"><figure><img src="assets/yoppie/flow-phone-shop.webp" srcset="assets/yoppie/flow-phone-shop-sm.webp 800w, assets/yoppie/flow-phone-shop.webp 1080w" sizes="(max-width:760px) 80vw, 300px" width="1080" height="2340" loading="lazy" alt="Shop by symptom on a phone" /><figcaption>On a phone</figcaption></figure></div>
-  <p class="yp-hint">Tap or hover a card.</p>
+  <p class="yp-hint">Tap<span class="yp-wide-only"> or hover</span> a card.</p>
   <div class="yp-cards">
     {%- for c in [["tampons", "Tampons", "£2.99", "Organic cotton tampons, no applicator"], ["pads", "Pads", "£2.99", "Organic cotton pads, day and night"], ["mood", "Mood Food", "£10.00", "Food supplement in vegan capsules"], ["mask", "Hydrating Mask", "£2.99", "Winter Revival hydrating sheet mask"]] %}
     <button class="yp-card" type="button" aria-pressed="false">
