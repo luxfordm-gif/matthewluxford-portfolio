@@ -227,6 +227,8 @@ function advance(q, dt, reduced) {
 /* The tile: the dial mid-use, Work chosen. Pointing at it (or tabbing to it)
    sends the choice round the ring; on touch it nudges one step and back now
    and then. Silent, and it takes no pointer events: the tile is the button. */
+/* the tile's names and icons, small enough to sit clear of the segment edges */
+const TILE_NAME = 15.5, TILE_ICON = 22;
 function tile(host, api) {
   const data = JSON.parse(document.getElementById('command-dial-data').textContent);
   const N = data.length, STEP = 360 / N, reduced = !!api.reduced;
@@ -296,7 +298,7 @@ function tile(host, api) {
       it.seg.setAttribute('d', d); it.lit.setAttribute('d', d);
       it.lit.style.opacity = k;
       it.g.classList.toggle('is-on', k > .5);
-      arcLabel(it, (r0 + r1) / 2, a, k, it.dir, 25, 25 / 24, 18, 19);
+      arcLabel(it, (r0 + r1) / 2, a, k, it.dir, TILE_ICON, TILE_ICON / 24, TILE_NAME, TILE_NAME + 1);
       if (i === sel) {
         const m = (r0 + r1) / 2, p = (q) => [m * Math.sin(q * RAD), -m * Math.cos(q * RAD)];
         const [x1, y1] = p(a - half), [x2, y2] = p(a + half);
@@ -326,7 +328,7 @@ function tile(host, api) {
   function choose(i, dir, still) {
     if (i === sel && !still) return;
     sel = i;
-    const lay = spreadOf(i, needs(items, 18), items);
+    const lay = spreadOf(i, needs(items, TILE_NAME), items);
     items.forEach((it, j) => {
       it.delta.t = lay[j][0]; it.half.t = lay[j][1]; it.on.t = it.grow.t = j === i ? 1 : 0;
       if (still) [it.delta, it.half, it.on, it.grow].forEach((q) => { q.v = q.t; q.d = 0; });

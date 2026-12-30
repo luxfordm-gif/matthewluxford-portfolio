@@ -2143,7 +2143,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
 }
 /* brand logo wall: one colour, fine ruled cells, the second half behind Show more */
 /* same column, left edge and heading type as the intro above (.hello) */
-.brands{padding:0 var(--pad) 1rem}
+.brands{padding:0 var(--pad) clamp(2.5rem,5vw,4rem)}
 .brands__in{max-width:720px;margin:0 auto}
 @media (max-width:760px){.brands{padding-left:calc(var(--pad) + 1rem);padding-right:calc(var(--pad) + 1rem)}}
 .brands__title{margin:0 0 clamp(1.5rem,2.5vw,2.25rem);font-family:var(--sans);font-weight:600;font-size:clamp(1.5rem,1rem + 1.7vw,2.7rem);letter-spacing:-.03em;line-height:1.2;color:var(--ink);text-wrap:balance}
@@ -4109,11 +4109,11 @@ window.onRealResize = (fn) => {
     const back = cards.findIndex((c) => slug(c.getAttribute("href")) === slug(last));
     if (back > 0) active = back;
     render();
-    // phones open on the list; coming back from a case study keeps the view
+    // the work opens on the list; coming back from a case study keeps the view
     // you left, without a replay
     let was = null;
     try { was = sessionStorage.getItem("deck-view"); } catch {}
-    view(was || (matchMedia("(max-width:760px)").matches ? "list" : "stack"), false);
+    view(was || "list", false);
     kept = true;
     // in grid and list every project is on the page: "Back to work" lands on yours
     if (back >= 0 && (grid || list) && location.hash === "#work") {
