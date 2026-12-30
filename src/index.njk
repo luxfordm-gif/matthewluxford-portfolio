@@ -2176,7 +2176,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
 @media (prefers-reduced-motion:reduce){.brands.is-ready .brands__more,.brands.is-ready .brands__more>div{transition:none}}
 /* one size for every section title (Matthew, 30 Dec 2026) */
 .skills__title,.testimonials__title{font-size:clamp(1.5rem,1rem + 1.7vw,2.7rem)}
-@media (max-width:760px){.skills__title,.testimonials__title,.is-wheel .skills__word--title{font-size:var(--fs-h3)}}
+@media (max-width:760px){.skills__title,.testimonials__title{font-size:var(--fs-h3)}} /* on phones the wheel's title is the size of its words (Matthew, 30 Dec 2026) */
 </style>
 {% endblock %}
 

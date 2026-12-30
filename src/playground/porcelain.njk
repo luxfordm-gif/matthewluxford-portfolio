@@ -27,7 +27,6 @@ stillAlt: "Glossy porcelain classic cars with Christmas trees on their roofs, pa
 {% include "partials/dusk-css.njk" %}
 .pc-hero{position:relative;margin:0;background:#bfc5ce}  /* fixed */
 #porcelain{padding-bottom:var(--sp-xl)}
-#porcelain .pc-reelsec{margin-top:var(--sp-xl)}
 .pc-hero video{display:block;width:100%;height:auto;aspect-ratio:21/9}
 .pc-sound{position:absolute;right:1rem;bottom:1rem;height:44px;padding:0 1.1rem;border:0;border-radius:var(--r-pill);cursor:pointer;
   background:rgba(255,255,255,.95);color:#0b0d1c;box-shadow:0 2px 12px rgba(0,0,0,.25);font:700 .8rem/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}  /* fixed */
@@ -50,7 +49,7 @@ stillAlt: "Glossy porcelain classic cars with Christmas trees on their roofs, pa
 .pc-steps .ruled__row{grid-template-columns:1fr 2fr;gap:var(--sp-md)}
 .pc-sheets img{aspect-ratio:2/3;object-fit:cover}
 @media (min-width:761px){
-  #porcelain .pc-reelsec{max-width:var(--w-content);margin-inline:auto;padding:0 var(--pad);display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-md);align-items:start}
+  #porcelain .pc-reelsec{max-width:var(--w-content);margin:var(--sp-xl) auto 0;padding:0 var(--pad);display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-md);align-items:start}
   .pc-reelsec .ha-sec__head{display:block;max-width:none;margin:0;padding:0}
   .pc-reelsec .pc-reels{max-width:none;padding:0;margin:0}
 }
