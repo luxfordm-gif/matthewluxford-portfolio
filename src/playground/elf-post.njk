@@ -34,7 +34,7 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
 /* everything on this page hangs off the left edge: no 1fr/2fr indent */
 #elf-post .ha-sec__head{grid-template-columns:1fr;gap:.5rem}
 /* the logo over the island: the film's loading-screen wordmark, live text sized from the box */
-.ep-hero{position:relative;container-type:size;width:100%;height:clamp(560px,88svh,1000px);overflow:hidden;margin:0 0 var(--sp-xl);background:#0b2f3a;color:#fff}  /* fixed */
+.ep-hero{position:relative;container-type:size;width:100%;height:clamp(560px,88svh,1000px);overflow:hidden;margin:0;background:#0b2f3a;color:#fff}  /* fixed */
 .ep-hero iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .8s ease}
 .ep-hero.is-ready iframe{opacity:1}
 .ep-hero__poster{position:absolute;inset:0;background:#143a3c url(/assets/playground/elf-post/still-island-wide-sm.webp) 50% 40%/cover no-repeat}  /* fixed */
@@ -88,7 +88,6 @@ body .case__head{padding-bottom:0;margin-bottom:clamp(14px,1.6vw,24px)}
   <section class="pg-exp" id="elf-post" aria-labelledby="elf-post-title">
     <div class="ep-intro">
       <p>Elf Post plans the Elf on the Shelf's nights so you're not inventing mischief at 11pm. It’s live at <a href="https://elfpost.app" rel="noopener">elfpost.app</a>.</p>
-      <p>This page is the island it's all planned on, the launch film, and a game.</p>
     </div>
 
     <div class="ep-hero" data-ep-hero>
