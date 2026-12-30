@@ -288,6 +288,10 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 }
 @media (min-width:761px){.nav__menu{display:none !important}}
 /* @end-shared */
+@media (min-width:761px) and (max-height:920px){
+  :root{--nav-h:79px}
+  .nav:not(.is-floating){padding-top:var(--g-4);padding-bottom:var(--g-4)}
+}
 
 /* ============================================================ hero */
 .hero{
@@ -370,6 +374,17 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   .fan{margin-top:var(--g-6)}
   .fan__inner{transform:scale(.85)}
 }
+/* the title and cards sit optically centred between the menu and the fold,
+   a touch more room below than above (Matthew, 30 Dec 2026) */
+/* the fan's box is made as tall as the cards look, scale included, or the
+   empty space under them pushes the whole group up */
+@media (min-width:761px){
+  .hero{padding-top:var(--nav-h);padding-bottom:var(--g-4)}
+  .fan__inner{height:346px}
+}
+@media (min-width:1100px) and (min-height:921px){.fan__inner{margin-bottom:21px}}
+@media (min-width:761px) and (max-height:920px){.fan__inner{margin-bottom:-17px}}
+@media (min-width:761px) and (max-height:800px){.fan__inner{margin-bottom:-52px}}
 .fcard{
   position:absolute;top:0;width:218px;height:278px;
   border-radius:var(--r-lg);padding:16px 16px 18px;
@@ -746,6 +761,7 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
   .hello__card,.hello__card.reveal-up,.is-revealed .hello__card.reveal-up:hover{transform:rotate(-4deg);transition:none}
 }
 html:not([data-pref-intro="beside"]) .hello{padding-top:var(--land,clamp(2rem,4vw,4rem))}
+@media (min-width:761px){.hello{padding-bottom:var(--sp-xl)}}
 /* the column is as wide as the copy's measure, so the left-aligned block
    sits in the middle of the page rather than hugging the left of a wider box */
 html:not([data-pref-intro="beside"]) .hello__inner{display:block;max-width:min(100%,720px)}
@@ -811,6 +827,7 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
 }
 .skills.is-wheel::before{bottom:100%;background:linear-gradient(to bottom,transparent,var(--bg))}
 .skills.is-wheel::after{top:100%;height:clamp(2.5rem,12.5vw,11.5rem);background:var(--bg)}
+@media (min-width:761px){.skills.is-wheel{margin-bottom:var(--sp-xl)}.skills.is-wheel::after{height:var(--sp-xl)}} /* the two must match */
 .is-wheel .skills__pin{
   position:sticky;top:var(--stick);max-width:none;
   height:var(--stage);overflow:hidden;overflow:clip;
@@ -1438,6 +1455,11 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
 /* the nav's Work link lands here now: cancel the section's own top padding
    so the title sits --anchor-gap below the fixed nav (same idea as #hello) */
 .deck#work{scroll-margin-top:calc(var(--nav-h) + var(--anchor-gap) - var(--deck-top))}
+@media (min-width:761px){
+  :root{--work-pad-top:var(--sp-xl)}
+  .deck{--deck-top:var(--sp-2xl)}
+  .deck__head{padding-bottom:var(--sp-lg)}
+}
 .deck__title{
   /* the same type as the intro and the logo wall above */
   font-family:var(--sans);font-weight:600;
@@ -1593,6 +1615,11 @@ html:not([data-pref-intro="beside"]) .hello__aside{max-width:none}
 .deck__rowrole{color:var(--muted-strong);font-size:var(--fs-sm)}
 .deck__rowyear{display:flex;justify-content:flex-end;gap:var(--g-4);color:var(--muted-strong);font-size:var(--fs-sm);font-variant-numeric:tabular-nums;white-space:nowrap}
 .deck__row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (min-width:761px){
+  .deck__row{grid-template-columns:72px minmax(0,1.3fr) minmax(0,1fr) 7rem;padding:var(--g-3) 0}
+  .deck__thumb{width:72px;height:60px}
+  .deck__rowname{font-size:var(--fs-h4)}
+}
 @media (hover:hover){
   .deck__list:has(.deck__row:hover) .deck__row:not(:hover){opacity:.35}
 }
