@@ -40,7 +40,7 @@ prefIntro: true
      below it, so on a 13-15" laptop the sections stop shouting. Both land
      within a few px of each other on a 1920 screen. */
   --h1:clamp(32px,20px + 4.05vw,78.4px); /* px: immune to the laptop rem nudge below */
-  --h2:clamp(2rem,.9rem + 3.1vw,4.9rem);
+  --h2:clamp(2rem,1rem + 3.4vw,4.9rem);
   --nav-h:95px;
   --anchor-gap:1.5rem;
   --work-pad-top:clamp(5rem,9vw,8rem);
@@ -50,7 +50,7 @@ prefIntro: true
    partials/pref-panel.njk) */
 html[data-pref-serif="fraunces"]{--serif-2:var(--serif)}
 @media (max-width:760px){
-  :root{--h1:clamp(2.15rem,1.3rem + 4.6vw,3rem);--h2:clamp(2.15rem,1.3rem + 4.6vw,3rem);--title-phone:clamp(1.5rem,7vw,2.1rem)} /* --title-phone: section titles and the What I do wheel, one size */
+  :root{--h1:clamp(2.15rem,1.3rem + 4.6vw,3rem);--h2:clamp(2.15rem,1.3rem + 4.6vw,3rem);--title-phone:clamp(2rem,10vw,2.75rem)} /* --title-phone: section titles and the What I do wheel, one size */
 }
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;overflow-x:clip}
@@ -2704,7 +2704,7 @@ window.onRealResize = (fn) => {
 
   <section class="brands" id="brands" aria-labelledby="brands-title" data-pref-section="Brand logos">
     <div class="brands__in">
-      <h2 class="brands__title" id="brands-title">Brands I’ve worked with.</h2>
+      <h2 class="brands__title" id="brands-title">Clients.</h2>
       <ul>
         <li><img src="assets/brands/jaguar.webp" alt="Jaguar" width="600" height="269" loading="lazy" decoding="async" style="--w:82px;--s:72px"></li>
         <li><img src="assets/brands/land-rover.webp" alt="Land Rover" width="600" height="316" loading="lazy" decoding="async" style="--w:61px;--s:61px"></li>
