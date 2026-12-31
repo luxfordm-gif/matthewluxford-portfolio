@@ -6,7 +6,7 @@ const path = require("path");
 
 const NOT_CASES = ["play.html"];
 // names that differ from the card
-const TITLES = { "riverfox.html": "River Fox", "jlr.html": "JLR: Design for Efficiency", "jlr-products.html": "JLR: Choosing and Owning" };
+const TITLES = { "riverfox.html": "River Fox", "jlr.html": "JLR: Design for efficiency", "jlr-products.html": "JLR: Choosing and owning" };
 
 module.exports = () => {
   const home = fs.readFileSync(path.join(__dirname, "..", "index.njk"), "utf8");
