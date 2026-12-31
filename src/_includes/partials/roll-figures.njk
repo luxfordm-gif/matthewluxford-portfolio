@@ -4,10 +4,12 @@
 <style>
 /* spinning digits are wider than the settled figure: never let one wrap */
 .cs-big dd,.st-nums dt,[data-roll]{white-space:nowrap}
-.fig-slot{display:inline-block;height:1em;line-height:1;overflow:hidden;vertical-align:top}
+/* a reel row is exactly one line of the figure, whatever its line height,
+   so nothing moves when the reels are swapped back for plain text */
+.fig-slot{display:inline-block;height:1em;height:1lh;overflow:hidden;vertical-align:top}
 .fig-slot > span{display:block;transition:transform var(--t) cubic-bezier(.16,.8,.24,1)}
-.fig-slot i{display:block;height:1em;font-style:normal;text-align:center}
-.fig-char{display:inline-block;height:1em;line-height:1;vertical-align:top}
+.fig-slot i{display:block;font-style:normal;text-align:center}
+.fig-char{display:inline-block;vertical-align:top}
 </style>
 <script>
 (() => {
@@ -16,7 +18,7 @@
     if (!e.isIntersecting) return;
     seen.unobserve(e.target);
     const el = e.target, text = el.dataset.text;
-    el.querySelectorAll("[data-end]").forEach((r) => { r.style.transform = "translateY(-" + r.dataset.end + "em)"; });
+    el.querySelectorAll("[data-end]").forEach((r) => { r.style.transform = "translateY(-" + (100 * r.dataset.end / (+r.dataset.end + 1)) + "%)"; });
     // back to plain text once it has landed, so kerning and copying are normal
     setTimeout(() => { el.textContent = text; el.removeAttribute("aria-label"); }, el.dataset.ms);
   }), { threshold: .9 });
