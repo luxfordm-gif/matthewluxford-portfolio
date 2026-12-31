@@ -236,6 +236,10 @@ Currently wrapped:
 
 The check walks `src/` recursively, so blocks inside `_includes/` (layouts, partials) are covered too — not just the page files in `src/` root. Extend by wrapping more blocks the same way; the script auto-picks them up.
 
+## Share images
+
+Every page's link preview is a 1200×630 JPEG in `src/assets/share/`, made by `scripts/social/share-cards.cjs` (usage at the top): black “matthew.” for the homepage, CV and Playground landing page; name, “matthew.” and the picture on cream for each case study and experiment (his layout, 31 Dec 2026). A new page gets a line in the script's list and `ogImage` in its front matter.
+
 ## Search engines
 
 Only the homepage, `play.html`, the Playground wall and its experiment pages are indexable (`indexable: true`; Matthew, 30 Dec 2026), and `src/sitemap.xml` lists just those. Everything else stays noindex, and so does Insta Drop (its film shows a real display name). Experiment pages get it from `src/playground/playground.json`.
