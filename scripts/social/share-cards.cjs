@@ -17,7 +17,7 @@ const CARDS = [ // file, title, line, picture, crop position
   ['jlr-products', 'Choosing and owning', 'Jaguar Land Rover', 'jlr/card-velar.webp'],
   ['collective', 'The Collective', CASE, 'collective/deck-card.webp'],
   ['lifecake', 'Lifecake', CASE, 'lifecake/thumb-wall.webp'],
-  ['cargo-run', 'Cargo Run', PLAY, 'playground/cargo-run-still.webp'],
+  ['cargo-run', 'Cargo run', PLAY, 'playground/cargo-run-still.webp'],
   ['play-elf-post', 'Elf Post', PLAY, 'playground/elf-post/tile.webp'],
   ['play-home-alone', 'Home Alone', PLAY, 'playground/home-alone-still.webp'],
   ['play-london-christmas', 'A London Christmas', PLAY, 'playground/painted-row-still.webp'],

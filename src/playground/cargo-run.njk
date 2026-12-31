@@ -1,18 +1,18 @@
 ---
-title: "Cargo Run · Playground — Matthew Luxford"
+title: "Cargo run · Playground — Matthew Luxford"
 description: "A short jungle drive you steer with one thumb: mud, rocks, a rickety bridge and a lake, with six crates to get to the waterfall."
 canonical: "https://matthewluxford.co.uk/playground/cargo-run.html"
 permalink: /playground/cargo-run.html
 fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 ogType: "website"
 ogImage: "https://matthewluxford.co.uk/assets/share/cargo-run.jpg"
-ogImageAlt: "Cargo Run, an orange jeep on a jungle track, a game by Matthew Luxford"
+ogImageAlt: "Cargo run, an orange jeep on a jungle track, a game by Matthew Luxford"
 tags: experiment
 order: 8
-expTitle: "Cargo Run"
+expTitle: "Cargo run"
 dialFig: "6"
 dialLine: "crates to deliver"
-lead: "A jungle drive for one thumb. It isn't a race: get the crates to the waterfall."
+lead: "One thumb. Six crates. Get them to the waterfall."
 blurb: "Drive a jeep through the jungle with one thumb and try not to lose the cargo."
 still: "/assets/playground/cargo-run-still"
 stillAlt: "An orange jeep loaded with crates on a muddy jungle track, two explorers in the seats"
@@ -36,9 +36,8 @@ html.is-cargo .nav,html.is-cargo .pref-panel{visibility:hidden}
 .cg button,.cg a.cg__btn{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cg button:focus-visible,.cg a:focus-visible{outline:3px solid #fff;outline-offset:3px} /* fixed */
 
-.cg__cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:var(--g-3);padding:24px 20px 32px;text-align:center;background:linear-gradient(transparent 45%,rgba(8,16,6,.82))}
+.cg__cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:var(--g-3);padding:24px 20px 32px;text-align:center;background:linear-gradient(transparent 70%,rgba(8,16,6,.6))}
 .cg.is-play .cg__cover{display:none}
-.cg__cover p{margin:0;max-width:30ch;font-size:var(--fs-md)}
 .cg__btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 30px;border:0;border-radius:var(--r-pill);background:#fff;color:#141414;font-weight:600} /* fixed */
 .cg__btn--ghost{background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.6)} /* fixed */
 .cg__btn:disabled{opacity:.6;cursor:default}
@@ -90,7 +89,6 @@ html.is-cargo .nav,html.is-cargo .pref-panel{visibility:hidden}
 .cg.is-nogl .cg__poster{opacity:1}
 @media (max-height:560px){.cg__card img{display:none}}
 @media (prefers-reduced-motion:reduce){.cg__banner,.cg__toast,.cg__poster,.cg__hint{transition:none}}
-.cg-notes{padding:0 var(--pad)}
 </style>
 {% endblock %}
 
@@ -100,7 +98,6 @@ html.is-cargo .nav,html.is-cargo .pref-panel{visibility:hidden}
     <canvas tabindex="-1" role="img" aria-label="A jeep on a jungle track. Drive with your thumb or the arrow keys."></canvas>
     <img class="cg__poster" src="/assets/playground/cargo-run-still.webp" srcset="/assets/playground/cargo-run-still-sm.webp 800w, /assets/playground/cargo-run-still.webp 1600w" sizes="(max-width:760px) 800px, 100vw" alt="" width="1600" height="1000" fetchpriority="high">
     <div class="cg__cover">
-      <p>Six crates, one thumb. Push up to go, pull down to brake, slide to steer.</p>
       <button type="button" class="cg__btn" data-cg="start" disabled>Loading…</button>
     </div>
     <div class="cg__hud">
@@ -134,14 +131,6 @@ html.is-cargo .nav,html.is-cargo .pref-panel{visibility:hidden}
         </div>
       </div>
     </div>
-  </div>
-  <div class="cg-notes">
-    {% ruled "steps" %}
-      {% ruled_row "Momentum in mud", "Keep rolling or the wheels sink." %}
-      {% ruled_row "Patience on rocks", "Fast throws the crates out." %}
-      {% ruled_row "Nerve on the bridge", "Stay central, and don't stop." %}
-      {% ruled_row "Gentle in the lake", "A big bow wave floods the engine." %}
-    {% endruled %}
   </div>
 </section>
 {% endblock %}
