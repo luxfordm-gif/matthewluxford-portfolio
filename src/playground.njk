@@ -256,7 +256,8 @@ html.is-toy body{overflow:visible}
         the upright films tall, the oldest page wide. Anything added later
         falls in after them -#}
     <div class="pg-wall">
-      {#- the newest thing leads: the command dial -#}
+      {#- the newest thing leads: Cargo run, then the command dial -#}
+      {{- toy(toys[8], "is-full") }}
       {{- toy(toys[6], "is-wide") }}
       {{- toy(toys[7]) }}
       {{- page(exps[0], "is-big", true) }}
@@ -276,7 +277,7 @@ html.is-toy body{overflow:visible}
       {{- toy(toys[4]) }}
       {{- page(exps[5]) }}
       {%- for e in exps %}{% if loop.index0 > 5 %}{{ page(e) }}{% endif %}{% endfor %}
-      {%- for t in toys %}{% if loop.index0 > 7 %}{{ toy(t, "is-full") }}{% endif %}{% endfor %}
+      {%- for t in toys %}{% if loop.index0 > 8 %}{{ toy(t) }}{% endif %}{% endfor %}
     </div>
     <p class="pg-end"><span>© 2026 Matthew Luxford</span><a href="#top">↑ Top of page</a></p>
   </div>
