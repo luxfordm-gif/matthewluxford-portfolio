@@ -142,12 +142,19 @@ export async function mount(stage, { close: shut }) {
   }
 
   // ---------------------------------------------------------------------- HUD
-  const pips = $('crates');
-  pips.innerHTML = '<i></i>'.repeat(CRATES);
+  const pips = $('crates'), load = $('load');
+  pips.innerHTML = load.innerHTML = '<i></i>'.repeat(CRATES);
+  // the route: a length of bar for each stage, as long as the stage is
+  const STAGES = SECTIONS.slice(0, -1);
+  const legs = [...$('route').querySelectorAll('span')];
+  const ends = STAGES.map((s, i) => [s.from, i === STAGES.length - 1 ? FINISH : STAGES[i + 1].from]);
+  legs.forEach((leg, i) => (leg.style.flex = `${ends[i][1] - ends[i][0]} 1 0`));
+  let runTime = 0;
   let bannerT = 0, toastT = 0;
   function banner(i) {
     const s = SECTIONS[i];
-    $('banner').innerHTML = `<b>${s.name}</b><span>${s.tip}</span>`;
+    // the falls are the run-in to the flag, not a stage of their own
+    $('banner').innerHTML = `<small>${i < STAGES.length ? `Stage ${i + 1} of ${STAGES.length}` : 'Last stretch'}</small><b>${s.name}</b><span>${s.tip}</span>`;
     $('banner').classList.add('is-on');
     bannerT = 3.4;
   }
@@ -159,8 +166,8 @@ export async function mount(stage, { close: shut }) {
   let hud = '';
   function drawHud() {
     const st = sim.state;
-    const meter = st.flood > 0.02 ? ['Flooding', st.flood] : st.sink > 0.15 ? ['Sinking', st.sink] : st.linger > 0.6 ? ['Planks going', st.linger / 3] : ['Cargo strain', Math.min(1, st.strain)];
-    const key = `${st.crates}|${meter[0]}|${meter[1].toFixed(2)}|${st.stuck}|${(st.s / 332).toFixed(3)}`;
+    const meter = st.flood > 0.02 ? ['Flooding', st.flood] : st.sink > 0.15 ? ['Sinking', st.sink] : st.linger > 0.6 ? ['Planks going', st.linger / 3] : [st.crates === 1 ? '1 crate aboard' : `${st.crates} crates aboard`, Math.min(1, st.strain)];
+    const key = `${st.crates}|${meter[0]}|${meter[1].toFixed(2)}|${st.stuck}|${(st.s / FINISH).toFixed(3)}`;
     if (key === hud) return;
     hud = key;
     [...pips.children].forEach((p, i) => p.classList.toggle('is-gone', i >= st.crates));
@@ -169,7 +176,13 @@ export async function mount(stage, { close: shut }) {
     $('meterFill').style.transform = `scaleX(${meter[1]})`;
     $('meter').classList.toggle('is-hot', meter[1] > 0.6);
     $('winch').hidden = !(st.stuck && !st.winch && !st.dead && !st.done);
-    $('progress').style.transform = `scaleX(${clamp(st.s / 332, 0, 1)})`;
+    let at = 0;
+    legs.forEach((leg, i) => {
+      const k = clamp((st.s - ends[i][0]) / (ends[i][1] - ends[i][0]), 0, 1);
+      leg.style.backgroundSize = `${k * 100}% 100%`;
+      if (k > 0) at = leg.offsetLeft + leg.offsetWidth * k;
+    });
+    $('dot').style.transform = `translateX(${at}px)`;
   }
 
   function handle(e) {
@@ -191,6 +204,7 @@ export async function mount(stage, { close: shut }) {
     else if (e.type === 'finish') {
       audio.play('finish');
       finishT = 1.6;
+      runTime = st.t;
       try {
         previousBest = +localStorage.getItem('cargo-run:best') || 0;
         localStorage.setItem('cargo-run:best', Math.max(previousBest, st.crates));
@@ -426,13 +440,22 @@ export async function mount(stage, { close: shut }) {
     const curve = (v, dead, bend) => (Math.abs(v) < dead ? 0 : Math.sign(v) * ((Math.abs(v) - dead) / (1 - dead)) ** bend);
     input.steer = curve(clamp(dx / (RX * 0.9), -1, 1), 0.1, 1.5);
     input.throttle = curve(clamp(-dy / (R * 0.85), -1, 1), 0.14, 1);
+    // the stick is round; the throw behind it stays wider than it is tall
     const box = stage.getBoundingClientRect();
-    pad.style.transform = `translate(${thumb.x - box.left}px,${thumb.y - box.top}px)`;
-    knob.style.transform = `translate(${dx}px,${dy}px)`;
+    pad.style.left = `${thumb.x - box.left}px`;
+    pad.style.top = `${thumb.y - box.top}px`;
+    const reach = parseFloat(getComputedStyle(pad).getPropertyValue('--r')) - 14;
+    const kx = dx / RX, ky = dy / R;
+    knob.style.transform = `translate(${kx * reach}px,${ky * reach}px)`;
+    pad.style.setProperty('--a', `${Math.atan2(kx, -ky)}rad`);
+    pad.style.setProperty('--p', Math.min(1, Math.hypot(kx, ky) * 1.15).toFixed(2));
   }
   function release() {
     thumb = null;
     pad.classList.remove('is-on');
+    pad.style.left = pad.style.top = '';
+    pad.style.removeProperty('--p');
+    knob.style.transform = '';
     input.steer = input.throttle = 0;
   }
   canvas.addEventListener('pointerdown', (e) => {
@@ -504,16 +527,21 @@ export async function mount(stage, { close: shut }) {
   }
   function showFinish() {
     const n = sim.state.crates;
-    const best = previousBest, again = sim.state.restarts;
+    const best = previousBest;
+    $('title').textContent = n ? 'Delivered' : 'Empty-handed';
+    [...load.children].forEach((c, i) => c.classList.toggle('is-gone', i >= n));
+    load.setAttribute('aria-label', `${n} of ${CRATES} crates delivered`);
     $('score').textContent = `${n} of ${CRATES}`;
-    $('verdict').textContent = n === CRATES ? again ? 'Every crate delivered.' : 'Every crate delivered. Flawless.' : n >= 4 ? 'Good driving.' : n >= 1 ? 'Some of it made it.' : 'You arrived. The cargo did not.';
-    $('best').textContent = n > best && best ? 'A new best.' : best > n ? `Your best: ${best} of ${CRATES}.` : '';
+    const secs = Math.round(runTime);
+    $('time').textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+    $('best').textContent = Math.max(best, n);
+    $('bestName').textContent = n > best && best ? 'New best' : 'Your best';
     clearText();
     takePhoto();
     release();
     stage.querySelector('.cg__top').inert = true;
     $('finish').hidden = false;
-    $('again').focus({ preventScroll: true });
+    $('again').focus({ preventScroll: true, focusVisible: false });
   }
   // the Jeep from the front quarter with the falls behind it
   function takePhoto() {
