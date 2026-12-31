@@ -11,8 +11,11 @@ import { loadAssets } from './assets.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const REASONS = { tipped: 'Over she goes.', fell: 'The bridge wins that one.', flooded: 'Engine flooded.' };
 
-export async function mount(stage) {
+export async function mount(stage, { close: shut }) {
   const assets = await loadAssets();
+  if (!stage.isConnected) return null;
+  // every listener on the window comes off again when the pop-up closes
+  const off = new AbortController(), until = { signal: off.signal };
   const canvas = stage.querySelector('canvas');
   const $ = (n) => stage.querySelector(`[data-cg="${n}"]`);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -231,6 +234,8 @@ export async function mount(stage) {
   // -------------------------------------------------------------------- frame
   let spin = 0, hatCool = 0, finishT = 0, previousBest = 0;
   const input = { steer: 0, throttle: 0 };
+  const sway = [{ a: 0, v: 0 }, { a: 0, v: 0 }];
+  let lastPsi = 0;
   function update(dt) {
     const st = sim.state;
     time.value += reduced ? 0 : dt;
@@ -254,10 +259,19 @@ export async function mount(stage) {
     });
     jeep.mud.value = 0.12 + st.mud * 0.88;
     jeep.base.value = st.y + sinkY;
+    // how fast the Jeep is turning, for the sway (a jump across the map is not a turn)
+    const wheeled = dt > 0 ? clamp((st.psi - lastPsi) / dt, -1.6, 1.6) : 0;
+    lastPsi = st.psi;
     // the people lean against every tilt, and hang on when it gets rough
     const rough = clamp(Math.abs(st.vy) * 0.9 + Math.abs(st.vr) * 1.2 + Math.abs(st.roll) * 1.6, 0, 1);
     for (const [i, p] of [jeep.driver, jeep.rider].entries()) {
-      p.g.rotation.z = -st.roll * 0.5 + Math.sin(time.value * 2 + i) * 0.015;
+      // thrown to the outside of a turn on a loose spring, so they overshoot and settle
+      const w = sway[i], pull = clamp((st.v * wheeled) * 0.045 + input.steer * clamp(st.v / 3, -1, 1) * 0.13, -0.28, 0.28);
+      w.v += ((pull - w.a) * (i ? 30 : 40) - w.v * (i ? 4.5 : 5.5)) * Math.min(dt, 1 / 30);
+      w.a += w.v * Math.min(dt, 1 / 30);
+      p.g.rotation.z = w.a - st.roll * 0.5 + Math.sin(time.value * 2 + i) * 0.015;
+      p.g.position.x = (i ? 0.38 : -0.38) - w.a * 0.14;
+      p.head.rotation.z = w.a * 0.45 + w.v * 0.03;
       p.g.rotation.x = -st.pitch * 0.4;
       p.head.rotation.y = -input.steer * 0.35 + (i ? Math.sin(time.value * 0.5) * 0.25 : 0);
       if (p.tail) p.tail.rotation.x = Math.PI - 0.35 - Math.abs(st.v) * 0.05;
@@ -422,6 +436,7 @@ export async function mount(stage) {
     input.steer = input.throttle = 0;
   }
   canvas.addEventListener('pointerdown', (e) => {
+    audio.start();
     if (!playing || thumb) return;
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
@@ -445,60 +460,35 @@ export async function mount(stage) {
   }
   addEventListener('keydown', (e) => {
     if (!playing || e.metaKey || e.ctrlKey) return;
-    if (e.key === 'Escape') { leave(); return; }
     if (MAP[e.code]) { keys.add(MAP[e.code]); e.preventDefault(); $('hint').classList.add('is-off'); }
     if (e.key === 'Shift') keys.add('fast');
     if (e.code === 'KeyH') audio.play('horn');
     if (e.code === 'Space' && !e.target.closest('button')) { e.preventDefault(); if (sim.state.stuck) sim.winch(); else audio.play('horn'); }
-  });
-  addEventListener('keyup', (e) => { if (MAP[e.code]) keys.delete(MAP[e.code]); if (e.key === 'Shift') keys.delete('fast'); });
-  addEventListener('blur', () => { keys.clear(); release(); });
+  }, until);
+  addEventListener('keyup', (e) => { if (MAP[e.code]) keys.delete(MAP[e.code]); if (e.key === 'Shift') keys.delete('fast'); }, until);
+  addEventListener('blur', () => { keys.clear(); release(); }, until);
 
   // ------------------------------------------------------------ open and shut
-  let scrollY = 0;
-  // everything else on the page sits out while the game is full screen
-  let resting = [];
-  function setAside(on) {
-    if (!on) { for (const el of resting) el.inert = false; resting = []; return; }
-    for (let node = stage; node !== document.body; node = node.parentElement) {
-      for (const el of node.parentElement.children) if (el !== node && !el.inert) { el.inert = true; resting.push(el); }
-    }
-  }
   function open() {
-    setAside(true);
-    scrollY = window.scrollY;
-    document.documentElement.classList.add('is-cargo');
-    stage.classList.add('is-play');
-    stage.classList.remove('is-idle');
     playing = true;
     snap = true;
     settle = 40;
     size();
     audio.start();
     run();
-    if (sim.state.s < 3) banner(0);
+    banner(0);
     canvas.focus({ preventScroll: true });
-    if (!(history.state && history.state.cargo)) history.pushState({ ...history.state, cargo: true }, '');
   }
-  // the game holds one history entry while open, so Back closes it and stays on the page
-  function leave() {
-    if (history.state && history.state.cargo) history.back();
-    else close();
-  }
-  addEventListener('popstate', () => { if (playing && !(history.state && history.state.cargo)) close(); });
-  function close() {
-    setAside(false);
-    release();
-    keys.clear();
+  function destroy() {
     playing = false;
     run();
-    stage.classList.remove('is-play');
-    stage.classList.add('is-idle');
-    document.documentElement.classList.remove('is-cargo');
-    window.scrollTo({ top: scrollY, behavior: 'instant' });
-    size();
-    $('start').textContent = sim.state.done ? 'Drive again' : sim.state.s > 3 ? 'Carry on' : 'Start the run';
-    $('start').focus({ preventScroll: true });
+    off.abort();
+    watch.disconnect();
+    seen.disconnect();
+    audio.close();
+    mirrorRT.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
   }
   function restart() {
     sim = createSim();
@@ -556,20 +546,13 @@ export async function mount(stage) {
     draw();
   }
 
-  $('start').addEventListener('click', () => {
-    if (sim.state.done && $('finish').hidden && finishT <= 0) restart();
-    else if (sim.state.done && !$('finish').hidden) restart();
-    open();
-  });
   // a second finger never produces a click, so these act as the finger lifts;
   // a click with no pointer behind it is the keyboard
   const tap = (el, fn) => {
     el.addEventListener('pointerup', fn);
     el.addEventListener('click', (e) => { if (e.detail === 0) fn(); });
   };
-  // a beat late, or the click that follows the finger lands on the menu button underneath
-  tap($('close'), () => setTimeout(leave, 80));
-  $('done').addEventListener('click', leave);
+  $('done').addEventListener('click', shut);
   $('again').addEventListener('click', () => { restart(); canvas.focus({ preventScroll: true }); });
   tap($('horn'), () => audio.play('horn'));
   tap($('winch'), () => sim.winch());
@@ -578,9 +561,11 @@ export async function mount(stage) {
   tap(mute, () => { audio.toggle(); muteState(); });
   muteState();
 
-  new ResizeObserver(size).observe(stage);
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(stage);
-  document.addEventListener('visibilitychange', () => { release(); keys.clear(); run(); });
+  const watch = new ResizeObserver(size);
+  watch.observe(stage);
+  const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); });
+  seen.observe(stage);
+  document.addEventListener('visibilitychange', () => { release(); keys.clear(); run(); }, until);
 
   update(0.016);
   size();
@@ -598,10 +583,11 @@ export async function mount(stage) {
       playing = was;
       draw();
     },
-    open, close, showFinish, restart,
+    open, showFinish, restart,
     draw,
     info: () => ({ ...renderer.info.render, dpr }),
   };
   stage.__cargo = api;
-  return api;
+  open();
+  return { destroy };
 }

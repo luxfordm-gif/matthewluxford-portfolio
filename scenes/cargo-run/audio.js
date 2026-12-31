@@ -91,6 +91,7 @@ export function createAudio() {
       }
     },
     hush() { if (ac) ac.suspend(); },
+    close() { if (ac) ac.close(); ac = null; },
     get muted() { return muted; },
     toggle() {
       muted = !muted;

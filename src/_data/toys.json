@@ -6,5 +6,6 @@
   {"id": "load-the-bar", "name": "Load the bar", "line": "Hit the target weight.", "label": "A barbell with weight plates", "about": "Borrowed from Reps, my training app. Make the number with the plates."},
   {"id": "design-feed", "name": "Magpie: Death to doomscrolling", "label": "Magpie, a design feed app", "about": "I swapped social media for a design feed that keeps me inspired and up to date with AI news. It’s a web app, installed on my phone.", "app": true},
   {"id": "command-dial", "name": "Command dial", "label": "A round menu that opens from a button, with places round this site", "about": "Press, drag, let go. Pull farther for more. A faster way round this site.", "tall": true},
-  {"id": "balloons", "name": "Balloons", "about": "Chrome balloon letters. Run a finger through them, or grab the coin and throw it.", "label": "The word playground in chrome balloon letters with a smiley coin"}
+  {"id": "balloons", "name": "Balloons", "about": "Chrome balloon letters. Run a finger through them, or grab the coin and throw it.", "label": "The word playground in chrome balloon letters with a smiley coin"},
+  {"id": "cargo-run", "name": "Cargo run", "about": "One thumb. Six crates. Get them to the waterfall.", "label": "Cargo run, a jeep on a jungle track", "app": true}
 ]

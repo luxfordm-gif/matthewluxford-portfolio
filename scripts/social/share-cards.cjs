@@ -17,7 +17,6 @@ const CARDS = [ // file, title, line, picture, crop position
   ['jlr-products', 'Choosing and owning', 'Jaguar Land Rover', 'jlr/card-velar.webp'],
   ['collective', 'The Collective', CASE, 'collective/deck-card.webp'],
   ['lifecake', 'Lifecake', CASE, 'lifecake/thumb-wall.webp'],
-  ['cargo-run', 'Cargo run', PLAY, 'playground/cargo-run-still.webp'],
   ['play-elf-post', 'Elf Post', PLAY, 'playground/elf-post/tile.webp'],
   ['play-home-alone', 'Home Alone', PLAY, 'playground/home-alone-still.webp'],
   ['play-london-christmas', 'A London Christmas', PLAY, 'playground/painted-row-still.webp'],
@@ -42,7 +41,7 @@ p{margin:0;font:500 24px Inter;color:#55534e}
     await pg.evaluate(() => document.fonts.ready);
     await pg.screenshot({ path: path.join(A, 'share', name + '.jpg'), type: 'jpeg', quality: 88 });
   };
-  if (!process.env.ONLY) await shot('matthew', '<div class="k">matthew.</div>');
+  await shot('matthew', '<div class="k">matthew.</div>');
   for (const [f, title, line, img, pos] of CARDS)
     await shot(f, `<div class="m">matthew.</div><div class="t"><h1>${title}</h1><p>${line}</p></div><img class="pic" src="${uri(img)}" style="object-position:${pos || 'center'}">`);
   await b.close();

@@ -275,8 +275,8 @@ html.is-toy body{overflow:visible}
       {{- page(exps[4]) }}
       {{- toy(toys[4]) }}
       {{- page(exps[5]) }}
-      {%- for e in exps %}{% if loop.index0 > 5 %}{{ page(e, "is-full") }}{% endif %}{% endfor %}
-      {%- for t in toys %}{% if loop.index0 > 7 %}{{ toy(t) }}{% endif %}{% endfor %}
+      {%- for e in exps %}{% if loop.index0 > 5 %}{{ page(e) }}{% endif %}{% endfor %}
+      {%- for t in toys %}{% if loop.index0 > 7 %}{{ toy(t, "is-full") }}{% endif %}{% endfor %}
     </div>
     <p class="pg-end"><span>© 2026 Matthew Luxford</span><a href="#top">↑ Top of page</a></p>
   </div>
