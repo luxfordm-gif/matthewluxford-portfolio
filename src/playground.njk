@@ -83,6 +83,8 @@ footer.terms-footer::before{left:var(--pad);right:var(--pad)}
 @media (min-width:761px){
   .pg-wall{grid-template-columns:repeat(2,minmax(0,1fr))}
   .is-big,.is-wide{grid-column:span 2}
+  .is-full{grid-column:1 / -1}
+  .is-full .pg-media{aspect-ratio:3}
   .is-wide .pg-media{aspect-ratio:2}
   .is-tall{grid-row:span 2}
   .is-tall .pg-media{aspect-ratio:auto;height:100%}
@@ -274,7 +276,7 @@ html.is-toy body{overflow:visible}
       {{- toy(toys[4]) }}
       {{- page(exps[5]) }}
       {%- for e in exps %}{% if loop.index0 > 5 %}{{ page(e) }}{% endif %}{% endfor %}
-      {%- for t in toys %}{% if loop.index0 > 7 %}{{ toy(t) }}{% endif %}{% endfor %}
+      {%- for t in toys %}{% if loop.index0 > 7 %}{{ toy(t, "is-full") }}{% endif %}{% endfor %}
     </div>
     <p class="pg-end"><span>© 2026 Matthew Luxford</span><a href="#top">↑ Top of page</a></p>
   </div>
