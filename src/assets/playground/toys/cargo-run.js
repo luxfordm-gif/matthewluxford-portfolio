@@ -5,11 +5,11 @@ const MARKUP = `
 <img class="cg__poster" src="/assets/playground/cargo-run-still-sm.webp" alt="">
 <p class="cg__wait" role="status">Loading…</p>
 <div class="cg__hud">
-  <div class="cg__track"><b data-cg="progress"></b></div>
+  <div class="cg__route" data-cg="route" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><i data-cg="dot"></i></div>
   <div class="cg__top">
     <div class="cg__load">
       <div class="cg__crates" data-cg="crates" role="img"></div>
-      <div class="cg__meter" data-cg="meter"><span data-cg="meterName">Cargo strain</span><span class="cg__bar"><b data-cg="meterFill"></b></span></div>
+      <div class="cg__meter" data-cg="meter"><span data-cg="meterName">6 crates aboard</span><span class="cg__bar"><b data-cg="meterFill"></b></span></div>
     </div>
     <div class="cg__tools">
       <button type="button" class="cg__ic" data-cg="horn" aria-label="Horn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5v12c-3-3.5-6-4-10-4H9v-4h2c4 0 7-.5 10-4z"/><circle cx="5.5" cy="11" r="3.5"/><path d="M11 13l1 6"/></svg></button>
@@ -20,16 +20,21 @@ const MARKUP = `
   <div class="cg__toast" data-cg="toast" role="status"></div>
   <p class="cg__hint" data-cg="hint"><span class="t-touch">Put your thumb here and push up</span><span class="t-mouse">Arrow keys to drive. Shift to floor it, H for the horn.</span></p>
   <button type="button" class="cg__btn cg__winch" data-cg="winch" hidden>Winch me out</button>
-  <div class="cg__pad" data-cg="pad"><i data-cg="knob"></i></div>
+  <div class="cg__pad" data-cg="pad" aria-hidden="true"><b></b><i data-cg="knob"></i></div>
   <div class="cg__finish" data-cg="finish" role="dialog" aria-label="Run complete" hidden>
-    <div class="cg__card">
-      <img data-cg="photo" alt="Your jeep at the waterfall" width="960" height="720">
-      <h2><span data-cg="score"></span> crates</h2>
-      <p><span data-cg="verdict"></span> <span data-cg="best"></span></p>
+    <img data-cg="photo" alt="Your jeep at the waterfall" width="960" height="720">
+    <div class="cg__result">
+      <h2 data-cg="title">Delivered</h2>
+      <div class="cg__crates" data-cg="load" role="img"></div>
+      <dl class="cg__stats">
+        <div><dt>Crates</dt><dd data-cg="score"></dd></div>
+        <div><dt>Time</dt><dd data-cg="time"></dd></div>
+        <div><dt data-cg="bestName">Your best</dt><dd data-cg="best"></dd></div>
+      </dl>
       <div class="cg__row">
         <button type="button" class="cg__btn" data-cg="again">Drive again</button>
-        <a class="cg__btn cg__btn--ghost" data-cg="save" download="cargo-run.jpg">Save the photo</a>
-        <button type="button" class="cg__btn cg__btn--ghost" data-cg="done">Close</button>
+        <a class="cg__ic" data-cg="save" download="cargo-run.jpg" aria-label="Save the photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a>
+        <button type="button" class="cg__ic" data-cg="done" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
     </div>
   </div>
