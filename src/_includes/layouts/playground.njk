@@ -524,7 +524,7 @@ html.is-menu-open .nav.is-pinned,html.is-menu-open .nav.is-floating{
 
 {% include "partials/terms-footer.njk" %}
 {#- the bar stays hidden while a stage fills the strip under it -#}
-{%- set navHold = "[data-dusk], [data-wall]" %}
+{%- set navHold = "[data-dusk], [data-wall], [data-sl-stage]" %}
 {% include "partials/nav-scroll.njk" %}
 <script>
 (() => {
