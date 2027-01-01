@@ -1,8 +1,8 @@
 /* The Playground's second view: the same tiles (plus stills) on an endless
    wall you drag in any direction. The tiles are moved, never copied, so the
    toys, films and overlay carry on working. Each column wraps on its own, and a
-   screen too big for them gets a second copy of some pictures. Every tile opens
-   the same card first: Open, Play or Watch. */
+   screen too big for them gets a second copy of some pictures. A page opens a card
+   first; a toy or film goes straight to its overlay. */
 (function () {
   var wall = document.querySelector('.pg-wall');
   var views = document.querySelector('.pg-views');
@@ -219,8 +219,8 @@
   var card = peek.querySelector('.pg-peek__card'), pic = card.querySelector('img');
   var say = peek.querySelector('.pg-peek__say'), bg = peek.querySelector('.pg-peek__bg');
   var cross = peek.querySelector('.pg-x');
-  var tile = null, url = '', going = false, closing = false, handing = false;
-  var held = null, ratio = 1, go = peek.querySelector('.pg-peek__go');
+  var tile = null, url = '', going = false, closing = false;
+  var ratio = 1;
   var EASE = 'cubic-bezier(.32,.72,0,1)';
   var px = function (r, round) { return { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: round }; };
   var run = function (el, frames, ms, delay) { return el.animate(frames, { duration: reduced ? 1 : ms, delay: reduced ? 0 : delay || 0, easing: EASE, fill: 'both' }); };
@@ -251,25 +251,18 @@
   });
   function grow(a) {
     if (peek.open) return;
-    track('wall_card', { item: a.dataset.open || slug(a.href) });
-    var live = a.tagName === 'BUTTON'; /* a toy or a film */
+    track('wall_card', { item: slug(a.href) });
     var img = a.querySelector('img');
-    var source = live ? a : wall.querySelector('a.pg-tile[href="' + a.getAttribute('href') + '"]') || a;
-    tile = a; url = a.href || ''; going = closing = handing = false;
+    var source = wall.querySelector('a.pg-tile[href="' + a.getAttribute('href') + '"]') || a;
+    tile = a; url = a.href; going = closing = false;
     stop();
-    pic.hidden = live;
-    if (!live) {
-      pic.src = img.currentSrc || img.src;
-      pic.style.imageRendering = getComputedStyle(img).imageRendering;
-    }
-    say.querySelector('h2').textContent = live ? a.dataset.name : a.getAttribute('aria-label');
+    pic.src = img.currentSrc || img.src;
+    pic.style.imageRendering = getComputedStyle(img).imageRendering;
+    say.querySelector('h2').textContent = a.getAttribute('aria-label');
     say.querySelector('p').textContent = source.dataset.line || '';
-    go.querySelector('span').textContent = !live || a.dataset.open === 'design-feed' ? 'Open' : a.dataset.video ? 'Watch' : 'Play';
     var show = function () {
-      var wh = (a.dataset.ratio || '1/1').split('/');
-      ratio = live ? wh[0] / wh[1] : (pic.naturalWidth || 1) / (pic.naturalHeight || 1);
+      ratio = (pic.naturalWidth || 1) / (pic.naturalHeight || 1);
       var from = a.getBoundingClientRect(), to = rest();
-      if (live) { held = a.querySelector('.pg-media'); card.appendChild(held); }
       peek.showModal();
       peek.focus({ preventScroll: true });
       words(to);
@@ -279,17 +272,16 @@
       run(cross, [{ opacity: 0 }, { opacity: 1 }], 200, 160);
       history.pushState({ peek: true, wall: true }, '');
     };
-    (!live && pic.decode ? pic.decode() : Promise.resolve()).then(show, show);
+    (pic.decode ? pic.decode() : Promise.resolve()).then(show, show);
   }
-  /* shut at once, and give a borrowed tile back */
+  /* shut at once */
   function put() {
-    if (held) { tile.appendChild(held); held = null; }
     if (peek.open) peek.close();
     peek.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
     card.style.translate = say.style.translate = '';
   }
   function shrink() {
-    if (!peek.open || handing || inPeek()) return;
+    if (!peek.open || inPeek()) return;
     going = false; /* Back during Open stays here */
     closing = true;
     var now = card.getBoundingClientRect();
@@ -303,14 +295,6 @@
       tile.focus({ preventScroll: true });
     });
   }
-  /* toys and films get the card too, before the sheet's own listener */
-  wall.addEventListener('click', function (e) {
-    var b = e.target.closest('button.pg-item');
-    if (!on || handing || !b || e.defaultPrevented) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    grow(b);
-  }, true);
   wall.addEventListener('click', function (e) {
     var a = e.target.closest('a.pg-item');
     if (!on || !a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -328,16 +312,7 @@
   peek.addEventListener('cancel', function (e) { e.preventDefault(); dismiss(); });
   addEventListener('popstate', shrink);
   peek.querySelector('.pg-peek__go').addEventListener('click', function () {
-    if (closing || going || handing) return;
-    if (held) { /* Play or Watch: the usual sheet opens over the card */
-      handing = true;
-      history.replaceState({ wall: true }, '', location.pathname + location.search);
-      tile.pgFrom = card;
-      tile.click();
-      tile.pgFrom = null;
-      setTimeout(function () { put(); handing = false; }, 450);
-      return;
-    }
+    if (closing || going) return;
     going = true;
     track('playground_open', { item: slug(url), kind: 'page' });
     /* the page is told not to throw its black loading panel over this */
@@ -360,7 +335,7 @@
   /* tap outside the card, or swipe it down */
   var swipe = null;
   peek.addEventListener('pointerdown', function (e) {
-    if (closing || going || handing || !e.isPrimary || e.target.closest('button')) return;
+    if (closing || going || !e.isPrimary || e.target.closest('button')) return;
     swipe = { x: e.clientX, y: e.clientY, t: e.timeStamp, dy: 0, out: e.target === bg || e.target === peek };
   });
   peek.addEventListener('pointermove', function (e) {
