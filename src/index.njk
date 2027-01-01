@@ -2044,7 +2044,13 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     margin:0 auto;max-width:7em;color:var(--ink);
     font-weight:600;font-size:var(--fs-h1);line-height:1;letter-spacing:-.04em;
   }
-  .beyond__say p+p{margin:1rem auto 0;max-width:18em;color:var(--ink-2);line-height:1.5;text-wrap:balance}
+  .beyond__btn{
+    display:inline-block;margin-top:1.5rem;padding:.9em 1.4em;border-radius:var(--r-pill);
+    background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;
+  }
+  /* phones show their own words; the snake's copy would be read twice */
+  .beyond__sr{display:none}
+  .beyond__say p{margin:1rem auto 0;max-width:18em;color:var(--ink-2);line-height:1.5;text-wrap:balance}
   .beyond__cloud img{
     position:absolute;left:50%;top:50%;width:var(--w);height:auto;
     aspect-ratio:var(--ar,1);object-fit:cover;border-radius:12px;
@@ -2875,11 +2881,12 @@ window.onRealResize = (fn) => {
   <section class="beyond" id="beyond" aria-label="Beyond the screen" data-pref-section="Beyond the screen">
    <!-- phones: a heading in a cloud of photos (the photos are copied in by JS
         from the polaroids below). Screen readers get the paragraph after it -->
-   <div class="beyond__phone" aria-hidden="true">
-     <div class="beyond__cloud"></div>
+   <div class="beyond__phone">
+     <div class="beyond__cloud" aria-hidden="true"></div>
      <div class="beyond__say">
-       <p class="beyond__heading">Beyond the screen.</p>
-       <p>Dad of two, plus Bella the Cavapoo. Early starts at the gym, a road bike I’m still new to, and three barbecues that all get used.</p>
+       <h2 class="beyond__heading">Beyond the screen.</h2>
+       <p>Always moving. <span data-years>{{ years }}</span> years in and still sharpening my craft, usually with two kids, a Cavapoo and a barbecue on the go.</p>
+       <a class="beyond__btn" href="playground.html">See my playground <span aria-hidden="true">→</span></a>
      </div>
    </div>
    <!-- the copy, once: the snake on screen is generated from this -->
