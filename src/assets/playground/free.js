@@ -112,7 +112,10 @@
   }
 
   var shut = document.querySelector('.pg-x--wall');
+  var track = function (name, data) { if (window.gtag) window.gtag('event', name, data || {}); };
+  var slug = function (u) { return String(u).replace(/^.*\/|\.html$/g, ''); };
   function enter(quiet) {
+    if (!quiet) track('wall_open'); /* a tap on the switch, not a return */
     if (!inWall()) history.pushState({ wall: true }, '', location.pathname + location.search);
     set(true, quiet);
     shut.focus({ preventScroll: true });
@@ -248,6 +251,7 @@
   });
   function grow(a) {
     if (peek.open) return;
+    track('wall_card', { item: a.dataset.open || slug(a.href) });
     var live = a.tagName === 'BUTTON'; /* a toy or a film */
     var img = a.querySelector('img');
     var source = live ? a : wall.querySelector('a.pg-tile[href="' + a.getAttribute('href') + '"]') || a;
@@ -335,6 +339,7 @@
       return;
     }
     going = true;
+    track('playground_open', { item: slug(url), kind: 'page' });
     /* the page is told not to throw its black loading panel over this */
     try { sessionStorage.setItem('pt-circle', JSON.stringify({ to: new URL(url).pathname, t: Date.now(), bg: '', img: '' })); } catch (e) {}
     var full = { left: 0, top: 0, width: innerWidth, height: innerHeight };
