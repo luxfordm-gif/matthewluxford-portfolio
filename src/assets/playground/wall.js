@@ -112,7 +112,7 @@
     if (reduced) return { opacity: 0 };
     /* on the wall everything grows out of its tile, phones too */
     if (phone() && !html.classList.contains('is-free')) return { transform: 'translateY(100%)' };
-    var media = from && from.querySelector('.pg-media').getBoundingClientRect();
+    var media = from && (from.pgFrom || from.querySelector('.pg-media')).getBoundingClientRect();
     if (!media || media.bottom < 0 || media.top > innerHeight) return { transform: 'scale(.96)', opacity: 0 };
     var s = stage.getBoundingClientRect(), box = d.getBoundingClientRect(), k = media.width / s.width;
     var x = media.left + media.width / 2 - (box.left + box.width / 2) - k * (s.left + s.width / 2 - (box.left + box.width / 2));
