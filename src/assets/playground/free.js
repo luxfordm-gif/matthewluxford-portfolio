@@ -224,9 +224,24 @@
   var EASE = 'cubic-bezier(.32,.72,0,1)';
   var px = function (r, round) { return { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: round }; };
   var run = function (el, frames, ms, delay) { return el.animate(frames, { duration: reduced ? 1 : ms, delay: reduced ? 0 : delay || 0, easing: EASE, fill: 'both' }); };
-  function rest(r) {
-    var nw = r || ratio, nh = 1;
+  var meter = say.cloneNode(true); /* measures a card's words before they're shown */
+  meter.removeAttribute('id');
+  [].forEach.call(meter.querySelectorAll('[id]'), function (el) { el.removeAttribute('id'); });
+  meter.setAttribute('aria-hidden', 'true');
+  meter.inert = true;
+  peek.appendChild(meter);
+  function wordsHigh(a, width) {
+    var source = wall.querySelector('a.pg-tile[href="' + a.getAttribute('href') + '"]') || a;
+    meter.querySelector('h2').textContent = a.getAttribute('aria-label');
+    meter.querySelector('p').textContent = source.dataset.line || '';
+    meter.style.cssText = 'visibility:hidden;left:0;top:0;width:' + width + 'px';
+    return meter.offsetHeight;
+  }
+  function rest(r, a) {
     var short = innerHeight < 560 && innerWidth > innerHeight;
+    /* a tall picture is trimmed to square, so the card and its words sit in the middle */
+    var nw = r || ratio, nh = 1;
+    if (!short) nw = Math.max(1, nw);
     var maxW = short ? innerWidth * 0.5 : Math.min(innerWidth - 24, 760);
     var maxH = short ? innerHeight - 96 : Math.max(160, innerHeight - 290);
     var w = Math.min(maxW, maxH * nw / nh), h = w * nh / nw;
@@ -234,7 +249,7 @@
       var sw = Math.min(320, innerWidth - w - 72), x = (innerWidth - w - 24 - sw) / 2;
       return { left: x, top: Math.max(76, (innerHeight - h) / 2), width: w, height: h, beside: { left: x + w + 24, width: sw } };
     }
-    return { left: (innerWidth - w) / 2, top: Math.max(76, (innerHeight - h - 150) / 2), width: w, height: h };
+    return { left: (innerWidth - w) / 2, top: Math.max(76, (innerHeight - h - 16 - wordsHigh(a || tile, w)) / 2), width: w, height: h };
   }
   function words(to) {
     var b = to.beside;
@@ -266,15 +281,17 @@
     stop();
     var show = function () {
       ratio = (pic.naturalWidth || 1) / (pic.naturalHeight || 1);
-      var from = a.getBoundingClientRect(), to = rest();
+      var from = a.getBoundingClientRect();
       peek.showModal();
       peek.focus({ preventScroll: true });
+      var to = rest();
       words(to);
       run(bg, [{ opacity: 0 }, { opacity: 1 }], 320);
       run(card, [px(from, '20px'), px(to, '20px')], 420);
       run(say, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 260, 240);
       run(cross, [{ opacity: 0 }, { opacity: 1 }], 200, 160);
       history.pushState({ peek: true, wall: true }, '');
+      nudge();
     };
     (pic.decode ? pic.decode() : Promise.resolve()).then(show, show);
   }
@@ -354,7 +371,7 @@
     var a = neighbour(d), img = a.querySelector('img');
     if (otherPic.getAttribute('src') !== (img.currentSrc || img.src)) otherPic.src = img.currentSrc || img.src;
     otherPic.style.imageRendering = getComputedStyle(img).imageRendering;
-    Object.assign(other.style, px(rest(ratioOf(a)), '20px'));
+    Object.assign(other.style, px(rest(ratioOf(a), a), '20px'));
     other.hidden = false;
     return a;
   }
@@ -386,6 +403,30 @@
       if (commit) say.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduced ? 1 : 200 });
     };
     anim.finished.then(function () { if (landing) landing(); }, function () {});
+  }
+  /* the first card of a visit leans aside, the next one peeking in, to say it swipes */
+  function nudge() {
+    try {
+      if (reduced || sessionStorage.getItem('swipe-hinted')) return;
+    } catch (e) { return; }
+    var moves = [], end = function () {
+      if (landing !== end) return;
+      landing = null;
+      moves.forEach(function (x) { x.cancel(); });
+      other.hidden = true;
+    };
+    var timer = setTimeout(function () {
+      if (!peek.open || closing || going || swipe || landing !== wait) return;
+      landing = end;
+      try { sessionStorage.setItem('swipe-hinted', '1'); } catch (e) {}
+      beside(1);
+      var opts = { duration: 1000, easing: 'ease-in-out' };
+      var lean = function (at) { return [{ translate: at + 'px 0' }, { translate: at - 56 + 'px 0', offset: 0.35 }, { translate: at - 56 + 'px 0', offset: 0.55 }, { translate: at + 'px 0' }]; };
+      moves = [card.animate(lean(0), opts), other.animate(lean(innerWidth), opts)];
+      moves[0].finished.then(end, function () {});
+    }, 650);
+    var wait = function () { landing = null; clearTimeout(timer); };
+    landing = wait;
   }
   addEventListener('keydown', function (e) {
     var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];

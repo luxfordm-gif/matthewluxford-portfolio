@@ -3675,6 +3675,7 @@ window.onRealResize = (fn) => {
         run(big, [boxOf(r), boxOf(rest())], 420);
         run(cross, [{ opacity: 0 }, { opacity: 1 }], 200);
         history.pushState({ photo: true }, "");
+        nudge();
         if (typeof gtag === "function") gtag("event", "photo_open", { item: big.src.replace(/^.*\/|\.webp$/g, "") });
       };
       (big.decode ? big.decode() : Promise.resolve()).then(show, show);
@@ -3737,6 +3738,29 @@ window.onRealResize = (fn) => {
         side.hidden = true;
       };
       a.finished.then(() => landing && landing(), () => {});
+    };
+    // the first overlay of a visit leans aside, the next photo peeking in, to say it swipes
+    const nudge = () => {
+      try { if (reduce || sessionStorage.getItem("swipe-hinted")) return; } catch (e) { return; }
+      let moves = [];
+      const end = () => {
+        if (landing !== end) return;
+        landing = null;
+        moves.forEach((m) => m.cancel());
+        side.hidden = true;
+      };
+      const wait = () => { landing = null; clearTimeout(timer); };
+      const timer = setTimeout(() => {
+        if (!peek.open || closing || swipe || landing !== wait) return;
+        landing = end;
+        try { sessionStorage.setItem("swipe-hinted", "1"); } catch (e) {}
+        beside(1);
+        const lean = (at) => [{ translate: at + "px 0" }, { translate: at - 56 + "px 0", offset: 0.35 }, { translate: at - 56 + "px 0", offset: 0.55 }, { translate: at + "px 0" }];
+        const opts = { duration: 1000, easing: "ease-in-out" };
+        moves = [big.animate(lean(0), opts), side.animate(lean(innerWidth), opts)];
+        moves[0].finished.then(end, () => {});
+      }, 650);
+      landing = wait;
     };
     addEventListener("keydown", (e) => {
       const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
