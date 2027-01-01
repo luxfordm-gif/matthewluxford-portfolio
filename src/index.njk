@@ -4188,7 +4188,7 @@ window.onRealResize = (fn) => {
       a.querySelector("b").textContent = c.dataset.year;
       a.querySelector("b").style.fontWeight = "inherit";
       a.addEventListener("click", () => {
-        if (typeof gtag === "function") gtag("event", "case_study_view", { project: a.getAttribute("href").replace(/\\.html$/, "") });
+        if (typeof gtag === "function") gtag("event", "case_study_view", { project: a.getAttribute("href").replace(/\.html$/, "") });
       });
       a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(i, e); });
       listEl.appendChild(li);
