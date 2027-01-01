@@ -2021,20 +2021,22 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   .beyond__pol[data-depth="far"]{--b:.25px}
   .beyond__pol figcaption{font-size:1rem;bottom:5px}
 }
-/* phones: the snake was hard to read, so a plain heading and a few lines in
-   the middle of a ring of the photos, which turns slowly and can be swiped
-   round (JS places each one) */
+/* phones: the snake was hard to read, so a plain heading and a few lines
+   inside a tilted ring of the photos: small and faded as they pass behind the
+   words, big as they swing round the front. It turns by itself and can be
+   swiped (JS places each one) */
 .beyond__phone{display:none}
 @media (max-width:760px){
   .beyond{height:auto}
   .beyond__frame{display:none}
   .beyond__phone{
     display:grid;place-items:center;position:relative;overflow:hidden;
-    min-height:max(100svh,720px);
+    /* room under the words for the front of the ring */
+    min-height:max(100svh,720px);padding-bottom:130px;
     /* sideways is ours (spin the ring), up and down still scrolls the page */
     touch-action:pan-y;user-select:none;-webkit-user-select:none;
   }
-  .beyond__cloud{position:absolute;inset:0}
+  .beyond__cloud{position:absolute;inset:0;z-index:0}
   .beyond__say{position:relative;z-index:1;text-align:center;padding:0 var(--pad)}
   .beyond__heading{
     margin:0 auto;max-width:7em;color:var(--ink);
@@ -2044,9 +2046,10 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   .beyond__cloud img{
     position:absolute;left:50%;top:50%;width:var(--w);height:auto;
     aspect-ratio:var(--ar,1);object-fit:cover;border-radius:12px;
-    filter:blur(var(--b,0px));will-change:transform;opacity:0;
+    will-change:transform;opacity:0;transition:filter .5s;
     -webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none;
   }
+  .beyond__cloud img.is-far{filter:blur(2px)}
 }
 @media (prefers-reduced-motion:reduce){
   .beyond{height:auto}
@@ -3567,41 +3570,43 @@ window.onRealResize = (fn) => {
       }
       path.setAttribute("d", d);
     };
-    // phones: the ring of photos. Size and depth per photo, in the order of
-    // the polaroids; --z is its opacity once it has arrived
+    // phones: the ring of photos, each polaroid twice (opposite sides) so the
+    // ring is full
     const phone = window.matchMedia("(max-width:760px)");
     const ring = beyond.querySelector(".beyond__phone");
     const cloud = beyond.querySelector(".beyond__cloud");
     const say = beyond.querySelector(".beyond__say");
-    const shots = [
-      "--w:33%;--ar:4/5", "--w:27%;--ar:4/3;--z:.6;--b:1px", "--w:31%;--ar:4/5", "--w:28%;--z:.65;--b:1px",
-      "--w:31%", "--w:35%;--ar:4/3", "--w:30%", "--w:33%;--ar:4/5",
-    ].slice(0, pols.length).map((style, i) => {
-      const img = pols[i].querySelector("img").cloneNode();
+    const shapes = ["--w:24%;--ar:4/5", "--w:27%;--ar:4/3", "--w:23%;--ar:4/5", "--w:26%",
+                    "--w:25%", "--w:28%;--ar:4/3", "--w:24%", "--w:26%;--ar:4/5"];
+    const shots = [...pols, ...pols].map((pol, i) => {
+      const img = pol.querySelector("img").cloneNode();
       img.alt = "";
       img.draggable = false;
-      img.style.cssText = style;
+      img.style.cssText = shapes[i % shapes.length];
       cloud.appendChild(img);
-      return { img, z: parseFloat(img.style.getPropertyValue("--z")) || 1, tilt: i % 2 ? 4 : -4 };
+      return img;
     });
-    const IDLE_SPIN = 0.00006; // radians a ms: a turn in about 100 seconds
-    let angle = -2.2, spin = 0, arrived = reduce ? 1 : 0, seen = false, drag = null, ringRaf = 0, ringT = 0;
+    const IDLE_SPIN = -0.00026; // radians a ms: a turn in about 24 seconds
+    let angle = 1.4, spin = 0, arrived = reduce ? 1 : 0, seen = false, drag = null, ringRaf = 0, ringT = 0;
+    // the ring's middle sits a little below the words', so the back of it runs
+    // behind the heading and the front clear under the last line
+    const ringY = () => say.offsetTop + say.offsetHeight / 2 + 70 - ring.clientHeight / 2;
     const place = () => {
-      const w = ring.clientWidth, h = ring.clientHeight;
-      // wide enough that the photos at the sides pass beside the words, half
-      // off the screen; squarer than an ellipse for the same reason
-      const rx = Math.max(w * 0.52, 200), ry = h / 2 - 82;
-      // the ring is centred on the words themselves
-      const cy = say.offsetTop + say.offsetHeight / 2 - h / 2;
+      const w = ring.clientWidth;
+      const rx = w * 0.52, ry = say.offsetHeight / 2 + 80, cy = ringY();
       const e = 1 - Math.pow(1 - arrived, 3); // they fly in from outside
-      shots.forEach(({ img, z, tilt }, i) => {
+      const lean = Math.max(-10, Math.min(10, spin * 3000)); // into a swipe
+      shots.forEach((img, i) => {
         const a = angle + (i / shots.length) * 2 * Math.PI - (1 - e) * 1.2;
-        const sin = Math.sin(a), out = 1 + (1 - e) * 0.6;
-        const x = Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), 0.7) * rx * out, y = cy + Math.sign(sin) * Math.pow(Math.abs(sin), 0.7) * ry * out;
-        // a swipe leans them into the turn
-        const lean = Math.max(-12, Math.min(12, spin * 5000));
-        img.style.opacity = (e * z).toFixed(3);
-        img.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(tilt + lean).toFixed(2)}deg) scale(${(0.6 + 0.4 * e).toFixed(3)})`;
+        const near = (Math.sin(a) + 1) / 2; // 0 at the back, 1 at the front
+        const out = 1 + (1 - e) * 0.6;
+        // a little up and down per photo, so it isn't a perfect hoop
+        const x = Math.cos(a) * rx * out, y = cy + Math.sin(a) * ry * out + ((i * 37) % 7 - 3) * 6;
+        const size = (0.6 + 0.6 * near) * (0.6 + 0.4 * e);
+        img.style.opacity = (e * (0.3 + 0.7 * Math.min(1, near * 1.5))).toFixed(3);
+        img.style.zIndex = Math.round(near * 100);
+        img.classList.toggle("is-far", near < 0.25);
+        img.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${lean.toFixed(2)}deg) scale(${size.toFixed(3)})`;
       });
     };
     const turn = (t) => {
@@ -3620,8 +3625,8 @@ window.onRealResize = (fn) => {
     // swipe: the photos under the finger go the way it goes, so the direction
     // flips between the top half of the ring and the bottom half
     ring.addEventListener("pointerdown", (e) => {
-      const r = say.getBoundingClientRect();
-      drag = { x: e.clientX, t: e.timeStamp, way: e.clientY < r.top + r.height / 2 ? 1 : -1 };
+      const r = ring.getBoundingClientRect();
+      drag = { x: e.clientX, t: e.timeStamp, way: e.clientY < r.top + r.height / 2 + ringY() ? 1 : -1 };
       spin = 0;
     });
     ring.addEventListener("pointermove", (e) => {
