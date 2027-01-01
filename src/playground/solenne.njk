@@ -228,6 +228,12 @@ html:has(.sl-dlg[open]){overflow:hidden}
 .sl-peek{position:absolute;z-index:2;left:50%;transform:translate(-50%,-100%);margin-top:-6px;min-height:44px;padding:0 1.1rem;border:0;border-radius:var(--r-pill);background:#f4ecdd;color:#0a0c11;font:500 var(--fs-sm) Switzer,Inter,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 6px 20px rgba(4,8,16,.4)}  /* fixed */
 .sl-peek[hidden]{display:none}
 .sl-cap--open{color:#fff;text-shadow:0 0 3px rgba(6,16,34,.55),0 2px 26px rgba(6,16,34,.85),0 0 60px rgba(6,16,34,.6)}  /* fixed */
+/* fill the screen when the phone's browser bar hides, and keep the date and switch above it when it shows */
+.sl-stage{height:100lvh}
+.sl-date,.sl-tod{bottom:calc(100lvh - 100dvh + max(1.25rem,env(safe-area-inset-bottom)))}
+/* the opening line is white over the sea, dark once it sits against the sky */
+.sl-cap--open{transition:opacity .6s cubic-bezier(.32,.72,0,1),transform .6s cubic-bezier(.32,.72,0,1),color .3s,text-shadow .3s}
+.sl-stage:not(.is-low) .sl-cap--open{color:#10202c;text-shadow:none}  /* fixed */
 </style>
 <noscript><style>.sl-run{height:auto}.sl-stage{position:relative}.sl-rise{opacity:1;transform:none}.sl-date,.sl-open,.sl-step,.sl-all,.sl-form .sl-btn{display:none}</style></noscript>
 {% endblock %}
@@ -409,6 +415,7 @@ html:has(.sl-dlg[open]){overflow:hidden}
   function read(){
     var off=Math.max(0,stage.getBoundingClientRect().top);
     cv.style.transform=pic.style.transform=off?'translateY(-'+off+'px)':'';
+    stage.classList.toggle('is-low',off>stage.offsetHeight*.3);
     var r=run.getBoundingClientRect(),len=r.height-stage.offsetHeight;
     var p=len>0?Math.min(1,Math.max(0,-r.top/len)):0;
     aim=Math.min(1,p/.94);
