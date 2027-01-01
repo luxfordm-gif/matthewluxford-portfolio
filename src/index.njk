@@ -1801,7 +1801,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   user-select:none;
 }
 .lux-large-footer__status{
-  display:flex;gap:clamp(1.5rem,4vw,3rem);align-items:center;
+  display:flex;flex-wrap:wrap;gap:var(--g-1) .35em;align-items:center;
   font-size:var(--fs-md);color:var(--ink-2);
 }
 .lux-large-footer__giant-row{
@@ -1848,8 +1848,8 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     margin-bottom:clamp(2rem,5vw,3rem);
   }
   .lux-large-footer__right{align-items:flex-start;gap:clamp(1.25rem,3vw,1.75rem)}
-  .lux-large-footer__sig{transform:rotate(-3deg) translateX(0)}
-  .lux-large-footer__status{flex-wrap:wrap;gap:.85rem var(--g-5)}
+  .lux-large-footer__sig{transform:rotate(-3deg) translateX(0);margin-top:var(--g-6)}
+  .lux-large-footer__status{gap:var(--g-1) .35em}
   /* copyright + built-with sit close together, centered on mobile */
   .lux-large-footer__bottom{
     justify-content:center;
@@ -4391,20 +4391,6 @@ window.onRealResize = (fn) => {
     v.preload = "auto";
     v.play().catch(() => {});
   });
-
-  // live clock
-  const clock = document.getElementById("clock");
-  if (clock) {
-    const tick = () => {
-      const d = new Date();
-      const h = d.getHours() % 12 || 12;
-      const m = String(d.getMinutes()).padStart(2,"0");
-      const s = String(d.getSeconds()).padStart(2,"0");
-      const ap = d.getHours() >= 12 ? "PM" : "AM";
-      clock.textContent = `${h}:${m}:${s} ${ap}`;
-    };
-    tick(); setInterval(tick, 1000);
-  }
 
   // Phones: while the hero's on screen and left alone (no scroll or touch
   // for a few seconds), a random card gives a little wiggle every few
