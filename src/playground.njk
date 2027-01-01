@@ -109,12 +109,14 @@ footer.terms-footer::before{left:var(--pad);right:var(--pad)}
 .pg-media video.is-on{opacity:1}
 /* a dithered still stays crisp when it's scaled up */
 @media (min-resolution:1.5dppx){.pg-media img.is-pixel{image-rendering:pixelated}}
-/* stacked on a phone: each tile comes up a little small and grows to size as it
-   scrolls into view, driven by the scroll itself (after andreas.vision). It
-   grows from its top edge, so the gap above stays put */
-@media (max-width:760px) and (prefers-reduced-motion:no-preference){
+/* each tile comes up a little small and grows to size as it scrolls into
+   view, driven by the scroll itself (after andreas.vision). It grows from its
+   top edge, so the gap above stays put */
+@media (prefers-reduced-motion:no-preference){
   @supports (animation-timeline:view()){
-    .pg-wall:not(.is-free) .pg-item{transform-origin:50% 0;animation:pg-settle linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
+    /* side by side, tiles of different heights grow together: a set distance */
+    .pg-wall:not(.is-free) .pg-item{transform-origin:50% 0;animation:pg-settle linear both;animation-timeline:view();animation-range:entry 0px entry 320px}
+    @media (max-width:760px){ .pg-wall:not(.is-free) .pg-item{animation-range:entry 0% cover 45%} }
   }
 }
 @media (max-width:760px){ .pg-wall:not(.is-free){gap:calc(var(--g-2) + 6px)} }
@@ -208,7 +210,7 @@ html.is-toy body{overflow:visible}
 .pg-views button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 html.is-free,html.is-free body{overflow:hidden}
 /* the wall has the whole screen: no nav, no switch, just a way out */
-html.is-free .nav,html.is-free .pg-views{display:none}
+html.is-free .nav{display:none}
 .pg-x{position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;z-index:61;width:48px;height:48px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pg-x[hidden]{display:none}
 .pg-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -233,7 +235,7 @@ html.is-free .nav,html.is-free .pg-views{display:none}
 .pg-wall.is-free button.pg-item,.pg-wall.is-free a.pg-item{cursor:inherit}
 .pg-wall.is-free .pg-media{aspect-ratio:auto;width:100%;height:100%;border-radius:var(--r-lg)}
 .pg-wall.is-free button .pg-toy{pointer-events:none} /* a tap opens it; Dot, in place, takes the poke */
-html.is-menu-open .pg-views,html.is-toy .pg-x--wall{display:none}
+html.is-menu-open .pg-views,html.is-toy .pg-views{display:none}
 @media (prefers-reduced-motion: reduce){
   .pg-views::before{transition:none}
   .pg-item.is-wait{transform:none}
@@ -369,7 +371,6 @@ html.is-menu-open .pg-views,html.is-toy .pg-x--wall{display:none}
 .pg-wall .pg-play,.pg-wall .pg-film,.pg-count{display:none}
 </style></noscript>
 
-<button type="button" class="pg-x pg-x--wall" aria-label="Close the wall" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <dialog class="pg-peek" aria-labelledby="pg-peek-name" tabindex="-1">
   <div class="pg-peek__bg"></div>
   <div class="pg-peek__card"><img alt="" draggable="false" /></div>
