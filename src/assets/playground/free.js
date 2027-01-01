@@ -220,13 +220,28 @@
   var say = peek.querySelector('.pg-peek__say'), bg = peek.querySelector('.pg-peek__bg');
   var cross = peek.querySelector('.pg-x');
   var tile = null, url = '', going = false, closing = false;
-  var ratio = 1;
+  var ratio = 1, landing = null;
   var EASE = 'cubic-bezier(.32,.72,0,1)';
   var px = function (r, round) { return { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: round }; };
   var run = function (el, frames, ms, delay) { return el.animate(frames, { duration: reduced ? 1 : ms, delay: reduced ? 0 : delay || 0, easing: EASE, fill: 'both' }); };
-  function rest() {
-    var nw = ratio, nh = 1;
+  var meter = say.cloneNode(true); /* measures a card's words before they're shown */
+  meter.removeAttribute('id');
+  [].forEach.call(meter.querySelectorAll('[id]'), function (el) { el.removeAttribute('id'); });
+  meter.setAttribute('aria-hidden', 'true');
+  meter.inert = true;
+  peek.appendChild(meter);
+  function wordsHigh(a, width) {
+    var source = wall.querySelector('a.pg-tile[href="' + a.getAttribute('href') + '"]') || a;
+    meter.querySelector('h2').textContent = a.getAttribute('aria-label');
+    meter.querySelector('p').textContent = source.dataset.line || '';
+    meter.style.cssText = 'visibility:hidden;left:0;top:0;width:' + width + 'px';
+    return meter.offsetHeight;
+  }
+  function rest(r, a) {
     var short = innerHeight < 560 && innerWidth > innerHeight;
+    /* a tall picture is trimmed to square, so the card and its words sit in the middle */
+    var nw = r || ratio, nh = 1;
+    if (!short) nw = Math.max(1, nw);
     var maxW = short ? innerWidth * 0.5 : Math.min(innerWidth - 24, 760);
     var maxH = short ? innerHeight - 96 : Math.max(160, innerHeight - 290);
     var w = Math.min(maxW, maxH * nw / nh), h = w * nh / nw;
@@ -234,7 +249,7 @@
       var sw = Math.min(320, innerWidth - w - 72), x = (innerWidth - w - 24 - sw) / 2;
       return { left: x, top: Math.max(76, (innerHeight - h) / 2), width: w, height: h, beside: { left: x + w + 24, width: sw } };
     }
-    return { left: (innerWidth - w) / 2, top: Math.max(76, (innerHeight - h - 150) / 2), width: w, height: h };
+    return { left: (innerWidth - w) / 2, top: Math.max(76, (innerHeight - h - 16 - wordsHigh(a || tile, w)) / 2), width: w, height: h };
   }
   function words(to) {
     var b = to.beside;
@@ -249,28 +264,34 @@
     Object.assign(card.style, px(to, '20px'));
     words(to);
   });
-  function grow(a) {
-    if (peek.open) return;
-    track('wall_card', { item: slug(a.href) });
+  function fill(a) {
     var img = a.querySelector('img');
     var source = wall.querySelector('a.pg-tile[href="' + a.getAttribute('href') + '"]') || a;
-    tile = a; url = a.href; going = closing = false;
-    stop();
+    tile = a; url = a.href;
     pic.src = img.currentSrc || img.src;
     pic.style.imageRendering = getComputedStyle(img).imageRendering;
     say.querySelector('h2').textContent = a.getAttribute('aria-label');
     say.querySelector('p').textContent = source.dataset.line || '';
+  }
+  function grow(a) {
+    if (peek.open) return;
+    track('wall_card', { item: slug(a.href) });
+    fill(a);
+    going = closing = false;
+    stop();
     var show = function () {
       ratio = (pic.naturalWidth || 1) / (pic.naturalHeight || 1);
-      var from = a.getBoundingClientRect(), to = rest();
+      var from = a.getBoundingClientRect();
       peek.showModal();
       peek.focus({ preventScroll: true });
+      var to = rest();
       words(to);
       run(bg, [{ opacity: 0 }, { opacity: 1 }], 320);
       run(card, [px(from, '20px'), px(to, '20px')], 420);
       run(say, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 260, 240);
       run(cross, [{ opacity: 0 }, { opacity: 1 }], 200, 160);
       history.pushState({ peek: true, wall: true }, '');
+      nudge();
     };
     (pic.decode ? pic.decode() : Promise.resolve()).then(show, show);
   }
@@ -278,11 +299,13 @@
   function put() {
     if (peek.open) peek.close();
     peek.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
-    card.style.translate = say.style.translate = '';
+    card.style.translate = say.style.translate = say.style.opacity = '';
+    other.hidden = true;
   }
   function shrink() {
     if (!peek.open || inPeek()) return;
     going = false; /* Back during Open stays here */
+    if (landing) landing();
     closing = true;
     var now = card.getBoundingClientRect();
     card.style.translate = say.style.translate = '';
@@ -313,6 +336,7 @@
   addEventListener('popstate', shrink);
   peek.querySelector('.pg-peek__go').addEventListener('click', function () {
     if (closing || going) return;
+    if (landing) landing();
     going = true;
     track('playground_open', { item: slug(url), kind: 'page' });
     /* the page is told not to throw its black loading panel over this */
@@ -332,21 +356,119 @@
     put();
   });
 
+  /* sideways steps through the pictures: the next card rides in beside this one */
+  var other = card.cloneNode(true), otherPic = other.querySelector('img');
+  other.hidden = true;
+  card.parentNode.insertBefore(other, say);
+  var pictures = mixed.filter(function (el) { return el.tagName === 'A'; });
+  var src = function (a) { return a.querySelector('img').getAttribute('src'); };
+  function neighbour(d) {
+    var i = pictures.findIndex(function (a) { return src(a) === src(tile); });
+    return pictures[mod(i + d, pictures.length)];
+  }
+  function ratioOf(a) { var i = a.querySelector('img'); return i.naturalWidth ? i.naturalWidth / i.naturalHeight : 1.6; }
+  function beside(d) {
+    var a = neighbour(d), img = a.querySelector('img');
+    if (otherPic.getAttribute('src') !== (img.currentSrc || img.src)) otherPic.src = img.currentSrc || img.src;
+    otherPic.style.imageRendering = getComputedStyle(img).imageRendering;
+    Object.assign(other.style, px(rest(ratioOf(a), a), '20px'));
+    other.hidden = false;
+    return a;
+  }
+  function slide(dx, d, commit) {
+    var a = beside(d), w = innerWidth, end = commit ? -d * w : 0;
+    var from = say.style.opacity || 1;
+    var anim = run(card, [{ translate: dx + 'px 0' }, { translate: end + 'px 0' }], 300);
+    run(other, [{ translate: dx + d * w + 'px 0' }, { translate: end + d * w + 'px 0' }], 300);
+    var fade = run(say, [{ opacity: from }, { opacity: commit ? 0 : 1 }], 140);
+    card.style.translate = other.style.translate = say.style.opacity = '';
+    landing = function () {
+      landing = null;
+      fade.cancel();
+      card.getAnimations().forEach(function (x) { x.cancel(); });
+      other.getAnimations().forEach(function (x) { x.cancel(); });
+      if (commit) {
+        fill(a);
+        ratio = ratioOf(a);
+        track('wall_card', { item: slug(url) });
+        /* the wall moves behind it, so it closes into a tile in the middle */
+        var r = a.getBoundingClientRect();
+        ox += vw / 2 - (r.left + r.width / 2); oy += vh / 2 - (r.top + r.height / 2);
+        place();
+      }
+      var to = rest();
+      Object.assign(card.style, px(to, '20px'));
+      words(to);
+      other.hidden = true;
+      if (commit) say.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduced ? 1 : 200 });
+    };
+    anim.finished.then(function () { if (landing) landing(); }, function () {});
+  }
+  /* the first card of a visit leans aside, the next one peeking in, to say it swipes */
+  function nudge() {
+    try {
+      if (reduced || sessionStorage.getItem('swipe-hinted')) return;
+    } catch (e) { return; }
+    var moves = [], end = function () {
+      if (landing !== end) return;
+      landing = null;
+      moves.forEach(function (x) { x.cancel(); });
+      other.hidden = true;
+    };
+    var timer = setTimeout(function () {
+      if (!peek.open || closing || going || swipe || landing !== wait) return;
+      landing = end;
+      try { sessionStorage.setItem('swipe-hinted', '1'); } catch (e) {}
+      beside(1);
+      var opts = { duration: 1000, easing: 'ease-in-out' };
+      var lean = function (at) { return [{ translate: at + 'px 0' }, { translate: at - 56 + 'px 0', offset: 0.35 }, { translate: at - 56 + 'px 0', offset: 0.55 }, { translate: at + 'px 0' }]; };
+      moves = [card.animate(lean(0), opts), other.animate(lean(innerWidth), opts)];
+      moves[0].finished.then(end, function () {});
+    }, 650);
+    var wait = function () { landing = null; clearTimeout(timer); };
+    landing = wait;
+  }
+  addEventListener('keydown', function (e) {
+    var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!d || !peek.open || closing || going) return;
+    e.preventDefault();
+    if (landing) landing();
+    slide(0, d, true);
+  });
+
   /* tap outside the card, or swipe it down */
   var swipe = null;
   peek.addEventListener('pointerdown', function (e) {
     if (closing || going || !e.isPrimary || e.target.closest('button')) return;
-    swipe = { x: e.clientX, y: e.clientY, t: e.timeStamp, dy: 0, out: e.target === bg || e.target === peek };
+    if (landing) landing();
+    swipe = { x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, dy: 0, axis: '', out: e.target === bg || e.target === peek };
   });
   peek.addEventListener('pointermove', function (e) {
     if (!swipe || (e.pointerType === 'mouse' && !e.buttons)) return;
-    swipe.dy = Math.max(0, e.clientY - swipe.y);
-    card.style.translate = say.style.translate = '0 ' + swipe.dy + 'px';
+    var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    if (!swipe.axis && Math.hypot(dx, dy) >= 8) swipe.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (swipe.axis === 'y') {
+      swipe.dy = Math.max(0, dy);
+      card.style.translate = say.style.translate = '0 ' + swipe.dy + 'px';
+    } else if (swipe.axis === 'x') {
+      var d = dx < 0 ? 1 : -1;
+      swipe.dx = dx;
+      beside(d);
+      card.style.translate = dx + 'px 0';
+      other.style.translate = dx + d * innerWidth + 'px 0';
+      /* the opening animation still holds the words, so let go of it first */
+      say.getAnimations().forEach(function (x) { x.cancel(); });
+      say.style.opacity = Math.max(0, 1 - Math.abs(dx) / (innerWidth * 0.2));
+    }
   });
   function release(e) {
     if (!swipe) return;
     var s = swipe, still = Math.hypot(e.clientX - s.x, e.clientY - s.y) < 8;
     swipe = null;
+    if (s.axis === 'x') {
+      var far = Math.abs(s.dx);
+      return slide(s.dx, s.dx < 0 ? 1 : -1, e.type === 'pointerup' && (far > innerWidth * 0.25 || (far > 30 && far / (e.timeStamp - s.t) > 0.4)));
+    }
     if (e.type === 'pointerup' && (s.dy > 90 || (s.dy > 30 && s.dy / (e.timeStamp - s.t) > 0.4) || (still && s.out))) return dismiss();
     if (!s.dy) return;
     card.style.translate = say.style.translate = '';
