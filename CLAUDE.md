@@ -212,7 +212,9 @@ Production is case-sensitive (Linux). macOS dev is case-insensitive, so a path t
 
 ## GA tracking
 
-`gtag` fires a `case_study_view` event on any click of `a.proj[href]`. New work cards must be `<a>` tags (not `<div>`) and have a real `href` for the click to track. The `.is-soon` class adds a "Coming soon" badge but does not remove tracking — cards stay clickable.
+`gtag` fires a `case_study_view` event on any click of `a.proj[href]`. New work cards must be `<a>` tags (not `<div>`) and have a real `href` for the click to track. The `.is-soon` class adds a "Coming soon" badge but does not remove tracking — cards stay clickable. The homepage list rows fire it too, with the same name (no `.html`).
+
+Other events (1 Jan 2027): `contact_click` (`method`), `playground_button`, `testimonials_expand`, `cv_download`, and `playground_open` (`item`, `kind`: page, toy or film). The delegated ones are in `partials/head-meta.njk`; never send an email address or a name. When testing, block `googletagmanager.com` and read `dataLayer`, so test taps don't reach the reports.
 
 ## Shared CSS blocks (drift guardrail)
 
