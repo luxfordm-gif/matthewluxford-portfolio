@@ -279,7 +279,7 @@ html.is-toy body{overflow:visible}
       {%- for e in exps %}{% if loop.index0 > 5 %}{{ page(e) }}{% endif %}{% endfor %}
       {%- for t in toys %}{% if loop.index0 > 8 %}{{ toy(t) }}{% endif %}{% endfor %}
     </div>
-    <p class="pg-end"><span>© 2026 Matthew Luxford</span><a href="#top">↑ Top of page</a></p>
+    <p class="pg-end">{% include "partials/copyright.njk" %}<a href="#top">↑ Top of page</a></p>
   </div>
 </div>
 

@@ -1801,7 +1801,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   user-select:none;
 }
 .lux-large-footer__status{
-  display:flex;gap:clamp(1.5rem,4vw,3rem);align-items:center;
+  display:flex;flex-wrap:wrap;gap:var(--g-1) .35em;align-items:center;
   font-size:var(--fs-md);color:var(--ink-2);
 }
 .lux-large-footer__giant-row{
@@ -1848,8 +1848,8 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     margin-bottom:clamp(2rem,5vw,3rem);
   }
   .lux-large-footer__right{align-items:flex-start;gap:clamp(1.25rem,3vw,1.75rem)}
-  .lux-large-footer__sig{transform:rotate(-3deg) translateX(0)}
-  .lux-large-footer__status{flex-wrap:wrap;gap:.85rem var(--g-5)}
+  .lux-large-footer__sig{transform:rotate(-3deg) translateX(0);margin-top:var(--g-6)}
+  .lux-large-footer__status{gap:var(--g-1) .35em}
   /* copyright + built-with sit close together, centered on mobile */
   .lux-large-footer__bottom{
     justify-content:center;
@@ -2033,7 +2033,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   .beyond__phone{
     display:grid;place-items:center;position:relative;overflow:hidden;
     /* room under the words for the front of the ring */
-    min-height:max(100svh,720px);padding-bottom:130px;
+    min-height:max(100svh,720px);padding-bottom:180px;
     /* sideways is ours (spin the ring), up and down still scrolls the page */
     touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;
   }
@@ -2046,7 +2046,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   .beyond__btn{
     display:inline-block;margin-top:1.5rem;padding:.9em 1.4em;border-radius:var(--r-pill);
     background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;
-  }
+  ;display:inline-flex;align-items:center;justify-content:center;gap:.5rem}
   /* phones show their own words; the snake's copy would be read twice */
   .beyond__sr{display:none}
   .beyond__say p{margin:1rem auto 0;max-width:18em;color:var(--ink-2);line-height:1.5;text-wrap:balance}
@@ -2067,7 +2067,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
 /* a phone on its side: the words at the top, so they and the button fit the
    screen, and the front of the ring below them */
 @media (max-width:760px) and (max-height:500px){
-  .beyond__phone{min-height:0;align-content:start;padding:1.5rem 0 250px}
+  .beyond__phone{min-height:0;align-content:start;padding:1.5rem 0 240px}
   .beyond__say p{max-width:30em}
   .beyond__btn{margin-top:1rem}
 }
@@ -2323,7 +2323,7 @@ window.onRealResize = (fn) => {
           <span class="mc-watching">currently watching</span>
           <span class="mc-title">Revolutionize Your Workflows with AI</span>
           <span class="mc-by">MasterClass series</span>
-          <span class="pill">Watch &nbsp;<span aria-hidden="true">↗</span></span>
+          <span class="pill">Watch &nbsp;<span aria-hidden="true">{% include "partials/arrow.njk" %}</span></span>
         </div>
       </a>
       <a class="fcard fcard--5" href="https://www.youtube.com/watch?v=pAgnJDJN4VA" target="_blank" rel="noopener">
@@ -2627,7 +2627,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">EP</span>Elf Post <small>Side project</small></span>
           <h3 class="deck__name">24 nights of elf ideas, sorted</h3>
           <p class="deck__blurb">My wife’s idea, built into an app. Plan the whole of December in one go, then it tells you what to do tonight.</p>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/elf-post/thumb-wall.webp" data-wide="assets/elf-post/thumb-wall-wide.webp" srcset="assets/elf-post/thumb-wall-sm.webp 600w, assets/elf-post/thumb-wall.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="Elf Post’s sleigh scene and two screens from the app" loading="eager" />
@@ -2639,7 +2639,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">PG</span>Playground <small>Experiments</small></span>
           <h3 class="deck__name">Things I made just to see them move</h3>
           <p class="deck__blurb">Christmas scenes, games and small toys, all built in the browser. Have a poke about.</p>
-          <span class="deck__cta">Come and play <span>›</span></span>
+          <span class="deck__cta">Come and play <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media" style="background:#1524d6">
           <img src="assets/playground/play-word.webp" alt="“playground” in chrome balloon letters with a smiley coin rolling round it" loading="eager" />
@@ -2652,7 +2652,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">RF</span>River Fox Events <small>Side project</small></span>
           <h3 class="deck__name">From an empty diary to 31 enquiries</h3>
           <p class="deck__blurb">A new name, brand and website for my wife’s events business, then a Christmas campaign that filled her diary.</p>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/river-fox-events/deck-card.webp" data-wide="assets/river-fox-events/deck-card-wide.webp" srcset="assets/river-fox-events/deck-card-sm.webp 600w, assets/river-fox-events/deck-card.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="The River Fox Events logo on the back of a cream hoodie" loading="eager" />
@@ -2664,7 +2664,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">R</span>Reps <small>Side project</small></span>
           <h3 class="deck__name">I turned my PDF training plan into an app</h3>
           <p class="deck__blurb">My coach sends a PDF. Reps turns it into days I can train from, and I open it every session.</p>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/reps/deck-pair.webp" data-wide="assets/reps/deck-pair-wide.webp" srcset="assets/reps/deck-pair-sm.webp 600w, assets/reps/deck-pair.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="Two Reps screens side by side: the rest timer and the legs day plan" loading="eager" />
@@ -2676,7 +2676,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">SF</span>The Skate Farm <small>Side project</small></span>
           <h3 class="deck__name">Booking a skate session, minus the guesswork</h3>
           <p class="deck__blurb">A new website and booking calendar for an indoor skatepark in Haywards Heath, so people can find a session and book it.</p>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/skatefarm/thumb-wall.webp" data-wide="assets/skatefarm/thumb-wall-wide.webp" srcset="assets/skatefarm/thumb-wall-sm.webp 600w, assets/skatefarm/thumb-wall.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="The Skate Farm’s booking calendar on desktop and phone, with a rider in the park" loading="eager" />
@@ -2688,7 +2688,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">Y</span>Yoppie <small>Head of Design &amp; Creative</small></span>
           <h3 class="deck__name">Booked for a week, stayed a year and rebranded it</h3>
           <p class="deck__blurb">New brand, website, shop, product quiz and emails for a period care company.</p>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/yoppie/deck-card.webp" data-wide="assets/yoppie/deck-card-wide.webp" srcset="assets/yoppie/deck-card-sm.webp 600w, assets/yoppie/deck-card.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="A hand holding a pouch of Yoppie Mood Food" loading="lazy" />
@@ -2699,7 +2699,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">JLR</span>Jaguar Land Rover <small>Lead designer</small></span>
           <h3 class="deck__name">35% quicker to build a page, in a two-market pilot</h3>
           <p class="deck__blurb">A six-month rebuild of the component library behind the Jaguar and Land Rover websites.</p>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/jlr/thumb-wall.webp" data-wide="assets/jlr/thumb-wall-wide.webp" srcset="assets/jlr/thumb-wall-sm.webp 600w, assets/jlr/thumb-wall.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="Screens from the Jaguar Land Rover website rebuild" loading="eager" />
@@ -2711,7 +2711,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">TC</span>The Collective <small>Lead product designer</small></span>
           <h3 class="deck__name">500% more booking enquiries in month one</h3>
           <p class="deck__blurb">A simpler booking flow, a refreshed brand and new iOS and Android apps for a co-living operator.</p>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/collective/deck-card.webp" data-wide="assets/collective/deck-card-wide.webp" srcset="assets/collective/deck-card-sm.webp 600w, assets/collective/deck-card.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="The Collective’s homepage, Discover a better way of living" loading="lazy" />
@@ -2722,7 +2722,7 @@ window.onRealResize = (fn) => {
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">JLR</span>Jaguar Land Rover <small>Senior, then lead</small></span>
           <h3 class="deck__name">Navigation, ownership and choosing a car</h3>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/jlr/card-velar.webp" data-wide="assets/jlr/card-velar-wide.webp" srcset="assets/jlr/card-velar-sm.webp 900w, assets/jlr/card-velar.webp 1828w" sizes="(max-width:760px) 74vw, 440px" alt="A Range Rover Velar kicking up dust, mountains behind" loading="eager" />
@@ -2734,7 +2734,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">L</span>Lifecake <small>Lead product designer</small></span>
           <h3 class="deck__name">The baby app that made Apple’s Best of 2019</h3>
           <p class="deck__blurb">A private family photo app, redesigned across iOS, Android and the web.</p>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/lifecake/thumb-wall.webp" data-wide="assets/lifecake/thumb-wall-wide.webp" srcset="assets/lifecake/thumb-wall-sm.webp 600w, assets/lifecake/thumb-wall.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="Lifecake’s Apple Best of 2019 card beside the app’s Treasure screen" loading="eager" />
@@ -2819,7 +2819,7 @@ window.onRealResize = (fn) => {
         <li class="skills__word">Figma</li>
         <li class="skills__word">Product design</li>
         <li class="skills__word">Design direction</li>
-        <li class="skills__word skills__word--cv"><a href="cv.html">Read my CV <span aria-hidden="true">→</span></a></li>
+        <li class="skills__word skills__word--cv"><a href="cv.html">Read my CV <span aria-hidden="true">{% include "partials/arrow.njk" %}</span></a></li>
       </ul>
     </div>
   </section>
@@ -2898,7 +2898,7 @@ window.onRealResize = (fn) => {
      <div class="beyond__say">
        <h2 class="beyond__heading">Beyond the screen.</h2>
        <p>Always moving. <span data-years>{{ years }}</span> years in and still sharpening my craft. Away from the desk it’s the gym, the road bike, the barbecue, two kids and Bella the Cavapoo.</p>
-       <a class="beyond__btn" href="playground.html" draggable="false">See my playground <span aria-hidden="true">→</span></a>
+       <a class="beyond__btn" href="playground.html" draggable="false">See my playground{% include "partials/arrow.njk" %}</a>
        <button class="beyond__pause" type="button" aria-pressed="false">Pause the photos</button>
      </div>
    </div>
@@ -2930,8 +2930,8 @@ window.onRealResize = (fn) => {
       </svg>
     </div>
     <div class="beyond__nav">
-      <button class="beyond__skip" type="button" data-go="prev">Back <span aria-hidden="true">↑</span></button>
-      <button class="beyond__skip" type="button" data-go="next">Skip <span aria-hidden="true">↓</span></button>
+      <button class="beyond__skip" type="button" data-go="prev">Back <span aria-hidden="true" style="display:inline-block;transform:rotate(-90deg)">{% include "partials/arrow.njk" %}</span></button>
+      <button class="beyond__skip" type="button" data-go="next">Skip <span aria-hidden="true" style="display:inline-block;transform:rotate(90deg)">{% include "partials/arrow.njk" %}</span></button>
     </div>
    </div>
   </section>
@@ -3037,7 +3037,7 @@ window.onRealResize = (fn) => {
 
       </div>
 
-      <button class="testimonials__more" type="button">Read them all <span aria-hidden="true">→</span></button>
+      <button class="testimonials__more" type="button">Read them all <span aria-hidden="true">{% include "partials/arrow.njk" %}</span></button>
 
     </div>
    </div>
@@ -3612,10 +3612,12 @@ window.onRealResize = (fn) => {
     let angle = 1.4, spin = 0, arrived = reduce ? 1 : 0, seen = false, drag = null, ringRaf = 0, ringT = 0;
     // the ring's middle sits a little below the words', so the back of it runs
     // behind the heading and the front clear under the last line
-    const ringY = () => say.offsetTop + say.offsetHeight / 2 + 70 - ring.clientHeight / 2;
+    // lower than the words, as on andreas.vision: the faded back of the ring
+    // passes behind the heading, the front sits just under the button
+    const ringY = () => say.offsetTop + say.offsetHeight / 2 + 80 - ring.clientHeight / 2;
     const place = () => {
       const w = ring.clientWidth;
-      const rx = w * 0.52, ry = say.offsetHeight / 2 + 92, cy = ringY();
+      const rx = Math.max(w * 0.56, 232), ry = say.offsetHeight / 2 + 80, cy = ringY();
       const e = 1 - Math.pow(1 - arrived, 3); // they fly in from outside
       const lean = Math.max(-10, Math.min(10, spin * 3000)); // into a swipe
       shots.forEach((img, i) => {
@@ -4389,20 +4391,6 @@ window.onRealResize = (fn) => {
     v.preload = "auto";
     v.play().catch(() => {});
   });
-
-  // live clock
-  const clock = document.getElementById("clock");
-  if (clock) {
-    const tick = () => {
-      const d = new Date();
-      const h = d.getHours() % 12 || 12;
-      const m = String(d.getMinutes()).padStart(2,"0");
-      const s = String(d.getSeconds()).padStart(2,"0");
-      const ap = d.getHours() >= 12 ? "PM" : "AM";
-      clock.textContent = `${h}:${m}:${s} ${ap}`;
-    };
-    tick(); setInterval(tick, 1000);
-  }
 
   // Phones: while the hero's on screen and left alone (no scroll or touch
   // for a few seconds), a random card gives a little wiggle every few

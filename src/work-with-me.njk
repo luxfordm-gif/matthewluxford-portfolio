@@ -139,7 +139,7 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
 .btn--ghost{background:transparent;color:#f5f3ee;border:1px solid rgba(255,255,255,.22)}
 .btn--ghost:hover{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.04)}
 .btn .arr{display:inline-block;transition:transform .2s var(--ease)}
-.btn:hover .arr{transform:translate(2px,-2px)}
+.btn:hover .arr{transform:translateX(2px)}
 
 /* asset */
 .hero__asset{
@@ -197,7 +197,7 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
 }
 .tcard__btn:hover{color:#fff;border-color:#fff}
 .tcard__btn .arr{display:inline-block;transition:transform .2s var(--ease)}
-.tcard__btn:hover .arr{transform:translate(2px,-2px)}
+.tcard__btn:hover .arr{transform:translateX(2px)}
 
 @media (max-width: 900px){
   .hero{grid-template-columns:1fr;gap:32px;padding-top:clamp(96px,14vh,128px)}
@@ -830,7 +830,7 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
       <div class="tcard__text">
         <p class="tcard__copy">See how I can help with your project.</p>
         <a class="tcard__btn" href="#book">
-          Book a 15-min call <span class="arr" aria-hidden="true">↗</span>
+          Book a 15-min call <span class="arr" aria-hidden="true">{% include "partials/arrow.njk" %}</span>
         </a>
       </div>
     </aside>
