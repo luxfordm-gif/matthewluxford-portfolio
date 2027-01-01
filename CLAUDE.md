@@ -170,7 +170,7 @@ The voice across the site is direct and conversational — read the Skate Farm a
 
 ## One arrow for buttons
 
-Every button with an arrow uses `partials/arrow.njk` (Lucide arrow-right), never a typed →, ›, ↗ or ↓ (Matthew, 1 Jan 2027: they render differently on his phone). Turn it for up or down.
+Every button with an arrow uses `partials/arrow.njk` (Lucide arrow-right), never a typed →, ›, ↗ or ↓ (Matthew, 1 Jan 2027: they render differently on his phone). Turn it for up or down; turned -45° for links that leave the site (footer and menu links).
 
 ## Layout tells to avoid
 
