@@ -2021,6 +2021,56 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   .beyond__pol[data-depth="far"]{--b:.25px}
   .beyond__pol figcaption{font-size:1rem;bottom:5px}
 }
+/* phones: the snake was hard to read, so a plain heading and a few lines
+   inside a tilted ring of the photos: small and faded as they pass behind the
+   words, big as they swing round the front. It turns by itself and can be
+   swiped (JS places each one) */
+.beyond__phone{display:none}
+@media (max-width:760px){
+  /* clear air before the testimonials card */
+  .beyond{height:auto;margin-bottom:calc(2 * var(--sp-2xl))}
+  .beyond__frame{display:none}
+  .beyond__phone{
+    display:grid;place-items:center;position:relative;overflow:hidden;
+    /* room under the words for the front of the ring */
+    min-height:max(100svh,720px);padding-bottom:130px;
+    /* sideways is ours (spin the ring), up and down still scrolls the page */
+    touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;
+  }
+  .beyond__cloud{position:absolute;inset:0;z-index:0}
+  .beyond__say{position:relative;z-index:1;text-align:center;padding:0 var(--pad)}
+  .beyond__heading{
+    margin:0 auto;max-width:7em;color:var(--ink);
+    font-weight:600;font-size:var(--title-phone);line-height:1.1;letter-spacing:-.03em;
+  }
+  .beyond__btn{
+    display:inline-block;margin-top:1.5rem;padding:.9em 1.4em;border-radius:var(--r-pill);
+    background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;
+  }
+  /* phones show their own words; the snake's copy would be read twice */
+  .beyond__sr{display:none}
+  .beyond__say p{margin:1rem auto 0;max-width:18em;color:var(--ink-2);line-height:1.5;text-wrap:balance}
+  .beyond__cloud img{
+    position:absolute;left:50%;top:50%;width:var(--w);height:auto;
+    aspect-ratio:var(--ar,1);object-fit:cover;border-radius:12px;
+    will-change:transform;opacity:0;transition:filter .5s;
+    -webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none;
+  }
+  .beyond__cloud img.is-far{filter:blur(3px)}
+  .beyond__pause{
+    position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:.75rem;
+    width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+    font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:var(--r-pill);
+  }
+  .beyond__pause:focus-visible{width:auto;height:44px;padding:0 1.2em;clip-path:none}
+}
+/* a phone on its side: the words at the top, so they and the button fit the
+   screen, and the front of the ring below them */
+@media (max-width:760px) and (max-height:500px){
+  .beyond__phone{min-height:0;align-content:start;padding:1.5rem 0 250px}
+  .beyond__say p{max-width:30em}
+  .beyond__btn{margin-top:1rem}
+}
 @media (prefers-reduced-motion:reduce){
   .beyond{height:auto}
   .beyond__frame{position:static;height:70vh;height:70svh}
@@ -2769,7 +2819,7 @@ window.onRealResize = (fn) => {
         <li class="skills__word">Figma</li>
         <li class="skills__word">Product design</li>
         <li class="skills__word">Design direction</li>
-        <li class="skills__word skills__word--cv"><a href="cv.html">Now read my CV <span aria-hidden="true">→</span></a></li>
+        <li class="skills__word skills__word--cv"><a href="cv.html">Read my CV <span aria-hidden="true">→</span></a></li>
       </ul>
     </div>
   </section>
@@ -2841,6 +2891,17 @@ window.onRealResize = (fn) => {
 
   <!-- BEYOND THE SCREEN -->
   <section class="beyond" id="beyond" aria-label="Beyond the screen" data-pref-section="Beyond the screen">
+   <!-- phones: a short note inside a ring of photos (copied in by JS from
+        the polaroids below). The snake's paragraph is hidden there -->
+   <div class="beyond__phone">
+     <div class="beyond__cloud" aria-hidden="true"></div>
+     <div class="beyond__say">
+       <h2 class="beyond__heading">Beyond the screen.</h2>
+       <p>Always moving. <span data-years>{{ years }}</span> years in and still sharpening my craft. Away from the desk it’s the gym, the road bike, the barbecue, two kids and Bella the Cavapoo.</p>
+       <a class="beyond__btn" href="playground.html" draggable="false">See my playground <span aria-hidden="true">→</span></a>
+       <button class="beyond__pause" type="button" aria-pressed="false">Pause the photos</button>
+     </div>
+   </div>
    <!-- the copy, once: the snake on screen is generated from this -->
    <p class="beyond__sr">Beyond the screen. <b>The gym</b> — early starts, heavy lifts, a bit of zen for the brain. <b>Family</b> — dad of two, plus Bella the Cavapoo. <b>Road bike</b> — my newest hobby. Apologies to anyone stuck behind me. <b>Barbecues</b> — I had five, I'm down to three, and they all get used.</p>
    <div class="beyond__frame">
@@ -3531,7 +3592,118 @@ window.onRealResize = (fn) => {
       }
       path.setAttribute("d", d);
     };
+    // phones: the ring of photos, ten places for the eight polaroids: the two
+    // that repeat sit on opposite sides of the ring
+    const phone = window.matchMedia("(max-width:760px)");
+    const ring = beyond.querySelector(".beyond__phone");
+    const cloud = beyond.querySelector(".beyond__cloud");
+    const say = beyond.querySelector(".beyond__say");
+    const shapes = ["--w:min(24%,86px);--ar:4/5", "--w:min(27%,97px);--ar:4/3", "--w:min(23%,83px);--ar:4/5", "--w:min(26%,94px)",
+                    "--w:min(25%,90px)", "--w:min(28%,101px);--ar:4/3", "--w:min(24%,86px)", "--w:min(26%,94px);--ar:4/5"];
+    const shots = [0, 1, 2, 3, 4, 0, 5, 2, 6, 7].map((n, i) => {
+      const img = pols[n].querySelector("img").cloneNode();
+      img.alt = "";
+      img.draggable = false;
+      img.style.cssText = shapes[i % shapes.length];
+      cloud.appendChild(img);
+      return img;
+    });
+    const IDLE_SPIN = -0.00026; // radians a ms: a turn in about 24 seconds
+    let angle = 1.4, spin = 0, arrived = reduce ? 1 : 0, seen = false, drag = null, ringRaf = 0, ringT = 0;
+    // the ring's middle sits a little below the words', so the back of it runs
+    // behind the heading and the front clear under the last line
+    const ringY = () => say.offsetTop + say.offsetHeight / 2 + 70 - ring.clientHeight / 2;
+    const place = () => {
+      const w = ring.clientWidth;
+      const rx = w * 0.52, ry = say.offsetHeight / 2 + 92, cy = ringY();
+      const e = 1 - Math.pow(1 - arrived, 3); // they fly in from outside
+      const lean = Math.max(-10, Math.min(10, spin * 3000)); // into a swipe
+      shots.forEach((img, i) => {
+        const a = angle + (i / shots.length) * 2 * Math.PI - (1 - e) * 1.2;
+        const near = (Math.sin(a) + 1) / 2; // 0 at the back, 1 at the front
+        const out = 1 + (1 - e) * 0.6;
+        // a little up and down per photo, so it isn't a perfect hoop
+        const x = Math.cos(a) * rx * out, y = cy + Math.sin(a) * ry * out + ((i * 37) % 7 - 3) * 2;
+        const size = (0.55 + 0.53 * near) * (0.6 + 0.4 * e);
+        img.style.opacity = (e * (0.12 + 0.88 * Math.min(1, near * 1.25))).toFixed(3);
+        img.style.zIndex = Math.round(near * 100);
+        img.classList.toggle("is-far", near < 0.35);
+        img.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${lean.toFixed(2)}deg) scale(${size.toFixed(3)})`;
+      });
+    };
+    const pause = beyond.querySelector(".beyond__pause");
+    let paused = false;
+    const setPaused = (on) => {
+      paused = on;
+      spin = 0;
+      pause.setAttribute("aria-pressed", String(on));
+    };
+    pause.addEventListener("click", () => setPaused(!paused));
+    if (reduce) pause.hidden = true; // it never turns by itself there
+    const turn = (t) => {
+      const dt = ringT ? Math.min(50, t - ringT) : 16;
+      ringT = t;
+      if (!reduce) {
+        if (seen) arrived = Math.min(1, arrived + dt / 1400);
+        if (!drag) {
+          spin *= Math.pow(0.996, dt); // a flick coasts, then the slow turn carries on
+          angle += (spin + (paused ? 0 : IDLE_SPIN)) * dt;
+        }
+      }
+      place();
+      ringRaf = requestAnimationFrame(turn);
+    };
+    // swipe: the photos under the finger go the way it goes, so the direction
+    // flips between the top half of the ring and the bottom half
+    ring.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      const r = ring.getBoundingClientRect();
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, on: false, way: e.clientY < r.top + r.height / 2 + ringY() ? 1 : -1 };
+    });
+    ring.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (e.pointerType === "mouse" && !e.buttons) return letGo(e);
+      if (!drag.on) {
+        // a page scroll that wobbles sideways is still a scroll
+        const dx = Math.abs(e.clientX - drag.x);
+        if (dx < 8 || dx <= Math.abs(e.clientY - drag.y)) return;
+        drag.on = true;
+        drag.x = e.clientX; drag.t = e.timeStamp;
+        spin = 0;
+        ring.setPointerCapture(e.pointerId); // so letting go anywhere ends it
+        return;
+      }
+      const turned = (drag.way * (e.clientX - drag.x)) / (ring.clientWidth * 0.6);
+      angle += turned;
+      spin = turned / Math.max(8, e.timeStamp - drag.t);
+      drag.x = e.clientX; drag.t = e.timeStamp;
+      if (reduce) place();
+    });
+    const letGo = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      // a tap (not the button or link, not a swipe or scroll) pauses the ring
+      if (e.type === "pointerup" && !drag.on && !e.target.closest("a, button") &&
+          Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) setPaused(!paused);
+      // the browser took it for a scroll: no fling
+      if (e.type === "pointercancel" || (drag.on && (e.timeStamp - drag.t > 80 || reduce))) spin = 0;
+      spin = Math.max(-0.006, Math.min(0.006, spin));
+      drag = null;
+    };
+    // 5: with reduced motion nothing else re-places them after a resize
+    onRealResize(() => { if (phone.matches) place(); });
+    ring.addEventListener("pointerup", letGo);
+    ring.addEventListener("pointercancel", letGo);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([en]) => {
+        cancelAnimationFrame(ringRaf);
+        ringT = 0;
+        if (!en.isIntersecting || !phone.matches) return;
+        if (en.intersectionRatio > 0.3) seen = true;
+        if (reduce) place(); else ringRaf = requestAnimationFrame(turn);
+      }, { threshold: [0, 0.3] }).observe(ring);
+    } else { arrived = 1; place(); }
     const measure = () => {
+      if (phone.matches) { geo = null; return; }
       const w = stage.clientWidth, h = stage.clientHeight;
       // measure word advances on a straight path
       path.setAttribute("d", "M0 0 H 100000");
@@ -3746,7 +3918,7 @@ window.onRealResize = (fn) => {
       if (geo) paint(progress(), dt);
       raf = requestAnimationFrame(tick);
     };
-    const start = () => { if (running) return; running = true; lastT = 0; raf = requestAnimationFrame(tick); };
+    const start = () => { if (running || phone.matches) return; running = true; lastT = 0; raf = requestAnimationFrame(tick); };
     const stop = () => { running = false; cancelAnimationFrame(raf); };
     const refresh = () => { measure(); if (geo) paint(reduce ? 0.45 : progress(), 0, true); };
     onRealResize(refresh);
@@ -3754,9 +3926,11 @@ window.onRealResize = (fn) => {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
     if (!reduce) {
       if ("IntersectionObserver" in window) {
+        let onScreen = false;
         new IntersectionObserver((entries) => {
-          entries.forEach((e) => (e.isIntersecting ? start() : stop()));
+          entries.forEach((e) => { onScreen = e.isIntersecting; onScreen ? start() : stop(); });
         }).observe(beyond);
+        phone.addEventListener("change", () => { if (phone.matches) stop(); else if (onScreen) start(); });
       } else start();
     }
   }
@@ -4706,6 +4880,7 @@ window.onRealResize = (fn) => {
       let words = all, last = words.length - 1;
       const ROW = 1.18; // row height, em
       const CURVE = 0.15; // how far a word leans back left: em per row squared
+      const TURN = 0.36; // phones: how far the drum turns per row, radians
       const HOLD = 0.18; // share of each step spent resting on a word, each side
       sec.classList.add("is-wheel");
       let fs = 0, active = -1, lastClick = 0;
@@ -4734,9 +4909,15 @@ window.onRealResize = (fn) => {
           // halves about every row, gone by the fifth
           const o = Math.exp(-0.75 * a) * Math.min(1, Math.max(0, 4.6 - a));
           w.style.opacity = o.toFixed(3);
-          // centred on phones, so no lean there
-          const lean = matchMedia("(max-width:760px)").matches ? 0 : -CURVE * d * d * fs;
-          w.style.transform = `translate3d(${lean.toFixed(1)}px,${(d * ROW * fs).toFixed(1)}px,0)`;
+          if (matchMedia("(max-width:760px)").matches) {
+            // phones: the words sit on a drum, getting smaller and flatter as
+            // they roll away over the top and under the bottom
+            const th = Math.max(-1.5, Math.min(1.5, d * TURN)), c = Math.cos(th);
+            const y = (Math.sin(th) / TURN) * ROW * fs, size = 0.15 + 0.85 * c;
+            w.style.transform = `translate3d(0,${y.toFixed(1)}px,0) scale(${size.toFixed(3)},${(size * (0.6 + 0.4 * c)).toFixed(3)})`;
+          } else {
+            w.style.transform = `translate3d(${(-CURVE * d * d * fs).toFixed(1)}px,${(d * ROW * fs).toFixed(1)}px,0)`;
+          }
         });
         const now = Math.round(p);
         if (now !== active) {
