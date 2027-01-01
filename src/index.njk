@@ -2021,16 +2021,18 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   .beyond__pol[data-depth="far"]{--b:.25px}
   .beyond__pol figcaption{font-size:1rem;bottom:5px}
 }
-/* phones: the snake was hard to read, so a plain heading and a few lines, with
-   the photos floating round them and drifting at their own speeds as you
-   scroll (--p is how far the section has crossed the screen) */
+/* phones: the snake was hard to read, so a plain heading and a few lines in
+   the middle of a ring of the photos, which turns slowly and can be swiped
+   round (JS places each one) */
 .beyond__phone{display:none}
 @media (max-width:760px){
   .beyond{height:auto}
   .beyond__frame{display:none}
   .beyond__phone{
     display:grid;place-items:center;position:relative;overflow:hidden;
-    min-height:max(100svh,720px);--p:.5;
+    min-height:max(100svh,720px);
+    /* sideways is ours (spin the ring), up and down still scrolls the page */
+    touch-action:pan-y;user-select:none;-webkit-user-select:none;
   }
   .beyond__cloud{position:absolute;inset:0}
   .beyond__say{position:relative;z-index:1;text-align:center;padding:0 var(--pad)}
@@ -2038,12 +2040,12 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     margin:0 auto;max-width:7em;color:var(--ink);
     font-weight:600;font-size:var(--fs-h1);line-height:1;letter-spacing:-.04em;
   }
-  .beyond__say p+p{margin:1rem auto 0;max-width:19em;color:var(--ink-2);line-height:1.5}
+  .beyond__say p+p{margin:1rem auto 0;max-width:18em;color:var(--ink-2);line-height:1.5;text-wrap:balance}
   .beyond__cloud img{
-    position:absolute;left:var(--l);top:var(--t);width:var(--w);height:auto;
+    position:absolute;left:50%;top:50%;width:var(--w);height:auto;
     aspect-ratio:var(--ar,1);object-fit:cover;border-radius:12px;
-    opacity:var(--o,1);filter:blur(var(--b,0px));
-    transform:translate3d(0,calc((.5 - var(--p)) * var(--v) * 1px),0);
+    filter:blur(var(--b,0px));will-change:transform;opacity:0;
+    -webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none;
   }
 }
 @media (prefers-reduced-motion:reduce){
@@ -3565,36 +3567,87 @@ window.onRealResize = (fn) => {
       }
       path.setAttribute("d", d);
     };
-    // phones: the photo cloud. Place, size and depth per photo, in the order
-    // of the polaroids; --v is how far it drifts
+    // phones: the ring of photos. Size and depth per photo, in the order of
+    // the polaroids; --z is its opacity once it has arrived
     const phone = window.matchMedia("(max-width:760px)");
+    const ring = beyond.querySelector(".beyond__phone");
     const cloud = beyond.querySelector(".beyond__cloud");
-    [
-      "--l:-9%;--t:12%;--w:34%;--ar:4/5;--v:90",
-      "--l:27%;--t:18%;--w:25%;--ar:4/3;--v:40;--o:.55;--b:1px",
-      "--l:57%;--t:5%;--w:30%;--ar:4/5;--v:70",
-      "--l:83%;--t:21%;--w:27%;--v:50;--o:.6;--b:1px",
-      "--l:82%;--t:68%;--w:30%;--v:80",
-      "--l:-8%;--t:74%;--w:36%;--ar:4/3;--v:110",
-      "--l:23%;--t:80%;--w:31%;--v:60",
-      "--l:50%;--t:72%;--w:38%;--ar:4/5;--v:150",
-    ].forEach((style, i) => {
-      if (!pols[i]) return;
+    const say = beyond.querySelector(".beyond__say");
+    const shots = [
+      "--w:33%;--ar:4/5", "--w:27%;--ar:4/3;--z:.6;--b:1px", "--w:31%;--ar:4/5", "--w:28%;--z:.65;--b:1px",
+      "--w:31%", "--w:35%;--ar:4/3", "--w:30%", "--w:33%;--ar:4/5",
+    ].slice(0, pols.length).map((style, i) => {
       const img = pols[i].querySelector("img").cloneNode();
       img.alt = "";
+      img.draggable = false;
       img.style.cssText = style;
       cloud.appendChild(img);
+      return { img, z: parseFloat(img.style.getPropertyValue("--z")) || 1, tilt: i % 2 ? 4 : -4 };
     });
-    if (!reduce) {
-      const drift = () => {
-        if (!phone.matches) return;
-        const r = cloud.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > innerHeight) return;
-        cloud.style.setProperty("--p", ((innerHeight - r.top) / (innerHeight + r.height)).toFixed(4));
-      };
-      addEventListener("scroll", () => requestAnimationFrame(drift), { passive: true });
-      drift();
-    }
+    const IDLE_SPIN = 0.00006; // radians a ms: a turn in about 100 seconds
+    let angle = -2.2, spin = 0, arrived = reduce ? 1 : 0, seen = false, drag = null, ringRaf = 0, ringT = 0;
+    const place = () => {
+      const w = ring.clientWidth, h = ring.clientHeight;
+      // wide enough that the photos at the sides pass beside the words, half
+      // off the screen; squarer than an ellipse for the same reason
+      const rx = Math.max(w * 0.52, 200), ry = h / 2 - 82;
+      // the ring is centred on the words themselves
+      const cy = say.offsetTop + say.offsetHeight / 2 - h / 2;
+      const e = 1 - Math.pow(1 - arrived, 3); // they fly in from outside
+      shots.forEach(({ img, z, tilt }, i) => {
+        const a = angle + (i / shots.length) * 2 * Math.PI - (1 - e) * 1.2;
+        const sin = Math.sin(a), out = 1 + (1 - e) * 0.6;
+        const x = Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), 0.7) * rx * out, y = cy + Math.sign(sin) * Math.pow(Math.abs(sin), 0.7) * ry * out;
+        // a swipe leans them into the turn
+        const lean = Math.max(-12, Math.min(12, spin * 5000));
+        img.style.opacity = (e * z).toFixed(3);
+        img.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(tilt + lean).toFixed(2)}deg) scale(${(0.6 + 0.4 * e).toFixed(3)})`;
+      });
+    };
+    const turn = (t) => {
+      const dt = ringT ? Math.min(50, t - ringT) : 16;
+      ringT = t;
+      if (!reduce) {
+        if (seen) arrived = Math.min(1, arrived + dt / 1400);
+        if (!drag) {
+          spin *= Math.pow(0.996, dt); // a flick coasts, then the slow turn carries on
+          angle += (spin + IDLE_SPIN) * dt;
+        }
+      }
+      place();
+      ringRaf = requestAnimationFrame(turn);
+    };
+    // swipe: the photos under the finger go the way it goes, so the direction
+    // flips between the top half of the ring and the bottom half
+    ring.addEventListener("pointerdown", (e) => {
+      const r = say.getBoundingClientRect();
+      drag = { x: e.clientX, t: e.timeStamp, way: e.clientY < r.top + r.height / 2 ? 1 : -1 };
+      spin = 0;
+    });
+    ring.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const turned = (drag.way * (e.clientX - drag.x)) / (ring.clientWidth * 0.6);
+      angle += turned;
+      spin = turned / Math.max(8, e.timeStamp - drag.t);
+      drag.x = e.clientX; drag.t = e.timeStamp;
+      if (reduce) place();
+    });
+    const letGo = (e) => {
+      if (drag && (e.timeStamp - drag.t > 80 || reduce)) spin = 0;
+      spin = Math.max(-0.006, Math.min(0.006, spin));
+      drag = null;
+    };
+    ring.addEventListener("pointerup", letGo);
+    ring.addEventListener("pointercancel", letGo);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([en]) => {
+        cancelAnimationFrame(ringRaf);
+        ringT = 0;
+        if (!en.isIntersecting || !phone.matches) return;
+        if (en.intersectionRatio > 0.3) seen = true;
+        if (reduce) place(); else ringRaf = requestAnimationFrame(turn);
+      }, { threshold: [0, 0.3] }).observe(ring);
+    } else { arrived = 1; place(); }
     const measure = () => {
       if (phone.matches) { geo = null; return; }
       const w = stage.clientWidth, h = stage.clientHeight;
@@ -4804,7 +4857,7 @@ window.onRealResize = (fn) => {
             // phones: the words sit on a drum, getting smaller and flatter as
             // they roll away over the top and under the bottom
             const th = Math.max(-1.5, Math.min(1.5, d * TURN)), c = Math.cos(th);
-            const y = (Math.sin(th) / TURN) * ROW * fs, size = 0.35 + 0.65 * c;
+            const y = (Math.sin(th) / TURN) * ROW * fs, size = 0.15 + 0.85 * c;
             w.style.transform = `translate3d(0,${y.toFixed(1)}px,0) scale(${size.toFixed(3)},${(size * (0.6 + 0.4 * c)).toFixed(3)})`;
           } else {
             w.style.transform = `translate3d(${(-CURVE * d * d * fs).toFixed(1)}px,${(d * ROW * fs).toFixed(1)}px,0)`;
