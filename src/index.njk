@@ -2026,6 +2026,14 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
    words, big as they swing round the front. It turns by itself and can be
    swiped (JS places each one) */
 .beyond__phone{display:none}
+/* a tapped photo grows out of the ring, like a tile on the Playground's wall */
+.beyond-peek{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:transparent;color:var(--ink);touch-action:none}
+.beyond-peek::backdrop{background:transparent}
+.beyond-peek:focus{outline:none}
+.beyond-peek__bg{position:absolute;inset:0;background:var(--bg)}
+.beyond-peek img{position:absolute;display:block;object-fit:cover;border-radius:var(--r-lg);-webkit-user-drag:none;user-select:none}
+.beyond-peek__x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:48px;height:48px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer}
+.beyond-peek__x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media (max-width:760px){
   /* clear air before the testimonials card */
   .beyond{height:auto;margin-bottom:calc(2 * var(--sp-2xl))}
@@ -2054,7 +2062,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     position:absolute;left:50%;top:50%;width:var(--w);height:auto;
     aspect-ratio:var(--ar,1);object-fit:cover;border-radius:12px;
     will-change:transform;opacity:0;transition:filter .5s;
-    -webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none;
+    -webkit-user-drag:none;-webkit-touch-callout:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
   }
   .beyond__cloud img.is-far{filter:blur(3px)}
   .beyond__pause{
@@ -3604,6 +3612,7 @@ window.onRealResize = (fn) => {
       const img = pols[n].querySelector("img").cloneNode();
       img.alt = "";
       img.draggable = false;
+      img.dataset.alt = pols[n].querySelector("img").alt;
       img.style.cssText = shapes[i % shapes.length];
       cloud.appendChild(img);
       return img;
@@ -3633,6 +3642,84 @@ window.onRealResize = (fn) => {
         img.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${lean.toFixed(2)}deg) scale(${size.toFixed(3)})`;
       });
     };
+    // the overlay: the photo grows from where it is on the ring and goes back
+    // there. One history step, so the phone's Back closes it
+    const peek = document.createElement("dialog");
+    peek.className = "beyond-peek";
+    peek.tabIndex = -1;
+    peek.innerHTML = '<div class="beyond-peek__bg"></div><img alt="" draggable="false"><button class="beyond-peek__x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+    document.body.appendChild(peek);
+    const big = peek.querySelector("img"), veil = peek.querySelector(".beyond-peek__bg"), cross = peek.querySelector("button");
+    let from = null, closing = false, swipe = null;
+    const EASE = "cubic-bezier(.32,.72,0,1)";
+    const boxOf = (r) => ({ left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+    const run = (el, keys, ms) => el.animate(keys, { duration: reduce ? 1 : ms, easing: EASE, fill: "both" });
+    const rest = () => {
+      const size = Math.min(innerWidth - 24, innerHeight - 180, 760);
+      return { left: (innerWidth - size) / 2, top: (innerHeight - size) / 2, width: size, height: size };
+    };
+    const inPeek = () => !!(history.state && history.state.photo);
+    const openPhoto = (img) => {
+      if (peek.open) return;
+      from = img; closing = false; spin = 0;
+      big.src = img.currentSrc || img.src;
+      big.alt = img.dataset.alt;
+      const show = () => {
+        const r = img.getBoundingClientRect();
+        peek.showModal();
+        peek.focus({ preventScroll: true });
+        img.style.visibility = "hidden";
+        run(veil, [{ opacity: 0 }, { opacity: 1 }], 320);
+        run(big, [boxOf(r), boxOf(rest())], 420);
+        run(cross, [{ opacity: 0 }, { opacity: 1 }], 200);
+        history.pushState({ photo: true }, "");
+        if (typeof gtag === "function") gtag("event", "photo_open", { item: big.src.replace(/^.*\/|\.webp$/g, "") });
+      };
+      (big.decode ? big.decode() : Promise.resolve()).then(show, show);
+    };
+    const put = () => {
+      if (peek.open) peek.close();
+      peek.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      big.style.translate = "";
+      if (from) from.style.visibility = "";
+    };
+    const shrink = () => {
+      if (!peek.open || inPeek()) return;
+      closing = true;
+      const now = big.getBoundingClientRect();
+      big.style.translate = "";
+      run(veil, [{ opacity: 1 }, { opacity: 0 }], 300);
+      run(cross, [{ opacity: 1 }, { opacity: 0 }], 120);
+      run(big, [boxOf(now), boxOf(from.getBoundingClientRect())], 340).finished.then(put);
+    };
+    // one press closes it: a second would step back off the page
+    const dismiss = () => { if (closing || !peek.open) return; closing = true; history.back(); };
+    addEventListener("popstate", shrink);
+    addEventListener("resize", () => { if (peek.open && !closing) run(big, [boxOf(rest()), boxOf(rest())], 1); });
+    cross.addEventListener("click", dismiss);
+    peek.addEventListener("cancel", (e) => { e.preventDefault(); dismiss(); });
+    // tap anywhere, or swipe it down
+    peek.addEventListener("pointerdown", (e) => {
+      if (closing || !e.isPrimary || e.target.closest("button")) return;
+      swipe = { x: e.clientX, y: e.clientY, t: e.timeStamp, dy: 0 };
+    });
+    peek.addEventListener("pointermove", (e) => {
+      if (!swipe || (e.pointerType === "mouse" && !e.buttons)) return;
+      swipe.dy = Math.max(0, e.clientY - swipe.y);
+      big.style.translate = "0 " + swipe.dy + "px";
+    });
+    const release = (e) => {
+      if (!swipe) return;
+      const s = swipe, still = Math.hypot(e.clientX - s.x, e.clientY - s.y) < 8;
+      swipe = null;
+      // a tap closes after its click, so nothing underneath receives it
+      if (e.type === "pointerup" && (s.dy > 90 || (s.dy > 30 && s.dy / (e.timeStamp - s.t) > 0.4) || still)) return setTimeout(dismiss, 0);
+      big.style.translate = "";
+    };
+    peek.addEventListener("pointerup", release);
+    peek.addEventListener("pointercancel", release);
+    // restored from the browser's cache with it open
+    addEventListener("pageshow", (e) => { if (e.persisted && peek.open && !inPeek()) put(); });
     const pause = beyond.querySelector(".beyond__pause");
     let paused = false;
     const setPaused = (on) => {
@@ -3649,7 +3736,7 @@ window.onRealResize = (fn) => {
         if (seen) arrived = Math.min(1, arrived + dt / 1400);
         if (!drag) {
           spin *= Math.pow(0.996, dt); // a flick coasts, then the slow turn carries on
-          angle += (spin + (paused ? 0 : IDLE_SPIN)) * dt;
+          angle += (spin + (paused || peek.open ? 0 : IDLE_SPIN)) * dt;
         }
       }
       place();
@@ -3683,9 +3770,13 @@ window.onRealResize = (fn) => {
     });
     const letGo = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
-      // a tap (not the button or link, not a swipe or scroll) pauses the ring
+      // a tap (not the button or link, not a swipe or scroll) opens the photo
+      // it landed on; anywhere else it pauses the ring
       if (e.type === "pointerup" && !drag.on && !e.target.closest("a, button") &&
-          Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) setPaused(!paused);
+          Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) {
+        if (shots.includes(e.target)) openPhoto(e.target);
+        else setPaused(!paused);
+      }
       // the browser took it for a scroll: no fling
       if (e.type === "pointercancel" || (drag.on && (e.timeStamp - drag.t > 80 || reduce))) spin = 0;
       spin = Math.max(-0.006, Math.min(0.006, spin));
