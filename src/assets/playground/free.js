@@ -85,7 +85,6 @@
       b.setAttribute('aria-pressed', String((b.dataset.view === 'wall') === on));
     });
     html.classList.toggle('is-free', on);
-    shut.hidden = !on;
     if (on) {
       var was = kept();
       gridY = quiet && was ? was[2] : scrollY;
@@ -111,22 +110,23 @@
     }
   }
 
-  var shut = document.querySelector('.pg-x--wall');
   var track = function (name, data) { if (window.gtag) window.gtag('event', name, data || {}); };
   var slug = function (u) { return String(u).replace(/^.*\/|\.html$/g, ''); };
   function enter(quiet) {
     if (!quiet) track('wall_open'); /* a tap on the switch, not a return */
     if (!inWall()) history.pushState({ wall: true }, '', location.pathname + location.search);
     set(true, quiet);
-    shut.focus({ preventScroll: true });
-  }
-  function leave() {
-    if (inWall()) history.back();
-    else set(false);
     views.querySelector('[data-view="wall"]').focus({ preventScroll: true });
   }
-  shut.addEventListener('click', leave);
+  var leaving = false; /* one press leaves: a second would step out of the Playground */
+  function leave() {
+    if (leaving) return;
+    if (inWall()) { leaving = true; history.back(); }
+    else set(false);
+    views.querySelector('[data-view="grid"]').focus({ preventScroll: true });
+  }
   addEventListener('popstate', function () {
+    leaving = false;
     if (inWall()) set(true, true);
     else if (!history.state) set(false);
   });
@@ -209,7 +209,6 @@
   });
   addEventListener('resize', function () { if (on && (innerWidth !== vw || Math.abs(innerHeight - vh) > 120)) { size(); place(); } });
 
-  document.body.appendChild(shut);
   document.body.appendChild(views); /* out of the page's stacking order, so it sits over the wall */
   views.hidden = false;
 

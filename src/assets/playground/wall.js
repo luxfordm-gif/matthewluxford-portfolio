@@ -8,8 +8,8 @@
   var html = document.documentElement;
 
   /* ---------- ease in, once, only what starts below the screen */
-  /* stacked on a phone the tiles settle with the scroll instead (the CSS) */
-  var settles = !reduced && innerWidth <= 760 && window.CSS && CSS.supports('animation-timeline', 'view()');
+  /* the tiles grow with the scroll instead, where the browser can (the CSS) */
+  var settles = !reduced && window.CSS && CSS.supports('animation-timeline', 'view()');
   if ('IntersectionObserver' in window) {
     var enter = new IntersectionObserver(function (es) {
       var n = 0;
