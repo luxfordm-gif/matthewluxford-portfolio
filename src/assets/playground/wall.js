@@ -229,6 +229,7 @@
 
   /* the address carries the open toy, so Back closes it and a link opens it */
   function open(btn) {
+    if (window.gtag) gtag('event', 'playground_open', { item: btn.dataset.open, kind: btn.dataset.video ? 'film' : 'toy' });
     history.pushState({ toy: btn.dataset.open }, '', '#' + btn.dataset.open);
     pushed = true;
     show(btn);
