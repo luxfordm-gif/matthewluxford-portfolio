@@ -2027,7 +2027,9 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
    swiped (JS places each one) */
 .beyond__phone{display:none}
 @media (max-width:760px){
-  .beyond{height:auto}
+  /* clear air before the testimonials card */
+  .beyond{height:auto;margin-bottom:var(--sp-xl)}
+  .beyond::after{display:none}
   .beyond__frame{display:none}
   .beyond__phone{
     display:grid;place-items:center;position:relative;overflow:hidden;
@@ -2049,7 +2051,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     will-change:transform;opacity:0;transition:filter .5s;
     -webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none;
   }
-  .beyond__cloud img.is-far{filter:blur(2px)}
+  .beyond__cloud img.is-far{filter:blur(3px)}
 }
 @media (prefers-reduced-motion:reduce){
   .beyond{height:auto}
@@ -3570,16 +3572,16 @@ window.onRealResize = (fn) => {
       }
       path.setAttribute("d", d);
     };
-    // phones: the ring of photos, each polaroid twice (opposite sides) so the
-    // ring is full
+    // phones: the ring of photos, ten places for the eight polaroids: the two
+    // that repeat sit on opposite sides, so one is always faded at the back
     const phone = window.matchMedia("(max-width:760px)");
     const ring = beyond.querySelector(".beyond__phone");
     const cloud = beyond.querySelector(".beyond__cloud");
     const say = beyond.querySelector(".beyond__say");
     const shapes = ["--w:24%;--ar:4/5", "--w:27%;--ar:4/3", "--w:23%;--ar:4/5", "--w:26%",
                     "--w:25%", "--w:28%;--ar:4/3", "--w:24%", "--w:26%;--ar:4/5"];
-    const shots = [...pols, ...pols].map((pol, i) => {
-      const img = pol.querySelector("img").cloneNode();
+    const shots = [0, 1, 2, 3, 4, 0, 5, 2, 6, 7].map((n, i) => {
+      const img = pols[n].querySelector("img").cloneNode();
       img.alt = "";
       img.draggable = false;
       img.style.cssText = shapes[i % shapes.length];
@@ -3602,10 +3604,10 @@ window.onRealResize = (fn) => {
         const out = 1 + (1 - e) * 0.6;
         // a little up and down per photo, so it isn't a perfect hoop
         const x = Math.cos(a) * rx * out, y = cy + Math.sin(a) * ry * out + ((i * 37) % 7 - 3) * 6;
-        const size = (0.6 + 0.6 * near) * (0.6 + 0.4 * e);
-        img.style.opacity = (e * (0.3 + 0.7 * Math.min(1, near * 1.5))).toFixed(3);
+        const size = (0.55 + 0.53 * near) * (0.6 + 0.4 * e);
+        img.style.opacity = (e * (0.12 + 0.88 * Math.min(1, near * 1.25))).toFixed(3);
         img.style.zIndex = Math.round(near * 100);
-        img.classList.toggle("is-far", near < 0.25);
+        img.classList.toggle("is-far", near < 0.35);
         img.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${lean.toFixed(2)}deg) scale(${size.toFixed(3)})`;
       });
     };
