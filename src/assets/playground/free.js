@@ -56,9 +56,14 @@
     raf = Math.abs(sx) + Math.abs(sy) > 0.02 ? requestAnimationFrame(coast) : 0;
   }
   function stop() { cancelAnimationFrame(raf); raf = 0; sx = sy = 0; }
+  var POS = 'playground:wall', gridY = 0;
+  function keep() { try { sessionStorage.setItem(POS, JSON.stringify([ox, oy, gridY])); } catch (e) {} }
+  function kept() { try { return JSON.parse(sessionStorage.getItem(POS)); } catch (e) { return null; } }
+  var inWall = function () { return !!(history.state && history.state.wall); };
 
   function set(next, quiet) {
     if (next === on) return;
+    if (on) keep();
     on = next;
     stop();
     views.classList.toggle('is-wall', on);
@@ -69,6 +74,8 @@
     html.classList.toggle('is-free', on);
     shut.hidden = !on;
     if (on) {
+      var was = kept();
+      gridY = quiet && was ? was[2] : scrollY;
       scrollTo({ top: 0, behavior: 'instant' });
       wall.parentNode.insertBefore(home, wall);
       document.body.appendChild(wall);
@@ -76,7 +83,7 @@
       extra.forEach(function (el) { el.hidden = false; });
       wall.classList.add('is-free');
       size();
-      ox = 5; oy = -step * 0.25;
+      ox = was ? was[0] : 5; oy = was ? was[1] : -step * 0.25;
       place();
       if (!reduced && !quiet) wall.animate([{ opacity: 0, transform: 'scale(1.06)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.23,1,.32,1)' });
     } else {
@@ -84,16 +91,34 @@
       mixed.forEach(function (el) { el.style.translate = ''; });
       extra.forEach(function (el) { el.hidden = true; });
       home.parentNode.replaceChild(wall, home);
+      scrollTo({ top: gridY, behavior: 'instant' });
       if (!reduced) wall.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 });
     }
   }
 
   var shut = document.querySelector('.pg-x--wall');
-  shut.addEventListener('click', function () { set(false); });
+  function enter(quiet) {
+    if (!inWall()) history.pushState({ wall: true }, '', location.pathname + location.search);
+    set(true, quiet);
+    shut.focus({ preventScroll: true });
+  }
+  function leave() {
+    if (inWall()) history.back();
+    else set(false);
+    views.querySelector('[data-view="wall"]').focus({ preventScroll: true });
+  }
+  shut.addEventListener('click', leave);
+  addEventListener('popstate', function () {
+    if (inWall()) set(true, true);
+    else if (!history.state) set(false);
+  });
+  addEventListener('pagehide', function () { if (on) keep(); });
 
   views.addEventListener('click', function (e) {
     var b = e.target.closest('button');
-    if (b) set(b.dataset.view === 'wall');
+    if (!b) return;
+    if (b.dataset.view === 'wall') enter();
+    else if (on) leave();
   });
   wall.addEventListener('pointerdown', function (e) {
     if (!on || e.button !== 0 || !e.isPrimary) return;
@@ -136,7 +161,7 @@
     e.stopImmediatePropagation();
   }, true);
   wall.addEventListener('wheel', function (e) {
-    if (!on) return;
+    if (!on || e.ctrlKey) return;
     e.preventDefault();
     stop();
     ox -= e.deltaX; oy -= e.deltaY;
@@ -146,17 +171,18 @@
   wall.addEventListener('focusin', function (e) {
     var el = e.target.closest('.pg-item');
     if (!on || !el || !e.target.matches(':focus-visible')) return;
+    wall.scrollTop = wall.scrollLeft = 0;
     var r = el.getBoundingClientRect();
+    if (r.left >= 0 && r.top >= 0 && r.right <= vw && r.bottom <= vh) return;
     stop();
     ox += vw / 2 - (r.left + r.width / 2); oy += vh / 2 - (r.top + r.height / 2);
-    wall.scrollTop = wall.scrollLeft = 0;
     place();
   });
   addEventListener('keydown', function (e) {
     if (!on || html.classList.contains('is-toy')) return;
     var d = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
     if (peek.open) return;
-    if (e.key === 'Escape') set(false);
+    if (e.key === 'Escape') leave();
     if (!d) return;
     e.preventDefault();
     stop();
@@ -175,20 +201,40 @@
   var card = peek.querySelector('.pg-peek__card'), pic = card.querySelector('img');
   var say = peek.querySelector('.pg-peek__say'), bg = peek.querySelector('.pg-peek__bg');
   var cross = peek.querySelector('.pg-x');
-  var tile = null, url = '', going = false;
+  var tile = null, url = '', going = false, closing = false;
   var EASE = 'cubic-bezier(.32,.72,0,1)';
   var px = function (r, round) { return { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: round }; };
   var run = function (el, frames, ms, delay) { return el.animate(frames, { duration: reduced ? 1 : ms, delay: reduced ? 0 : delay || 0, easing: EASE, fill: 'both' }); };
   function rest() {
     var nw = pic.naturalWidth || 1, nh = pic.naturalHeight || 1;
-    var maxW = Math.min(innerWidth - 24, 760), maxH = Math.max(160, innerHeight - 290);
+    var short = innerHeight < 560 && innerWidth > innerHeight;
+    var maxW = short ? innerWidth * 0.5 : Math.min(innerWidth - 24, 760);
+    var maxH = short ? innerHeight - 96 : Math.max(160, innerHeight - 290);
     var w = Math.min(maxW, maxH * nw / nh), h = w * nh / nw;
+    if (short) {
+      var sw = Math.min(320, innerWidth - w - 72), x = (innerWidth - w - 24 - sw) / 2;
+      return { left: x, top: Math.max(76, (innerHeight - h) / 2), width: w, height: h, beside: { left: x + w + 24, width: sw } };
+    }
     return { left: (innerWidth - w) / 2, top: Math.max(76, (innerHeight - h - 150) / 2), width: w, height: h };
   }
+  function words(to) {
+    var b = to.beside;
+    say.style.cssText = b
+      ? 'left:' + b.left + 'px;width:' + b.width + 'px;top:' + Math.max(76, to.top + to.height / 2 - 80) + 'px'
+      : 'left:' + to.left + 'px;width:' + to.width + 'px;top:' + (to.top + to.height + 16) + 'px';
+  }
+  addEventListener('resize', function () {
+    if (!peek.open || going) return;
+    var to = rest();
+    card.getAnimations().forEach(function (a) { a.cancel(); });
+    Object.assign(card.style, px(to, '20px'));
+    words(to);
+  });
   function grow(a) {
     var img = a.querySelector('img');
     var source = wall.querySelector('a.pg-tile[href="' + a.getAttribute('href') + '"]') || a;
-    tile = a; url = a.href; going = false;
+    if (peek.open) return;
+    tile = a; url = a.href; going = closing = false;
     stop();
     pic.src = img.currentSrc || img.src;
     pic.style.imageRendering = getComputedStyle(img).imageRendering;
@@ -198,17 +244,19 @@
       var from = a.getBoundingClientRect(), to = rest();
       peek.showModal();
       peek.focus({ preventScroll: true });
-      say.style.cssText = 'left:' + to.left + 'px;width:' + to.width + 'px;top:' + (to.top + to.height + 16) + 'px';
+      words(to);
       run(bg, [{ opacity: 0 }, { opacity: 1 }], 320);
       run(card, [px(from, '20px'), px(to, '20px')], 420);
       run(say, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 260, 240);
       run(cross, [{ opacity: 0 }, { opacity: 1 }], 200, 160);
-      history.pushState({ peek: true }, '');
+      history.pushState({ peek: true, wall: true }, '');
     };
     (pic.decode ? pic.decode() : Promise.resolve()).then(show, show);
   }
   function shrink() {
-    if (!peek.open || going) return;
+    if (!peek.open || inPeek()) return;
+    going = false; /* Back during Open stays here */
+    closing = true;
     var now = card.getBoundingClientRect();
     run(say, [{ opacity: 1 }, { opacity: 0 }], 120);
     run(cross, [{ opacity: 1 }, { opacity: 0 }], 120);
@@ -225,16 +273,24 @@
     e.preventDefault(); /* also keeps the page's own loading panel out of it */
     grow(a);
   });
-  cross.addEventListener('click', function () { history.back(); });
-  peek.addEventListener('cancel', function (e) { e.preventDefault(); history.back(); });
+  /* one press closes it: a second would step out of the Playground */
+  function dismiss() {
+    if (closing || going) return;
+    closing = true;
+    history.back();
+  }
+  function inPeek() { return !!(history.state && history.state.peek); }
+  cross.addEventListener('click', dismiss);
+  peek.addEventListener('cancel', function (e) { e.preventDefault(); dismiss(); });
   addEventListener('popstate', shrink);
   peek.querySelector('.pg-peek__go').addEventListener('click', function () {
+    if (closing || going) return;
     going = true;
     var full = { left: 0, top: 0, width: innerWidth, height: innerHeight };
     run(say, [{ opacity: 1 }, { opacity: 0 }], 120);
     run(cross, [{ opacity: 1 }, { opacity: 0 }], 120);
     /* replace, so Back from the experiment is one step to the wall */
-    run(card, [px(card.getBoundingClientRect(), '20px'), px(full, '0px')], 380).finished.then(function () { location.replace(url); });
+    run(card, [px(card.getBoundingClientRect(), '20px'), px(full, '0px')], 380).finished.then(function () { if (going) location.replace(url); });
   });
   /* coming back to a page the browser kept as it was */
   addEventListener('pageshow', function (e) {
@@ -242,5 +298,5 @@
     peek.close();
     peek.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
   });
-  try { if (sessionStorage.getItem(KEY) === 'wall' && !location.hash) set(true, true); } catch (e) {}
+  try { if (!location.hash && (inWall() || sessionStorage.getItem(KEY) === 'wall')) enter(true); } catch (e) {}
 })();
