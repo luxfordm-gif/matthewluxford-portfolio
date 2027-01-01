@@ -109,15 +109,15 @@ footer.terms-footer::before{left:var(--pad);right:var(--pad)}
 .pg-media video.is-on{opacity:1}
 /* a dithered still stays crisp when it's scaled up */
 @media (min-resolution:1.5dppx){.pg-media img.is-pixel{image-rendering:pixelated}}
-/* stacked on a phone: each tile comes up a touch oversized and settles as it
+/* stacked on a phone: each tile comes up a little small and grows to size as it
    scrolls into view, driven by the scroll itself (after andreas.vision). It
-   grows downwards, so it never covers the tile above */
+   grows from its top edge, so the gap above stays put */
 @media (max-width:760px) and (prefers-reduced-motion:no-preference){
   @supports (animation-timeline:view()){
     .pg-wall:not(.is-free) .pg-item{transform-origin:50% 0;animation:pg-settle linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
   }
 }
-@keyframes pg-settle{from{scale:1.1}to{scale:1}}
+@keyframes pg-settle{from{scale:.88}to{scale:1}}
 .pg-toy{display:block;position:absolute;inset:0}
 /* the name, only when you point at it or tab to it */
 .pg-name{position:absolute;left:10px;bottom:10px;padding:.35rem .6rem;border-radius:var(--r-xs);background:var(--paper);color:var(--ink);font-size:var(--fs-sm);font-weight:600;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity var(--dur-fast) var(--out),transform var(--dur-fast) var(--out)}
