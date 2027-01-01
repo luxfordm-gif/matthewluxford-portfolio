@@ -8,6 +8,8 @@
   var html = document.documentElement;
 
   /* ---------- ease in, once, only what starts below the screen */
+  /* stacked on a phone the tiles settle with the scroll instead (the CSS) */
+  var settles = !reduced && innerWidth <= 760 && window.CSS && CSS.supports('animation-timeline', 'view()');
   if ('IntersectionObserver' in window) {
     var enter = new IntersectionObserver(function (es) {
       var n = 0;
@@ -28,7 +30,7 @@
       });
     }, { rootMargin: '0px 0px -8% 0px' });
     items.forEach(function (el) {
-      if (el.getBoundingClientRect().top > innerHeight * 0.92) { el.classList.add('is-wait'); enter.observe(el); }
+      if (!settles && el.getBoundingClientRect().top > innerHeight * 0.92) { el.classList.add('is-wait'); enter.observe(el); }
     });
 
     /* a page tile's loop: fetched near the screen, playing only on it */
@@ -110,7 +112,8 @@
   /* where the card starts from (and goes back to) */
   function away() {
     if (reduced) return { opacity: 0 };
-    if (phone()) return { transform: 'translateY(100%)' };
+    /* on the wall everything grows out of its tile, phones too */
+    if (phone() && !html.classList.contains('is-free')) return { transform: 'translateY(100%)' };
     var media = from && from.querySelector('.pg-media').getBoundingClientRect();
     if (!media || media.bottom < 0 || media.top > innerHeight) return { transform: 'scale(.96)', opacity: 0 };
     var s = stage.getBoundingClientRect(), box = d.getBoundingClientRect(), k = media.width / s.width;
