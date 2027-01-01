@@ -2021,6 +2021,31 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   .beyond__pol[data-depth="far"]{--b:.25px}
   .beyond__pol figcaption{font-size:1rem;bottom:5px}
 }
+/* phones: the snake was hard to read, so a plain heading and a few lines, with
+   the photos floating round them and drifting at their own speeds as you
+   scroll (--p is how far the section has crossed the screen) */
+.beyond__phone{display:none}
+@media (max-width:760px){
+  .beyond{height:auto}
+  .beyond__frame{display:none}
+  .beyond__phone{
+    display:grid;place-items:center;position:relative;overflow:hidden;
+    min-height:max(100svh,720px);--p:.5;
+  }
+  .beyond__cloud{position:absolute;inset:0}
+  .beyond__say{position:relative;z-index:1;text-align:center;padding:0 var(--pad)}
+  .beyond__heading{
+    margin:0 auto;max-width:7em;color:var(--ink);
+    font-weight:600;font-size:var(--fs-h1);line-height:1;letter-spacing:-.04em;
+  }
+  .beyond__say p+p{margin:1rem auto 0;max-width:19em;color:var(--ink-2);line-height:1.5}
+  .beyond__cloud img{
+    position:absolute;left:var(--l);top:var(--t);width:var(--w);height:auto;
+    aspect-ratio:var(--ar,1);object-fit:cover;border-radius:12px;
+    opacity:var(--o,1);filter:blur(var(--b,0px));
+    transform:translate3d(0,calc((.5 - var(--p)) * var(--v) * 1px),0);
+  }
+}
 @media (prefers-reduced-motion:reduce){
   .beyond{height:auto}
   .beyond__frame{position:static;height:70vh;height:70svh}
@@ -2841,6 +2866,15 @@ window.onRealResize = (fn) => {
 
   <!-- BEYOND THE SCREEN -->
   <section class="beyond" id="beyond" aria-label="Beyond the screen" data-pref-section="Beyond the screen">
+   <!-- phones: a heading in a cloud of photos (the photos are copied in by JS
+        from the polaroids below). Screen readers get the paragraph after it -->
+   <div class="beyond__phone" aria-hidden="true">
+     <div class="beyond__cloud"></div>
+     <div class="beyond__say">
+       <p class="beyond__heading">Beyond the screen.</p>
+       <p>Dad of two, plus Bella the Cavapoo. Early starts at the gym, a road bike I’m still new to, and three barbecues that all get used.</p>
+     </div>
+   </div>
    <!-- the copy, once: the snake on screen is generated from this -->
    <p class="beyond__sr">Beyond the screen. <b>The gym</b> — early starts, heavy lifts, a bit of zen for the brain. <b>Family</b> — dad of two, plus Bella the Cavapoo. <b>Road bike</b> — my newest hobby. Apologies to anyone stuck behind me. <b>Barbecues</b> — I had five, I'm down to three, and they all get used.</p>
    <div class="beyond__frame">
@@ -3531,7 +3565,38 @@ window.onRealResize = (fn) => {
       }
       path.setAttribute("d", d);
     };
+    // phones: the photo cloud. Place, size and depth per photo, in the order
+    // of the polaroids; --v is how far it drifts
+    const phone = window.matchMedia("(max-width:760px)");
+    const cloud = beyond.querySelector(".beyond__cloud");
+    [
+      "--l:-9%;--t:12%;--w:34%;--ar:4/5;--v:90",
+      "--l:27%;--t:18%;--w:25%;--ar:4/3;--v:40;--o:.55;--b:1px",
+      "--l:57%;--t:5%;--w:30%;--ar:4/5;--v:70",
+      "--l:83%;--t:21%;--w:27%;--v:50;--o:.6;--b:1px",
+      "--l:82%;--t:68%;--w:30%;--v:80",
+      "--l:-8%;--t:74%;--w:36%;--ar:4/3;--v:110",
+      "--l:23%;--t:80%;--w:31%;--v:60",
+      "--l:50%;--t:72%;--w:38%;--ar:4/5;--v:150",
+    ].forEach((style, i) => {
+      if (!pols[i]) return;
+      const img = pols[i].querySelector("img").cloneNode();
+      img.alt = "";
+      img.style.cssText = style;
+      cloud.appendChild(img);
+    });
+    if (!reduce) {
+      const drift = () => {
+        if (!phone.matches) return;
+        const r = cloud.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) return;
+        cloud.style.setProperty("--p", ((innerHeight - r.top) / (innerHeight + r.height)).toFixed(4));
+      };
+      addEventListener("scroll", () => requestAnimationFrame(drift), { passive: true });
+      drift();
+    }
     const measure = () => {
+      if (phone.matches) { geo = null; return; }
       const w = stage.clientWidth, h = stage.clientHeight;
       // measure word advances on a straight path
       path.setAttribute("d", "M0 0 H 100000");
@@ -4706,6 +4771,7 @@ window.onRealResize = (fn) => {
       let words = all, last = words.length - 1;
       const ROW = 1.18; // row height, em
       const CURVE = 0.15; // how far a word leans back left: em per row squared
+      const TURN = 0.36; // phones: how far the drum turns per row, radians
       const HOLD = 0.18; // share of each step spent resting on a word, each side
       sec.classList.add("is-wheel");
       let fs = 0, active = -1, lastClick = 0;
@@ -4734,9 +4800,15 @@ window.onRealResize = (fn) => {
           // halves about every row, gone by the fifth
           const o = Math.exp(-0.75 * a) * Math.min(1, Math.max(0, 4.6 - a));
           w.style.opacity = o.toFixed(3);
-          // centred on phones, so no lean there
-          const lean = matchMedia("(max-width:760px)").matches ? 0 : -CURVE * d * d * fs;
-          w.style.transform = `translate3d(${lean.toFixed(1)}px,${(d * ROW * fs).toFixed(1)}px,0)`;
+          if (matchMedia("(max-width:760px)").matches) {
+            // phones: the words sit on a drum, getting smaller and flatter as
+            // they roll away over the top and under the bottom
+            const th = Math.max(-1.5, Math.min(1.5, d * TURN)), c = Math.cos(th);
+            const y = (Math.sin(th) / TURN) * ROW * fs, size = 0.35 + 0.65 * c;
+            w.style.transform = `translate3d(0,${y.toFixed(1)}px,0) scale(${size.toFixed(3)},${(size * (0.6 + 0.4 * c)).toFixed(3)})`;
+          } else {
+            w.style.transform = `translate3d(${(-CURVE * d * d * fs).toFixed(1)}px,${(d * ROW * fs).toFixed(1)}px,0)`;
+          }
         });
         const now = Math.round(p);
         if (now !== active) {
