@@ -197,7 +197,23 @@ html.is-toy body{overflow:visible}
 .pg-views button[aria-pressed="true"]{color:var(--bg)}
 .pg-views button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 html.is-free,html.is-free body{overflow:hidden}
-html.is-free .nav{background:rgba(var(--bg-rgb),.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* the wall has the whole screen: no nav, no switch, just a way out */
+html.is-free .nav,html.is-free .pg-views{display:none}
+.pg-x{position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;z-index:61;width:48px;height:48px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pg-x[hidden]{display:none}
+.pg-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.pg-x:focus-visible,.pg-peek__go:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* a tapped experiment grows out of its tile into a card */
+.pg-peek{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:transparent;color:var(--ink)}
+.pg-peek::backdrop{background:transparent}
+.pg-peek:focus{outline:none}
+.pg-peek__bg{position:absolute;inset:0;background:var(--bg)}
+.pg-peek__card{position:absolute;overflow:hidden;border-radius:var(--r-lg);background:var(--bar)}
+.pg-peek__card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pg-peek__say{position:absolute;text-align:left}
+.pg-peek__say h2{margin:0;font-size:var(--fs-h4);font-weight:600;letter-spacing:-.015em}
+.pg-peek__say p{margin:.3rem 0 0;color:var(--muted-strong)}
+.pg-peek__go{margin-top:1rem;min-height:48px;padding:0 1.5rem;border:0;border-radius:var(--r-pill);background:var(--ink);color:var(--bg);font:600 var(--fs-sm)/1 var(--sans);cursor:pointer}
 .pg-extra[hidden]{display:none}
 .pg-wall.is-free{position:fixed;inset:0;z-index:5;display:block;overflow:hidden;background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .pg-wall.is-free:active{cursor:grabbing}
@@ -217,7 +233,7 @@ html.is-free .nav{background:rgba(var(--bg-rgb),.9);-webkit-backdrop-filter:blur
 
 {% macro page(e, cls, eager) -%}
 {%- if e %}
-      <a class="pg-item pg-tile {{ cls }}" data-kind="page" href="{{ e.url }}" aria-label="{{ e.data.tileTitle or e.data.expTitle }}">
+      <a class="pg-item pg-tile {{ cls }}" data-kind="page" data-line="{{ e.data.blurb }}" href="{{ e.url }}" aria-label="{{ e.data.tileTitle or e.data.expTitle }}">
         <span class="pg-media">
           <img{% if e.data.stillPixel %} class="is-pixel" src="{{ e.data.still }}.webp" width="800" height="500"{% else %} src="{{ e.data.still }}-sm.webp" srcset="{{ e.data.still }}-sm.webp 800w, {{ e.data.still }}.webp 1600w" sizes="(max-width:760px) 150vw, {{ '66vw' if cls else '33vw' }}" width="1600" height="1000"{% endif %} alt="{{ e.data.stillAlt }}" loading="{{ 'eager' if eager else 'lazy' }}" draggable="false" />
           {%- if e.data.tileVideo %}<video data-tile-video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="{{ e.data.tileVideo }}"></video>{% endif %}
@@ -340,6 +356,13 @@ html.is-free .nav{background:rgba(var(--bg-rgb),.9);-webkit-backdrop-filter:blur
 .pg-wall .pg-play,.pg-wall .pg-film,.pg-count{display:none}
 </style></noscript>
 
+<button type="button" class="pg-x pg-x--wall" aria-label="Close the wall" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<dialog class="pg-peek" aria-labelledby="pg-peek-name" tabindex="-1">
+  <div class="pg-peek__bg"></div>
+  <div class="pg-peek__card"><img alt="" draggable="false" /></div>
+  <div class="pg-peek__say"><h2 id="pg-peek-name"></h2><p></p><button type="button" class="pg-peek__go">Open <span aria-hidden="true">→</span></button></div>
+  <button type="button" class="pg-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</dialog>
 <div class="pg-views" role="group" aria-label="View" hidden>
   <button type="button" data-view="grid" aria-pressed="true">Grid</button>
   <button type="button" data-view="wall" aria-pressed="false">Wall</button>

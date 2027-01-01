@@ -67,6 +67,7 @@
     });
     try { sessionStorage.setItem(KEY, on ? 'wall' : 'grid'); } catch (e) {}
     html.classList.toggle('is-free', on);
+    shut.hidden = !on;
     if (on) {
       scrollTo({ top: 0, behavior: 'instant' });
       wall.parentNode.insertBefore(home, wall);
@@ -86,6 +87,9 @@
       if (!reduced) wall.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 });
     }
   }
+
+  var shut = document.querySelector('.pg-x--wall');
+  shut.addEventListener('click', function () { set(false); });
 
   views.addEventListener('click', function (e) {
     var b = e.target.closest('button');
@@ -151,6 +155,7 @@
   addEventListener('keydown', function (e) {
     if (!on || html.classList.contains('is-toy')) return;
     var d = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+    if (peek.open) return;
     if (e.key === 'Escape') set(false);
     if (!d) return;
     e.preventDefault();
@@ -160,7 +165,82 @@
   });
   addEventListener('resize', function () { if (on && (innerWidth !== vw || Math.abs(innerHeight - vh) > 120)) { size(); place(); } });
 
+  document.body.appendChild(shut);
   document.body.appendChild(views); /* out of the page's stacking order, so it sits over the wall */
   views.hidden = false;
+
+  /* ---------- the preview: a tapped experiment grows out of its tile into a
+     card, and Open grows the card to the whole screen before going there */
+  var peek = document.querySelector('.pg-peek');
+  var card = peek.querySelector('.pg-peek__card'), pic = card.querySelector('img');
+  var say = peek.querySelector('.pg-peek__say'), bg = peek.querySelector('.pg-peek__bg');
+  var cross = peek.querySelector('.pg-x');
+  var tile = null, url = '', going = false;
+  var EASE = 'cubic-bezier(.32,.72,0,1)';
+  var px = function (r, round) { return { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: round }; };
+  var run = function (el, frames, ms, delay) { return el.animate(frames, { duration: reduced ? 1 : ms, delay: reduced ? 0 : delay || 0, easing: EASE, fill: 'both' }); };
+  function rest() {
+    var nw = pic.naturalWidth || 1, nh = pic.naturalHeight || 1;
+    var maxW = Math.min(innerWidth - 24, 760), maxH = Math.max(160, innerHeight - 290);
+    var w = Math.min(maxW, maxH * nw / nh), h = w * nh / nw;
+    return { left: (innerWidth - w) / 2, top: Math.max(76, (innerHeight - h - 150) / 2), width: w, height: h };
+  }
+  function grow(a) {
+    var img = a.querySelector('img');
+    var source = wall.querySelector('a.pg-tile[href="' + a.getAttribute('href') + '"]') || a;
+    tile = a; url = a.href; going = false;
+    stop();
+    pic.src = img.currentSrc || img.src;
+    pic.style.imageRendering = getComputedStyle(img).imageRendering;
+    say.querySelector('h2').textContent = a.getAttribute('aria-label');
+    say.querySelector('p').textContent = source.dataset.line || '';
+    var show = function () {
+      var from = a.getBoundingClientRect(), to = rest();
+      peek.showModal();
+      peek.focus({ preventScroll: true });
+      say.style.cssText = 'left:' + to.left + 'px;width:' + to.width + 'px;top:' + (to.top + to.height + 16) + 'px';
+      run(bg, [{ opacity: 0 }, { opacity: 1 }], 320);
+      run(card, [px(from, '20px'), px(to, '20px')], 420);
+      run(say, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 260, 240);
+      run(cross, [{ opacity: 0 }, { opacity: 1 }], 200, 160);
+      history.pushState({ peek: true }, '');
+    };
+    (pic.decode ? pic.decode() : Promise.resolve()).then(show, show);
+  }
+  function shrink() {
+    if (!peek.open || going) return;
+    var now = card.getBoundingClientRect();
+    run(say, [{ opacity: 1 }, { opacity: 0 }], 120);
+    run(cross, [{ opacity: 1 }, { opacity: 0 }], 120);
+    run(bg, [{ opacity: 1 }, { opacity: 0 }], 300, 40);
+    run(card, [px(now, '20px'), px(tile.getBoundingClientRect(), '20px')], 340).finished.then(function () {
+      peek.close();
+      peek.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
+      tile.focus({ preventScroll: true });
+    });
+  }
+  wall.addEventListener('click', function (e) {
+    var a = e.target.closest('a.pg-item');
+    if (!on || !a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); /* also keeps the page's own loading panel out of it */
+    grow(a);
+  });
+  cross.addEventListener('click', function () { history.back(); });
+  peek.addEventListener('cancel', function (e) { e.preventDefault(); history.back(); });
+  addEventListener('popstate', shrink);
+  peek.querySelector('.pg-peek__go').addEventListener('click', function () {
+    going = true;
+    var full = { left: 0, top: 0, width: innerWidth, height: innerHeight };
+    run(say, [{ opacity: 1 }, { opacity: 0 }], 120);
+    run(cross, [{ opacity: 1 }, { opacity: 0 }], 120);
+    /* replace, so Back from the experiment is one step to the wall */
+    run(card, [px(card.getBoundingClientRect(), '20px'), px(full, '0px')], 380).finished.then(function () { location.replace(url); });
+  });
+  /* coming back to a page the browser kept as it was */
+  addEventListener('pageshow', function (e) {
+    if (!e.persisted || !peek.open) return;
+    peek.close();
+    peek.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
+  });
   try { if (sessionStorage.getItem(KEY) === 'wall' && !location.hash) set(true, true); } catch (e) {}
 })();

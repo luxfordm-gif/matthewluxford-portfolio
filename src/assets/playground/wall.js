@@ -110,7 +110,8 @@
   /* where the card starts from (and goes back to) */
   function away() {
     if (reduced) return { opacity: 0 };
-    if (phone()) return { transform: 'translateY(100%)' };
+    /* on the wall everything grows out of its tile, phones too */
+    if (phone() && !html.classList.contains('is-free')) return { transform: 'translateY(100%)' };
     var media = from && from.querySelector('.pg-media').getBoundingClientRect();
     if (!media || media.bottom < 0 || media.top > innerHeight) return { transform: 'scale(.96)', opacity: 0 };
     var s = stage.getBoundingClientRect(), box = d.getBoundingClientRect(), k = media.width / s.width;
