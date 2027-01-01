@@ -2041,7 +2041,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   .beyond__say{position:relative;z-index:1;text-align:center;padding:0 var(--pad)}
   .beyond__heading{
     margin:0 auto;max-width:7em;color:var(--ink);
-    font-weight:600;font-size:var(--fs-h1);line-height:1;letter-spacing:-.04em;
+    font-weight:600;font-size:var(--title-phone);line-height:1.1;letter-spacing:-.03em;
   }
   .beyond__btn{
     display:inline-block;margin-top:1.5rem;padding:.9em 1.4em;border-radius:var(--r-pill);
@@ -2057,6 +2057,19 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     -webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none;
   }
   .beyond__cloud img.is-far{filter:blur(3px)}
+  .beyond__pause{
+    position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:.75rem;
+    width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+    font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:var(--r-pill);
+  }
+  .beyond__pause:focus-visible{width:auto;height:44px;padding:0 1.2em;clip-path:none}
+}
+/* a phone on its side: the words at the top, so they and the button fit the
+   screen, and the front of the ring below them */
+@media (max-width:760px) and (max-height:500px){
+  .beyond__phone{min-height:0;align-content:start;padding:1.5rem 0 250px}
+  .beyond__say p{max-width:30em}
+  .beyond__btn{margin-top:1rem}
 }
 @media (prefers-reduced-motion:reduce){
   .beyond{height:auto}
@@ -2886,6 +2899,7 @@ window.onRealResize = (fn) => {
        <h2 class="beyond__heading">Beyond the screen.</h2>
        <p>Always moving. <span data-years>{{ years }}</span> years in and still sharpening my craft. Away from the desk it’s the gym, the road bike, the barbecue, two kids and Bella the Cavapoo.</p>
        <a class="beyond__btn" href="playground.html" draggable="false">See my playground <span aria-hidden="true">→</span></a>
+       <button class="beyond__pause" type="button" aria-pressed="false">Pause the photos</button>
      </div>
    </div>
    <!-- the copy, once: the snake on screen is generated from this -->
@@ -3617,6 +3631,15 @@ window.onRealResize = (fn) => {
         img.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${lean.toFixed(2)}deg) scale(${size.toFixed(3)})`;
       });
     };
+    const pause = beyond.querySelector(".beyond__pause");
+    let paused = false;
+    const setPaused = (on) => {
+      paused = on;
+      spin = 0;
+      pause.setAttribute("aria-pressed", String(on));
+    };
+    pause.addEventListener("click", () => setPaused(!paused));
+    if (reduce) pause.hidden = true; // it never turns by itself there
     const turn = (t) => {
       const dt = ringT ? Math.min(50, t - ringT) : 16;
       ringT = t;
@@ -3624,7 +3647,7 @@ window.onRealResize = (fn) => {
         if (seen) arrived = Math.min(1, arrived + dt / 1400);
         if (!drag) {
           spin *= Math.pow(0.996, dt); // a flick coasts, then the slow turn carries on
-          angle += (spin + IDLE_SPIN) * dt;
+          angle += (spin + (paused ? 0 : IDLE_SPIN)) * dt;
         }
       }
       place();
@@ -3658,6 +3681,9 @@ window.onRealResize = (fn) => {
     });
     const letGo = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
+      // a tap (not the button or link, not a swipe or scroll) pauses the ring
+      if (e.type === "pointerup" && !drag.on && !e.target.closest("a, button") &&
+          Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) setPaused(!paused);
       // the browser took it for a scroll: no fling
       if (e.type === "pointercancel" || (drag.on && (e.timeStamp - drag.t > 80 || reduce))) spin = 0;
       spin = Math.max(-0.006, Math.min(0.006, spin));
