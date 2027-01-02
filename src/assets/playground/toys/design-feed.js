@@ -20,24 +20,65 @@ const run = set => `<div class="run">${set.map(cover).join('').repeat(2)}</div>`
 export default function mount(root, api) {
   if (api.mode !== 'play') return tile(root, api);
 
+  /* the app on our own iPhone render (the Jaguar page's blank one): the status bar
+     is part of the picture and is white, so the app is always light inside it */
+  const phone = document.createElement('div');
+  phone.style.cssText = 'position:absolute';
+  const shell = new Image();
+  shell.src = '/assets/jlr/jlr-blank-iphone.webp';
+  shell.alt = '';
+  shell.style.cssText = 'display:block;width:100%;height:100%';
+  const screen = document.createElement('div');
+  screen.style.cssText = 'position:absolute;left:15.857%;top:10.589%;width:68.286%;height:77.468%;overflow:hidden;background:#fff;border-radius:0 0 14.5% 14.5%/0 0 7.1% 7.1%';
   const frame = document.createElement('iframe');
   frame.src = '/assets/playground/design-feed/index.html';
   frame.title = 'Magpie, a design feed';
-  frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff';
-  const theme = document.documentElement.getAttribute('data-theme');
+  frame.style.cssText = 'position:absolute;left:0;top:0;border:0;background:#fff;transform-origin:0 0;color-scheme:light';
+  const bar = document.createElement('div');
+  bar.style.cssText = 'position:absolute;left:33%;right:33%;bottom:1.1%;height:.6%;min-height:3px;border-radius:99px;background:#0b0f17;pointer-events:none';
+  screen.append(frame, bar);
+  phone.append(shell, screen);
+
+  const stage = root.parentNode;
+  stage.style.border = '0';
+
+  /* the handset fills the stage (the render's margins are cropped off); the app is
+     laid out 375px wide, as on a real phone, and scaled into the screen */
+  const size = () => {
+    const W = root.clientWidth, H = root.clientHeight;
+    if (!W || !H) return;
+    const w = Math.min(W * 700 / 560, H * 700 / 1110) * .88, h = w * 1256 / 700;
+    phone.style.cssText = `position:absolute;width:${w}px;height:${h}px;left:${(W - w) / 2}px;top:${H / 2 - h * 587 / 1256}px`;
+    const sw = w * .68286, k = sw / 375;
+    frame.style.width = '375px';
+    frame.style.height = h * .77468 / k - 30 + 'px'; /* the white strip left is the home bar's */
+    frame.style.transform = `scale(${k})`;
+  };
+  const sized = new ResizeObserver(size);
+
+  /* one small scroll and back, so it reads as something to scroll; any touch stops it */
+  const timers = [];
+  const still = () => timers.splice(0).forEach(clearTimeout);
   frame.addEventListener('load', () => {
-    const doc = frame.contentDocument;
-    if (theme) doc.documentElement.dataset.theme = theme;
+    const doc = frame.contentDocument, win = frame.contentWindow;
+    doc.documentElement.dataset.theme = 'light';
     /* Esc inside the app closes its detail view first, then the pop-up */
-    frame.contentWindow.addEventListener('keydown', e => {
+    win.addEventListener('keydown', e => {
       if (e.key === 'Escape' && doc.getElementById('read').hidden) document.querySelector('.pg-modal__x').click();
     }, true);
+    if (api.reduced) return;
+    ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(t => win.addEventListener(t, still, { passive: true }));
+    const to = top => () => win.scrollTo({ top, behavior: 'smooth' });
+    timers.push(setTimeout(to(220), 1100), setTimeout(to(0), 2200));
   });
-  root.appendChild(frame);
+
+  root.appendChild(phone);
+  size();
+  sized.observe(root);
   return {
     /* history entries the app is holding, so closing the pop-up steps over them */
     depth() { try { return frame.contentWindow.history.state?.read ? 1 : 0; } catch (e) { return 0; } },
-    destroy() { frame.remove(); }
+    destroy() { still(); sized.disconnect(); stage.style.border = ''; phone.remove(); }
   };
 }
 

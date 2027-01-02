@@ -74,7 +74,7 @@ footer.terms-footer::before{left:var(--pad);right:var(--pad)}
 
 /* ============================================================== wall
    A bento: big, tall (the upright films) and wide cards among squares, tight.
-   18 tiles with these shapes fill 10 full rows three across. */
+   The shapes add up to full rows three across: re-check when adding one. */
 .pg-wall{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--g-2);grid-auto-flow:row dense}
 .pg-item{display:block;position:relative;min-width:0;border:0;padding:0;margin:0;background:none;font:inherit;color:inherit;width:100%}
 .pg-media{display:block;position:relative;overflow:hidden;aspect-ratio:1;border-radius:var(--r-md);background:var(--bar);transition:transform var(--dur-fast) var(--out)}
@@ -224,7 +224,7 @@ html.is-toy body{overflow:visible}
 
 {#- a film plays quietly in its tile and opens in the overlay -#}
 {% macro film(v, cls) -%}
-{%- set base = "/assets/river-fox-events/video/" %}
+{%- set base = v.base or "/assets/river-fox-events/video/" %}
       <button class="pg-item pg-film {{ cls }}" data-kind="film" type="button" data-open="{{ v.id }}" data-name="{{ v.name }}" data-line="{{ v.line }}" data-label="{{ v.name }}, film" data-video="{{ base }}{{ v.file }}" data-video-phone="{% if v.phone %}{{ base }}{{ v.phone }}{% endif %}" data-ratio="{{ v.w }}/{{ v.h }}" data-sound="{{ '1' if v.sound }}" data-sub="{{ v.sub }}" aria-label="{{ v.name }}" aria-haspopup="dialog">
         <span class="pg-media"><img src="{{ base }}{{ v.file }}.webp" alt="" loading="lazy" draggable="false" /><video data-tile-video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="{{ base }}{{ v.file }}.mp4"></video><span class="pg-name" aria-hidden="true">{{ v.name }}</span></span>
       </button>
@@ -258,6 +258,7 @@ html.is-toy body{overflow:visible}
     <div class="pg-wall">
       {#- the newest thing leads: Cargo run, then the command dial -#}
       {{- toy(toys[8], "is-full") }}
+      {{- film(videos[4], "is-tall") }}
       {{- toy(toys[6], "is-wide") }}
       {{- toy(toys[7]) }}
       {{- page(exps[0], "is-big", true) }}
@@ -267,7 +268,7 @@ html.is-toy body{overflow:visible}
       {{- film(videos[2], "is-tall") }}
       {{- page(exps[2], "is-wide") }}
       {{- toy(toys[2]) }}
-      {{- page(exps[3], "is-wide") }}
+      {{- page(exps[3]) }}
       {{- toy(toys[3]) }}
       {{- film(videos[0], "is-big") }}
       {{- toy(toys[0]) }}
