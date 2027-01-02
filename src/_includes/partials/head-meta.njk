@@ -7,6 +7,23 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-QL3LGSTN6Q');
+  /* what gets tapped, on every page. Never send an address or a name. */
+  addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('a[href],.testimonials__more');
+    if (!el) return;
+    var h = el.getAttribute('href') || '';
+    var how = /^mailto:[^?]*(luxford)/i.test(h) ? 'email'
+      : /linkedin\.com\/in\/matthewluxford/.test(h) ? 'linkedin'
+      : /instagram\.com\/grillmaster_of_surrey/.test(h) ? 'instagram'
+      : /soundcloud\.com\/mrlux/.test(h) ? 'soundcloud'
+      : /(^|index\.html|^\/)#contact$/.test(h) ? 'contact_button' : '';
+    if (how) return gtag('event', 'contact_click', { method: how });
+    if (el.matches('.testimonials__more')) return gtag('event', 'testimonials_expand');
+    if (el.matches('.beyond__btn')) return gtag('event', 'playground_button');
+    /* an experiment's tile. On the wall a tap only opens its card */
+    if (el.matches('.pg-wall a.pg-item') && !document.documentElement.classList.contains('is-free'))
+      gtag('event', 'playground_open', { item: h.replace(/^.*\/|\.html$/g, ''), kind: 'page' });
+  }, true);
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 {# Search engines: only pages that set indexable (home and Playground) #}

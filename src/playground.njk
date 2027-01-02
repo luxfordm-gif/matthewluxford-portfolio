@@ -22,7 +22,7 @@ fonts: "Fraunces:ital,wght@1,300..500&family=Inter:wght@400;500;600;700"
 </script>
 <style>
 :root{--out:cubic-bezier(.23,1,.32,1);--sheet:cubic-bezier(.32,.72,0,1)}
-footer.terms-footer{padding-left:var(--pad);padding-right:var(--pad)}
+footer.terms-footer{padding-left:var(--pad);padding-right:var(--pad);margin-bottom:64px} /* room for the view switch */
 footer.terms-footer::before{left:var(--pad);right:var(--pad)}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
@@ -68,7 +68,7 @@ footer.terms-footer::before{left:var(--pad);right:var(--pad)}
    moves; the small print goes under the grid instead */
 @media (min-width:1100px) and (min-height:641px){
   footer.terms-footer{display:none}
-  .pg-end{display:flex;justify-content:space-between;gap:var(--g-4);margin:0;padding:1.25rem 0 .75rem;font-size:var(--fs-sm);color:var(--muted)}
+  .pg-end{display:flex;justify-content:space-between;gap:var(--g-4);margin:0 0 64px;padding:1.25rem 0 .75rem;font-size:var(--fs-sm);color:var(--muted)}
 }
 @media (min-width:1100px) and (max-height:640px){ .pg-side{position:static;height:auto} .pg-work{padding-top:6rem} }
 
@@ -109,6 +109,18 @@ footer.terms-footer::before{left:var(--pad);right:var(--pad)}
 .pg-media video.is-on{opacity:1}
 /* a dithered still stays crisp when it's scaled up */
 @media (min-resolution:1.5dppx){.pg-media img.is-pixel{image-rendering:pixelated}}
+/* each tile comes up a little small and grows to size as it scrolls into
+   view, driven by the scroll itself (after andreas.vision). It grows from its
+   top edge, so the gap above stays put */
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    /* side by side, tiles of different heights grow together: a set distance */
+    .pg-wall:not(.is-free) .pg-item{transform-origin:50% 0;animation:pg-settle linear both;animation-timeline:view();animation-range:entry 0px entry 320px}
+    @media (max-width:760px){ .pg-wall:not(.is-free) .pg-item{animation-range:entry 0% cover 45%} }
+  }
+}
+@media (max-width:760px){ .pg-wall:not(.is-free){gap:calc(var(--g-2) + 6px)} }
+@keyframes pg-settle{from{scale:.88}to{scale:1}}
 .pg-toy{display:block;position:absolute;inset:0}
 /* the name, only when you point at it or tab to it */
 .pg-name{position:absolute;left:10px;bottom:10px;padding:.35rem .6rem;border-radius:var(--r-xs);background:var(--paper);color:var(--ink);font-size:var(--fs-sm);font-weight:600;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity var(--dur-fast) var(--out),transform var(--dur-fast) var(--out)}
@@ -187,7 +199,45 @@ html.is-toy body{overflow:visible}
   .pg-modal p{grid-column:2;grid-row:2;margin-top:4px}
   .pg-modal--app .pg-modal__stage{width:var(--side);height:var(--side)}
 }
+/* ============================================================== free wall
+   Grid or Wall. The wall is the same tiles on an endless canvas (free.js). */
+.pg-views{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;transform:translateX(-50%);display:grid;grid-template-columns:1fr 1fr;padding:3px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--paper)}
+.pg-views[hidden]{display:none}
+.pg-views::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:var(--r-pill);background:var(--ink);transition:transform .35s var(--ease)}
+.pg-views.is-wall::before{transform:translateX(100%)}
+.pg-views button{position:relative;min-width:5.5rem;min-height:44px;padding:0 var(--g-4);border:0;border-radius:var(--r-pill);background:none;color:var(--muted-strong);font:600 var(--fs-sm)/1 var(--sans);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .35s var(--ease)}
+.pg-views button[aria-pressed="true"]{color:var(--bg)}
+.pg-views button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+html.is-free,html.is-free body{overflow:hidden}
+/* the wall has the whole screen: no nav, no switch, just a way out */
+html.is-free .nav{display:none}
+.pg-x{position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;z-index:61;width:48px;height:48px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pg-x[hidden]{display:none}
+.pg-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.pg-x:focus-visible,.pg-peek__go:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* a tapped experiment grows out of its tile into a card */
+.pg-peek{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:transparent;color:var(--ink)}
+.pg-peek::backdrop{background:transparent}
+.pg-peek:focus{outline:none}
+.pg-peek__bg{position:absolute;inset:0;background:var(--bg)}
+.pg-peek__card{position:absolute;overflow:hidden;border-radius:var(--r-lg);background:var(--bar)}
+.pg-peek{touch-action:none} /* swipe down closes it */
+.pg-peek__card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pg-peek__say{position:absolute;text-align:left}
+.pg-peek__say h2{margin:0;font-size:var(--fs-h4);font-weight:600;letter-spacing:-.015em}
+.pg-peek__say p{margin:.3rem 0 0;color:var(--muted-strong)}
+.pg-peek__say.is-beside{transform-origin:left center}
+.pg-peek__go{display:inline-flex;align-items:center;gap:.5rem;margin-top:1rem;min-height:48px;padding:0 1.5rem;border:0;border-radius:var(--r-pill);background:var(--ink);color:var(--bg);font:600 var(--fs-sm)/1 var(--sans);cursor:pointer}
+.pg-extra[hidden]{display:none}
+.pg-wall.is-free{position:fixed;inset:0;z-index:5;display:block;overflow:hidden;background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.pg-wall.is-free:active{cursor:grabbing}
+.pg-wall.is-free .pg-item{position:absolute;left:0;top:0;width:var(--tile);height:var(--tile);-webkit-touch-callout:none;will-change:translate;contain:layout paint}
+.pg-wall.is-free button.pg-item,.pg-wall.is-free a.pg-item{cursor:inherit}
+.pg-wall.is-free .pg-media{aspect-ratio:auto;width:100%;height:100%;border-radius:var(--r-lg)}
+.pg-wall.is-free button .pg-toy{pointer-events:none} /* a tap opens it; Dot, in place, takes the poke */
+html.is-menu-open .pg-views,html.is-toy .pg-views{display:none}
 @media (prefers-reduced-motion: reduce){
+  .pg-views::before{transition:none}
   .pg-item.is-wait{transform:none}
   .pg-item.is-moving{transition:opacity var(--dur-fast)}
   .pg-media,.pg-media img{transition:none}
@@ -198,7 +248,7 @@ html.is-toy body{overflow:visible}
 
 {% macro page(e, cls, eager) -%}
 {%- if e %}
-      <a class="pg-item pg-tile {{ cls }}" data-kind="page" href="{{ e.url }}" aria-label="{{ e.data.tileTitle or e.data.expTitle }}">
+      <a class="pg-item pg-tile {{ cls }}" data-kind="page" data-line="{{ e.data.blurb }}" href="{{ e.url }}" aria-label="{{ e.data.tileTitle or e.data.expTitle }}">
         <span class="pg-media">
           <img{% if e.data.stillPixel %} class="is-pixel" src="{{ e.data.still }}.webp" width="800" height="500"{% else %} src="{{ e.data.still }}-sm.webp" srcset="{{ e.data.still }}-sm.webp 800w, {{ e.data.still }}.webp 1600w" sizes="(max-width:760px) 150vw, {{ '66vw' if cls else '33vw' }}" width="1600" height="1000"{% endif %} alt="{{ e.data.stillAlt }}" loading="{{ 'eager' if eager else 'lazy' }}" draggable="false" />
           {%- if e.data.tileVideo %}<video data-tile-video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="{{ e.data.tileVideo }}"></video>{% endif %}
@@ -279,8 +329,21 @@ html.is-toy body{overflow:visible}
       {{- page(exps[5]) }}
       {%- for e in exps %}{% if loop.index0 > 5 %}{{ page(e) }}{% endif %}{% endfor %}
       {%- for t in toys %}{% if loop.index0 > 8 %}{{ toy(t) }}{% endif %}{% endfor %}
+      {#- stills that only the Wall view shows #}
+      {%- set stills = [
+        ["home-alone", "Home Alone", "home-alone/", ["still-night-van"], ""],
+        ["london-christmas", "A London Christmas", "painted-row/", ["still-sunset-mini", "still-afternoon-bus"], ""],
+        ["insta-drop", "Insta Drop", "insta-drop/", ["still-25dec"], "-sm"],
+        ["elf-post", "Elf Post", "elf-post/", ["still-village-high"], "-sm"],
+        ["porcelain", "Porcelain", "porcelain/", ["mini", "nutcracker"], ""]
+      ] %}
+      {%- for g in stills %}{% for f in g[3] %}
+      <a class="pg-item pg-extra" href="/playground/{{ g[0] }}.html" aria-label="{{ g[1] }}" hidden>
+        <span class="pg-media"><img src="/assets/playground/{{ g[2] }}{{ f }}{{ g[4] }}.webp" alt="" loading="lazy" draggable="false" /><span class="pg-name" aria-hidden="true">{{ g[1] }}</span></span>
+      </a>
+      {%- endfor %}{% endfor %}
     </div>
-    <p class="pg-end"><span>© 2026 Matthew Luxford</span><a href="#top">↑ Top of page</a></p>
+    <p class="pg-end">{% include "partials/copyright.njk" %}<a href="#top">↑ Top of page</a></p>
   </div>
 </div>
 
@@ -309,6 +372,17 @@ html.is-toy body{overflow:visible}
 .pg-wall .pg-play,.pg-wall .pg-film,.pg-count{display:none}
 </style></noscript>
 
+<dialog class="pg-peek" aria-labelledby="pg-peek-name" tabindex="-1">
+  <div class="pg-peek__bg"></div>
+  <div class="pg-peek__card"><img alt="" draggable="false" /></div>
+  <div class="pg-peek__say"><h2 id="pg-peek-name"></h2><p></p><button type="button" class="pg-peek__go">Open<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></div>
+  <button type="button" class="pg-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</dialog>
+<div class="pg-views" role="group" aria-label="View" hidden>
+  <button type="button" data-view="grid" aria-pressed="true">Grid</button>
+  <button type="button" data-view="wall" aria-pressed="false">Wall</button>
+</div>
+
 <dialog class="pg-modal" aria-labelledby="pg-modal-name" tabindex="-1">
   <div class="pg-modal__in">
     <div class="pg-modal__bar">
@@ -325,4 +399,5 @@ html.is-toy body{overflow:visible}
 {% block scripts %}
 {% include "partials/roll-figures.njk" %}
 <script src="/assets/playground/wall.js" defer></script>
+<script src="/assets/playground/free.js" defer></script>
 {% endblock %}

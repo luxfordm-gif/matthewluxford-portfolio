@@ -30,7 +30,7 @@
   <a href="{{ navRoot }}playground.html"{% if inPg %} aria-current="{{ 'page' if page.url == '/playground.html' else 'true' }}"{% endif %}>Playground</a>
   <a href="{{ navRoot }}cv.html">CV</a>
   <a href="{{ navBase }}#contact">Contact</a>
-  <p class="nav__menu-foot"><a href="mailto:luxfordm@gmail.com">luxfordm@gmail.com</a><a href="https://linkedin.com/in/matthewluxford/" target="_blank" rel="noopener">LinkedIn ↗</a></p>
+  <p class="nav__menu-foot"><a href="mailto:luxfordm@gmail.com">luxfordm@gmail.com</a><a href="https://linkedin.com/in/matthewluxford/" target="_blank" rel="noopener">LinkedIn <span class="arr" aria-hidden="true"><span style="display:inline-block;transform:rotate(-45deg)">{% include "partials/arrow.njk" %}</span></span></a></p>
 </nav>
 <script>
 (function(){

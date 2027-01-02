@@ -1801,7 +1801,7 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   user-select:none;
 }
 .lux-large-footer__status{
-  display:flex;gap:clamp(1.5rem,4vw,3rem);align-items:center;
+  display:flex;flex-wrap:wrap;gap:var(--g-1) .35em;align-items:center;
   font-size:var(--fs-md);color:var(--ink-2);
 }
 .lux-large-footer__giant-row{
@@ -1848,8 +1848,8 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
     margin-bottom:clamp(2rem,5vw,3rem);
   }
   .lux-large-footer__right{align-items:flex-start;gap:clamp(1.25rem,3vw,1.75rem)}
-  .lux-large-footer__sig{transform:rotate(-3deg) translateX(0)}
-  .lux-large-footer__status{flex-wrap:wrap;gap:.85rem var(--g-5)}
+  .lux-large-footer__sig{transform:rotate(-3deg) translateX(0);margin-top:var(--g-6)}
+  .lux-large-footer__status{gap:var(--g-1) .35em}
   /* copyright + built-with sit close together, centered on mobile */
   .lux-large-footer__bottom{
     justify-content:center;
@@ -2020,6 +2020,65 @@ html[data-pref-cardtitle="light"] .deck__name{font-weight:300;letter-spacing:-.0
   .beyond__pol[data-depth="near"]{--b:.35px}
   .beyond__pol[data-depth="far"]{--b:.25px}
   .beyond__pol figcaption{font-size:1rem;bottom:5px}
+}
+/* phones: the snake was hard to read, so a plain heading and a few lines
+   inside a tilted ring of the photos: small and faded as they pass behind the
+   words, big as they swing round the front. It turns by itself and can be
+   swiped (JS places each one) */
+.beyond__phone{display:none}
+/* a tapped photo grows out of the ring, like a tile on the Playground's wall */
+.beyond-peek{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:transparent;color:var(--ink);touch-action:none}
+.beyond-peek::backdrop{background:transparent}
+.beyond-peek:focus{outline:none}
+.beyond-peek__bg{position:absolute;inset:0;background:var(--bg)}
+.beyond-peek img{position:absolute;display:block;object-fit:cover;border-radius:var(--r-lg);-webkit-user-drag:none;user-select:none}
+.beyond-peek img[hidden]{display:none}
+.beyond-peek__x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:48px;height:48px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer}
+.beyond-peek__x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media (max-width:760px){
+  /* clear air before the testimonials card */
+  .beyond{height:auto;margin-bottom:calc(2 * var(--sp-2xl))}
+  .beyond__frame{display:none}
+  .beyond__phone{
+    display:grid;place-items:center;position:relative;overflow:hidden;
+    /* room under the words for the front of the ring */
+    min-height:max(100svh,720px);padding-bottom:180px;
+    /* sideways is ours (spin the ring), up and down still scrolls the page */
+    touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;
+  }
+  .beyond__cloud{position:absolute;inset:0;z-index:0}
+  .beyond__say{position:relative;z-index:1;text-align:center;padding:0 var(--pad)}
+  .beyond__heading{
+    margin:0 auto;max-width:7em;color:var(--ink);
+    font-weight:600;font-size:var(--title-phone);line-height:1.1;letter-spacing:-.03em;
+  }
+  .beyond__btn{
+    display:inline-block;margin-top:1.5rem;padding:.9em 1.4em;border-radius:var(--r-pill);
+    background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;
+  ;display:inline-flex;align-items:center;justify-content:center;gap:.5rem}
+  /* phones show their own words; the snake's copy would be read twice */
+  .beyond__sr{display:none}
+  .beyond__say p{margin:1rem auto 0;max-width:18em;color:var(--ink-2);line-height:1.5;text-wrap:balance}
+  .beyond__cloud img{
+    position:absolute;left:50%;top:50%;width:var(--w);height:auto;
+    aspect-ratio:var(--ar,1);object-fit:cover;border-radius:12px;
+    will-change:transform;opacity:0;transition:filter .5s;
+    -webkit-user-drag:none;-webkit-touch-callout:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .beyond__cloud img.is-far{filter:blur(3px)}
+  .beyond__pause{
+    position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:.75rem;
+    width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+    font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:var(--r-pill);
+  }
+  .beyond__pause:focus-visible{width:auto;height:44px;padding:0 1.2em;clip-path:none}
+}
+/* a phone on its side: the words at the top, so they and the button fit the
+   screen, and the front of the ring below them */
+@media (max-width:760px) and (max-height:500px){
+  .beyond__phone{min-height:0;align-content:start;padding:1.5rem 0 240px}
+  .beyond__say p{max-width:30em}
+  .beyond__btn{margin-top:1rem}
 }
 @media (prefers-reduced-motion:reduce){
   .beyond{height:auto}
@@ -2273,7 +2332,7 @@ window.onRealResize = (fn) => {
           <span class="mc-watching">currently watching</span>
           <span class="mc-title">Revolutionize Your Workflows with AI</span>
           <span class="mc-by">MasterClass series</span>
-          <span class="pill">Watch &nbsp;<span aria-hidden="true">↗</span></span>
+          <span class="pill">Watch &nbsp;<span aria-hidden="true">{% include "partials/arrow.njk" %}</span></span>
         </div>
       </a>
       <a class="fcard fcard--5" href="https://www.youtube.com/watch?v=pAgnJDJN4VA" target="_blank" rel="noopener">
@@ -2577,7 +2636,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">EP</span>Elf Post <small>Side project</small></span>
           <h3 class="deck__name">24 nights of elf ideas, sorted</h3>
           <p class="deck__blurb">My wife’s idea, built into an app. Plan the whole of December in one go, then it tells you what to do tonight.</p>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/elf-post/thumb-wall.webp" data-wide="assets/elf-post/thumb-wall-wide.webp" srcset="assets/elf-post/thumb-wall-sm.webp 600w, assets/elf-post/thumb-wall.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="Elf Post’s sleigh scene and two screens from the app" loading="eager" />
@@ -2589,7 +2648,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">PG</span>Playground <small>Experiments</small></span>
           <h3 class="deck__name">Things I made just to see them move</h3>
           <p class="deck__blurb">Christmas scenes, games and small toys, all built in the browser. Have a poke about.</p>
-          <span class="deck__cta">Come and play <span>›</span></span>
+          <span class="deck__cta">Come and play <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media" style="background:#1524d6">
           <img src="assets/playground/play-word.webp" alt="“playground” in chrome balloon letters with a smiley coin rolling round it" loading="eager" />
@@ -2602,7 +2661,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">RF</span>River Fox Events <small>Side project</small></span>
           <h3 class="deck__name">From an empty diary to 31 enquiries</h3>
           <p class="deck__blurb">A new name, brand and website for my wife’s events business, then a Christmas campaign that filled her diary.</p>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/river-fox-events/deck-card.webp" data-wide="assets/river-fox-events/deck-card-wide.webp" srcset="assets/river-fox-events/deck-card-sm.webp 600w, assets/river-fox-events/deck-card.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="The River Fox Events logo on the back of a cream hoodie" loading="eager" />
@@ -2614,7 +2673,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">R</span>Reps <small>Side project</small></span>
           <h3 class="deck__name">I turned my PDF training plan into an app</h3>
           <p class="deck__blurb">My coach sends a PDF. Reps turns it into days I can train from, and I open it every session.</p>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/reps/deck-pair.webp" data-wide="assets/reps/deck-pair-wide.webp" srcset="assets/reps/deck-pair-sm.webp 600w, assets/reps/deck-pair.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="Two Reps screens side by side: the rest timer and the legs day plan" loading="eager" />
@@ -2626,7 +2685,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">SF</span>The Skate Farm <small>Side project</small></span>
           <h3 class="deck__name">Booking a skate session, minus the guesswork</h3>
           <p class="deck__blurb">A new website and booking calendar for an indoor skatepark in Haywards Heath, so people can find a session and book it.</p>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/skatefarm/thumb-wall.webp" data-wide="assets/skatefarm/thumb-wall-wide.webp" srcset="assets/skatefarm/thumb-wall-sm.webp 600w, assets/skatefarm/thumb-wall.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="The Skate Farm’s booking calendar on desktop and phone, with a rider in the park" loading="eager" />
@@ -2638,7 +2697,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">Y</span>Yoppie <small>Head of Design &amp; Creative</small></span>
           <h3 class="deck__name">Booked for a week, stayed a year and rebranded it</h3>
           <p class="deck__blurb">New brand, website, shop, product quiz and emails for a period care company.</p>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/yoppie/deck-card.webp" data-wide="assets/yoppie/deck-card-wide.webp" srcset="assets/yoppie/deck-card-sm.webp 600w, assets/yoppie/deck-card.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="A hand holding a pouch of Yoppie Mood Food" loading="lazy" />
@@ -2649,7 +2708,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">JLR</span>Jaguar Land Rover <small>Lead designer</small></span>
           <h3 class="deck__name">35% quicker to build a page, in a two-market pilot</h3>
           <p class="deck__blurb">A six-month rebuild of the component library behind the Jaguar and Land Rover websites.</p>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/jlr/thumb-wall.webp" data-wide="assets/jlr/thumb-wall-wide.webp" srcset="assets/jlr/thumb-wall-sm.webp 600w, assets/jlr/thumb-wall.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="Screens from the Jaguar Land Rover website rebuild" loading="eager" />
@@ -2661,7 +2720,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">TC</span>The Collective <small>Lead product designer</small></span>
           <h3 class="deck__name">500% more booking enquiries in month one</h3>
           <p class="deck__blurb">A simpler booking flow, a refreshed brand and new iOS and Android apps for a co-living operator.</p>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/collective/deck-card.webp" data-wide="assets/collective/deck-card-wide.webp" srcset="assets/collective/deck-card-sm.webp 600w, assets/collective/deck-card.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="The Collective’s homepage, Discover a better way of living" loading="lazy" />
@@ -2672,7 +2731,7 @@ window.onRealResize = (fn) => {
         <div class="deck__body">
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">JLR</span>Jaguar Land Rover <small>Senior, then lead</small></span>
           <h3 class="deck__name">Navigation, ownership and choosing a car</h3>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/jlr/card-velar.webp" data-wide="assets/jlr/card-velar-wide.webp" srcset="assets/jlr/card-velar-sm.webp 900w, assets/jlr/card-velar.webp 1828w" sizes="(max-width:760px) 74vw, 440px" alt="A Range Rover Velar kicking up dust, mountains behind" loading="eager" />
@@ -2684,7 +2743,7 @@ window.onRealResize = (fn) => {
           <span class="deck__brand"><span class="deck__mark" aria-hidden="true">L</span>Lifecake <small>Lead product designer</small></span>
           <h3 class="deck__name">The baby app that made Apple’s Best of 2019</h3>
           <p class="deck__blurb">A private family photo app, redesigned across iOS, Android and the web.</p>
-          <span class="deck__cta">Read case study <span>›</span></span>
+          <span class="deck__cta">Read case study <span>{% include "partials/arrow.njk" %}</span></span>
         </div>
         <div class="deck__media">
           <img src="assets/lifecake/thumb-wall.webp" data-wide="assets/lifecake/thumb-wall-wide.webp" srcset="assets/lifecake/thumb-wall-sm.webp 600w, assets/lifecake/thumb-wall.webp 1200w" sizes="(max-width:760px) 74vw, 440px" alt="Lifecake’s Apple Best of 2019 card beside the app’s Treasure screen" loading="eager" />
@@ -2769,7 +2828,7 @@ window.onRealResize = (fn) => {
         <li class="skills__word">Figma</li>
         <li class="skills__word">Product design</li>
         <li class="skills__word">Design direction</li>
-        <li class="skills__word skills__word--cv"><a href="cv.html">Now read my CV <span aria-hidden="true">→</span></a></li>
+        <li class="skills__word skills__word--cv"><a href="cv.html">Read my CV <span aria-hidden="true">{% include "partials/arrow.njk" %}</span></a></li>
       </ul>
     </div>
   </section>
@@ -2841,6 +2900,17 @@ window.onRealResize = (fn) => {
 
   <!-- BEYOND THE SCREEN -->
   <section class="beyond" id="beyond" aria-label="Beyond the screen" data-pref-section="Beyond the screen">
+   <!-- phones: a short note inside a ring of photos (copied in by JS from
+        the polaroids below). The snake's paragraph is hidden there -->
+   <div class="beyond__phone">
+     <div class="beyond__cloud" aria-hidden="true"></div>
+     <div class="beyond__say">
+       <h2 class="beyond__heading">Beyond the screen.</h2>
+       <p>Always moving. <span data-years>{{ years }}</span> years in and still sharpening my craft. Away from the desk it’s the gym, the road bike, the barbecue, two kids and Bella the Cavapoo.</p>
+       <a class="beyond__btn" href="playground.html" draggable="false">See my playground{% include "partials/arrow.njk" %}</a>
+       <button class="beyond__pause" type="button" aria-pressed="false">Pause the photos</button>
+     </div>
+   </div>
    <!-- the copy, once: the snake on screen is generated from this -->
    <p class="beyond__sr">Beyond the screen. <b>The gym</b> — early starts, heavy lifts, a bit of zen for the brain. <b>Family</b> — dad of two, plus Bella the Cavapoo. <b>Road bike</b> — my newest hobby. Apologies to anyone stuck behind me. <b>Barbecues</b> — I had five, I'm down to three, and they all get used.</p>
    <div class="beyond__frame">
@@ -2869,8 +2939,8 @@ window.onRealResize = (fn) => {
       </svg>
     </div>
     <div class="beyond__nav">
-      <button class="beyond__skip" type="button" data-go="prev">Back <span aria-hidden="true">↑</span></button>
-      <button class="beyond__skip" type="button" data-go="next">Skip <span aria-hidden="true">↓</span></button>
+      <button class="beyond__skip" type="button" data-go="prev">Back <span aria-hidden="true" style="display:inline-block;transform:rotate(-90deg)">{% include "partials/arrow.njk" %}</span></button>
+      <button class="beyond__skip" type="button" data-go="next">Skip <span aria-hidden="true" style="display:inline-block;transform:rotate(90deg)">{% include "partials/arrow.njk" %}</span></button>
     </div>
    </div>
   </section>
@@ -2976,7 +3046,7 @@ window.onRealResize = (fn) => {
 
       </div>
 
-      <button class="testimonials__more" type="button">Read them all <span aria-hidden="true">→</span></button>
+      <button class="testimonials__more" type="button">Read them all <span aria-hidden="true">{% include "partials/arrow.njk" %}</span></button>
 
     </div>
    </div>
@@ -3531,7 +3601,289 @@ window.onRealResize = (fn) => {
       }
       path.setAttribute("d", d);
     };
+    // phones: the ring of photos, ten places for the eight polaroids: the two
+    // that repeat sit on opposite sides of the ring
+    const phone = window.matchMedia("(max-width:760px)");
+    const ring = beyond.querySelector(".beyond__phone");
+    const cloud = beyond.querySelector(".beyond__cloud");
+    const say = beyond.querySelector(".beyond__say");
+    const shapes = ["--w:min(24%,86px);--ar:4/5", "--w:min(27%,97px);--ar:4/3", "--w:min(23%,83px);--ar:4/5", "--w:min(26%,94px)",
+                    "--w:min(25%,90px)", "--w:min(28%,101px);--ar:4/3", "--w:min(24%,86px)", "--w:min(26%,94px);--ar:4/5"];
+    const shots = [0, 1, 2, 3, 4, 0, 5, 2, 6, 7].map((n, i) => {
+      const img = pols[n].querySelector("img").cloneNode();
+      img.alt = "";
+      img.draggable = false;
+      img.dataset.alt = pols[n].querySelector("img").alt;
+      img.style.cssText = shapes[i % shapes.length];
+      cloud.appendChild(img);
+      return img;
+    });
+    const IDLE_SPIN = -0.00026; // radians a ms: a turn in about 24 seconds
+    let angle = 1.4, spin = 0, arrived = reduce ? 1 : 0, seen = false, drag = null, ringRaf = 0, ringT = 0;
+    // the ring's middle sits a little below the words', so the back of it runs
+    // behind the heading and the front clear under the last line
+    // lower than the words, as on andreas.vision: the faded back of the ring
+    // passes behind the heading, the front sits just under the button
+    const ringY = () => say.offsetTop + say.offsetHeight / 2 + 80 - ring.clientHeight / 2;
+    const place = () => {
+      const w = ring.clientWidth;
+      const rx = Math.max(w * 0.56, 232), ry = say.offsetHeight / 2 + 80, cy = ringY();
+      const e = 1 - Math.pow(1 - arrived, 3); // they fly in from outside
+      const lean = Math.max(-10, Math.min(10, spin * 3000)); // into a swipe
+      shots.forEach((img, i) => {
+        const a = angle + (i / shots.length) * 2 * Math.PI - (1 - e) * 1.2;
+        const near = (Math.sin(a) + 1) / 2; // 0 at the back, 1 at the front
+        const out = 1 + (1 - e) * 0.6;
+        // a little up and down per photo, so it isn't a perfect hoop
+        const x = Math.cos(a) * rx * out, y = cy + Math.sin(a) * ry * out + ((i * 37) % 7 - 3) * 2;
+        const size = (0.55 + 0.53 * near) * (0.6 + 0.4 * e);
+        img.style.opacity = (e * (0.12 + 0.88 * Math.min(1, near * 1.25))).toFixed(3);
+        img.style.zIndex = Math.round(near * 100);
+        img.classList.toggle("is-far", near < 0.35);
+        img.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${lean.toFixed(2)}deg) scale(${size.toFixed(3)})`;
+      });
+    };
+    // the overlay: the photo grows from where it is on the ring and goes back
+    // there. One history step, so the phone's Back closes it
+    const peek = document.createElement("dialog");
+    peek.className = "beyond-peek";
+    peek.tabIndex = -1;
+    peek.innerHTML = '<div class="beyond-peek__bg"></div><img alt="" draggable="false"><img alt="" draggable="false" hidden><button class="beyond-peek__x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+    document.body.appendChild(peek);
+    const [big, side] = peek.querySelectorAll("img"), veil = peek.querySelector(".beyond-peek__bg"), cross = peek.querySelector("button");
+    let from = null, closing = false, swipe = null, at = 0, landing = null;
+    const EASE = "cubic-bezier(.32,.72,0,1)";
+    const boxOf = (r) => ({ left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+    const run = (el, keys, ms) => el.animate(keys, { duration: reduce ? 1 : ms, easing: EASE, fill: "both" });
+    const rest = () => {
+      const size = Math.min(innerWidth - 24, innerHeight - 180, 760);
+      return { left: (innerWidth - size) / 2, top: (innerHeight - size) / 2, width: size, height: size };
+    };
+    const inPeek = () => !!(history.state && history.state.photo);
+    const openPhoto = (img) => {
+      if (peek.open) return;
+      from = img; closing = false; spin = 0;
+      at = pols.findIndex((p) => p.querySelector("img").getAttribute("src") === img.getAttribute("src"));
+      big.src = img.currentSrc || img.src;
+      big.alt = img.dataset.alt;
+      const show = () => {
+        const r = img.getBoundingClientRect();
+        peek.showModal();
+        peek.focus({ preventScroll: true });
+        img.style.visibility = "hidden";
+        run(veil, [{ opacity: 0 }, { opacity: 1 }], 320);
+        run(big, [boxOf(r), boxOf(rest())], 420);
+        run(cross, [{ opacity: 0 }, { opacity: 1 }], 200);
+        history.pushState({ photo: true }, "");
+        nudge();
+        if (typeof gtag === "function") gtag("event", "photo_open", { item: big.src.replace(/^.*\/|\.webp$/g, "") });
+      };
+      (big.decode ? big.decode() : Promise.resolve()).then(show, show);
+    };
+    const put = () => {
+      if (peek.open) peek.close();
+      peek.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      big.style.translate = side.style.translate = "";
+      side.hidden = true;
+      if (from) from.style.visibility = "";
+    };
+    const shrink = () => {
+      if (!peek.open || inPeek()) return;
+      if (landing) landing();
+      closing = true;
+      const now = big.getBoundingClientRect();
+      big.style.translate = "";
+      run(veil, [{ opacity: 1 }, { opacity: 0 }], 300);
+      run(cross, [{ opacity: 1 }, { opacity: 0 }], 120);
+      run(big, [boxOf(now), boxOf(from.getBoundingClientRect())], 340).finished.then(put);
+    };
+    // one press closes it: a second would step back off the page
+    const dismiss = () => { if (closing || !peek.open) return; closing = true; history.back(); };
+    addEventListener("popstate", shrink);
+    addEventListener("resize", () => { if (peek.open && !closing) run(big, [boxOf(rest()), boxOf(rest())], 1); });
+    cross.addEventListener("click", dismiss);
+    peek.addEventListener("cancel", (e) => { e.preventDefault(); dismiss(); });
+    // sideways steps through the photos: the next one rides in beside this one
+    const photoAt = (d) => pols[(at + d + pols.length) % pols.length].querySelector("img");
+    const beside = (d) => {
+      const src = photoAt(d).getAttribute("src");
+      if (side.getAttribute("src") !== src) side.src = src;
+      Object.assign(side.style, boxOf(rest()));
+      side.hidden = false;
+    };
+    const slide = (dx, d, commit) => {
+      const end = commit ? -d * innerWidth : 0;
+      const a = run(big, [{ translate: dx + "px 0" }, { translate: end + "px 0" }], 300);
+      run(side, [{ translate: dx + d * innerWidth + "px 0" }, { translate: end + d * innerWidth + "px 0" }], 300);
+      big.style.translate = side.style.translate = "";
+      landing = () => {
+        landing = null;
+        if (commit) {
+          at = (at + d + pols.length) % pols.length;
+          const next = photoAt(0);
+          big.src = side.src;
+          big.alt = next.alt;
+          // the ring turns behind it, so it closes back into this photo at the front
+          from.style.visibility = "";
+          const i = shots.findIndex((s) => s.getAttribute("src") === next.getAttribute("src"));
+          from = shots[i];
+          from.style.visibility = "hidden";
+          angle = Math.PI / 2 - (i / shots.length) * 2 * Math.PI;
+          arrived = 1;
+          place();
+        }
+        big.getAnimations().forEach((a) => a.cancel());
+        side.getAnimations().forEach((a) => a.cancel());
+        Object.assign(big.style, boxOf(rest()));
+        side.hidden = true;
+      };
+      a.finished.then(() => landing && landing(), () => {});
+    };
+    // the first overlay of a visit leans aside, the next photo peeking in, to say it swipes
+    const nudge = () => {
+      try { if (reduce || sessionStorage.getItem("swipe-hinted")) return; } catch (e) { return; }
+      let moves = [];
+      const end = () => {
+        if (landing !== end) return;
+        landing = null;
+        moves.forEach((m) => m.cancel());
+        side.hidden = true;
+      };
+      const wait = () => { landing = null; clearTimeout(timer); };
+      const timer = setTimeout(() => {
+        if (!peek.open || closing || swipe || landing !== wait) return;
+        landing = end;
+        try { sessionStorage.setItem("swipe-hinted", "1"); } catch (e) {}
+        beside(1);
+        const lean = (at) => [{ translate: at + "px 0" }, { translate: at - 56 + "px 0", offset: 0.35 }, { translate: at - 56 + "px 0", offset: 0.55 }, { translate: at + "px 0" }];
+        const opts = { duration: 1000, easing: "ease-in-out" };
+        moves = [big.animate(lean(0), opts), side.animate(lean(innerWidth), opts)];
+        moves[0].finished.then(end, () => {});
+      }, 650);
+      landing = wait;
+    };
+    addEventListener("keydown", (e) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!d || !peek.open || closing) return;
+      if (landing) landing();
+      beside(d);
+      slide(0, d, true);
+    });
+    // tap anywhere, or swipe it down
+    peek.addEventListener("pointerdown", (e) => {
+      if (closing || !e.isPrimary || e.target.closest("button")) return;
+      if (landing) landing();
+      swipe = { x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, dy: 0, axis: "" };
+    });
+    peek.addEventListener("pointermove", (e) => {
+      if (!swipe || (e.pointerType === "mouse" && !e.buttons)) return;
+      const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+      if (!swipe.axis && Math.hypot(dx, dy) >= 8) swipe.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (swipe.axis === "y") {
+        swipe.dy = Math.max(0, dy);
+        big.style.translate = "0 " + swipe.dy + "px";
+      } else if (swipe.axis === "x") {
+        swipe.dx = dx;
+        const d = dx < 0 ? 1 : -1;
+        beside(d);
+        big.style.translate = dx + "px 0";
+        side.style.translate = dx + d * innerWidth + "px 0";
+      }
+    });
+    const release = (e) => {
+      if (!swipe) return;
+      const s = swipe, still = Math.hypot(e.clientX - s.x, e.clientY - s.y) < 8;
+      swipe = null;
+      const up = e.type === "pointerup", ms = e.timeStamp - s.t;
+      if (s.axis === "x") {
+        const far = Math.abs(s.dx);
+        return slide(s.dx, s.dx < 0 ? 1 : -1, up && (far > innerWidth * 0.25 || (far > 30 && far / ms > 0.4)));
+      }
+      // a tap closes after its click, so nothing underneath receives it
+      if (up && (s.dy > 90 || (s.dy > 30 && s.dy / ms > 0.4) || still)) return setTimeout(dismiss, 0);
+      big.style.translate = "";
+    };
+    peek.addEventListener("pointerup", release);
+    peek.addEventListener("pointercancel", release);
+    // restored from the browser's cache with it open
+    addEventListener("pageshow", (e) => { if (e.persisted && peek.open && !inPeek()) put(); });
+    const pause = beyond.querySelector(".beyond__pause");
+    let paused = false;
+    const setPaused = (on) => {
+      paused = on;
+      spin = 0;
+      pause.setAttribute("aria-pressed", String(on));
+    };
+    pause.addEventListener("click", () => setPaused(!paused));
+    if (reduce) pause.hidden = true; // it never turns by itself there
+    const turn = (t) => {
+      const dt = ringT ? Math.min(50, t - ringT) : 16;
+      ringT = t;
+      if (!reduce) {
+        if (seen) arrived = Math.min(1, arrived + dt / 1400);
+        if (!drag) {
+          spin *= Math.pow(0.996, dt); // a flick coasts, then the slow turn carries on
+          angle += (spin + (paused || peek.open ? 0 : IDLE_SPIN)) * dt;
+        }
+      }
+      place();
+      ringRaf = requestAnimationFrame(turn);
+    };
+    // swipe: the photos under the finger go the way it goes, so the direction
+    // flips between the top half of the ring and the bottom half
+    ring.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      const r = ring.getBoundingClientRect();
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, on: false, way: e.clientY < r.top + r.height / 2 + ringY() ? 1 : -1 };
+    });
+    ring.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (e.pointerType === "mouse" && !e.buttons) return letGo(e);
+      if (!drag.on) {
+        // a page scroll that wobbles sideways is still a scroll
+        const dx = Math.abs(e.clientX - drag.x);
+        if (dx < 8 || dx <= Math.abs(e.clientY - drag.y)) return;
+        drag.on = true;
+        drag.x = e.clientX; drag.t = e.timeStamp;
+        spin = 0;
+        ring.setPointerCapture(e.pointerId); // so letting go anywhere ends it
+        return;
+      }
+      const turned = (drag.way * (e.clientX - drag.x)) / (ring.clientWidth * 0.6);
+      angle += turned;
+      spin = turned / Math.max(8, e.timeStamp - drag.t);
+      drag.x = e.clientX; drag.t = e.timeStamp;
+      if (reduce) place();
+    });
+    const letGo = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      // a tap (not the button or link, not a swipe or scroll) opens the photo
+      // it landed on; anywhere else it pauses the ring
+      if (e.type === "pointerup" && !drag.on && !e.target.closest("a, button") &&
+          Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) {
+        if (shots.includes(e.target)) openPhoto(e.target);
+        else setPaused(!paused);
+      }
+      // the browser took it for a scroll: no fling
+      if (e.type === "pointercancel" || (drag.on && (e.timeStamp - drag.t > 80 || reduce))) spin = 0;
+      spin = Math.max(-0.006, Math.min(0.006, spin));
+      drag = null;
+    };
+    // 5: with reduced motion nothing else re-places them after a resize
+    onRealResize(() => { if (phone.matches) place(); });
+    ring.addEventListener("pointerup", letGo);
+    ring.addEventListener("pointercancel", letGo);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([en]) => {
+        cancelAnimationFrame(ringRaf);
+        ringT = 0;
+        if (!en.isIntersecting || !phone.matches) return;
+        if (en.intersectionRatio > 0.3) seen = true;
+        if (reduce) place(); else ringRaf = requestAnimationFrame(turn);
+      }, { threshold: [0, 0.3] }).observe(ring);
+    } else { arrived = 1; place(); }
     const measure = () => {
+      if (phone.matches) { geo = null; return; }
       const w = stage.clientWidth, h = stage.clientHeight;
       // measure word advances on a straight path
       path.setAttribute("d", "M0 0 H 100000");
@@ -3746,7 +4098,7 @@ window.onRealResize = (fn) => {
       if (geo) paint(progress(), dt);
       raf = requestAnimationFrame(tick);
     };
-    const start = () => { if (running) return; running = true; lastT = 0; raf = requestAnimationFrame(tick); };
+    const start = () => { if (running || phone.matches) return; running = true; lastT = 0; raf = requestAnimationFrame(tick); };
     const stop = () => { running = false; cancelAnimationFrame(raf); };
     const refresh = () => { measure(); if (geo) paint(reduce ? 0.45 : progress(), 0, true); };
     onRealResize(refresh);
@@ -3754,9 +4106,11 @@ window.onRealResize = (fn) => {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
     if (!reduce) {
       if ("IntersectionObserver" in window) {
+        let onScreen = false;
         new IntersectionObserver((entries) => {
-          entries.forEach((e) => (e.isIntersecting ? start() : stop()));
+          entries.forEach((e) => { onScreen = e.isIntersecting; onScreen ? start() : stop(); });
         }).observe(beyond);
+        phone.addEventListener("change", () => { if (phone.matches) stop(); else if (onScreen) start(); });
       } else start();
     }
   }
@@ -4012,7 +4366,7 @@ window.onRealResize = (fn) => {
       a.querySelector("b").textContent = c.dataset.year;
       a.querySelector("b").style.fontWeight = "inherit";
       a.addEventListener("click", () => {
-        if (typeof gtag === "function") gtag("event", "case_study_view", { project: a.getAttribute("href").replace(/\\.html$/, "") });
+        if (typeof gtag === "function") gtag("event", "case_study_view", { project: a.getAttribute("href").replace(/\.html$/, "") });
       });
       a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(i, e); });
       listEl.appendChild(li);
@@ -4215,20 +4569,6 @@ window.onRealResize = (fn) => {
     v.preload = "auto";
     v.play().catch(() => {});
   });
-
-  // live clock
-  const clock = document.getElementById("clock");
-  if (clock) {
-    const tick = () => {
-      const d = new Date();
-      const h = d.getHours() % 12 || 12;
-      const m = String(d.getMinutes()).padStart(2,"0");
-      const s = String(d.getSeconds()).padStart(2,"0");
-      const ap = d.getHours() >= 12 ? "PM" : "AM";
-      clock.textContent = `${h}:${m}:${s} ${ap}`;
-    };
-    tick(); setInterval(tick, 1000);
-  }
 
   // Phones: while the hero's on screen and left alone (no scroll or touch
   // for a few seconds), a random card gives a little wiggle every few
@@ -4706,6 +5046,7 @@ window.onRealResize = (fn) => {
       let words = all, last = words.length - 1;
       const ROW = 1.18; // row height, em
       const CURVE = 0.15; // how far a word leans back left: em per row squared
+      const TURN = 0.36; // phones: how far the drum turns per row, radians
       const HOLD = 0.18; // share of each step spent resting on a word, each side
       sec.classList.add("is-wheel");
       let fs = 0, active = -1, lastClick = 0;
@@ -4734,9 +5075,15 @@ window.onRealResize = (fn) => {
           // halves about every row, gone by the fifth
           const o = Math.exp(-0.75 * a) * Math.min(1, Math.max(0, 4.6 - a));
           w.style.opacity = o.toFixed(3);
-          // centred on phones, so no lean there
-          const lean = matchMedia("(max-width:760px)").matches ? 0 : -CURVE * d * d * fs;
-          w.style.transform = `translate3d(${lean.toFixed(1)}px,${(d * ROW * fs).toFixed(1)}px,0)`;
+          if (matchMedia("(max-width:760px)").matches) {
+            // phones: the words sit on a drum, getting smaller and flatter as
+            // they roll away over the top and under the bottom
+            const th = Math.max(-1.5, Math.min(1.5, d * TURN)), c = Math.cos(th);
+            const y = (Math.sin(th) / TURN) * ROW * fs, size = 0.15 + 0.85 * c;
+            w.style.transform = `translate3d(0,${y.toFixed(1)}px,0) scale(${size.toFixed(3)},${(size * (0.6 + 0.4 * c)).toFixed(3)})`;
+          } else {
+            w.style.transform = `translate3d(${(-CURVE * d * d * fs).toFixed(1)}px,${(d * ROW * fs).toFixed(1)}px,0)`;
+          }
         });
         const now = Math.round(p);
         if (now !== active) {

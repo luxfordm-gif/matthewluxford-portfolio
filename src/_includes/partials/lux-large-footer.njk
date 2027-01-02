@@ -1,17 +1,16 @@
 <footer class="lux-large-footer" id="contact">
   <div class="lux-large-footer__top">
     <div class="lux-large-footer__links">
-      <a href="https://linkedin.com/in/matthewluxford/" target="_blank" rel="noopener">LinkedIn <span class="arr">↗</span></a>
-      <a href="https://instagram.com/grillmaster_of_surrey" target="_blank" rel="noopener">Instagram <span class="arr">↗</span></a>
-      <a href="https://soundcloud.com/mrlux" target="_blank" rel="noopener">SoundCloud <span class="arr">↗</span></a>
-      <a href="mailto:luxfordm@gmail.com" >luxfordm@gmail.com <span class="arr">↗</span></a>
+      <a href="https://linkedin.com/in/matthewluxford/" target="_blank" rel="noopener">LinkedIn <span class="arr" aria-hidden="true"><span style="display:inline-block;transform:rotate(-45deg)">{% include "partials/arrow.njk" %}</span></span></a>
+      <a href="https://instagram.com/grillmaster_of_surrey" target="_blank" rel="noopener">Instagram <span class="arr" aria-hidden="true"><span style="display:inline-block;transform:rotate(-45deg)">{% include "partials/arrow.njk" %}</span></span></a>
+      <a href="https://soundcloud.com/mrlux" target="_blank" rel="noopener">SoundCloud <span class="arr" aria-hidden="true"><span style="display:inline-block;transform:rotate(-45deg)">{% include "partials/arrow.njk" %}</span></span></a>
+      <a href="mailto:luxfordm@gmail.com" >luxfordm@gmail.com <span class="arr" aria-hidden="true"><span style="display:inline-block;transform:rotate(-45deg)">{% include "partials/arrow.njk" %}</span></span></a>
     </div>
     <div class="lux-large-footer__right">
       <div class="lux-large-footer__sig" aria-label="Matthew Luxford signature">Matthew Luxford</div>
       <div class="lux-large-footer__status">
-        <span>Open to contract work</span>
-        <span>Based in Surrey, UK</span>
-        <span id="clock">—</span>
+        <span>Open to contract work.</span>
+        <span>Based in Surrey, UK.</span>
       </div>
     </div>
   </div>
@@ -22,7 +21,7 @@
   </div>
 
   <div class="lux-large-footer__bottom">
-    <span>© 2026 Matthew Luxford</span>
+    {% include "partials/copyright.njk" %}
     <span>Built with HTML, CSS &amp; a sprinkle of JS and <a href="https://claude.com/claude-code" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px">Claude Code</a></span>
   </div>
 </footer>
