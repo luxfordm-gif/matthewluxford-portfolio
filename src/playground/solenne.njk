@@ -1,0 +1,537 @@
+---
+title: "Solenne · Playground — Matthew Luxford"
+description: "A concept scroll page for an oceanfront tower in Miami: the building goes up as you scroll, then opens into a cross-section and floor plans."
+canonical: "https://matthewluxford.co.uk/playground/solenne.html"
+permalink: /playground/solenne.html
+ogImageAlt: "Solenne, from Matthew Luxford’s Playground"
+ogImage: "https://matthewluxford.co.uk/assets/share/play-solenne.jpg"
+ogType: "website"
+indexable: false
+tags: experiment
+order: 8
+expTitle: "Solenne"
+dialFig: "86"
+dialLine: "homes, built by scroll"
+lead: "One evening, about an hour. Claude Code built the page, Higgsfield made the pictures, and I did the arguing. A concept, not a real property."
+blurb: "A concept tower in Miami that goes up as you scroll."
+still: "/assets/playground/solenne/tile"
+stillAlt: "Solenne, a white residential tower with curved balconies on a Miami beach at dusk"
+---
+{% extends "layouts/playground.njk" %}
+
+{% block styles %}
+<link rel="preconnect" href="https://api.fontshare.com" />
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=boska@300,400&f[]=switzer@400,500&f[]=boska@301&display=swap" />
+<style>
+#solenne{font-family:Switzer,Inter,system-ui,sans-serif}
+.sl-serif,#solenne h2{font-family:Boska,Georgia,serif;font-weight:300;letter-spacing:-.015em}
+
+/* the build: a tall runway with a screen-high stage that holds while it plays */
+.sl-run{position:relative;height:620vh;height:620svh}
+.sl-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#b9d0e2;color:#10202c}  /* fixed */
+.sl-stage canvas,.sl-stage picture,.sl-stage picture img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 40%}
+.sl-cap{position:absolute;left:0;right:0;top:7%;text-align:center;padding:0 var(--pad);opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.32,.72,0,1),transform .6s cubic-bezier(.32,.72,0,1);pointer-events:none}
+.sl-cap.is-on{opacity:1;transform:none}
+.sl-cap p{margin:0;font-size:1rem;font-weight:500}
+.sl-cap .sl-big{font:300 clamp(4rem,21vw,9rem)/.95 Boska,Georgia,serif;letter-spacing:-.02em}
+.sl-cap .sl-big--long{font-size:clamp(3rem,13.5vw,7.5rem)}
+.sl-cap--dusk{color:#fff;text-shadow:0 1px 18px rgba(6,16,34,.45)}  /* fixed */
+.sl-date{position:absolute;left:var(--pad);bottom:max(1.25rem,env(safe-area-inset-bottom));display:grid;gap:.5rem;min-width:10.5rem;padding:.7rem .9rem;border-radius:6px;color:#fff;background:rgba(10,22,34,.62)}  /* fixed */
+.sl-date b{font:400 1.35rem/1 Boska,Georgia,serif;font-variant-numeric:tabular-nums}
+.sl-date i{display:block;height:2px;background:rgba(255,255,255,.28)}  /* fixed */
+.sl-date i::after{content:"";display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(var(--p,0))}  /* fixed */
+@media (min-width:900px) and (orientation:landscape){
+  .sl-cap{right:auto;width:46%;top:22%;text-align:left}
+  .sl-cap .sl-big{font-size:clamp(5rem,11vw,12rem)}
+  .sl-cap .sl-big--long{font-size:clamp(3.25rem,5.6vw,8rem);line-height:1}
+}
+
+/* the cutaway: a dusk render on its own navy ground, one floor lit at a time */
+.sl-sec{max-width:var(--w-content);margin:var(--sp-xl) auto 0;padding:0 var(--pad)}
+#solenne h2{font-size:var(--fs-h2);line-height:1.05;margin:0 0 .5rem}
+.sl-sec > p{margin:0 0 var(--sp-lg);color:var(--muted-strong);max-width:46ch}
+.sl-cutsec{background:#092145;color:#f4ecdd;padding:var(--sp-xl) var(--pad)}  /* fixed */
+.sl-cutgrid{max-width:var(--w-content);margin:0 auto;display:grid;gap:var(--sp-md);justify-items:center}
+.sl-cutinfo{width:100%;text-align:center}
+.sl-cutinfo h2{margin-bottom:var(--sp-md)}
+.sl-now{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-sm);max-width:420px;margin:0 auto;border-top:1px solid rgba(244,236,221,.22);border-bottom:1px solid rgba(244,236,221,.22);padding:var(--sp-xs) 0}  /* fixed */
+.sl-now b{display:block;font:300 3.5rem/1 Boska,Georgia,serif;font-variant-numeric:tabular-nums}
+.sl-now span{display:block;font-size:var(--fs-sm);color:#d9c9a6}  /* fixed */
+.sl-step{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid rgba(244,236,221,.4);background:none;color:inherit;display:grid;place-items:center;cursor:pointer}  /* fixed */
+.sl-step svg{width:18px;height:18px}
+.sl-step--up svg{transform:rotate(-90deg)}
+.sl-step--down svg{transform:rotate(90deg)}
+.sl-tower{position:relative;width:min(100%,520px);cursor:pointer}
+.sl-tower img{display:block;width:100%;height:auto}
+.sl-shade,.sl-lit{position:absolute;pointer-events:none;transition:top .6s cubic-bezier(.32,.72,0,1),height .6s cubic-bezier(.32,.72,0,1)}
+.sl-shade{left:0;right:0;background:rgba(9,33,69,.62)}  /* fixed */
+.sl-shade--a{top:0}
+.sl-shade--b{bottom:0;transition:top .6s cubic-bezier(.32,.72,0,1)}
+.sl-lit{left:6%;right:6%;border-top:1px solid #e7c98f;border-bottom:1px solid #e7c98f;box-shadow:0 0 24px rgba(231,201,143,.35)}  /* fixed */
+@media (min-width:900px){
+  .sl-cutgrid{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center}
+  .sl-cutinfo{text-align:left}
+  .sl-now{margin:0}
+  .sl-tower{width:min(100%,58vh)}
+}
+
+/* buttons and the three facts */
+.sl-pick{display:flex;flex-wrap:wrap;gap:.5rem}
+.sl-btn{min-width:64px;min-height:48px;padding:0 1.4rem;border-radius:var(--r-pill);border:1px solid var(--line);background:none;color:var(--ink);font:500 var(--fs-md) Switzer,Inter,sans-serif;cursor:pointer}
+.sl-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sl-facts{margin:var(--sp-md) 0 0;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:var(--sp-sm);border-top:1px solid var(--line);padding-top:var(--sp-sm)}
+.sl-facts dt{font-size:var(--fs-sm);color:var(--muted-strong)}
+.sl-facts dd{margin:0;font:300 clamp(1.6rem,6vw,2.6rem)/1.1 Boska,Georgia,serif;white-space:nowrap}
+
+/* inside */
+.sl-views{display:grid;gap:var(--sp-md);grid-template-columns:repeat(2,minmax(0,1fr))}
+.sl-views figure{margin:0}
+.sl-views figure:last-child{grid-column:1/-1}
+.sl-views img{display:block;width:100%;height:auto;border-radius:12px}
+.sl-views figcaption{margin-top:var(--cap-gap);color:var(--muted-strong)}
+@media (max-width:760px){.sl-views{grid-template-columns:minmax(0,1fr)}}
+
+.sl-end{text-align:center}
+.sl-end .sl-serif{display:block;font-size:clamp(3.5rem,16vw,8rem);line-height:1}
+.sl-end p{margin:.5rem 0 1.5rem}
+.sl-end .sl-btn{min-width:12rem;background:var(--ink);color:var(--bg);border-color:var(--ink);border-radius:var(--r-pill)}
+.sl-end small{display:block;margin-top:1rem;color:var(--muted-strong)}
+
+@media (prefers-reduced-motion:reduce){
+  .sl-run{height:auto}
+  .sl-stage{position:relative}
+  .sl-date{display:none}
+  .sl-cap{transition:none}
+}
+
+/* night: the build fades into it and everything after lives there */
+.sl-fade{position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(to bottom,rgba(10,12,17,0),#0a0c11);opacity:var(--fade,0);pointer-events:none}  /* fixed */
+.sl-night{--ink:#f4ecdd;--muted-strong:#b9b2a4;--line:rgba(244,236,221,.18);--bg:#0a0c11;background:#0a0c11;color:#f4ecdd;padding:var(--sp-xl) 0}  /* fixed */
+.sl-night .sl-sec{margin-top:var(--sp-2xl)}
+.sl-say{margin:0 auto;max-width:var(--w-content);padding:0 var(--pad);text-align:center;font:300 clamp(2.2rem,8.5vw,5rem)/1.08 Boska,Georgia,serif;letter-spacing:-.015em}
+.sl-say em{font-style:italic;color:#d9c9a6}  /* fixed */
+.sl-rise{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.32,.72,0,1),transform .9s cubic-bezier(.32,.72,0,1)}
+.sl-rise.is-in{opacity:1;transform:none}
+.sl-night .sl-cutsec{margin-top:var(--sp-xl);background:linear-gradient(#0a0c11,#092145 9%,#092145 91%,#0a0c11);padding-top:var(--sp-lg);padding-bottom:var(--sp-lg)}  /* fixed */
+.sl-tower img{-webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 3%,#000 97%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 3%,#000 97%,transparent);mask-composite:intersect}  /* fixed */
+.sl-shade{background:rgba(9,33,69,.42)}  /* fixed */
+.sl-hover{position:absolute;left:6%;right:6%;background:rgba(255,238,200,.22);box-shadow:inset 0 0 0 1px rgba(255,238,200,.6);opacity:0;pointer-events:none;transition:opacity .2s,top .18s cubic-bezier(.32,.72,0,1)}  /* fixed */
+.sl-hover b{position:absolute;right:100%;top:50%;transform:translateY(-50%);padding-right:.6rem;white-space:nowrap;font:400 1.1rem Boska,Georgia,serif}
+.sl-tower.is-hover .sl-hover{opacity:1}
+.sl-open{display:inline-block;margin-top:var(--sp-sm);min-height:48px;padding:0 1.6rem;border-radius:var(--r-pill);border:1px solid rgba(244,236,221,.4);background:none;color:inherit;font:500 var(--fs-md) Switzer,Inter,sans-serif;cursor:pointer}  /* fixed */
+.sl-dlg{width:min(980px,100% - 1rem,(100dvh - 19rem)*1.33);max-width:none;max-height:calc(100dvh - 1rem);margin:auto;padding:var(--sp-sm);border:0;border-radius:var(--r-md);background:#092145;color:#f4ecdd;overflow:auto;opacity:0;transform:translateY(24px);transition:opacity .5s cubic-bezier(.32,.72,0,1),transform .5s cubic-bezier(.32,.72,0,1),display .5s allow-discrete,overlay .5s allow-discrete}  /* fixed */
+.sl-dlg[open]{opacity:1;transform:none}
+@starting-style{.sl-dlg[open]{opacity:0;transform:translateY(24px)}}
+.sl-dlg .sl-pick .sl-btn{padding:0 1rem}
+.sl-dlg::backdrop{background:rgba(4,8,16,.78)}  /* fixed */
+.sl-dlg header{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-sm)}
+.sl-dlg h3{margin:0;font:300 2.2rem/1 Boska,Georgia,serif}
+.sl-dlg .sl-pick{margin:var(--sp-sm) 0 0}
+.sl-dlg img{display:block;width:100%;height:auto;aspect-ratio:4/3;margin:var(--sp-xs) 0;-webkit-mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}  /* fixed */
+.sl-x{width:48px;height:48px;border-radius:50%;border:1px solid rgba(244,236,221,.4);background:none;color:inherit;font-size:1.4rem;line-height:1;cursor:pointer}  /* fixed */
+.sl-end .sl-btn{background:#f4ecdd;color:#0a0c11;border-color:#f4ecdd}  /* fixed */
+
+/* its own header, over the build */
+.sl-brand{position:absolute;z-index:2;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:max(.6rem,env(safe-area-inset-top)) var(--pad) 1.4rem;background:linear-gradient(rgba(10,12,17,.55),rgba(10,12,17,0));color:#fff}  /* fixed */
+.sl-brand a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.sl-brand__mark{font:400 1.5rem/1 Boska,Georgia,serif;letter-spacing:.02em}
+.sl-brand nav{display:flex;gap:var(--sp-sm);font-size:var(--fs-sm);font-weight:500}
+@media (max-width:620px){.sl-brand nav a:not(:last-child){display:none}}
+.sl-cap{top:13%}
+@media (min-width:900px) and (orientation:landscape){.sl-cap{top:24%}}
+.sl-night [id]{scroll-margin-top:var(--sp-md)}
+
+/* copy */
+.sl-intro{max-width:var(--w-content);margin:var(--sp-xl) auto 0;padding:0 var(--pad);display:grid;gap:var(--sp-md)}
+.sl-intro p{margin:0;color:var(--muted-strong);font-size:var(--fs-body-lg);line-height:1.6;max-width:52ch}
+@media (min-width:900px){.sl-intro{grid-template-columns:1fr 1fr;align-items:start}}
+.sl-night .sl-intro .sl-facts{margin:0;grid-column:1/-1}
+.sl-list{margin:0;border-top:1px solid var(--line)}
+.sl-list div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--sp-sm);padding:var(--sp-sm) 0;border-bottom:1px solid var(--line)}
+.sl-list dt{font:300 1.5rem/1.15 Boska,Georgia,serif}
+.sl-list dd{margin:0;color:var(--muted-strong)}
+@media (max-width:620px){.sl-list div{grid-template-columns:1fr;gap:.35rem}}
+
+/* enquiry */
+.sl-form{display:grid;gap:var(--sp-sm);grid-template-columns:repeat(2,minmax(0,1fr));max-width:720px;margin:var(--sp-md) auto 0;text-align:left}
+.sl-form label{display:grid;gap:.35rem;font-size:var(--fs-sm);color:var(--muted-strong)}
+.sl-form input,.sl-form select,.sl-form textarea{width:100%;min-height:52px;padding:.7rem 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font:400 16px Switzer,Inter,sans-serif}
+.sl-form select option{color:#0a0c11}  /* fixed */
+.sl-form textarea{resize:vertical;min-height:96px}
+.sl-form input:focus-visible,.sl-form select:focus-visible,.sl-form textarea:focus-visible{outline:none;border-bottom-color:#d9c9a6;box-shadow:0 1px 0 #d9c9a6}  /* fixed */
+.sl-form .sl-wide{grid-column:1/-1}
+.sl-form .sl-btn{justify-self:center;margin-top:var(--sp-xs)}
+@media (max-width:620px){.sl-form{grid-template-columns:1fr}}
+
+/* day / dusk, once the tower is finished */
+.sl-tod{position:absolute;z-index:2;right:var(--pad);bottom:max(1.25rem,env(safe-area-inset-bottom));display:flex;gap:.25rem;padding:.25rem;border-radius:var(--r-pill);background:rgba(10,22,34,.62);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .5s cubic-bezier(.32,.72,0,1),transform .5s cubic-bezier(.32,.72,0,1),visibility .5s}  /* fixed */
+.sl-tod.is-on{opacity:1;visibility:visible;transform:none}
+.sl-tod button{min-width:64px;min-height:44px;padding:0 .9rem;border:0;border-radius:var(--r-pill);background:none;color:#fff;font:500 var(--fs-sm) Switzer,Inter,sans-serif;cursor:pointer}  /* fixed */
+.sl-tod button[aria-pressed="true"]{background:#f4ecdd;color:#0a0c11}  /* fixed */
+.sl-stage.is-day .sl-cap--dusk{color:#10202c;text-shadow:none}  /* fixed */
+.sl-date{min-width:9.5rem}
+/* upright: one short line in the sky, clear of the roof (the date box already says when) */
+@media (orientation:portrait){.sl-cap--dusk{top:11%}.sl-cap--dusk br,.sl-cap--dusk .sl-big + p{display:none}.sl-cap--dusk .sl-big--long{font-size:clamp(2.5rem,11vw,6rem)}}
+
+/* choose a residence */
+.sl-brand .sl-choose{padding:0 1.1rem;border-radius:var(--r-pill);background:#f4ecdd;color:#0a0c11}  /* fixed */
+.sl-float{position:fixed;z-index:20;left:50%;bottom:max(1rem,env(safe-area-inset-bottom));display:inline-flex;align-items:center;min-height:48px;padding:0 1.4rem;border-radius:var(--r-pill);background:#f4ecdd;color:#0a0c11;font:500 var(--fs-md) Switzer,Inter,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 8px 28px rgba(4,8,16,.35);opacity:0;visibility:hidden;transform:translate(-50%,16px);transition:opacity .4s cubic-bezier(.32,.72,0,1),transform .4s cubic-bezier(.32,.72,0,1),visibility .4s}  /* fixed */
+.sl-float.is-on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+/* every residence */
+.sl-night .sl-all{margin-top:var(--sp-xl)}
+.sl-all .sl-pick{margin:var(--sp-sm) 0}
+@media (max-width:620px){.sl-all .sl-pick{display:grid;grid-template-columns:1fr 1fr}}
+.sl-rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.sl-rows li{border-bottom:1px solid var(--line)}
+.sl-row{display:grid;grid-template-columns:1fr auto;gap:.2rem var(--sp-sm);width:100%;min-height:64px;align-items:center;padding:.75rem .25rem;border:0;background:none;color:inherit;font:400 var(--fs-sm) Switzer,Inter,sans-serif;text-align:left;cursor:pointer;transition:background .3s cubic-bezier(.32,.72,0,1)}
+.sl-row:hover{background:rgba(244,236,221,.07)}  /* fixed */
+.sl-row b{font:300 1.6rem/1.1 Boska,Georgia,serif}
+.sl-row span{color:var(--muted-strong)}
+.sl-row em{grid-column:2;grid-row:1;justify-self:end;font:300 1.5rem/1.1 Boska,Georgia,serif;font-style:normal}
+.sl-row span:last-of-type{justify-self:end}
+@media (min-width:760px){.sl-row{grid-template-columns:2fr 2fr 2fr 1fr}.sl-row em{grid-column:auto;grid-row:auto;order:1}.sl-row span:last-of-type{justify-self:start}}
+.sl-more{display:block;margin:var(--sp-md) auto 0}
+
+/* fixes from the picky QA */
+.sl-more[hidden],.sl-open[hidden]{display:none}
+html:has(.sl-dlg[open]){overflow:hidden}
+.sl-dlg{overscroll-behavior:contain}
+.sl-night .sl-cutsec{background:linear-gradient(#0a0c11,#0a2145 9%,#0a2145 91%,#0a0c11)}  /* fixed */
+.sl-lit,.sl-hover{left:12%;right:12%}
+.sl-brand{background:linear-gradient(rgba(10,12,17,.75),rgba(10,12,17,.5) 60%,rgba(10,12,17,0))}  /* fixed */
+.sl-form input,.sl-form select,.sl-form textarea{scroll-margin:7rem 0}
+@media (orientation:portrait) and (min-width:700px){.sl-cap{top:10%}.sl-cap .sl-big{font-size:6.5rem}.sl-cap .sl-big--long{font-size:5rem}}
+/* a phone on its side */
+@media (orientation:landscape) and (max-height:500px){
+  .sl-cap{right:auto;width:46%;top:24%;text-align:left}
+  .sl-cap .sl-big{font-size:20vh}
+  .sl-cap .sl-big--long{font-size:12vh;line-height:1}
+  .sl-dlg{width:calc(100% - 1rem)}
+  .sl-dlg[open]{display:grid;grid-template-columns:3fr 2fr;grid-template-rows:auto auto 1fr;column-gap:var(--sp-sm);align-content:start}
+  .sl-dlg header{grid-column:2;grid-row:1}
+  .sl-dlg .sl-pick{grid-column:2;grid-row:2;align-content:start}
+  .sl-dlg img{grid-column:1;grid-row:1/4;margin:0;max-height:calc(100dvh - 3rem);object-fit:contain}
+  .sl-dlg .sl-facts{grid-column:2;grid-row:3;align-self:end}
+}
+@media (prefers-reduced-motion:reduce){
+  .sl-rise{opacity:1;transform:none;transition:none}
+  .sl-dlg,.sl-float,.sl-tod,.sl-hover,.sl-shade,.sl-lit{transition:none}
+}
+
+/* the cross-section: barely dimmed, so the render stays warm; the base is wider than the tower */
+.sl-shade{background:rgba(14,38,76,.16)}  /* fixed */
+.sl-night .sl-cutsec{background:linear-gradient(#0a0c11,#0e264c 9%,#0e264c 91%,#0a0c11)}  /* fixed */
+.sl-tower img{-webkit-mask-image:linear-gradient(to right,transparent,#000 1.5%,#000 98.5%,transparent),linear-gradient(transparent,#000 2%,#000 98%,transparent);mask-image:linear-gradient(to right,transparent,#000 1.5%,#000 98.5%,transparent),linear-gradient(transparent,#000 2%,#000 98%,transparent)}  /* fixed */
+.sl-tower .is-base{left:2%;right:2%}
+/* on touch a tap picks the floor; this opens it */
+.sl-peek{position:absolute;z-index:2;left:50%;transform:translate(-50%,-100%);margin-top:-6px;min-height:44px;padding:0 1.1rem;border:0;border-radius:var(--r-pill);background:#f4ecdd;color:#0a0c11;font:500 var(--fs-sm) Switzer,Inter,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 6px 20px rgba(4,8,16,.4)}  /* fixed */
+.sl-peek[hidden]{display:none}
+.sl-cap--open{color:#fff;text-shadow:0 0 3px rgba(6,16,34,.55),0 2px 26px rgba(6,16,34,.85),0 0 60px rgba(6,16,34,.6)}  /* fixed */
+/* fill the screen when the phone's browser bar hides, and keep the date and switch above it when it shows */
+.sl-stage{height:100lvh}
+.sl-date,.sl-tod{bottom:calc(100lvh - 100dvh + max(1.25rem,env(safe-area-inset-bottom)))}
+/* the opening line is white over the sea, dark once it sits against the sky */
+.sl-cap--open{transition:opacity .6s cubic-bezier(.32,.72,0,1),transform .6s cubic-bezier(.32,.72,0,1),color .3s,text-shadow .3s}
+.sl-stage:not(.is-low) .sl-cap--open{color:#10202c;text-shadow:none}  /* fixed */
+</style>
+<noscript><style>.sl-run{height:auto}.sl-stage{position:relative}.sl-rise{opacity:1;transform:none}.sl-date,.sl-open,.sl-step,.sl-all,.sl-form .sl-btn{display:none}</style></noscript>
+{% endblock %}
+
+{% block main %}
+<section class="pg-exp" id="solenne" aria-labelledby="solenne-title">
+  <div class="sl-run" data-sl-run>
+    <div class="sl-stage" data-sl-stage>
+      <picture>
+        <source media="(orientation:landscape)" srcset="/assets/playground/solenne/wide/000.webp" />
+        <img src="/assets/playground/solenne/tall/000.webp" alt="An empty beachfront lot in Miami, where the tower is built as you scroll" fetchpriority="high" />
+      </picture>
+      <div class="sl-brand">
+        <a class="sl-brand__mark" href="#solenne">Solenne</a>
+        <nav aria-label="Solenne"><a href="#residences">Residences</a><a href="#floors">Floors</a><a href="#inside">Inside</a><a href="#enquire">Inquire</a><a class="sl-choose" href="#floors">Choose a residence</a></nav>
+      </div>
+      <canvas data-sl-canvas role="img" aria-label="The Solenne tower being built, from empty lot in March 2026 to lit at dusk in summer 2029"></canvas>
+      <div class="sl-cap sl-cap--open is-on" data-at="0,.09"><p class="sl-big sl-big--long">Live at the<br />water’s edge</p><p>Scroll to watch it rise</p></div>
+      <div class="sl-cap" data-at=".22,.40"><p>Ready</p><p class="sl-big sl-big--long">Summer<br />2029</p></div>
+      <div class="sl-cap" data-at=".45,.62"><p class="sl-big">86</p><p>residences over 24 floors</p></div>
+      <div class="sl-cap" data-at=".66,.82"><p>From</p><p class="sl-big">$1.5M</p></div>
+      <div class="sl-cap sl-cap--dusk" data-at=".93,1.01"><p class="sl-big sl-big--long">Welcome <br />home</p><p>Summer 2029</p></div>
+      <div class="sl-fade"></div>
+      <div class="sl-tod" data-sl-tod role="group" aria-label="Time of day">
+        <button type="button" data-tod="day" aria-pressed="false">Day</button>
+        <button type="button" data-tod="dusk" aria-pressed="true">Dusk</button>
+      </div>
+      <div class="sl-date" data-sl-date aria-hidden="true"><b>March 2026</b><i></i></div>
+    </div>
+  </div>
+
+  <div class="sl-night" data-nav-dark>
+  <p class="sl-say sl-rise">Built once.<br />Kept for <em>generations.</em></p>
+
+  <div class="sl-intro" id="residences">
+    <h2 class="sl-rise">86 residences on the sand at South Beach</h2>
+    <p class="sl-rise">Two, three and four bedrooms behind curved glass. Every home faces the Atlantic, with a balcony deep enough for breakfast, a long lunch and the last of the light.</p>
+    <dl class="sl-facts">
+      <div><dt>Floors</dt><dd>24</dd></div>
+      <div><dt>Residences</dt><dd>86</dd></div>
+      <div><dt>From</dt><dd>$1.5M</dd></div>
+    </dl>
+  </div>
+
+  <div class="sl-cutsec" id="floors">
+    <div class="sl-cutgrid">
+      <div class="sl-cutinfo">
+        <h2>Choose your floor</h2>
+        <div class="sl-now">
+          <button type="button" class="sl-step sl-step--down" data-sl-down aria-label="Floor down">{% include "partials/arrow.njk" %}</button>
+          <div aria-live="polite"><b data-sl-floor>Floor 14</b><span data-sl-meta>4 residences · from $1.74M</span></div>
+          <button type="button" class="sl-step sl-step--up" data-sl-up aria-label="Floor up">{% include "partials/arrow.njk" %}</button>
+        </div>
+        <button type="button" class="sl-open" data-sl-open>View floor plans</button>
+      </div>
+      <div class="sl-tower" data-sl-tower>
+        <img src="/assets/playground/solenne/section.webp" width="1400" height="2235" loading="lazy" alt="Cutaway of the 24-floor tower at dusk: lit, furnished homes above a wider stone base, with the lobby and pool at the bottom" />
+        <div class="sl-shade sl-shade--a"></div><div class="sl-hover"><b></b></div><div class="sl-shade sl-shade--b"></div><div class="sl-lit"></div><button type="button" class="sl-peek" hidden></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sl-sec sl-all" id="all">
+    <h2 class="sl-rise">All 86 residences</h2>
+    <div class="sl-pick" data-sl-filter role="group" aria-label="Show">
+      <button type="button" class="sl-btn" data-f="" aria-pressed="true">All</button>
+      <button type="button" class="sl-btn" data-f="a" aria-pressed="false">Two bed</button>
+      <button type="button" class="sl-btn" data-f="b" aria-pressed="false">Three bed</button>
+      <button type="button" class="sl-btn" data-f="ph" aria-pressed="false">Penthouse</button>
+    </div>
+    <ul class="sl-rows" data-sl-rows></ul>
+    <button type="button" class="sl-btn sl-more" data-sl-more>Show more</button>
+  </div>
+
+  <dialog class="sl-dlg" data-sl-dlg aria-labelledby="sl-dlg-title">
+    <header><h3 id="sl-dlg-title">Floor 14</h3><button type="button" class="sl-x" data-sl-close aria-label="Close">×</button></header>
+    <div class="sl-pick" data-sl-units role="group" aria-label="Residence"></div>
+    <img data-sl-planimg src="/assets/playground/solenne/plan-a.webp" width="1600" height="1194" loading="lazy" alt="" />
+    <dl class="sl-facts">
+      <div><dt>Interior</dt><dd data-sl-size></dd></div>
+      <div><dt>Bedrooms</dt><dd data-sl-beds></dd></div>
+      <div><dt>From</dt><dd data-sl-price></dd></div>
+    </dl>
+  </dialog>
+
+  <div class="sl-sec" id="inside">
+    <h2 class="sl-rise">The sea, <em>kept close.</em></h2>
+    <p>Curved glass on the ocean side, warm stone and oak inside.</p>
+    <div class="sl-views">
+      <figure><img src="/assets/playground/solenne/living.webp" width="1100" height="1366" loading="lazy" alt="A curved living room with floor-to-ceiling glass looking over the Atlantic" /><figcaption>Glass that follows the curve.</figcaption></figure>
+      <figure><img src="/assets/playground/solenne/terrace.webp" width="1100" height="1366" loading="lazy" alt="A double-height living room opening onto a terrace at sunset" /><figcaption>A terrace deep enough to live on.</figcaption></figure>
+      <figure><img src="/assets/playground/solenne/pool.webp" width="1600" height="950" loading="lazy" alt="The lit pool deck with cabanas and palms at dusk" /><figcaption>The pool, after seven.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="sl-sec">
+    <h2 class="sl-rise">Downstairs is yours too</h2>
+    <dl class="sl-list">
+      <div><dt>The pool</dt><dd>A long lap pool between the palms, with cabanas and towel service.</dd></div>
+      <div><dt>The beach</dt><dd>Your own gate to the sand, with chairs and umbrellas set out each morning.</dd></div>
+      <div><dt>Wellness</dt><dd>Gym, sauna, steam and treatment rooms looking into the garden.</dd></div>
+      <div><dt>Arrival</dt><dd>A double-height stone lobby, round-the-clock concierge and valet parking.</dd></div>
+    </dl>
+  </div>
+
+  <div class="sl-sec sl-end" id="enquire">
+    <span class="sl-serif sl-rise">Come and see</span>
+    <p>Private previews open in spring. Tell us what you’re looking for.</p>
+    <form class="sl-form" data-sl-form>
+      <label>First name<input autocomplete="off" required /></label>
+      <label>Last name<input autocomplete="off" required /></label>
+      <label>Email<input type="email" autocomplete="off" required /></label>
+      <label>Phone (optional)<input type="tel" autocomplete="off" /></label>
+      <label class="sl-wide">Residence<select><option>Two bedrooms, from $1.5M</option><option>Three bedrooms, from $2.4M</option><option>Penthouse, from $5.8M</option><option>Not sure yet</option></select></label>
+      <label class="sl-wide">Anything we should know?<textarea rows="3"></textarea></label>
+      <button type="submit" class="sl-btn sl-wide">Request a private preview</button>
+    </form>
+    <small data-sl-said aria-live="polite">Solenne is a design concept, not a real property. This form sends and stores nothing.</small>
+  </div>
+  </div>
+  <a class="sl-float" href="#floors" data-sl-float>Choose a residence</a>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* the build: the page scroll picks a frame; neighbouring frames are blended so it glides */
+(function(){
+  var run=document.querySelector('[data-sl-run]'),stage=document.querySelector('[data-sl-stage]'),cv=stage&&stage.querySelector('canvas');
+  if(!cv)return;
+  var caps=[].slice.call(stage.querySelectorAll('.sl-cap')),date=stage.querySelector('[data-sl-date]'),b=date.querySelector('b');
+  /* once it's finished, Day holds the daylight still (frame 96) and Dusk the last one */
+  var tod=stage.querySelector('[data-sl-tod]'),day=false,still=null;
+  function light(d){
+    day=d;stage.classList.toggle('is-day',d);
+    [].forEach.call(tod.children,function(x){x.setAttribute('aria-pressed',(x.dataset.tod==='day')===d);});
+  }
+  tod.addEventListener('click',function(e){var bt=e.target.closest('[data-tod]');if(!bt)return;light(bt.dataset.tod==='day');if(still)still();else read();});
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    var pic=stage.querySelector('picture');pic.querySelector('source').srcset='/assets/playground/solenne/wide/120.webp';pic.querySelector('img').src='/assets/playground/solenne/tall/120.webp';
+    still=function(){var n=day?'096':'120';pic.querySelector('source').srcset='/assets/playground/solenne/wide/'+n+'.webp';pic.querySelector('img').src='/assets/playground/solenne/tall/'+n+'.webp';};
+    tod.classList.add('is-on');cv.remove();caps.forEach(function(c){c.classList.toggle('is-on',c.classList.contains('sl-cap--dusk'));});return;
+  }
+  var N=121,ctx=cv.getContext('2d'),mq=matchMedia('(orientation:landscape)'),sets={},shown=-1,cur=0,aim=0,raf=0;
+  /* months from January 2026 at each of the six stills */
+  var KEY=[2,8,20,29,37,43],MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function set(){
+    var dir=mq.matches?'wide':'tall';
+    if(sets[dir])return sets[dir];
+    var s=sets[dir]=new Array(N),order=[],seen={};
+    [16,8,4,2,1].forEach(function(step){for(var i=0;i<N;i+=step)if(!seen[i]){seen[i]=1;order.push(i);}});
+    var next=0;
+    (function pull(){ if(next>=order.length)return; var i=order[next++],im=new Image();
+      im.onload=function(){s[i]=im;shown=-1;kick();pull();};im.onerror=pull;
+      im.src='/assets/playground/solenne/'+dir+'/'+('00'+i).slice(-3)+'.webp';
+      if(next<6)pull(); })();
+    return s;
+  }
+  function near(s,i){for(var d=0;d<N;d++){if(s[i-d])return s[i-d];if(s[i+d])return s[i+d];}}
+  function cover(im){
+    var k=Math.max(cv.width/im.naturalWidth,cv.height/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;
+    ctx.drawImage(im,(cv.width-w)*.5,(cv.height-h)*.4,w,h);
+  }
+  function draw(){
+    var s=set(),f=cur*(N-1),i=Math.floor(f),t=f-i,a=near(s,i);
+    if(!a)return;
+    ctx.globalAlpha=1;cover(a);
+    if(t>.01&&s[i+1]&&s[i]){ctx.globalAlpha=t;cover(s[i+1]);}
+  }
+  function tick(){
+    raf=0;
+    cur+=(aim-cur)*(done()?.14:.28); if(Math.abs(aim-cur)<.0004)cur=aim;
+    if(cur!==shown){draw();shown=cur;}
+    if(cur!==aim)kick();
+  }
+  function done(){return tod.classList.contains('is-on');}
+  function kick(){if(!raf)raf=requestAnimationFrame(tick);}
+  var pic=stage.querySelector('picture');
+  function read(){
+    var off=Math.max(0,stage.getBoundingClientRect().top);
+    cv.style.transform=pic.style.transform=off?'translateY(-'+off+'px)':'';
+    stage.classList.toggle('is-low',off>stage.offsetHeight*.3);
+    var r=run.getBoundingClientRect(),len=r.height-stage.offsetHeight;
+    var p=len>0?Math.min(1,Math.max(0,-r.top/len)):0;
+    aim=Math.min(1,p/.94);
+    var done=p>=.93;tod.classList.toggle('is-on',done);
+    if(!done&&day)light(false);
+    if(day)aim=.8;
+    var seg=Math.min(4,Math.floor(aim*5)),m=day?43:Math.round(KEY[seg]+(KEY[seg+1]-KEY[seg])*(aim*5-seg));
+    b.textContent=MONTHS[m%12]+' '+(2026+Math.floor(m/12));
+    date.style.setProperty('--p',day?1:aim);
+    stage.style.setProperty('--fade',Math.min(1,Math.max(0,(p-.95)/.05)));
+    caps.forEach(function(c){var at=c.dataset.at.split(',');c.classList.toggle('is-on',p>=+at[0]&&p<+at[1]);});
+    kick();
+  }
+  function size(){
+    var d=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(stage.clientWidth*d);cv.height=Math.round(stage.clientHeight*d);
+    shown=-1;read();
+  }
+  addEventListener('scroll',read,{passive:true});addEventListener('resize',size);
+  size();cur=aim;
+})();
+
+/* the cutaway: hover lights a row, a click opens that floor's residences */
+(function(){
+  var tower=document.querySelector('[data-sl-tower]');
+  if(!tower)return;
+  /* floor edges as fractions of the picture's height: roof of 24 down to the ground */
+  var EDGE=[0.0318,0.0820,0.1211,0.1603,0.1935,0.2264,0.2596,0.2928,0.3257,0.3589,0.3922,0.4250,0.4583,0.4911,0.5244,0.5576,0.5905,0.6237,0.6569,0.6898,0.7230,0.7880,0.8383,0.8866,0.9697];
+  var q=function(x){return document.querySelector(x);};
+  var a=tower.querySelector('.sl-shade--a'),b=tower.querySelector('.sl-shade--b'),lit=tower.querySelector('.sl-lit'),hov=tower.querySelector('.sl-hover'),peek=tower.querySelector('.sl-peek'),dlg=q('[data-sl-dlg]'),floor=14,unit=0;
+  var TYPES={a:{size:'1,100',beds:2,base:1.5,step:.02,from:2},b:{size:'1,650',beds:3,base:2.4,step:.03,from:2},ph:{size:'3,200',beds:4,base:5.8,step:.4,from:22}};
+  function pc(v){return (v*100)+'%';}
+  function units(){return floor>=22?['North','South']:['A','B','C','D'];}
+  function money(k){var t=TYPES[k];return '$'+(t.base+(floor-t.from)*t.step).toFixed(2)+'M';}
+  function plan(){
+    var k=floor>=22?'ph':(unit===1||unit===2?'b':'a'),t=TYPES[k],img=q('[data-sl-planimg]');
+    img.src='/assets/playground/solenne/plan-'+k+'.webp';
+    img.style.transform=k==='ph'&&unit===1?'scaleY(-1)':'';
+    img.alt='3D floor plan: '+t.beds+' bedrooms, '+t.size+' square feet, with a curved balcony';
+    q('[data-sl-size]').textContent=t.size+' sq ft';q('[data-sl-beds]').textContent=t.beds;q('[data-sl-price]').textContent=money(k);
+    q('[data-sl-units]').innerHTML=units().map(function(u,i){return '<button type="button" class="sl-btn" data-u="'+i+'" aria-pressed="'+(i===unit)+'">'+(floor>=22?'Penthouse '+u:floor+u)+'</button>';}).join('');
+  }
+  function go(f){
+    floor=Math.max(1,Math.min(24,f));unit=0;
+    var i=24-floor,top=EDGE[i],end=EDGE[i+1],name=floor===1?'Lobby':'Floor '+floor;
+    a.style.height=pc(top);b.style.top=pc(end);lit.style.top=pc(top);lit.style.height=pc(end-top);
+    q('[data-sl-floor]').textContent=name;q('#sl-dlg-title').textContent=name;
+    q('[data-sl-meta]').textContent=floor===1?'Pool, gardens and residents’ rooms':(floor>=22?'2 penthouses':'4 residences')+' · from '+money(floor>=22?'ph':'a');
+    q('[data-sl-open]').hidden=floor===1;
+    lit.classList.toggle('is-base',floor<=3);peek.hidden=true;peek.style.top=pc(top);
+    if(floor>1)plan();
+  }
+  function at(e){var r=tower.getBoundingClientRect(),y=(e.clientY-r.top)/r.height;for(var i=0;i<24;i++)if(y>=EDGE[i]&&y<EDGE[i+1])return 24-i;return 0;}
+  function open(){if(floor>1&&dlg.showModal&&!dlg.open)dlg.showModal();}
+  tower.addEventListener('pointermove',function(e){
+    if(e.pointerType!=='mouse')return;
+    var f=at(e);tower.classList.toggle('is-hover',!!f);
+    if(!f)return;
+    var i=24-f;hov.classList.toggle('is-base',f<=3);hov.style.top=pc(EDGE[i]);hov.style.height=pc(EDGE[i+1]-EDGE[i]);hov.querySelector('b').textContent=f===1?'Lobby':f;
+  });
+  tower.addEventListener('pointerleave',function(){tower.classList.remove('is-hover');});
+  var finger=false;
+  tower.addEventListener('pointerdown',function(e){finger=e.pointerType!=='mouse';});
+  tower.addEventListener('click',function(e){
+    if(e.target===peek){open();return;}
+    var f=at(e);if(!f)return;
+    go(f);
+    if(!finger)open();else if(f>1){peek.textContent='Floor '+f+' · View plans';peek.hidden=false;}
+  });
+  q('[data-sl-up]').addEventListener('click',function(){go(floor+1);});
+  q('[data-sl-down]').addEventListener('click',function(){go(floor-1);});
+  q('[data-sl-open]').addEventListener('click',open);
+  q('[data-sl-close]').addEventListener('click',function(){dlg.close();});
+  dlg.addEventListener('click',function(e){
+    if(e.target===dlg){dlg.close();return;}
+    var bt=e.target.closest('[data-u]');if(bt){unit=+bt.dataset.u;plan();q('[data-u="'+unit+'"]').focus();}
+  });
+  go(14);
+
+  /* every residence: floors 2 to 21 hold A to D, 22 to 24 the penthouses */
+  var ALL=[];
+  for(var f=2;f<=24;f++)(f>=22?['North','South']:['A','B','C','D']).forEach(function(u,i){ALL.push({f:f,u:i,k:f>=22?'ph':(i===1||i===2?'b':'a'),name:f>=22?'Penthouse '+f+' '+u:'Residence '+f+u});});
+  var rows=q('[data-sl-rows]'),more=q('[data-sl-more]'),want='',shown=12;
+  function list(){
+    var l=ALL.filter(function(r){return !want||r.k===want;});
+    rows.innerHTML=l.slice(0,shown).map(function(r){
+      var t=TYPES[r.k],price='$'+(t.base+(r.f-t.from)*t.step).toFixed(2)+'M';
+      return '<li><button type="button" class="sl-row" data-r="'+ALL.indexOf(r)+'"><b>'+r.name+'</b><span>'+t.beds+' bedrooms</span><span>'+t.size+' sq ft</span><em>'+price+'</em></button></li>';
+    }).join('');
+    more.hidden=l.length<=shown;
+    more.textContent='Show more ('+(l.length-shown)+' left)';
+  }
+  q('[data-sl-filter]').addEventListener('click',function(e){
+    var bt=e.target.closest('[data-f]');if(!bt)return;
+    want=bt.dataset.f;shown=12;
+    [].forEach.call(bt.parentNode.children,function(x){x.setAttribute('aria-pressed',x===bt);});
+    list();
+  });
+  more.addEventListener('click',function(){var n=shown;shown+=12;list();var x=rows.querySelectorAll('.sl-row')[n];if(x)x.focus({preventScroll:true});});
+  rows.addEventListener('click',function(e){
+    var bt=e.target.closest('[data-r]');if(!bt)return;
+    var r=ALL[+bt.dataset.r];go(r.f);unit=r.u;plan();open();
+  });
+  list();
+
+  /* the button that follows you down, out of the way where there's already a choice or the form */
+  var float=q('[data-sl-float]'),night=q('.sl-night'),away=['#floors','#all','#enquire'].map(q);
+  function follow(){
+    var h=innerHeight,on=night.getBoundingClientRect().top<h*.4&&night.getBoundingClientRect().bottom>h;
+    if(on)on=!away.some(function(el){var r=el.getBoundingClientRect();return r.top<h*.75&&r.bottom>h*.25;});
+    float.classList.toggle('is-on',on);
+  }
+  addEventListener('scroll',follow,{passive:true});addEventListener('resize',follow);follow();
+  q('[data-sl-form]').addEventListener('submit',function(e){e.preventDefault();e.target.reset();q('[data-sl-said]').textContent='Thank you. This is a concept, so nothing was sent or saved.';});
+  var io='IntersectionObserver' in window&&new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('is-in');io.unobserve(x.target);}});},{threshold:.3});
+  [].forEach.call(document.querySelectorAll('.sl-rise'),function(el){io?io.observe(el):el.classList.add('is-in');});
+})();
+</script>
+{% endblock %}

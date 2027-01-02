@@ -22,6 +22,7 @@ const CARDS = [ // file, title, line, picture, crop position
   ['play-london-christmas', 'A London Christmas', PLAY, 'playground/painted-row-still.webp'],
   ['play-insta-drop', 'Insta Drop', PLAY, 'playground/insta-drop-still.webp'],
   ['play-porcelain', 'Porcelain', PLAY, 'playground/porcelain/tile.webp'],
+  ['play-solenne', 'Solenne', PLAY, 'playground/solenne/tile.webp'],
   ['play-scroll-wall', 'Scroll wall', PLAY, 'playground/scroll-wall-still.webp'],
 ];
 const css = `<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;800&display=block" rel="stylesheet"><style>body{margin:0;width:1200px;height:630px;overflow:hidden;background:#fafaf6;color:#0a0a0a;font-family:Inter;position:relative}

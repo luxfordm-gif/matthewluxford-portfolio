@@ -327,7 +327,7 @@ html.is-menu-open .pg-views,html.is-toy .pg-views{display:none}
       {{- page(exps[4]) }}
       {{- toy(toys[4]) }}
       {{- page(exps[5]) }}
-      {%- for e in exps %}{% if loop.index0 > 5 %}{{ page(e) }}{% endif %}{% endfor %}
+      {%- for e in exps %}{% if loop.index0 > 5 %}{{ page(e, "is-full" if loop.last) }}{% endif %}{% endfor %}
       {%- for t in toys %}{% if loop.index0 > 8 %}{{ toy(t) }}{% endif %}{% endfor %}
       {#- stills that only the Wall view shows #}
       {%- set stills = [
@@ -335,7 +335,8 @@ html.is-menu-open .pg-views,html.is-toy .pg-views{display:none}
         ["london-christmas", "A London Christmas", "painted-row/", ["still-sunset-mini", "still-afternoon-bus"], ""],
         ["insta-drop", "Insta Drop", "insta-drop/", ["still-25dec"], "-sm"],
         ["elf-post", "Elf Post", "elf-post/", ["still-village-high"], "-sm"],
-        ["porcelain", "Porcelain", "porcelain/", ["mini", "nutcracker"], ""]
+        ["porcelain", "Porcelain", "porcelain/", ["mini", "nutcracker"], ""],
+        ["solenne", "Solenne", "solenne/", ["living", "pool"], ""]
       ] %}
       {%- for g in stills %}{% for f in g[3] %}
       <a class="pg-item pg-extra" href="/playground/{{ g[0] }}.html" aria-label="{{ g[1] }}" hidden>
